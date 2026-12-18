@@ -44,4 +44,21 @@ class QuranSeedIT {
         Double sum = jdbc.queryForObject("select sum(weight) from ayah where riwaya='WARSH'", Double.class);
         assertThat(sum).isCloseTo(1.0, within(1e-9));
     }
+
+    @Test
+    void seedsJuzAndHizbForBothRiwayat() {
+        for (String riwaya : new String[] {"WARSH", "HAFS"}) {
+            assertThat(count("select count(*) from division where riwaya='" + riwaya + "' and kind='JUZ'"))
+                .isEqualTo(30);
+            assertThat(count("select count(*) from division where riwaya='" + riwaya + "' and kind='HIZB'"))
+                .isEqualTo(60);
+        }
+    }
+
+    @Test
+    void hafsSurahTwoAndWeights() {
+        assertThat(count("select ayah_count from riwaya_surah where riwaya='HAFS' and surah_no=2")).isEqualTo(286);
+        Double sum = jdbc.queryForObject("select sum(weight) from ayah where riwaya='HAFS'", Double.class);
+        assertThat(sum).isCloseTo(1.0, within(1e-9));
+    }
 }

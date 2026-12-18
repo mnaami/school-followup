@@ -172,3 +172,18 @@ Also check the two disputed rows above (hizb 4 thumn 4, hizb 18 thumn 4).
 Tanzil is the standard open Hafs (Madinah mushaf) metadata; no independent cross-check was run. The build checks
 the anchors juz' 2 = 2:142 and juz' 30 = 78:1, the counts (6236 ayahs, 30/60/240) and the nesting
 JUZ ⊂ HIZB ⊂ RUB.
+
+## Changing the data
+
+The seed migration `V2__SeedQuranReference` is versioned and reads the CSVs once, so editing a CSV does not
+change databases that already ran it. A data correction therefore needs all of:
+
+1. Update the sources or the documented override in `tools/quran-data/build_csv.py` and regenerate the CSVs
+   (`python3 -I tools/quran-data/build_csv.py`, then `--check`).
+2. Add a new `V<n>__` migration that `UPDATE`s `division` and `ayah.weight` for the affected riwaya.
+3. `QuranReferenceConsistencyCheck` compares the database with the CSV data at startup (ayah counts, surah
+   ranges, every JUZ/HIZB/small division, per-division weight sums) and refuses to start on any mismatch, so a
+   forgotten migration is caught immediately.
+
+The application computes progress from the in-memory `QuranStructure` loaded from the CSVs; the database
+tables are foreign-key targets for later features, not the source of truth for calculations.
