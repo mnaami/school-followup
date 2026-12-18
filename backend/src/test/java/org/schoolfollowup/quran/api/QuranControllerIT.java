@@ -1,0 +1,65 @@
+package org.schoolfollowup.quran.api;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import org.junit.jupiter.api.Test;
+import org.schoolfollowup.TestcontainersConfiguration;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
+
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@Import(TestcontainersConfiguration.class)
+class QuranControllerIT {
+
+    private final ObjectMapper mapper = new tools.jackson.databind.json.JsonMapper();
+
+    @LocalServerPort
+    int port;
+
+    private HttpResponse<String> get(String path) throws Exception {
+        var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).GET().build();
+        return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
+    @Test
+    void warshStructure() throws Exception {
+        var response = get("/api/v1/quran/WARSH/structure");
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.headers().firstValue("Cache-Control").orElse("")).contains("max-age=86400");
+        JsonNode json = mapper.readTree(response.body());
+        assertThat(json.get("riwaya").asText()).isEqualTo("WARSH");
+        assertThat(json.get("ayahCount").asInt()).isEqualTo(6214);
+        assertThat(json.get("smallDivision").asText()).isEqualTo("THUMN");
+        assertThat(json.get("surahs")).hasSize(114);
+        assertThat(json.get("divisions").get("THUMN")).hasSize(480);
+        assertThat(json.get("divisions").get("JUZ").get(0).asInt()).isEqualTo(1);
+        assertThat(json.get("divisions").has("RUB")).isFalse();
+    }
+
+    @Test
+    void lowercaseAccepted() throws Exception {
+        var response = get("/api/v1/quran/hafs/structure");
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(mapper.readTree(response.body()).get("smallDivision").asText()).isEqualTo("RUB");
+    }
+
+    @Test
+    void unknownRiwayaIs404() throws Exception {
+        var response = get("/api/v1/quran/foo/structure");
+        assertThat(response.statusCode()).isEqualTo(404);
+        assertThat(response.headers().firstValue("Content-Type").orElse("")).contains("application/problem+json");
+    }
+
+    @Test
+    void documentedInOpenApi() throws Exception {
+        assertThat(get("/v3/api-docs").body()).contains("/api/v1/quran/{riwaya}/structure");
+    }
+}
