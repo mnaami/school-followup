@@ -6,7 +6,13 @@ import java.util.Map;
 import org.schoolfollowup.common.api.NotFoundException;
 import org.schoolfollowup.quran.domain.Riwaya;
 import org.schoolfollowup.quran.infra.QuranReference;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,7 +31,13 @@ public class QuranController {
         }
     }
 
-    @GetMapping("/{riwaya}/structure")
+    @Operation(summary = "Quran structure (surahs and division starts) for a riwaya")
+    @ApiResponse(responseCode = "200", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
+        schema = @Schema(implementation = QuranStructureDto.class)))
+    @ApiResponse(responseCode = "404", description = "Unknown riwaya",
+        content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+            schema = @Schema(implementation = ProblemDetail.class)))
+    @GetMapping(value = "/{riwaya}/structure", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<QuranStructureDto> structure(@PathVariable String riwaya) {
         Riwaya parsed = Riwaya.parse(riwaya)
             .orElseThrow(() -> new NotFoundException("Unknown riwaya: " + riwaya));

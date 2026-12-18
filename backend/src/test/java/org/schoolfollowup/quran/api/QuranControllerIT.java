@@ -62,4 +62,31 @@ class QuranControllerIT {
     void documentedInOpenApi() throws Exception {
         assertThat(get("/v3/api-docs").body()).contains("/api/v1/quran/{riwaya}/structure");
     }
+
+    @Test
+    void contractShape() throws Exception {
+        var response = get("/api/v1/quran/WARSH/structure");
+        assertThat(response.headers().firstValue("Cache-Control").orElse("")).contains("public");
+        JsonNode json = mapper.readTree(response.body());
+        JsonNode first = json.get("surahs").get(0);
+        assertThat(first.propertyNames()).containsExactlyInAnyOrder(
+            "number", "nameAr", "nameLatin", "revelation", "ayahCount", "firstIdx", "lastIdx");
+        assertThat(first.get("number").asInt()).isEqualTo(1);
+        assertThat(first.get("ayahCount").asInt()).isEqualTo(7);
+        assertThat(first.get("firstIdx").asInt()).isEqualTo(1);
+        assertThat(first.get("lastIdx").asInt()).isEqualTo(7);
+        assertThat(json.get("divisions").propertyNames()).containsExactly("JUZ", "HIZB", "THUMN");
+        assertThat(json.get("divisions").get("HIZB")).hasSize(60);
+
+        JsonNode hafs = mapper.readTree(get("/api/v1/quran/HAFS/structure").body()).get("divisions");
+        assertThat(hafs.get("RUB")).hasSize(240);
+        assertThat(hafs.has("THUMN")).isFalse();
+    }
+
+    @Test
+    void openApiDeclaresJsonResponse() throws Exception {
+        JsonNode ok = mapper.readTree(get("/v3/api-docs").body())
+            .get("paths").get("/api/v1/quran/{riwaya}/structure").get("get").get("responses").get("200");
+        assertThat(ok.get("content").has("application/json")).isTrue();
+    }
 }
