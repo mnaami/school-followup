@@ -26,7 +26,7 @@ All retrieved 2026-12-18.
 - Used for: Hafs ayah counts (Kufi count, 6236), 30 juz' starts, 240 hizb-quarter (rub') starts.
   HIZB *n* = quarter 4*n*−3. Also used for `surahs.csv` (Arabic name, Tanzil transliteration `tname`,
   `type` Meccan/Medinan → MAKKI/MADANI). Revelation types agree with the Muhammadi dataset for all 114 surahs.
-- Attribution: "Quran metadata from Tanzil.net, CC BY 3.0".
+- Attribution: "Quran metadata from Tanzil.net, CC BY (per the license attribute in quran-data.xml)".
 
 ### Warsh — Moroccan Muhammadi mushaf dataset (used)
 
@@ -134,8 +134,9 @@ KFGQPC mushafs place these 12 markers inside the same ayah. Words shown are thos
 | 56 | 6 | 446 | 65:6 | وَإِن تَعَاسَرْتُمْ فَسَتُرْضِعُ لَهُۥٓ | 583 |
 | 58 | 2 | 458 | 72:23 | وَمَنْ يَّعْصِ اِ۬للَّهَ وَرَسُولَهُۥ | 601 |
 
-Consequence: a student whose recorded range ends at, e.g., thumn 9 also covers the whole of 2:84 even though
-the printed thumn 10 starts mid-ayah. Hafs data from Tanzil is ayah-level and has no mid-ayah cases to record.
+Consequence: thumn 9 ends at 2:83 and thumn 10 starts at 2:84, so the part of 2:84 that precedes the printed
+marker is credited to thumn 10 rather than thumn 9. Hafs data from Tanzil is ayah-level and has no
+mid-ayah cases to record.
 
 ## Spot-check: 20 Warsh thumn boundaries (verify against a printed Warsh mushaf)
 
