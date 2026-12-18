@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: school-followup
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/schoolfollowup}
+    username: ${SPRING_DATASOURCE_USERNAME:schoolfollowup}
+    password: ${SPRING_DATASOURCE_PASSWORD:schoolfollowup}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

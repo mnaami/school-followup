@@ -4,3 +4,8 @@
 .vscode/
 .env
 .claude/settings.local.json
+
+backend/build/
+backend/.gradle/
+*.class
+app/build/
