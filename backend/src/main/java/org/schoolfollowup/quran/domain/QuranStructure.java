@@ -2,8 +2,10 @@ package org.schoolfollowup.quran.domain;
 
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public final class QuranStructure {
 
@@ -139,6 +141,11 @@ public final class QuranStructure {
             throw new QuranDataException(riwaya + ": ayah counts sum to " + ayahCount
                 + " but expected " + riwaya.expectedAyahCount());
         }
+        for (DivisionKind kind : divisions.keySet()) {
+            if (!requiredKinds().contains(kind)) {
+                throw new QuranDataException(riwaya + ": division kind " + kind + " is not defined for " + riwaya);
+            }
+        }
         for (DivisionKind kind : requiredKinds()) {
             List<Division> list = divisions.get(kind);
             if (list == null || list.size() != kind.expectedCount()) {
@@ -175,7 +182,7 @@ public final class QuranStructure {
     }
 
     private void requireNested(DivisionKind outer, DivisionKind inner) {
-        java.util.Set<Integer> innerStarts = new java.util.HashSet<>();
+        Set<Integer> innerStarts = new HashSet<>();
         divisions.get(inner).forEach(d -> innerStarts.add(d.startIdx()));
         for (Division d : divisions.get(outer)) {
             if (!innerStarts.contains(d.startIdx())) {

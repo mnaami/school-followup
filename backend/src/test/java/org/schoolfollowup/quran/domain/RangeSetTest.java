@@ -99,4 +99,10 @@ class RangeSetTest {
         List<AyahRange> rs = RangeSet.of(r(1, 2)).ranges();
         assertThatThrownBy(() -> rs.add(r(5, 6))).isInstanceOf(UnsupportedOperationException.class);
     }
+
+    @Test
+    void weightRejectsRangeBeyondStructure() {
+        assertThatThrownBy(() -> RangeSet.of(r(6200, 6215)).weight(warsh))
+            .isInstanceOf(IllegalArgumentException.class);
+    }
 }

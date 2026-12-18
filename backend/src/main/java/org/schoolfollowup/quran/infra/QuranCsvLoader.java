@@ -8,7 +8,9 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.schoolfollowup.quran.domain.Division;
 import org.schoolfollowup.quran.domain.DivisionKind;
@@ -58,12 +60,12 @@ public final class QuranCsvLoader {
         }
         int total = next - 1;
         Map<DivisionKind, List<int[]>> starts = new EnumMap<>(DivisionKind.class);
-        Map<Integer, SurahInfo> bySurah = new java.util.HashMap<>();
+        Map<Integer, SurahInfo> bySurah = new HashMap<>();
         surahList.forEach(s -> bySurah.put(s.number(), s));
         for (String[] r : divisionRows) {
             DivisionKind kind;
             try {
-                kind = DivisionKind.valueOf(r[0].toUpperCase());
+                kind = DivisionKind.valueOf(r[0].toUpperCase(Locale.ROOT));
             } catch (IllegalArgumentException e) {
                 throw new QuranDataException(riwaya + ": unknown division kind " + r[0]);
             }

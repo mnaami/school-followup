@@ -60,4 +60,44 @@ class QuranCsvLoaderTest {
             .isInstanceOf(QuranDataException.class)
             .hasMessageContaining("6214");
     }
+
+    private static String loadWithDivisions(String divisions) throws IOException {
+        try {
+            load(read("quran/surahs.csv"), read("quran/warsh/surah_ayahs.csv"), divisions);
+            return "";
+        } catch (QuranDataException e) {
+            return e.getMessage();
+        }
+    }
+
+    @Test
+    void rejectsJuzThatIsNotAHizbStart() throws IOException {
+        String d = read("quran/warsh/divisions.csv");
+        String broken = d.replace("JUZ,2,2,141", "JUZ,2,2,142");
+        assertThat(broken).isNotEqualTo(d);
+        assertThat(loadWithDivisions(broken)).contains("JUZ");
+    }
+
+    @Test
+    void rejectsOutOfOrderStarts() throws IOException {
+        String d = read("quran/warsh/divisions.csv");
+        String broken = d.replace("THUMN,100,5,108", "THUMN,100,5,113").replace("THUMN,101,5,113", "THUMN,101,5,108");
+        assertThat(broken).isNotEqualTo(d);
+        assertThat(loadWithDivisions(broken)).contains("THUMN");
+    }
+
+    @Test
+    void rejectsDivisionKindNotDefinedForRiwaya() throws IOException {
+        String d = read("quran/warsh/divisions.csv");
+        String broken = d.stripTrailing() + "\nRUB,1,1,1\n";
+        assertThat(loadWithDivisions(broken)).contains("RUB");
+    }
+
+    @Test
+    void parsesKindCaseInsensitively() throws IOException {
+        String d = read("quran/warsh/divisions.csv");
+        QuranStructure q = load(read("quran/surahs.csv"), read("quran/warsh/surah_ayahs.csv"),
+            d.replace("THUMN,", "thumn,"));
+        assertThat(q.divisions(DivisionKind.THUMN)).hasSize(480);
+    }
 }
