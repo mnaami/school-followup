@@ -4,8 +4,8 @@ import java.time.Duration;
 import java.util.EnumMap;
 import java.util.Map;
 import org.schoolfollowup.common.api.NotFoundException;
-import org.schoolfollowup.quran.domain.QuranStructure;
 import org.schoolfollowup.quran.domain.Riwaya;
+import org.schoolfollowup.quran.infra.QuranReference;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,8 +19,10 @@ public class QuranController {
 
     private final Map<Riwaya, QuranStructureDto> dtos = new EnumMap<>(Riwaya.class);
 
-    public QuranController(Map<Riwaya, QuranStructure> structures) {
-        structures.forEach((riwaya, structure) -> dtos.put(riwaya, QuranStructureDto.from(structure)));
+    public QuranController(QuranReference reference) {
+        for (Riwaya riwaya : Riwaya.values()) {
+            dtos.put(riwaya, QuranStructureDto.from(reference.structure(riwaya)));
+        }
     }
 
     @GetMapping("/{riwaya}/structure")
