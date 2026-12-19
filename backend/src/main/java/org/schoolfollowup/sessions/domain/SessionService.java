@@ -88,7 +88,7 @@ public class SessionService {
             classService.get(caller.institutionId(), classId);
             return;
         }
-        boolean assigned = classService.get(caller.institutionId(), classId).group().getTeacherIds()
+        boolean assigned = classService.get(caller.institutionId(), classId).teacherIds()
             .contains(caller.userId());
         if (!caller.has(Role.TEACHER) || !assigned) {
             throw new AccessDeniedException("You do not have permission to record in this class");
