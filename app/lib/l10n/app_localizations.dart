@@ -1528,6 +1528,18 @@ abstract class AppLocalizations {
   /// **'ملاحظات عن {name}'**
   String recordNotesTitle(String name);
 
+  /// No description provided for @recordMistakesNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأخطاء (سيراها الولي لاحقًا)'**
+  String get recordMistakesNote;
+
+  /// No description provided for @recordMistakesFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخطاء {kind} — {name}'**
+  String recordMistakesFor(String kind, String name);
+
   /// No description provided for @recordTeacherNote.
   ///
   /// In ar, this message translates to:

@@ -380,6 +380,18 @@
       }
     }
   },
+  "recordMistakesNote": "الأخطاء (سيراها الولي لاحقًا)",
+  "recordMistakesFor": "أخطاء {kind} — {name}",
+  "@recordMistakesFor": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "recordTeacherNote": "ملاحظة المعلّم (سيراها الولي)",
   "recordPrivateNote": "ملاحظة خاصة (للمشرفين والمعلّمين فقط)",
   "recordSessionNote": "ملاحظة الحصة",

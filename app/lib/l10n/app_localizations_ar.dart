@@ -783,6 +783,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get recordMistakesNote => 'الأخطاء (سيراها الولي لاحقًا)';
+
+  @override
+  String recordMistakesFor(String kind, String name) {
+    return 'أخطاء $kind — $name';
+  }
+
+  @override
   String get recordTeacherNote => 'ملاحظة المعلّم (سيراها الولي)';
 
   @override

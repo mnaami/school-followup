@@ -119,6 +119,17 @@ class StudentRow extends ConsumerWidget {
                   final r = await pick(initial?.$1 ?? 1, initial?.$2 ?? 1);
                   if (r != null) notifier.setNewRange(sid, r.$1, r.$2);
                 },
+                mistakes: st.newEntry == null
+                    ? null
+                    : _MistakesButton(
+                        key: Key('mistakes-new-$sid'),
+                        tooltip: l.recordMistakesFor(l.recordNew, st.name),
+                        note: st.newEntry!.mistakesNote,
+                        onEdit: () async {
+                          final n = await _editMistakes(context, st.newEntry!.mistakesNote);
+                          if (n != null) notifier.setNewMistakesNote(sid, n);
+                        },
+                      ),
                 chips: st.newEntry == null
                     ? null
                     : RatingChips(
@@ -139,6 +150,15 @@ class StudentRow extends ConsumerWidget {
                     final r = await pick(rev.fromIdx, rev.toIdx);
                     if (r != null) notifier.setRevisionRange(sid, i, r.$1, r.$2);
                   },
+                  mistakes: _MistakesButton(
+                    key: Key('mistakes-rev-$sid-$i'),
+                    tooltip: l.recordMistakesFor(l.recordRevision, st.name),
+                    note: rev.mistakesNote,
+                    onEdit: () async {
+                      final n = await _editMistakes(context, rev.mistakesNote);
+                      if (n != null) notifier.setRevisionMistakesNote(sid, i, n);
+                    },
+                  ),
                   onRemove: () => notifier.removeRevision(sid, i),
                   removeKey: Key('removeRev-$sid-$i'),
                   removeLabel: l.recordRemoveRevision,
@@ -206,6 +226,82 @@ class StudentRow extends ConsumerWidget {
   }
 }
 
+/// Opens the mistakes sheet; the new text, or null when dismissed.
+Future<String?> _editMistakes(BuildContext context, String? note) => showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => _MistakesSheet(note: note),
+    );
+
+/// The small "أخطاء" button of an entry (filled when it has a note).
+class _MistakesButton extends StatelessWidget {
+  const _MistakesButton({super.key, required this.tooltip, required this.note, required this.onEdit});
+
+  final String tooltip;
+  final String? note;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: tooltip,
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        onPressed: onEdit,
+        icon: Icon((note ?? '').isEmpty ? Icons.report_outlined : Icons.report),
+      );
+}
+
+/// The entry's mistakes note, which parents will see later.
+class _MistakesSheet extends StatefulWidget {
+  const _MistakesSheet({this.note});
+
+  final String? note;
+
+  @override
+  State<_MistakesSheet> createState() => _MistakesSheetState();
+}
+
+class _MistakesSheetState extends State<_MistakesSheet> {
+  late final _controller = TextEditingController(text: widget.note);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            key: const Key('mistakesNote'),
+            controller: _controller,
+            autofocus: true,
+            maxLines: 3,
+            minLines: 1,
+            maxLength: maxNoteLength,
+            decoration: InputDecoration(labelText: l.recordMistakesNote, border: const OutlineInputBorder()),
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            key: const Key('mistakesSave'),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            onPressed: () => Navigator.of(context).pop(_controller.text),
+            child: Text(l.save),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// "حفظ جديد: الحزب 59، الثمن 4" (tap to change the range), then its ratings.
 class _EntryLine extends StatelessWidget {
   const _EntryLine({
@@ -215,6 +311,7 @@ class _EntryLine extends StatelessWidget {
     required this.pickLabel,
     required this.onPick,
     required this.chips,
+    this.mistakes,
     this.onRemove,
     this.removeKey,
     this.removeLabel,
@@ -226,6 +323,7 @@ class _EntryLine extends StatelessWidget {
   final String pickLabel;
   final VoidCallback onPick;
   final Widget? chips;
+  final Widget? mistakes;
   final VoidCallback? onRemove;
   final Key? removeKey;
   final String? removeLabel;
@@ -256,6 +354,7 @@ class _EntryLine extends StatelessWidget {
                   ),
                 ),
               ),
+              ?mistakes,
               if (onRemove != null)
                 IconButton(key: removeKey, tooltip: removeLabel, onPressed: onRemove, icon: const Icon(Icons.close)),
             ],

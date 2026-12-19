@@ -299,6 +299,18 @@ class RecordSession extends _$RecordSession {
         return st.copyWith(revisions: List.unmodifiable([...st.revisions]..[i] = st.revisions[i].toggleRating(levelId)));
       });
 
+  void setNewMistakesNote(String sid, String note) => _student(sid, (st) {
+        final e = st.newEntry;
+        return e == null ? st : st.copyWith(newEntry: e.withMistakesNote(note));
+      });
+
+  void setRevisionMistakesNote(String sid, int i, String note) => _student(sid, (st) {
+        if (i >= st.revisions.length) return st;
+        return st.copyWith(
+          revisions: List.unmodifiable([...st.revisions]..[i] = st.revisions[i].withMistakesNote(note)),
+        );
+      });
+
   /// Sets the NEW range, creating the entry (with a new id) if there was none.
   void setNewRange(String sid, int from, int to) => _student(sid, (st) {
         final e = st.newEntry;

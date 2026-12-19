@@ -301,6 +301,27 @@ void main() {
     expect(entry['ratingLevelId'], 'L2');
   });
 
+  testWidgets('a mistakes note is saved on its own entry only', (tester) async {
+    final r = await _open(tester);
+
+    await _tap(tester, 'rate-new-t1-L2');
+    await _tap(tester, 'addRevision-t1');
+    await _tap(tester, 'rate-rev-t1-0-L2');
+    expect(tester.getSize(find.byKey(const Key('mistakes-new-t1'))).shortestSide, greaterThanOrEqualTo(48));
+
+    await _tap(tester, 'mistakes-new-t1');
+    expect(find.text('الأخطاء (سيراها الولي لاحقًا)'), findsOneWidget);
+    expect(tester.widget<TextField>(find.byKey(const Key('mistakesNote'))).maxLength, 2000);
+    await tester.enterText(find.byKey(const Key('mistakesNote')), 'أخطأ في المدّ');
+    await tester.tap(find.byKey(const Key('mistakesSave')));
+    await tester.pumpAndSettle();
+    await _save(tester);
+
+    final entries = _entries(await r.body(tester), 't1');
+    expect(entries.firstWhere((e) => e['kind'] == 'NEW')['mistakesNote'], 'أخطأ في المدّ');
+    expect(entries.firstWhere((e) => e['kind'] == 'REVISION')['mistakesNote'], isNull);
+  });
+
   testWidgets('hafsStudentLabelledInRub', (tester) async {
     final r = await _open(tester);
     await tester.scrollUntilVisible(find.byKey(const Key('newRange-t3')), 200);

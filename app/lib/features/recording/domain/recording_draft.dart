@@ -68,6 +68,17 @@ class DraftEntry {
         privateNote: privateNote,
       );
 
+  /// Sets the parent-visible mistakes note (blank clears it).
+  DraftEntry withMistakesNote(String note) => DraftEntry(
+        id: id,
+        kind: kind,
+        fromIdx: fromIdx,
+        toIdx: toIdx,
+        ratingLevelId: ratingLevelId,
+        mistakesNote: note.trim().isEmpty ? null : note,
+        privateNote: privateNote,
+      );
+
   /// Sets [levelId]; the same level again clears the rating.
   DraftEntry toggleRating(String levelId) => DraftEntry(
         id: id,
