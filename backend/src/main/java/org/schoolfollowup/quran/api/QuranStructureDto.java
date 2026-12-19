@@ -6,22 +6,24 @@ import java.util.Map;
 import org.schoolfollowup.quran.domain.Division;
 import org.schoolfollowup.quran.domain.DivisionKind;
 import org.schoolfollowup.quran.domain.QuranStructure;
+import org.schoolfollowup.quran.domain.Riwaya;
 
 /** JSON contract consumed by the mobile client; {@code divisions} maps each kind to its start indexes. */
 public record QuranStructureDto(
-    String riwaya,
+    Riwaya riwaya,
+    String dataVersion,
     int ayahCount,
-    String smallDivision,
+    DivisionKind smallDivision,
     List<SurahDto> surahs,
     Map<DivisionKind, List<Integer>> divisions) {
 
-    public static QuranStructureDto from(QuranStructure structure) {
+    public static QuranStructureDto from(QuranStructure structure, String dataVersion) {
         DivisionKind small = structure.riwaya().smallDivision();
         Map<DivisionKind, List<Integer>> starts = new LinkedHashMap<>();
         for (DivisionKind kind : List.of(DivisionKind.JUZ, DivisionKind.HIZB, small)) {
             starts.put(kind, structure.divisions(kind).stream().map(Division::startIdx).toList());
         }
         return new QuranStructureDto(
-            structure.riwaya().name(), structure.ayahCount(), small.name(), structure.surahs().stream().map(SurahDto::from).toList(), starts);
+            structure.riwaya(), dataVersion, structure.ayahCount(), small, structure.surahs().stream().map(SurahDto::from).toList(), starts);
     }
 }

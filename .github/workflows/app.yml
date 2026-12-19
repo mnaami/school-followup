@@ -1,0 +1,59 @@
+name: app
+
+on:
+  pull_request:
+    paths:
+      - "app/**"
+      - "fixtures/**"
+      - "backend/**/OpenApi*"
+      - ".github/workflows/app.yml"
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "fixtures/**"
+      - "backend/**/OpenApi*"
+      - ".github/workflows/app.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.35.7"
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter pub run build_runner build -d
+      - name: Generated code is committed and up to date
+        run: git diff --exit-code -- .
+      - run: flutter analyze
+      - run: flutter test
+
+  client-drift:
+    # The committed api_client must be exactly what the generator makes from app/openapi.json.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.35.7"
+          channel: stable
+          cache: true
+      - run: tools/gen-api-client.sh
+      - name: API client matches app/openapi.json
+        run: git diff --exit-code -- app/packages/api_client && test -z "$(git status --porcelain -- app/packages/api_client)"

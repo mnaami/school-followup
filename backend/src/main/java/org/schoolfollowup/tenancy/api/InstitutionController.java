@@ -1,5 +1,7 @@
 package org.schoolfollowup.tenancy.api;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.UUID;
 import org.schoolfollowup.auth.api.CurrentUser;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "institutions")
 @RestController
 @RequestMapping("/api/v1/institutions")
 public class InstitutionController {
@@ -33,12 +36,14 @@ public class InstitutionController {
         this.currentUser = currentUser;
     }
 
+    @Operation(operationId = "createInstitution")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public InstitutionResponse create(@RequestBody InstitutionRequest body) {
         return InstitutionResponse.from(service.create(currentUser.id(), toDraft(body)));
     }
 
+    @Operation(operationId = "listInstitutions")
     @GetMapping
     public List<InstitutionSummary> mine() {
         return service.listFor(currentUser.id()).stream()
@@ -46,12 +51,14 @@ public class InstitutionController {
             .toList();
     }
 
+    @Operation(operationId = "getInstitution")
     @GetMapping("/{iid}")
     public InstitutionResponse get(@PathVariable UUID iid) {
         access.member(iid);
         return InstitutionResponse.from(service.get(iid));
     }
 
+    @Operation(operationId = "updateInstitution")
     @PutMapping("/{iid}")
     public InstitutionResponse update(@PathVariable UUID iid, @RequestBody InstitutionRequest body) {
         access.admin(iid);

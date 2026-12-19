@@ -1,0 +1,186 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_import
+
+import 'package:one_of_serializer/any_of_serializer.dart';
+import 'package:one_of_serializer/one_of_serializer.dart';
+import 'package:built_collection/built_collection.dart';
+import 'package:built_value/json_object.dart';
+import 'package:built_value/serializer.dart';
+import 'package:built_value/standard_json_plugin.dart';
+import 'package:built_value/iso_8601_date_time_serializer.dart';
+import 'package:api_client/src/date_serializer.dart';
+import 'package:api_client/src/model/date.dart';
+
+import 'package:api_client/src/model/accept_response.dart';
+import 'package:api_client/src/model/attendance_dto.dart';
+import 'package:api_client/src/model/baseline_request.dart';
+import 'package:api_client/src/model/baseline_response.dart';
+import 'package:api_client/src/model/class_request.dart';
+import 'package:api_client/src/model/class_response.dart';
+import 'package:api_client/src/model/enrollment_response.dart';
+import 'package:api_client/src/model/entry_dto.dart';
+import 'package:api_client/src/model/entry_line.dart';
+import 'package:api_client/src/model/entry_response.dart';
+import 'package:api_client/src/model/forgot_password_request.dart';
+import 'package:api_client/src/model/google_sign_in_request.dart';
+import 'package:api_client/src/model/history_response.dart';
+import 'package:api_client/src/model/hizb_dto.dart';
+import 'package:api_client/src/model/institution_request.dart';
+import 'package:api_client/src/model/institution_response.dart';
+import 'package:api_client/src/model/institution_summary.dart';
+import 'package:api_client/src/model/invitation_preview.dart';
+import 'package:api_client/src/model/invitation_response.dart';
+import 'package:api_client/src/model/invite_request.dart';
+import 'package:api_client/src/model/labeled_range.dart';
+import 'package:api_client/src/model/last_result_dto.dart';
+import 'package:api_client/src/model/login_request.dart';
+import 'package:api_client/src/model/me_dto.dart';
+import 'package:api_client/src/model/member_response.dart';
+import 'package:api_client/src/model/member_update_request.dart';
+import 'package:api_client/src/model/move_request.dart';
+import 'package:api_client/src/model/overview_entry.dart';
+import 'package:api_client/src/model/problem.dart';
+import 'package:api_client/src/model/progress_response.dart';
+import 'package:api_client/src/model/quran_structure_dto.dart';
+import 'package:api_client/src/model/range.dart';
+import 'package:api_client/src/model/range_dto.dart';
+import 'package:api_client/src/model/rating_level_request.dart';
+import 'package:api_client/src/model/rating_level_response.dart';
+import 'package:api_client/src/model/reached.dart';
+import 'package:api_client/src/model/refresh_request.dart';
+import 'package:api_client/src/model/register_request.dart';
+import 'package:api_client/src/model/reset_password_request.dart';
+import 'package:api_client/src/model/revision_dto.dart';
+import 'package:api_client/src/model/role.dart';
+import 'package:api_client/src/model/session_command.dart';
+import 'package:api_client/src/model/session_response.dart';
+import 'package:api_client/src/model/session_student_response.dart';
+import 'package:api_client/src/model/session_summary_response.dart';
+import 'package:api_client/src/model/student_line.dart';
+import 'package:api_client/src/model/student_request.dart';
+import 'package:api_client/src/model/student_response.dart';
+import 'package:api_client/src/model/subject_create_request.dart';
+import 'package:api_client/src/model/subject_response.dart';
+import 'package:api_client/src/model/subject_update_request.dart';
+import 'package:api_client/src/model/surah_dto.dart';
+import 'package:api_client/src/model/teachers_request.dart';
+import 'package:api_client/src/model/template_response.dart';
+import 'package:api_client/src/model/template_student.dart';
+import 'package:api_client/src/model/token_pair.dart';
+import 'package:api_client/src/model/token_request.dart';
+import 'package:api_client/src/model/validation_problem.dart';
+
+part 'serializers.g.dart';
+
+@SerializersFor([
+  AcceptResponse,
+  AttendanceDto,
+  BaselineRequest,
+  BaselineResponse,
+  ClassRequest,
+  ClassResponse,
+  EnrollmentResponse,
+  EntryDto,
+  EntryLine,
+  EntryResponse,
+  ForgotPasswordRequest,
+  GoogleSignInRequest,
+  HistoryResponse,
+  HizbDto,
+  InstitutionRequest,
+  InstitutionResponse,
+  InstitutionSummary,
+  InvitationPreview,
+  InvitationResponse,
+  InviteRequest,
+  LabeledRange,
+  LastResultDto,
+  LoginRequest,
+  MeDto,
+  MemberResponse,
+  MemberUpdateRequest,
+  MoveRequest,
+  OverviewEntry,
+  Problem,
+  ProgressResponse,
+  QuranStructureDto,
+  Range,
+  RangeDto,
+  RatingLevelRequest,
+  RatingLevelResponse,
+  Reached,
+  RefreshRequest,
+  RegisterRequest,
+  ResetPasswordRequest,
+  RevisionDto,
+  Role,
+  SessionCommand,
+  SessionResponse,
+  SessionStudentResponse,
+  SessionSummaryResponse,
+  StudentLine,
+  StudentRequest,
+  StudentResponse,
+  SubjectCreateRequest,
+  SubjectResponse,
+  SubjectUpdateRequest,
+  SurahDto,
+  TeachersRequest,
+  TemplateResponse,
+  TemplateStudent,
+  TokenPair,
+  TokenRequest,
+  ValidationProblem,
+])
+Serializers serializers = (_$serializers.toBuilder()
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(EnrollmentResponse)]),
+        () => ListBuilder<EnrollmentResponse>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(InvitationResponse)]),
+        () => ListBuilder<InvitationResponse>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(RatingLevelResponse)]),
+        () => ListBuilder<RatingLevelResponse>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(SessionSummaryResponse)]),
+        () => ListBuilder<SessionSummaryResponse>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(StudentResponse)]),
+        () => ListBuilder<StudentResponse>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(OverviewEntry)]),
+        () => ListBuilder<OverviewEntry>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(ClassResponse)]),
+        () => ListBuilder<ClassResponse>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(MemberResponse)]),
+        () => ListBuilder<MemberResponse>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(InstitutionSummary)]),
+        () => ListBuilder<InstitutionSummary>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(SubjectResponse)]),
+        () => ListBuilder<SubjectResponse>(),
+      )
+      ..add(const OneOfSerializer())
+      ..add(const AnyOfSerializer())
+      ..add(const DateSerializer())
+      ..add(Iso8601DateTimeSerializer()))
+    .build();
+
+Serializers standardSerializers =
+    (serializers.toBuilder()..addPlugin(StandardJsonPlugin())).build();

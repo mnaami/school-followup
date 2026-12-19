@@ -1,0 +1,7 @@
+analyzer:
+  exclude:
+    - test/**
+    - doc/**
+  errors:
+    unused_import: ignore
+    deprecated_member_use_from_same_package: ignore

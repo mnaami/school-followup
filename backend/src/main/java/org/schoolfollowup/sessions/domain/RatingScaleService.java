@@ -71,7 +71,15 @@ public class RatingScaleService {
 
     @Transactional
     public void archive(UUID iid, UUID levelId) {
-        requireLevel(iid, levelId).archive();
+        RatingLevel level = requireLevel(iid, levelId);
+        if (level.isArchived()) {
+            return;
+        }
+        // lock first so two concurrent archives cannot both see "another level is still active"
+        if (levels.lockActiveIds(iid).stream().allMatch(levelId::equals)) {
+            throw new BadRequestException("At least one rating level must stay active");
+        }
+        level.archive();
     }
 
     private RatingLevel saveChecked(RatingLevel level) {

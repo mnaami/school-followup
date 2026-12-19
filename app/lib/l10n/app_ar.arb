@@ -1,0 +1,568 @@
+{
+  "@@locale": "ar",
+  "appTitle": "متابعة الحفظ",
+  "@appTitle": {
+    "description": "Application name shown in the title bar and task switcher"
+  },
+  "loading": "جارٍ التحميل…",
+  "retry": "إعادة المحاولة",
+  "cancel": "إلغاء",
+  "save": "حفظ",
+  "loginTitle": "تسجيل الدخول",
+  "registerTitle": "إنشاء حساب",
+  "forgotTitle": "نسيت كلمة المرور",
+  "resetPasswordTitle": "إعادة تعيين كلمة المرور",
+  "verifyEmailTitle": "تأكيد البريد الإلكتروني",
+  "invitationTitle": "دعوة",
+  "institutionsTitle": "المؤسسات",
+  "classesTitle": "الأقسام",
+  "classTitle": "القسم",
+  "recordTitle": "تسجيل الحصة",
+  "overviewTitle": "نظرة عامة",
+  "studentTitle": "الطالب",
+  "membersTitle": "الأعضاء",
+  "settingsTitle": "الإعدادات",
+  "emailLabel": "البريد الإلكتروني",
+  "passwordLabel": "كلمة المرور",
+  "displayNameLabel": "الاسم",
+  "showPassword": "إظهار كلمة المرور",
+  "hidePassword": "إخفاء كلمة المرور",
+  "loginAction": "دخول",
+  "registerAction": "إنشاء الحساب",
+  "noAccountPrompt": "ليس لديك حساب؟",
+  "haveAccountPrompt": "لديك حساب؟",
+  "forgotLink": "نسيت كلمة المرور؟",
+  "signInWithGoogle": "المتابعة باستخدام Google",
+  "googleFailed": "تعذّر تسجيل الدخول عبر Google",
+  "orDivider": "أو",
+  "requiredField": "هذا الحقل مطلوب",
+  "invalidValue": "قيمة غير صالحة",
+  "invalidEmail": "بريد إلكتروني غير صالح",
+  "passwordTooShort": "كلمة المرور يجب ألا تقل عن ٨ أحرف",
+  "passwordTooLong": "كلمة المرور طويلة جدًا",
+  "invalidCredentials": "بيانات الدخول غير صحيحة",
+  "emailAlreadyRegistered": "هذا البريد الإلكتروني مسجّل مسبقًا",
+  "networkError": "تعذّر الاتصال بالخادم. تحقق من اتصالك بالإنترنت وحاول مجددًا.",
+  "genericError": "حدث خطأ غير متوقع. حاول مجددًا.",
+  "forgotIntro": "أدخل بريدك الإلكتروني وسنرسل إليك رابطًا لإعادة تعيين كلمة المرور.",
+  "forgotSend": "إرسال الرابط",
+  "forgotSent": "إن كان هذا البريد مسجّلًا لدينا فقد أرسلنا إليه رابط إعادة تعيين كلمة المرور.",
+  "backToLogin": "العودة إلى تسجيل الدخول",
+  "newPasswordLabel": "كلمة المرور الجديدة",
+  "resetAction": "تعيين كلمة المرور",
+  "resetDone": "تم تغيير كلمة المرور. يمكنك تسجيل الدخول الآن.",
+  "resetInvalidToken": "رابط إعادة التعيين غير صالح أو منتهي",
+  "verifyInProgress": "جارٍ تأكيد بريدك الإلكتروني…",
+  "verifyDone": "تم تأكيد بريدك الإلكتروني",
+  "verifyFailed": "تعذّر تأكيد البريد: الرابط غير صالح أو منتهي",
+  "continueAction": "متابعة",
+  "invitationInvalid": "الدعوة غير صالحة أو منتهية",
+  "invitationFor": "دعوة للانضمام إلى {institution}",
+  "@invitationFor": {
+    "placeholders": {
+      "institution": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationRoleLine": "الدور: {role}",
+  "@invitationRoleLine": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationEmailLine": "الدعوة مرسلة إلى {email}",
+  "@invitationEmailLine": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "roleAdmin": "مشرف",
+  "roleTeacher": "معلّم",
+  "invitationSignIn": "تسجيل الدخول للقبول",
+  "invitationRegister": "إنشاء حساب للقبول",
+  "invitationAccept": "قبول الدعوة",
+  "invitationEmailMismatch": "هذه الدعوة مرسلة إلى بريد إلكتروني آخر. سجّل الدخول بالبريد الذي وصلته عليه الدعوة.",
+  "logout": "تسجيل الخروج",
+  "menuTooltip": "القائمة",
+  "switchInstitution": "تبديل المؤسسة",
+  "offlineTitle": "لا يوجد اتصال",
+  "offlineBody": "لا يوجد اتصال — نعيد المحاولة تلقائيًا عند عودة الشبكة. ما سُجّل على هذا الجهاز محفوظ.",
+  "offlineRetry": "إعادة المحاولة الآن",
+  "institutionsEmpty": "لا تنتمي إلى أي مؤسسة بعد. أنشئ مؤسسة جديدة أو اطلب دعوة من المشرف.",
+  "createInstitution": "إنشاء مؤسسة",
+  "createInstitutionTitle": "مؤسسة جديدة",
+  "institutionSettings": "إعدادات المؤسسة",
+  "institutionMembers": "الأعضاء والدعوات",
+  "institutionNameLabel": "اسم المؤسسة",
+  "institutionKindLabel": "نوع المؤسسة",
+  "kindMosque": "مسجد",
+  "kindSchool": "مدرسة",
+  "kindOther": "أخرى",
+  "cityLabel": "المدينة (اختياري)",
+  "defaultRiwayaLabel": "الرواية الافتراضية",
+  "riwayaWarsh": "ورش",
+  "riwayaHafs": "حفص",
+  "revisionIntervalLabel": "مدة المراجعة (بالأيام)",
+  "revisionIntervalInvalid": "أدخل عددًا صحيحًا بين ١ و٣٦٥",
+  "nameTooLong": "الاسم طويل جدًا (٢٠٠ حرف كحد أقصى)",
+  "settingsSaved": "تم حفظ الإعدادات",
+  "notAllowed": "ليست لديك صلاحية لعرض هذه الصفحة",
+  "forbiddenError": "ليست لديك صلاحية لتنفيذ هذا الإجراء",
+  "errLastAdmin": "يجب أن تحتفظ المؤسسة بمشرف نشط واحد على الأقل",
+  "errRiwayaLockEntries": "لا يمكن تغيير الرواية الافتراضية لأن لدى طلاب يستخدمونها سجلات حفظ",
+  "errRiwayaLockTarget": "لا يمكن تغيير الرواية الافتراضية لأن لدى طلاب يستخدمونها مدى مستهدفًا",
+  "errAlreadyMember": "هذا الشخص عضو في المؤسسة بهذا الدور بالفعل",
+  "membersSection": "الأعضاء",
+  "membersEmpty": "لا يوجد أعضاء",
+  "statusActive": "نشط",
+  "statusDisabled": "معطّل",
+  "memberEditTitle": "تعديل العضو",
+  "memberRolesLabel": "الأدوار",
+  "memberActiveLabel": "العضو نشط",
+  "memberNeedsRole": "اختر دورًا واحدًا على الأقل",
+  "invitationsSection": "الدعوات المعلّقة",
+  "invitationsEmpty": "لا توجد دعوات معلّقة",
+  "inviteTitle": "دعوة عضو جديد",
+  "inviteRoleLabel": "الدور",
+  "inviteSend": "إرسال الدعوة",
+  "inviteSent": "تم إرسال الدعوة",
+  "revokeInvitation": "إلغاء الدعوة",
+  "revokeConfirmTitle": "إلغاء الدعوة؟",
+  "revokeConfirmBody": "سيتم إلغاء الدعوة المرسلة إلى {email}.",
+  "@revokeConfirmBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "revokeConfirmYes": "نعم، ألغِ الدعوة",
+  "revokeConfirmNo": "تراجع",
+  "rangePickerTitle": "تحديد المقطع",
+  "rangeTabUnits": "بالوحدات",
+  "rangeTabCustom": "مخصّص",
+  "rangeStartLabel": "البداية",
+  "rangeEndLabel": "النهاية",
+  "rangeExtendStart": "تمديد البداية بوحدة",
+  "rangeShrinkStart": "تقليص البداية بوحدة",
+  "rangeExtendEnd": "تمديد النهاية بوحدة",
+  "rangeShrinkEnd": "تقليص النهاية بوحدة",
+  "rangeConfirm": "تأكيد",
+  "surahLabel": "السورة",
+  "ayahLabel": "الآية",
+  "ayahInvalid": "رقم الآية غير صحيح",
+  "quranLoadFailed": "تعذّر تحميل بيانات القرآن. تحقق من الاتصال ثم أعد المحاولة.",
+  "classesEmpty": "لا توجد أقسام بعد",
+  "newClass": "قسم جديد",
+  "renameClass": "تعديل اسم القسم",
+  "assignTeachers": "تعيين المعلّمين",
+  "archiveClass": "أرشفة القسم",
+  "classNameLabel": "اسم القسم",
+  "classStudentCount": "عدد الطلاب: {count}",
+  "@classStudentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordAction": "تسجيل حصة",
+  "overviewAction": "نظرة عامة",
+  "archiveClassTitle": "أرشفة القسم؟",
+  "archiveClassBody": "سيتم إخفاء القسم «{name}» من القائمة.",
+  "@archiveClassBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveClassYes": "نعم، أرشِف",
+  "teachersTitle": "معلّمو القسم",
+  "noTeachers": "لا يوجد معلّمون نشطون في المؤسسة",
+  "errClassHasStudents": "لا يمكن أرشفة قسم ما زال فيه طلاب. انقل الطلاب أولًا.",
+  "errClassArchived": "هذا القسم مؤرشف",
+  "errClassNameTaken": "يوجد قسم بهذا الاسم بالفعل",
+  "errNotTeacher": "هذا المستخدم ليس معلّمًا في المؤسسة",
+  "studentsEmpty": "لا يوجد طلاب في هذا القسم",
+  "newStudent": "طالب جديد",
+  "editStudent": "تعديل بيانات الطالب",
+  "moveStudent": "نقل إلى قسم آخر",
+  "deactivateStudent": "إيقاف الطالب",
+  "setBaseline": "نقطة البداية",
+  "deactivateTitle": "إيقاف الطالب؟",
+  "deactivateBody": "سيتم إيقاف الطالب «{name}». تبقى سجلاته محفوظة.",
+  "@deactivateBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deactivateYes": "نعم، أوقِف",
+  "errAlreadyInClass": "الطالب موجود في هذا القسم بالفعل",
+  "errFutureDate": "لا يجوز اختيار تاريخ في المستقبل",
+  "errBeforeEnrollment": "التاريخ سابق لبداية التسجيل الحالي في القسم",
+  "errStudentInactive": "الطالب موقوف",
+  "errRiwayaLockedEntries": "لا يمكن تغيير الرواية بعد تسجيل حفظ لهذا الطالب",
+  "errInvalidTarget": "المدى المستهدف غير صالح",
+  "errBaselineForbidden": "لا يمكنك تعديل نقطة البداية إلا إذا كنت مشرفًا أو معلّم قسم الطالب",
+  "studentNewTitle": "طالب جديد",
+  "studentEditTitle": "تعديل الطالب",
+  "firstNameLabel": "الاسم",
+  "lastNameLabel": "اللقب",
+  "genderLabel": "الجنس",
+  "genderMale": "ذكر",
+  "genderFemale": "أنثى",
+  "birthDateLabel": "تاريخ الميلاد (اختياري)",
+  "clearField": "مسح",
+  "riwayaLabel": "الرواية",
+  "riwayaInstitutionDefault": "حسب المؤسسة ({riwaya})",
+  "@riwayaInstitutionDefault": {
+    "placeholders": {
+      "riwaya": {
+        "type": "String"
+      }
+    }
+  },
+  "directionLabel": "اتجاه الحفظ",
+  "directionBackward": "من الناس إلى الفاتحة",
+  "directionForward": "من الفاتحة إلى الناس",
+  "trackingUnitLabel": "وحدة المتابعة",
+  "unitSurah": "سورة",
+  "unitJuz": "جزء",
+  "unitHizb": "حزب",
+  "unitThumn": "ثمن",
+  "unitRub": "ربع",
+  "unitCustom": "مخصص",
+  "targetRangeLabel": "المدى المستهدف (اختياري)",
+  "targetRangeNone": "بدون مدى مستهدف",
+  "targetRangePick": "تحديد المدى",
+  "moveTitle": "نقل الطالب",
+  "moveClassLabel": "القسم الجديد",
+  "moveDateLabel": "تاريخ النقل",
+  "moveNoClasses": "لا توجد أقسام أخرى متاحة",
+  "moveConfirm": "نقل",
+  "baselineTitle": "نقطة البداية",
+  "baselineReplaceNote": "الحفظ يستبدل نقطة البداية السابقة بالكامل.",
+  "baselineAddRange": "إضافة مقطع",
+  "baselineDateLabel": "تاريخ نقطة البداية",
+  "baselineEmpty": "لم تُضف أي مقاطع بعد",
+  "removeRange": "حذف المقطع",
+  "clearBaseline": "مسح نقطة البداية",
+  "clearBaselineTitle": "مسح نقطة البداية؟",
+  "clearBaselineBody": "سيتم حذف نقطة البداية المسجلة لهذا الطالب ولا يمكن التراجع عن ذلك.",
+  "clearBaselineYes": "نعم، امسح",
+  "outboxBadgeTooltip": "حصص بانتظار الإرسال",
+  "outboxBadgeFailedTooltip": "تعذّر إرسال بعض الحصص",
+  "outboxSheetTitle": "الحصص غير المرسلة",
+  "outboxPendingSection": "بانتظار الإرسال",
+  "outboxFailedSection": "تعذّر إرسالها",
+  "outboxSending": "جارٍ الإرسال…",
+  "outboxWaiting": "ستُرسل تلقائيًا عند توفّر الاتصال",
+  "outboxEmpty": "كل الحصص أُرسلت.",
+  "outboxUntitled": "حصة محفوظة في {time}",
+  "@outboxUntitled": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outboxDiscard": "حذف",
+  "outboxDiscardTitle": "حذف الحصة غير المرسلة؟",
+  "outboxDiscardBody": "لم تصل هذه الحصة إلى الخادم، وسيضيع ما سُجّل فيها نهائيًا.",
+  "outboxDiscardYes": "نعم، احذف",
+  "outboxErrorGone": "حذف المسؤول هذه الحصة من الخادم، فلم تُحفظ التعديلات.",
+  "outboxErrorInvalid": "رفض الخادم بيانات هذه الحصة لأنها غير صالحة.",
+  "outboxErrorForbidden": "ليست لديك صلاحية تسجيل هذه الحصة.",
+  "outboxErrorNotFound": "لم يعد القسم أو أحد الطلاب موجودًا على الخادم.",
+  "outboxErrorConflict": "تتعارض هذه الحصة مع بيانات محفوظة على الخادم.",
+  "outboxUnreadable": "تعذّرت قراءة بعض الحصص المحفوظة على هذا الجهاز (عددها {count})، فلن تُرسل. بقيت محفوظة ولم تُحذف.",
+  "@outboxUnreadable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outboxReadFailed": "تعذّرت قراءة الحصص المحفوظة على هذا الجهاز، فقد توجد حصص لم تُرسل.",
+  "logoutUnsentTitle": "حصص لم تُرسل بعد",
+  "logoutUnsentBody": "لديك حصص لم تُرسل بعد إلى الخادم (عددها {count}). إذا خرجت ستبقى محفوظة على هذا الجهاز، ولن تُرسل إلا عندما تدخل بحسابك مرة أخرى على هذا الجهاز.",
+  "@logoutUnsentBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "logoutUnknownTitle": "تعذّر التحقق من الحصص غير المرسلة",
+  "logoutUnknownBody": "لم نستطع معرفة إن كانت لديك حصص لم تُرسل بعد إلى الخادم. إذا خرجت فقد تبقى حصص على هذا الجهاز ولن تُرسل إلا عندما تدخل بحسابك مرة أخرى عليه.",
+  "logoutAnyway": "الخروج على أي حال",
+  "recordNew": "حفظ جديد",
+  "recordRevision": "مراجعة",
+  "recordAddRevision": "مراجعة",
+  "recordAddRevisionFor": "إضافة مراجعة لـ {name}",
+  "@recordAddRevisionFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recordRemoveRevision": "حذف المراجعة",
+  "recordNoRange": "—",
+  "recordPickRangeFor": "اختيار مقطع {kind} لـ {name}",
+  "@recordPickRangeFor": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "attendancePresent": "حاضر",
+  "attendanceAbsent": "غائب",
+  "attendanceLate": "متأخر",
+  "attendanceExcused": "معذور",
+  "recordAttendanceFor": "حضور {name}: {state}. انقر للتغيير",
+  "@recordAttendanceFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "recordRatingFor": "{level} لـ {name}",
+  "@recordRatingFor": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recordRevisionRatingFor": "{level} لمراجعة {name}",
+  "@recordRevisionRatingFor": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recordNote": "ملاحظة",
+  "recordNoteFor": "ملاحظة عن {name}",
+  "@recordNoteFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recordNotesTitle": "ملاحظات عن {name}",
+  "@recordNotesTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recordMistakesNote": "الأخطاء (سيراها الولي لاحقًا)",
+  "recordMistakesFor": "أخطاء {kind} — {name}",
+  "@recordMistakesFor": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recordTeacherNote": "ملاحظة المعلّم (سيراها الولي)",
+  "recordPrivateNote": "ملاحظة خاصة (للمشرفين والمعلّمين فقط)",
+  "recordSessionNote": "ملاحظة الحصة",
+  "recordSessionNoteHint": "ملاحظة عامة عن الحصة كلها",
+  "recordSaved": "تم الحفظ — سيُرسل تلقائيًا",
+  "recordSaveFailed": "تعذّر الحفظ على هذا الجهاز، فلم تُحفظ الحصة. حاول مجددًا.",
+  "recordSaveSignedOut": "انتهت جلستك، فلم تُحفظ الحصة. سجّل الدخول ثم احفظ مجددًا.",
+  "recordExistingBanner": "يوجد تسجيل سابق لهذا اليوم",
+  "recordOpenExisting": "فتح",
+  "recordOpenFailed": "تعذّر فتح التسجيل السابق. حاول مجددًا.",
+  "recordUnsavedTitle": "تغييرات غير محفوظة",
+  "recordUnsavedBody": "لم تحفظ تعديلاتك على هذه الحصة. هل تريد تركها؟",
+  "recordUnsavedDiscard": "ترك التعديلات",
+  "recordUnsavedStay": "متابعة التسجيل",
+  "recordForbidden": "لا يمكنك تسجيل حصص هذا القسم إلا إذا كنت مشرفًا أو معلّمًا له.",
+  "recordNoStudents": "لا يوجد طلاب في هذا القسم في هذا التاريخ.",
+  "recordSubject": "المادة",
+  "recordDate": "التاريخ",
+  "recordHeader": "{className} • {subject} • {date}",
+  "@recordHeader": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      },
+      "subject": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recordStructureUnavailable": "تعذّر تحميل بيانات المصحف لهذه الرواية، فلا يمكن تغيير المقطع الآن. تحقق من الاتصال وحاول لاحقًا.",
+  "recordDroppedStudents": "تمت إزالة {count} من التلاميذ الذين لم يعودوا في هذا القسم",
+  "@recordDroppedStudents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressPercentLabel": "نسبة الحفظ",
+  "progressTargetLabel": "الهدف",
+  "progressReached": "وصل إلى",
+  "progressNext": "التالي",
+  "progressNothingYet": "لا شيء بعد",
+  "hizbMapTitle": "خريطة الأحزاب",
+  "hizbCellLabel": "الحزب {n}",
+  "@hizbCellLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "percentValue": "{value}٪",
+  "@percentValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "hizbCellSemantics": "{cell}، {percent}",
+  "@hizbCellSemantics": {
+    "placeholders": {
+      "cell": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "hizbCellSemanticsRevision": "{cell}، {percent}، {note}",
+  "@hizbCellSemanticsRevision": {
+    "placeholders": {
+      "cell": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "hizbInfo": "الحزب {n} — نسبة الحفظ {percent}",
+  "@hizbInfo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "hizbNeedsRevisionNote": "يحتاج مراجعة",
+  "legendMemorized": "محفوظ",
+  "legendPartial": "محفوظ جزئيًا",
+  "legendNone": "غير محفوظ",
+  "legendRevision": "يحتاج مراجعة",
+  "revisionTitle": "للمراجعة",
+  "revisionEmpty": "لا توجد مقاطع تحتاج مراجعة",
+  "revisionSince": "منذ {date}",
+  "@revisionSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "weakMarker": "ضعيف",
+  "historyTitle": "السجل",
+  "historyEmpty": "لا يوجد سجل بعد",
+  "historyShowMore": "عرض المزيد",
+  "kindNew": "حفظ جديد",
+  "kindRevision": "مراجعة",
+  "kindBaseline": "نقطة البداية",
+  "noteMistakes": "الأخطاء: {note}",
+  "@noteMistakes": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "noteTeacher": "ملاحظة: {note}",
+  "@noteTeacher": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "notePrivate": "ملاحظة خاصة: {note}",
+  "@notePrivate": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "staffOnly": "للمعلّمين فقط",
+  "overviewStreakPresent": "حضور متتالٍ: {n}",
+  "@overviewStreakPresent": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewStreakAbsent": "غياب متتالٍ: {n}",
+  "@overviewStreakAbsent": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewRevisionCount": "مراجعة: {n}",
+  "@overviewRevisionCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewNoResult": "لا توجد نتيجة بعد"
+}

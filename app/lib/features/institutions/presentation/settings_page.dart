@@ -1,0 +1,54 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../data/institutions_repository.dart';
+import 'admin_gate.dart';
+import 'institution_form.dart';
+
+class SettingsPage extends ConsumerWidget {
+  const SettingsPage({super.key, required this.iid});
+
+  final String iid;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    return AdminGate(
+      iid: iid,
+      title: l.settingsTitle,
+      builder: (context) {
+        final detail = ref.watch(institutionDetailProvider(iid));
+        return Scaffold(
+          appBar: AppBar(title: Text(l.settingsTitle)),
+          body: detail.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (e, _) => LoadError(error: e, onRetry: () => ref.invalidate(institutionDetailProvider(iid))),
+            data: (inst) => SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(24),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 480),
+                    child: InstitutionForm(
+                      initial: inst,
+                      submitLabel: l.save,
+                      onSubmit: (request) async {
+                        // Sending the loaded timezone back keeps the PUT a full replacement.
+                        final full = request.rebuild((b) => b.timezone = inst.timezone);
+                        await ref.read(institutionsRepositoryProvider).update(iid, full);
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.settingsSaved)));
+                        }
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

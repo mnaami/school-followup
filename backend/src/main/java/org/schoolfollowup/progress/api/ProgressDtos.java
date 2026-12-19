@@ -5,6 +5,12 @@ import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
+import org.schoolfollowup.progress.domain.EntryKind;
+import org.schoolfollowup.quran.domain.Riwaya;
+import org.schoolfollowup.roster.domain.Direction;
+import org.schoolfollowup.roster.domain.TrackingUnit;
+import org.schoolfollowup.sessions.domain.Attendance;
 
 public final class ProgressDtos {
 
@@ -18,21 +24,26 @@ public final class ProgressDtos {
 
     public record HizbDto(int number, double memorizedFraction, boolean needsRevision) {}
 
-    public record ProgressResponse(UUID studentId, String riwaya, String direction, String trackingUnit,
-                                   BigDecimal percent, BigDecimal targetPercent, LabeledRange reached,
-                                   LabeledRange nextNew, List<RevisionDto> needsRevision, List<HizbDto> hizbs,
+    public record ProgressResponse(UUID studentId, Riwaya riwaya, Direction direction, TrackingUnit trackingUnit,
+                                   BigDecimal percent, @Nullable BigDecimal targetPercent,
+                                   @Nullable LabeledRange reached, @Nullable LabeledRange nextNew,
+                                   List<RevisionDto> needsRevision, List<HizbDto> hizbs,
                                    List<RangeDto> memorized) {}
 
-    public record EntryDto(UUID id, String kind, int fromIdx, int toIdx, String label, LocalDate date,
-                           UUID ratingLevelId, String ratingLabel, String mistakesNote, String privateNote,
-                           UUID sessionId) {}
+    public record EntryDto(UUID id, EntryKind kind, int fromIdx, int toIdx, String label, LocalDate date,
+                           @Nullable UUID ratingLevelId, @Nullable String ratingLabel,
+                           @Nullable String mistakesNote, @Nullable String privateNote, @Nullable UUID sessionId) {}
 
-    public record AttendanceDto(UUID sessionId, LocalDate date, UUID classId, UUID subjectId, String attendance,
-                                String teacherNote, String privateNote) {}
+    public record AttendanceDto(UUID sessionId, LocalDate date, UUID classId, UUID subjectId, Attendance attendance,
+                                @Nullable String teacherNote, @Nullable String privateNote) {}
 
     public record HistoryResponse(List<EntryDto> entries, List<AttendanceDto> attendance) {}
 
+    /**
+     * 4 dp HALF_UP, after snapping float noise (9/480 is 0.018749999… in binary) so exact fractions round as written.
+     * The one rounding helper for both the student and class progress DTOs.
+     */
     static BigDecimal round(double v) {
-        return BigDecimal.valueOf(v).setScale(4, RoundingMode.HALF_UP);
+        return BigDecimal.valueOf(Math.round(v * 1e9) / 1e9).setScale(4, RoundingMode.HALF_UP);
     }
 }
