@@ -78,7 +78,7 @@ public class ClassService {
 
     @Transactional
     public void archive(UUID iid, UUID classId) {
-        ClassGroup group = find(iid, classId);
+        ClassGroup group = findForUpdate(iid, classId);
         if (group.isArchived()) {
             return;
         }
@@ -94,14 +94,15 @@ public class ClassService {
         if (group.isArchived()) {
             throw new BadRequestException("Class is archived");
         }
+        if (userIds == null) {
+            throw new BadRequestException("userIds is required");
+        }
         Set<UUID> unique = new LinkedHashSet<>();
-        if (userIds != null) {
-            for (UUID id : userIds) {
-                if (id == null) {
-                    throw new BadRequestException("userIds must not contain null");
-                }
-                unique.add(id);
+        for (UUID id : userIds) {
+            if (id == null) {
+                throw new BadRequestException("userIds must not contain null");
             }
+            unique.add(id);
         }
         for (UUID userId : unique) {
             boolean teacher = memberships
@@ -117,10 +118,13 @@ public class ClassService {
         return new ClassView(group, classes.openEnrollmentCount(classId));
     }
 
-    /** The class if it belongs to the institution and is not archived (404 / 400 otherwise). */
-    @Transactional(readOnly = true)
+    /**
+     * The class if it belongs to the institution and is not archived (404 / 400 otherwise).
+     * Locks the class row until the caller's transaction ends, so enrolling cannot interleave with archiving.
+     */
+    @Transactional
     public ClassGroup requireActiveClass(UUID iid, UUID classId) {
-        ClassGroup group = find(iid, classId);
+        ClassGroup group = findForUpdate(iid, classId);
         if (group.isArchived()) {
             throw new BadRequestException("Class is archived");
         }
@@ -129,6 +133,10 @@ public class ClassService {
 
     private ClassGroup find(UUID iid, UUID classId) {
         return classes.findByIdAndInstitutionId(classId, iid).orElseThrow(() -> new NotFoundException("Class not found"));
+    }
+
+    private ClassGroup findForUpdate(UUID iid, UUID classId) {
+        return classes.findForUpdate(classId, iid).orElseThrow(() -> new NotFoundException("Class not found"));
     }
 
     private ClassGroup saveChecked(ClassGroup group) {

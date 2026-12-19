@@ -1,11 +1,13 @@
 package org.schoolfollowup.roster.infra;
 
+import jakarta.persistence.LockModeType;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.schoolfollowup.roster.domain.ClassGroup;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -17,6 +19,11 @@ public interface ClassGroupRepository extends JpaRepository<ClassGroup, UUID> {
     }
 
     Optional<ClassGroup> findByIdAndInstitutionId(UUID id, UUID institutionId);
+
+    /** Row lock serialising enrolling into / archiving this class. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select c from ClassGroup c where c.id = :id and c.institutionId = :iid")
+    Optional<ClassGroup> findForUpdate(@Param("id") UUID id, @Param("iid") UUID institutionId);
 
     List<ClassGroup> findByInstitutionIdAndArchivedOrderByNameAsc(UUID institutionId, boolean archived);
 

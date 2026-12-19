@@ -281,4 +281,23 @@ class ClassIT {
         assertThat(r.body()).contains("Class still has students");
         assertThat(api.delete(base(iid) + "/" + other, admin.accessToken()).statusCode()).isEqualTo(204);
     }
+
+    @Test
+    void missingUserIds400ButEmptyClears() throws Exception {
+        var api = new Api(port);
+        var admin = TestUsers.register(api, "cls-mu");
+        UUID iid = TestTenants.institution(api, admin);
+        String cid = create(api, admin, iid, "MU").get("id").asText();
+        String url = base(iid) + "/" + cid + "/teachers";
+        assertThat(api.put(url, admin.accessToken(), "{}").statusCode()).isEqualTo(400);
+        assertThat(api.put(url, admin.accessToken(), "{\"userIds\":null}").statusCode()).isEqualTo(400);
+        assertThat(api.put(url, admin.accessToken(), "{\"userIds\":[]}").statusCode()).isEqualTo(200);
+    }
+
+    @Test
+    void rosterLookupIndexesExist() {
+        Integer n = jdbc.queryForObject("select count(*) from pg_indexes where indexname in "
+            + "('class_teacher_user_idx', 'enrollment_student_idx')", Integer.class);
+        assertThat(n).isEqualTo(2);
+    }
 }

@@ -9,3 +9,5 @@ databaseChangeLog:
       file: db/changelog/changes/004-tenancy.sql
   - include:
       file: db/changelog/changes/005-roster.sql
+  - include:
+      file: db/changelog/changes/006-roster-indexes.sql
