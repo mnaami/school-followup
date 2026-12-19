@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/auth/auth_controller.dart';
+import '../../../core/auth/confirm_logout.dart';
 import '../../../core/outbox/outbox_badge.dart';
 import '../../../core/ui/submit_button.dart';
 import '../../../core/ui/validators.dart';
@@ -27,7 +29,50 @@ class ClassesPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(l.classesTitle),
-        actions: const [OutboxBadge()],
+        actions: [
+          const OutboxBadge(),
+          PopupMenuButton<String>(
+            key: const Key('menu'),
+            tooltip: l.menuTooltip,
+            onSelected: (v) async {
+              switch (v) {
+                case 'switch':
+                  await ref.read(currentInstitutionProvider.notifier).clear();
+                  if (context.mounted) context.go('/institutions');
+                case 'members':
+                  context.push('/i/$iid/members');
+                case 'settings':
+                  context.push('/i/$iid/settings');
+                case 'logout':
+                  await confirmLogout(context, ref);
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'switch',
+                key: const Key('switchInstitution'),
+                child: Text(l.switchInstitution),
+              ),
+              if (isAdmin)
+                PopupMenuItem(
+                  value: 'members',
+                  key: const Key('menuMembers'),
+                  child: Text(l.institutionMembers),
+                ),
+              if (isAdmin)
+                PopupMenuItem(
+                  value: 'settings',
+                  key: const Key('menuSettings'),
+                  child: Text(l.institutionSettings),
+                ),
+              PopupMenuItem(
+                value: 'logout',
+                key: const Key('logout'),
+                child: Text(l.logout),
+              ),
+            ],
+          ),
+        ],
       ),
       floatingActionButton: isAdmin
           ? FloatingActionButton.extended(

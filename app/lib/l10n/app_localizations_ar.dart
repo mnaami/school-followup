@@ -214,6 +214,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get menuTooltip => 'القائمة';
 
   @override
+  String get switchInstitution => 'تبديل المؤسسة';
+
+  @override
   String get institutionsEmpty =>
       'لا تنتمي إلى أي مؤسسة بعد. أنشئ مؤسسة جديدة أو اطلب دعوة من المشرف.';
 

@@ -176,7 +176,6 @@ class AuthController extends _$AuthController {
     // Flip the state first so listeners (router, callers) see it at once.
     state = const AsyncData(SignedOut());
     await ref.read(sessionProvider).clear();
-    await ref.read(currentInstitutionProvider.notifier).clear();
   }
 }
 
@@ -186,21 +185,53 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
 );
 
 /// The institution the user is working in (its id), persisted across runs and
-/// cleared on logout.
+/// cleared on logout. It is stored with the id of the user who chose it and is
+/// only offered back to that same user: on a shared device another user must
+/// never be sent to someone else's institution.
 @Riverpod(keepAlive: true)
 class CurrentInstitution extends _$CurrentInstitution {
   static const _key = 'current_institution_id';
+  static const _userKey = 'current_institution_user';
+
+  String? get _userId {
+    final auth = ref.read(authControllerProvider).value;
+    return auth is SignedIn ? auth.me.id : null;
+  }
 
   @override
-  String? build() => ref.read(sharedPreferencesProvider).getString(_key);
+  String? build() {
+    // Recomputed whenever the signed-in user changes (sign-in, restore, sign-out).
+    ref.listen(authControllerProvider, (_, next) {
+      state = _stored();
+      if (next.value is SignedOut) unawaited(clear());
+    });
+    return _stored();
+  }
+
+  String? _stored() {
+    final userId = _userId;
+    final prefs = ref.read(sharedPreferencesProvider);
+    final stored = prefs.getString(_key);
+    if (stored == null || userId == null || prefs.getString(_userKey) != userId) return null;
+    return stored;
+  }
 
   Future<void> select(String institutionId) async {
+    final prefs = ref.read(sharedPreferencesProvider);
     state = institutionId;
-    await ref.read(sharedPreferencesProvider).setString(_key, institutionId);
+    await prefs.setString(_key, institutionId);
+    final userId = _userId;
+    if (userId == null) {
+      await prefs.remove(_userKey);
+    } else {
+      await prefs.setString(_userKey, userId);
+    }
   }
 
   Future<void> clear() async {
+    final prefs = ref.read(sharedPreferencesProvider);
     state = null;
-    await ref.read(sharedPreferencesProvider).remove(_key);
+    await prefs.remove(_key);
+    await prefs.remove(_userKey);
   }
 }

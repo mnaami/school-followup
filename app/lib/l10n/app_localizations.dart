@@ -484,6 +484,12 @@ abstract class AppLocalizations {
   /// **'القائمة'**
   String get menuTooltip;
 
+  /// No description provided for @switchInstitution.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبديل المؤسسة'**
+  String get switchInstitution;
+
   /// No description provided for @institutionsEmpty.
   ///
   /// In ar, this message translates to:

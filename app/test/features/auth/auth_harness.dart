@@ -35,8 +35,9 @@ Future<Harness> startApp(
   String? refreshToken,
   Future<Database>? db,
   List<Override> overrides = const [],
+  Map<String, Object> prefs = const {},
 }) async {
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues(prefs);
   final fake = backend ?? FakeBackend();
   final container = ProviderContainer(
     overrides: [

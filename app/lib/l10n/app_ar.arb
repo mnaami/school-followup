@@ -89,6 +89,7 @@
   "invitationEmailMismatch": "هذه الدعوة مرسلة إلى بريد إلكتروني آخر. سجّل الدخول بالبريد الذي وصلته عليه الدعوة.",
   "logout": "تسجيل الخروج",
   "menuTooltip": "القائمة",
+  "switchInstitution": "تبديل المؤسسة",
   "institutionsEmpty": "لا تنتمي إلى أي مؤسسة بعد. أنشئ مؤسسة جديدة أو اطلب دعوة من المشرف.",
   "createInstitution": "إنشاء مؤسسة",
   "createInstitutionTitle": "مؤسسة جديدة",

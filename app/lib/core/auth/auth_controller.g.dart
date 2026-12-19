@@ -55,17 +55,23 @@ abstract class _$AuthController extends $AsyncNotifier<AuthState> {
 }
 
 /// The institution the user is working in (its id), persisted across runs and
-/// cleared on logout.
+/// cleared on logout. It is stored with the id of the user who chose it and is
+/// only offered back to that same user: on a shared device another user must
+/// never be sent to someone else's institution.
 
 @ProviderFor(CurrentInstitution)
 const currentInstitutionProvider = CurrentInstitutionProvider._();
 
 /// The institution the user is working in (its id), persisted across runs and
-/// cleared on logout.
+/// cleared on logout. It is stored with the id of the user who chose it and is
+/// only offered back to that same user: on a shared device another user must
+/// never be sent to someone else's institution.
 final class CurrentInstitutionProvider
     extends $NotifierProvider<CurrentInstitution, String?> {
   /// The institution the user is working in (its id), persisted across runs and
-  /// cleared on logout.
+  /// cleared on logout. It is stored with the id of the user who chose it and is
+  /// only offered back to that same user: on a shared device another user must
+  /// never be sent to someone else's institution.
   const CurrentInstitutionProvider._()
     : super(
         from: null,
@@ -94,10 +100,12 @@ final class CurrentInstitutionProvider
 }
 
 String _$currentInstitutionHash() =>
-    r'4a86c5bd9e99c525c8a3b199f31003e54bad4648';
+    r'363b23deec4d1844e192f525762f55f548af8fa3';
 
 /// The institution the user is working in (its id), persisted across runs and
-/// cleared on logout.
+/// cleared on logout. It is stored with the id of the user who chose it and is
+/// only offered back to that same user: on a shared device another user must
+/// never be sent to someone else's institution.
 
 abstract class _$CurrentInstitution extends $Notifier<String?> {
   String? build();
