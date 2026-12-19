@@ -13,7 +13,11 @@ public interface SegmentRepository extends JpaRepository<StudentQuranSegment, UU
 
     List<StudentQuranSegment> findByStudentIdOrderByFromIdxAsc(UUID studentId);
 
-    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    /**
+     * Flushes pending changes first and does not clear the persistence context: segments are only ever written by
+     * {@code StudentStateService.rebuild}, so no caller holds a managed segment that could go stale.
+     */
+    @Modifying(flushAutomatically = true)
     @Query("delete from StudentQuranSegment s where s.studentId in :ids")
     int deleteForStudents(@Param("ids") Collection<UUID> studentIds);
 }

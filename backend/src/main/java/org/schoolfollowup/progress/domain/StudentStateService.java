@@ -83,7 +83,7 @@ public class StudentStateService {
         Set<UUID> levelIds = byStudent.values().stream().flatMap(List::stream)
             .map(QuranEntry::getRatingLevelId).filter(Objects::nonNull).collect(Collectors.toSet());
         Map<UUID, RatingLevel> levelById = levelIds.isEmpty() ? new HashMap<>()
-            : levels.findAllById(levelIds).stream().collect(Collectors.toMap(RatingLevel::getId, Function.identity()));
+            : levels.findByInstitutionIdAndIdIn(iid, levelIds).stream().collect(Collectors.toMap(RatingLevel::getId, Function.identity()));
 
         segments.deleteForStudents(ids);
         for (Student s : locked) {
