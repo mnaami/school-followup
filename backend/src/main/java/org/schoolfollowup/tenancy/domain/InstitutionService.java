@@ -83,8 +83,14 @@ public class InstitutionService {
 
     @Transactional
     public Institution update(UUID institutionId, Draft draft) {
-        Institution institution = get(institutionId);
+        Institution institution = institutions.findByIdForUpdate(institutionId)
+            .orElseThrow(() -> new NotFoundException("Institution not found"));
+        String before = institution.getDefaultRiwaya();
         apply(institution, draft);
+        if (!institution.getDefaultRiwaya().equals(before)
+            && institutions.hasEntriesOfStudentsUsingDefaultRiwaya(institutionId)) {
+            throw new BadRequestException("Default riwaya cannot change while students using it have Quran entries");
+        }
         return institution;
     }
 

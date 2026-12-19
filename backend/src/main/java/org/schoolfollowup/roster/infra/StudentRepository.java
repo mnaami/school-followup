@@ -28,6 +28,10 @@ public interface StudentRepository extends JpaRepository<Student, UUID> {
     List<Student> findInClass(@Param("iid") UUID institutionId, @Param("active") boolean active,
                               @Param("classId") UUID classId);
 
+    /** Native on purpose: roster does not depend on the sessions package that owns {@code quran_entry}. */
+    @Query(value = "select exists (select 1 from quran_entry where student_id = :id)", nativeQuery = true)
+    boolean hasQuranEntries(@Param("id") UUID studentId);
+
     List<Student> findByInstitutionIdAndIdIn(UUID institutionId, Collection<UUID> ids);
 
     /** Row locks in ascending id order (the only order anyone locks several students in). */

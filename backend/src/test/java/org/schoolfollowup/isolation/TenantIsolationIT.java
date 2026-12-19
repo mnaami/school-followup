@@ -59,6 +59,7 @@ class TenantIsolationIT {
         + "\"flagsRevision\":false,\"color\":\"#112233\"}";
     static final String SESSION = "{\"classId\":\"{cid}\",\"subjectId\":\"00000000-0000-7000-8000-000000000001\","
         + "\"date\":\"2025-01-01\",\"students\":[]}";
+    static final String BASELINE = "{\"ranges\":[{\"fromIdx\":1,\"toIdx\":10}]}";
     static final String MEMBER = "{\"roles\":[\"TEACHER\"],\"status\":\"ACTIVE\"}";
 
     static final List<Row> ROWS = List.of(
@@ -82,6 +83,7 @@ class TenantIsolationIT {
         new Row("DELETE", "/api/v1/institutions/{iid}/students/{sid}", null),
         new Row("POST", "/api/v1/institutions/{iid}/students/{sid}/move-class", "{\"classId\":\"{cid}\"}"),
         new Row("GET", "/api/v1/institutions/{iid}/students/{sid}/enrollments", null),
+        new Row("POST", "/api/v1/institutions/{iid}/students/{sid}/baseline", BASELINE),
         new Row("GET", "/api/v1/institutions/{iid}/subjects", null),
         new Row("POST", "/api/v1/institutions/{iid}/subjects", SUBJECT),
         new Row("PUT", "/api/v1/institutions/{iid}/subjects/{subId}", SUBJECT_RENAME),
