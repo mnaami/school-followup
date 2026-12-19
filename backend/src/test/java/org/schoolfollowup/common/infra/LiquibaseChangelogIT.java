@@ -20,7 +20,7 @@ class LiquibaseChangelogIT {
     @Test
     void allChangesetsApplied() {
         List<String> ids = jdbc.queryForList("select id from databasechangelog order by orderexecuted", String.class);
-        assertThat(ids).containsExactly("001-quran-reference", "002-seed-quran-reference", "003-identity", "004-tenancy", "005-roster", "006-roster-indexes");
+        assertThat(ids).containsExactly("001-quran-reference", "002-seed-quran-reference", "003-identity", "004-tenancy", "005-roster", "006-roster-indexes", "007-sessions");
     }
 
     @Test

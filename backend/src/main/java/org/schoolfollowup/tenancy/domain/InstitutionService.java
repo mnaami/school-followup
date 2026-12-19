@@ -19,6 +19,7 @@ import org.schoolfollowup.quran.domain.Riwaya;
 import org.schoolfollowup.tenancy.infra.InstitutionRepository;
 import org.schoolfollowup.tenancy.infra.InvitationRepository;
 import org.schoolfollowup.tenancy.infra.MembershipRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,9 +41,12 @@ public class InstitutionService {
     private final AppUserRepository users;
     private final InvitationRepository invitations;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     public InstitutionService(InstitutionRepository institutions, MembershipRepository memberships,
-                              AppUserRepository users, InvitationRepository invitations, Clock clock) {
+                              AppUserRepository users, InvitationRepository invitations, Clock clock,
+                              ApplicationEventPublisher events) {
+        this.events = events;
         this.invitations = invitations;
         this.institutions = institutions;
         this.memberships = memberships;
@@ -56,6 +60,7 @@ public class InstitutionService {
         apply(institution, draft);
         institutions.save(institution);
         memberships.save(new Membership(institution.getId(), creatorId, Set.of(Role.ADMIN, Role.TEACHER)));
+        events.publishEvent(new InstitutionCreated(institution.getId()));
         return institution;
     }
 
