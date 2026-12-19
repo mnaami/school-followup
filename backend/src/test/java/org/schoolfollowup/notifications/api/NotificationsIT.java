@@ -16,15 +16,18 @@ import org.schoolfollowup.TestcontainersConfiguration;
 import org.schoolfollowup.notifications.domain.NotificationText;
 import org.schoolfollowup.sessions.domain.BuiltInSubjects;
 import org.schoolfollowup.support.Api;
+import org.schoolfollowup.support.PushExecutorDrain;
 import org.schoolfollowup.support.TestParents;
 import org.schoolfollowup.support.TestUsers;
 import org.schoolfollowup.support.TestUsers.TestUser;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -45,6 +48,11 @@ class NotificationsIT {
 
     @MockitoSpyBean
     NotificationText text;
+
+    /** Notifications are created off the request thread: tests wait for it after every save. */
+    @Autowired
+    @Qualifier("pushExecutor")
+    ThreadPoolTaskExecutor pushExecutor;
 
     private Api api;
 
@@ -109,6 +117,7 @@ class NotificationsIT {
     private void save(School s, UUID sessionId, UUID subjectId, LocalDate date, Line... lines) throws Exception {
         var r = api.put(s.base() + "/sessions/" + sessionId, s.admin().accessToken(), body(s, subjectId, date, lines));
         assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
+        PushExecutorDrain.idle(pushExecutor);
     }
 
     private static String body(School s, UUID subjectId, LocalDate date, Line... lines) throws Exception {
@@ -406,6 +415,7 @@ class NotificationsIT {
             body(s, BuiltInSubjects.LESSON_ID, today(s), Line.of(zaid, "PRESENT")));
 
         assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
+        PushExecutorDrain.idle(pushExecutor);
         assertThat(api.get(s.base() + "/sessions/" + sessionId, s.admin().accessToken()).statusCode())
             .isEqualTo(200);
         assertThat(inbox(p).get("items")).isEmpty();

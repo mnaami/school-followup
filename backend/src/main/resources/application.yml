@@ -49,3 +49,8 @@ app:
     client-ids: ${APP_GOOGLE_CLIENT_IDS:}
   cors:
     allowed-origins: ${APP_CORS_ALLOWED_ORIGINS:http://localhost:*,http://127.0.0.1:*}
+  push:
+    fcm:
+      # Path to a Firebase service-account JSON file. Empty (default) = pushes are only logged (ids, never text).
+      # Set it (env FIREBASE_CREDENTIALS_FILE) to send real pushes through FCM. The file comes with Milestone 6.
+      credentials-file: ${FIREBASE_CREDENTIALS_FILE:}

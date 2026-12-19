@@ -47,6 +47,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -107,7 +108,11 @@ public class NotificationService {
         this.clock = clock;
     }
 
-    /** After the session commits; publishes {@link NotificationCreated} once the new rows have committed. */
+    /**
+     * After the session commits, on the push executor (the save never waits for this); publishes
+     * {@link NotificationCreated} once the new rows have committed. If the executor is full the work is dropped.
+     */
+    @Async("pushExecutor")
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void on(SessionSaved event) {
         List<UUID> created;

@@ -69,6 +69,13 @@ PUT /api/v1/institutions/{iid}/sessions/0192f0c4-7a52-7c1e-9a30-5d6f2b8e41aa
 To set what a student already knew, `POST /students/{sid}/baseline` with `{"date": "…", "ranges": [{"fromIdx": 5924, "toIdx": 6214}]}`.
 Admins can do this for any student, a teacher only for students of a class they are assigned to.
 
+## Push notifications
+
+Parents' in-app notifications are always on. Pushes are only logged (ids, never the text) until Firebase Cloud
+Messaging is switched on: set `app.push.fcm.credentials-file` (env `FIREBASE_CREDENTIALS_FILE`) to the path of a
+Firebase service-account JSON file and restart the backend. The Firebase project and that file come with Milestone 6.
+Tokens FCM reports as unregistered or invalid are deleted. Only Android and web tokens get pushes; macOS is in-app only.
+
 ## Layout
 
 - `backend/`: Spring Boot API
