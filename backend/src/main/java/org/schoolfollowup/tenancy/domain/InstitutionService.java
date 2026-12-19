@@ -113,11 +113,12 @@ public class InstitutionService {
                 throw new BadRequestException("An institution needs at least one active admin");
             }
         }
+        boolean losesAccess = status == MembershipStatus.DISABLED || !roles.containsAll(target.getRoles());
         target.change(roles, status);
         memberships.save(target);
         AppUser user = users.findById(target.getUserId()).orElseThrow();
-        if (status == MembershipStatus.DISABLED && user.getEmail() != null) {
-            // A disabled member must not be able to reinstate themselves through an invitation sent earlier.
+        if (losesAccess && user.getEmail() != null) {
+            // A disabled or demoted member must not be able to restore access through an invitation sent earlier.
             invitations.revokePendingFor(institutionId, AuthService.normalizeEmail(user.getEmail()), clock.instant());
         }
         return new MemberView(target, user);

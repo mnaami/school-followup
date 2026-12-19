@@ -153,6 +153,27 @@ class InvitationIT {
     }
 
     @Test
+    void invitationPendingWhenMemberDemotedCannotRestoreTheRole() throws Exception {
+        var api = new Api(port);
+        var admin = TestUsers.register(api, "demote-admin");
+        var member = TestUsers.register(api, "demote-member");
+        UUID iid = TestTenants.institution(api, admin);
+        var m = TestTenants.addMember(memberships, iid, member, Role.TEACHER);
+        String token = invite(api, admin, iid, member.email(), "ADMIN");
+
+        var promote = api.put("/api/v1/institutions/" + iid + "/members/" + m.getId(), admin.accessToken(),
+            "{\"roles\":[\"ADMIN\",\"TEACHER\"],\"status\":\"ACTIVE\"}");
+        assertThat(promote.statusCode()).isEqualTo(200);
+        var demote = api.put("/api/v1/institutions/" + iid + "/members/" + m.getId(), admin.accessToken(),
+            "{\"roles\":[\"TEACHER\"],\"status\":\"ACTIVE\"}");
+        assertThat(demote.statusCode()).isEqualTo(200);
+
+        assertThat(accept(api, token, member.accessToken())).isEqualTo(404);
+        var mine = api.json(api.get("/api/v1/institutions", member.accessToken()));
+        assertThat(mine.get(0).get("roles").toString()).isEqualTo("[\"TEACHER\"]");
+    }
+
+    @Test
     void anyAddressThatCanRegisterCanBeInvited() throws Exception {
         var api = new Api(port);
         var admin = TestUsers.register(api, "fmt-admin");
