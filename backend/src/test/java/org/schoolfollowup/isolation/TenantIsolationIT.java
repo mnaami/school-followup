@@ -46,7 +46,7 @@ class TenantIsolationIT {
         }
 
         boolean hasResourceId() {
-            return path.matches(".*\\{(cid|sid|mid|invId)}.*");
+            return path.replace("{iid}", "").contains("{");
         }
     }
 

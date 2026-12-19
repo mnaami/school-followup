@@ -80,7 +80,8 @@ create table quran_entry (
     recorded_by uuid not null references app_user (id),
     recorded_at timestamptz not null,
     check (from_idx between 1 and to_idx),
-    check ((kind = 'BASELINE') = (session_id is null and rating_level_id is null))
+    check ((kind = 'BASELINE' and session_id is null and rating_level_id is null)
+        or (kind <> 'BASELINE' and session_id is not null and rating_level_id is not null))
 );
 create index quran_entry_student_idx on quran_entry (student_id);
 create index quran_entry_session_idx on quran_entry (session_id);
