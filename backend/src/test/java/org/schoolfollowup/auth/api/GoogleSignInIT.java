@@ -124,6 +124,32 @@ class GoogleSignInIT {
     }
 
     @Test
+    void missingEmailClaimRejected() throws Exception {
+        var api = new Api(port);
+        var response = api.post("/api/v1/auth/google", null, signIn(api, "noemail", new GoogleIdentity(sub(), null, true, "X")));
+        assertThat(response.statusCode()).isEqualTo(400);
+        assertThat(api.json(response).get("detail").asText()).isEqualTo("Google account email is not verified");
+    }
+
+    @Test
+    void differentGoogleSubForLinkedEmailIsConflict() throws Exception {
+        var api = new Api(port);
+        String email = "dg-" + UUID.randomUUID() + "@example.com";
+        String subA = sub();
+        var first = api.post("/api/v1/auth/google", null, signIn(api, "dga-" + subA, new GoogleIdentity(subA, email, true, "A")));
+        String idA = api.json(api.get("/api/v1/me", api.json(first).get("accessToken").asText())).get("id").asText();
+
+        var conflict = api.post("/api/v1/auth/google", null,
+            signIn(api, "dgb", new GoogleIdentity(sub(), email, true, "B")));
+        assertThat(conflict.statusCode()).isEqualTo(409);
+
+        var again = api.post("/api/v1/auth/google", null, "{\"idToken\":\"dga-" + subA + "\"}");
+        assertThat(again.statusCode()).isEqualTo(200);
+        var idAgain = api.json(api.get("/api/v1/me", api.json(again).get("accessToken").asText())).get("id").asText();
+        assertThat(idAgain).isEqualTo(idA);
+    }
+
+    @Test
     void unknownTokenRejected() throws Exception {
         var response = new Api(port).post("/api/v1/auth/google", null, "{\"idToken\":\"nope\"}");
         assertThat(response.statusCode()).isEqualTo(400);

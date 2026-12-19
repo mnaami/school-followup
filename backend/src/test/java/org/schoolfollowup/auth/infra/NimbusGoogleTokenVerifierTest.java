@@ -108,6 +108,34 @@ class NimbusGoogleTokenVerifierTest {
     }
 
     @Test
+    void expiryUsesTheInjectedClockNotTheSystemClock() throws Exception {
+        Instant past = Instant.parse("2020-06-01T10:00:00Z");
+        var pastVerifier = new NimbusGoogleTokenVerifier(new GoogleProperties(List.of(CLIENT_ID)),
+            Clock.fixed(past, ZoneOffset.UTC), new ImmutableJWKSet<>(new JWKSet(key.toPublicJWK())));
+        // expired under the system clock (2020 < now) but valid under the injected one
+        String t = token(key, "https://accounts.google.com", CLIENT_ID, past.plusSeconds(600), true);
+        assertThat(pastVerifier.verify(t).sub()).isEqualTo("sub-123");
+        // and the reverse: valid under the system clock, expired under the injected one
+        String future = token(key, "https://accounts.google.com", CLIENT_ID, Instant.now().plusSeconds(3600), true);
+        var farFuture = new NimbusGoogleTokenVerifier(new GoogleProperties(List.of(CLIENT_ID)),
+            Clock.fixed(Instant.now().plusSeconds(7200), ZoneOffset.UTC), new ImmutableJWKSet<>(new JWKSet(key.toPublicJWK())));
+        assertThatThrownBy(() -> farFuture.verify(future)).isInstanceOf(BadRequestException.class);
+    }
+
+    @Test
+    void unsignedAndHmacSignedTokensRejected() throws Exception {
+        var claims = new JWTClaimsSet.Builder().issuer("https://accounts.google.com").audience(CLIENT_ID)
+            .subject("sub-123").expirationTime(Date.from(NOW.plusSeconds(600))).claim("email_verified", true).build();
+        String none = new com.nimbusds.jwt.PlainJWT(claims).serialize();
+        var hs = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), claims);
+        hs.sign(new com.nimbusds.jose.crypto.MACSigner(new byte[32]));
+        for (String t : List.of(none, hs.serialize())) {
+            assertThatThrownBy(() -> verifier(List.of(CLIENT_ID)).verify(t))
+                .isInstanceOf(BadRequestException.class).hasMessage("Invalid Google ID token");
+        }
+    }
+
+    @Test
     void badSignatureRejected() throws Exception {
         String t = token(otherKey, "https://accounts.google.com", CLIENT_ID, NOW.plusSeconds(600), true);
         assertThatThrownBy(() -> verifier(List.of(CLIENT_ID)).verify(t))

@@ -18,6 +18,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class AuthService {
@@ -39,12 +40,13 @@ public class AuthService {
     private final MailDispatcher mailer;
     private final AccountEmails emails;
     private final GoogleTokenVerifier google;
+    private final TransactionTemplate tx;
     /** Compared against when the email is unknown, so both failure paths cost the same. */
     private final String dummyHash;
 
     public AuthService(AppUserRepository users, RefreshTokenRepository refreshTokens, UserTokenRepository userTokens,
                        JwtService jwt, Clock clock, PasswordEncoder encoder, MailDispatcher mailer, AccountEmails emails,
-                       GoogleTokenVerifier google) {
+                       GoogleTokenVerifier google, TransactionTemplate tx) {
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.userTokens = userTokens;
@@ -54,6 +56,7 @@ public class AuthService {
         this.mailer = mailer;
         this.emails = emails;
         this.google = google;
+        this.tx = tx;
         this.dummyHash = encoder.encode("dummy-password");
     }
 
@@ -93,9 +96,13 @@ public class AuthService {
         return issueTokens(user);
     }
 
-    @Transactional
+    /** Verifies the token (a possible JWKS fetch) before any transaction, so no DB connection is held meanwhile. */
     public TokenPair googleSignIn(String idToken) {
         GoogleIdentity identity = google.verify(idToken);
+        return tx.execute(status -> signInVerified(identity));
+    }
+
+    private TokenPair signInVerified(GoogleIdentity identity) {
         if (!identity.emailVerified() || identity.email() == null || identity.email().isBlank()) {
             throw new BadRequestException("Google account email is not verified");
         }
@@ -112,6 +119,9 @@ public class AuthService {
 
     /** An unverified account may have been registered by someone else with this address: drop its password and sessions. */
     private AppUser linkGoogle(AppUser user, String sub) {
+        if (user.getGoogleSub() != null && !user.getGoogleSub().equals(sub)) {
+            throw new ConflictException("This email is linked to another Google account");
+        }
         if (!user.isEmailVerified()) {
             user.setPasswordHash(null);
             refreshTokens.revokeAllForUser(user.getId(), clock.instant());

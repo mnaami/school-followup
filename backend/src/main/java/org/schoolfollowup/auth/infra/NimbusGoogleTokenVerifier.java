@@ -6,11 +6,11 @@ import com.nimbusds.jose.jwk.source.JWKSourceBuilder;
 import com.nimbusds.jose.proc.JWSVerificationKeySelector;
 import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jwt.JWTClaimsSet;
-import com.nimbusds.jwt.proc.DefaultJWTClaimsVerifier;
 import com.nimbusds.jwt.proc.DefaultJWTProcessor;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.time.Clock;
+import java.time.Duration;
 import java.util.List;
 import java.util.Set;
 import org.schoolfollowup.auth.domain.GoogleIdentity;
@@ -25,6 +25,7 @@ public class NimbusGoogleTokenVerifier implements GoogleTokenVerifier {
 
     private static final String JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs";
     private static final Set<String> ISSUERS = Set.of("accounts.google.com", "https://accounts.google.com");
+    private static final Duration EXPIRY_LEEWAY = Duration.ofSeconds(60);
     private static final String INVALID = "Invalid Google ID token";
 
     private final List<String> clientIds;
@@ -40,8 +41,9 @@ public class NimbusGoogleTokenVerifier implements GoogleTokenVerifier {
         this.clientIds = properties.clientIds();
         this.clock = clock;
         processor.setJWSKeySelector(new JWSVerificationKeySelector<>(JWSAlgorithm.RS256, jwks));
-        // Claims are checked in verify(): the issuer has two valid spellings and expiry must use the Clock bean.
-        processor.setJWTClaimsSetVerifier(new DefaultJWTClaimsVerifier<>(null, Set.of()));
+        // Claims are all checked in verify(): two valid issuer spellings, and expiry must use the Clock bean
+        // (Nimbus's default verifier would compare against the system time).
+        processor.setJWTClaimsSetVerifier((claims, context) -> { });
     }
 
     private static JWKSource<SecurityContext> remoteJwks() {
@@ -67,7 +69,7 @@ public class NimbusGoogleTokenVerifier implements GoogleTokenVerifier {
                 throw new BadRequestException(INVALID);
             }
             var exp = claims.getExpirationTime();
-            if (exp == null || !exp.toInstant().isAfter(clock.instant())) {
+            if (exp == null || !exp.toInstant().plus(EXPIRY_LEEWAY).isAfter(clock.instant())) {
                 throw new BadRequestException(INVALID);
             }
             String sub = claims.getSubject();
