@@ -388,8 +388,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "TEACHER" ],
-              "type" : "string"
+              "$ref" : "#/components/schemas/Role"
             },
             "type" : "array"
           }
@@ -531,8 +530,7 @@
           },
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "TEACHER" ],
-              "type" : "string"
+              "$ref" : "#/components/schemas/Role"
             },
             "type" : "array"
           },
@@ -552,8 +550,7 @@
         "properties" : {
           "roles" : {
             "items" : {
-              "enum" : [ "ADMIN", "TEACHER" ],
-              "type" : "string"
+              "$ref" : "#/components/schemas/Role"
             },
             "type" : "array"
           },
@@ -889,6 +886,10 @@
         },
         "required" : [ "fromIdx", "label", "since", "toIdx", "weak" ],
         "type" : "object"
+      },
+      "Role" : {
+        "enum" : [ "ADMIN", "TEACHER" ],
+        "type" : "string"
       },
       "SessionCommand" : {
         "properties" : {
@@ -1368,6 +1369,10 @@
         "type" : "http"
       }
     }
+  },
+  "info" : {
+    "title" : "School Follow-up API",
+    "version" : "v1"
   },
   "openapi" : "3.1.0",
   "paths" : {

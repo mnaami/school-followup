@@ -3,6 +3,7 @@ package org.schoolfollowup.common.api;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
+import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
@@ -17,6 +18,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import org.jspecify.annotations.Nullable;
+import org.schoolfollowup.tenancy.domain.Role;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.context.annotation.Bean;
@@ -31,6 +33,7 @@ import org.springframework.core.type.filter.AssignableTypeFilter;
  *       (those also get {@code "null"} added to their type);</li>
  *   <li>the problem+json error shapes are named schemas ({@code Problem}, {@code ValidationProblem}) and every
  *       operation documents its error responses with them;</li>
+ *   <li>the document has an {@code info} block (OpenAPI requires it; the client generator validates it);</li>
  *   <li>public operations carry an empty security requirement.</li>
  * </ul>
  */
@@ -47,6 +50,7 @@ class OpenApiConfig {
     }
 
     private void customize(OpenAPI api) {
+        api.setInfo(new Info().title("School Follow-up API").version("v1"));
         Map<String, Class<?>> records = scanRecords();
         Map<String, Schema> schemas = api.getComponents().getSchemas();
         schemas.forEach((name, schema) -> {
@@ -55,10 +59,34 @@ class OpenApiConfig {
                 applyRequired(type, schema);
             }
         });
+        hoistRoleEnum(schemas);
         schemas.put("Problem", problem(false));
         schemas.put("ValidationProblem", problem(true));
         api.getPaths().forEach((path, item) -> item.readOperationsMap()
             .forEach((method, op) -> documentErrors(path, method, op)));
+    }
+
+    /**
+     * The role list appears in several DTOs; as an inline enum the client generator emits one clashing enum class per
+     * DTO, so it is published once as the named {@code Role} schema and referenced.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void hoistRoleEnum(Map<String, Schema> schemas) {
+        List<String> names = Arrays.stream(Role.values()).map(Enum::name).toList();
+        Schema role = new Schema<String>().types(Set.of("string"));
+        role.setEnum(names);
+        for (Schema<?> schema : new ArrayList<Schema>(schemas.values())) {
+            if (schema.getProperties() == null) {
+                continue;
+            }
+            for (Object prop : schema.getProperties().values()) {
+                Schema<?> p = (Schema<?>) prop;
+                if (p.getItems() != null && names.equals(p.getItems().getEnum())) {
+                    p.setItems(new Schema<>().$ref("#/components/schemas/Role"));
+                }
+            }
+        }
+        schemas.put("Role", role);
     }
 
     private static void applyRequired(Class<?> type, Schema<?> schema) {
