@@ -28,6 +28,14 @@ public interface StudentRepository extends JpaRepository<Student, UUID> {
     List<Student> findInClass(@Param("iid") UUID institutionId, @Param("active") boolean active,
                               @Param("classId") UUID classId);
 
+    /** Active students in the class on {@code date}: {@code start <= date < end} (open end allowed). */
+    @Query("select s from Student s where s.institutionId = :iid and s.active = true and exists ("
+        + "select 1 from Enrollment e where e.studentId = s.id and e.classId = :classId"
+        + " and e.startDate <= :date and (e.endDate is null or e.endDate > :date))"
+        + " order by s.lastName, s.firstName, s.id")
+    List<Student> findEnrolledOn(@Param("iid") UUID institutionId, @Param("classId") UUID classId,
+                                 @Param("date") java.time.LocalDate date);
+
     /** Native on purpose: roster does not depend on the sessions package that owns {@code quran_entry}. */
     @Query(value = "select exists (select 1 from quran_entry where student_id = :id)", nativeQuery = true)
     boolean hasQuranEntries(@Param("id") UUID studentId);

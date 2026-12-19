@@ -46,6 +46,15 @@ public interface SessionRepository extends JpaRepository<Session, UUID> {
                             @Param("present") Collection<Attendance> present,
                             @Param("absent") Collection<Attendance> absent, Pageable page);
 
+    /** Sessions of one class, subject and day, oldest first. */
+    List<Session> findByInstitutionIdAndClassIdAndSubjectIdAndDateOrderByCreatedAtAscIdAsc(
+        UUID institutionId, UUID classId, UUID subjectId, LocalDate date);
+
+    /** The class's sessions, newest first; pass a page to bound them. */
+    @Query("select s from Session s where s.institutionId = :iid and s.classId = :classId"
+        + " order by s.date desc, s.createdAt desc, s.id desc")
+    List<Session> newestOfClass(@Param("iid") UUID institutionId, @Param("classId") UUID classId, Pageable page);
+
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from Session s where s.id = :id")
     int deleteSession(@Param("id") UUID id);

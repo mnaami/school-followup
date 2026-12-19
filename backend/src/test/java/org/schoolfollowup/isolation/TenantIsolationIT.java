@@ -86,6 +86,8 @@ class TenantIsolationIT {
         new Row("POST", "/api/v1/institutions/{iid}/students/{sid}/baseline", BASELINE),
         new Row("GET", "/api/v1/institutions/{iid}/students/{sid}/progress", null),
         new Row("GET", "/api/v1/institutions/{iid}/students/{sid}/history", null),
+        new Row("GET", "/api/v1/institutions/{iid}/classes/{cid}/session-template?subject=00000000-0000-7000-8000-000000000001", null),
+        new Row("GET", "/api/v1/institutions/{iid}/classes/{cid}/overview", null),
         new Row("GET", "/api/v1/institutions/{iid}/subjects", null),
         new Row("POST", "/api/v1/institutions/{iid}/subjects", SUBJECT),
         new Row("PUT", "/api/v1/institutions/{iid}/subjects/{subId}", SUBJECT_RENAME),
@@ -168,7 +170,9 @@ class TenantIsolationIT {
         StringBuilder sb = new StringBuilder();
         for (String path : List.of("", "/members", "/invitations", "/classes", "/classes/" + cidB, "/students",
             "/students/" + sidB, "/students/" + sidB + "/enrollments",
-            "/students/" + sidB + "/progress", "/students/" + sidB + "/history", "/subjects", "/rating-scale",
+            "/students/" + sidB + "/progress", "/students/" + sidB + "/history",
+            "/classes/" + cidB + "/session-template?subject=00000000-0000-7000-8000-000000000001",
+            "/classes/" + cidB + "/overview", "/subjects", "/rating-scale",
             "/rating-scale?archived=true", "/sessions", "/sessions/" + sesIdB)) {
             var r = api.get(base + path, adminB.accessToken());
             assertThat(r.statusCode()).as("B's own %s: %s", path, r.body()).isEqualTo(200);
@@ -280,8 +284,8 @@ class TenantIsolationIT {
         assertThat(mapped).as("rows without an endpoint").containsAll(tabled);
     }
 
-    /** Path variable names differ between controllers and the table; compare shapes only. */
+    /** Path variable names differ between controllers and the table; compare shapes only (query strings dropped). */
     private static String normalize(String path) {
-        return path.replaceAll("\\{[^}]+}", "{}");
+        return path.replaceAll("\\?.*$", "").replaceAll("\\{[^}]+}", "{}");
     }
 }

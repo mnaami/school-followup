@@ -12,6 +12,8 @@ public interface SessionStudentRepository extends JpaRepository<SessionStudent, 
 
     List<SessionStudent> findBySessionId(UUID sessionId);
 
+    List<SessionStudent> findBySessionIdIn(java.util.Collection<UUID> sessionIds);
+
     @Query("select r.studentId from SessionStudent r where r.sessionId = :sid")
     List<UUID> studentIdsOf(@Param("sid") UUID sessionId);
 
