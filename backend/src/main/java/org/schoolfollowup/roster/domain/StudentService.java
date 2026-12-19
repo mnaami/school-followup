@@ -24,7 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
  * Students and their class enrollments. Every method is scoped by the caller's institution id.
  *
  * <p>A change of the effective riwaya is refused once the student has Quran entries (their ranges are numbered in
- * that riwaya). The stored target range is validated against the new riwaya on every update.
+ * that riwaya). A target range is validated against the effective riwaya when it is written, and the institution
+ * refuses a default-riwaya change while a student using the default has a target, so stored targets stay in range.
  */
 @Service
 public class StudentService {

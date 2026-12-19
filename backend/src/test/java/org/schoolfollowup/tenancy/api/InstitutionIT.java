@@ -185,4 +185,30 @@ class InstitutionIT {
         assertThat(api.put(inst, admin.accessToken(), "{\"name\":\"Dar 2\",\"kind\":\"MOSQUE\"}").statusCode())
             .isEqualTo(200);
     }
+
+    @Test
+    void defaultRiwayaLockedWhenStudentsUsingItHaveATarget() throws Exception {
+        var api = new Api(port);
+        var admin = TestUsers.register(api, "inst-riwaya-target");
+        UUID iid = TestTenants.institution(api, admin);
+        String inst = "/api/v1/institutions/" + iid;
+        String hafs = "{\"name\":\"Dar\",\"kind\":\"MOSQUE\",\"defaultRiwaya\":\"HAFS\"}";
+
+        // A target on a student with their own riwaya does not lock the default.
+        var own = api.post(inst + "/students", admin.accessToken(), "{\"firstName\":\"A\",\"lastName\":\"Own\","
+            + "\"gender\":\"MALE\",\"riwaya\":\"WARSH\",\"targetFromIdx\":5650,\"targetToIdx\":6214}");
+        assertThat(own.statusCode()).as(own.body()).isEqualTo(201);
+        assertThat(api.put(inst, admin.accessToken(), hafs).statusCode()).isEqualTo(200);
+
+        // Juz' 'Amma in Hafs numbering: out of range once the default becomes Warsh (6214 ayahs).
+        var inherits = api.post(inst + "/students", admin.accessToken(), "{\"firstName\":\"B\",\"lastName\":"
+            + "\"Inherits\",\"gender\":\"MALE\",\"targetFromIdx\":5673,\"targetToIdx\":6236}");
+        assertThat(inherits.statusCode()).as(inherits.body()).isEqualTo(201);
+        var locked = api.put(inst, admin.accessToken(), "{\"name\":\"Dar\",\"kind\":\"MOSQUE\",\"defaultRiwaya\":\"WARSH\"}");
+        assertThat(locked.statusCode()).as(locked.body()).isEqualTo(400);
+        assertThat(locked.body()).contains("Default riwaya cannot change while students using it have a target range");
+        assertThat(api.json(api.get(inst, admin.accessToken())).get("defaultRiwaya").asText()).isEqualTo("HAFS");
+        assertThat(api.put(inst, admin.accessToken(), "{\"name\":\"Dar 2\",\"kind\":\"MOSQUE\",\"defaultRiwaya\":"
+            + "\"HAFS\"}").statusCode()).isEqualTo(200);
+    }
 }

@@ -448,4 +448,20 @@ class ClassProgressIT {
             session(ctx, cid, BuiltInSubjects.QURAN_ID, TODAY.minusDays(3 - k), rows);
         }
     }
+
+    @Test
+    void outOfRangeTargetDoesNotBreakClassReads() throws Exception {
+        Ctx ctx = seed("cp-bad-target");
+        UUID ok = student(ctx, ctx.cid(), "Amy", "Alaoui", null);
+        UUID bad = student(ctx, ctx.cid(), "Bob", "Bakri", null);
+        // A Hafs-numbered target left behind on a Warsh student (6214 ayahs), as a past default switch could.
+        jdbc.update("update student set target_from_idx = 5673, target_to_idx = 6236 where id = ?", bad);
+
+        JsonNode ov = overview(ctx, ctx.cid());
+        assertThat(ov).hasSize(2);
+        assertThat(byStudent(ov, ok)).isNotNull();
+        template(ctx, ctx.cid(), BuiltInSubjects.QURAN_ID, null);
+        JsonNode p = progress(ctx, bad);
+        assertThat(p.get("targetPercent").isNull()).isTrue();
+    }
 }

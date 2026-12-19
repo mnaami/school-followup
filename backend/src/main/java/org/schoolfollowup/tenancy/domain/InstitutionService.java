@@ -87,9 +87,14 @@ public class InstitutionService {
             .orElseThrow(() -> new NotFoundException("Institution not found"));
         String before = institution.getDefaultRiwaya();
         apply(institution, draft);
-        if (!institution.getDefaultRiwaya().equals(before)
-            && institutions.hasEntriesOfStudentsUsingDefaultRiwaya(institutionId)) {
-            throw new BadRequestException("Default riwaya cannot change while students using it have Quran entries");
+        if (!institution.getDefaultRiwaya().equals(before)) {
+            if (institutions.hasEntriesOfStudentsUsingDefaultRiwaya(institutionId)) {
+                throw new BadRequestException("Default riwaya cannot change while students using it have Quran entries");
+            }
+            // A target range is numbered in the riwaya it was entered in and may not fit the new one.
+            if (institutions.hasTargetsOfStudentsUsingDefaultRiwaya(institutionId)) {
+                throw new BadRequestException("Default riwaya cannot change while students using it have a target range");
+            }
         }
         return institution;
     }

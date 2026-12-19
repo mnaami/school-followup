@@ -19,6 +19,7 @@ import org.schoolfollowup.common.api.NotFoundException;
 import org.schoolfollowup.progress.infra.SegmentRepository;
 import org.schoolfollowup.quran.domain.AyahRange;
 import org.schoolfollowup.quran.domain.Riwaya;
+import org.schoolfollowup.quran.domain.QuranStructure;
 import org.schoolfollowup.quran.infra.QuranReference;
 import org.schoolfollowup.roster.domain.Student;
 import org.schoolfollowup.roster.infra.StudentRepository;
@@ -29,6 +30,8 @@ import org.schoolfollowup.sessions.infra.RatingLevelRepository;
 import org.schoolfollowup.sessions.infra.SessionStudentRepository;
 import org.schoolfollowup.tenancy.domain.Institution;
 import org.schoolfollowup.tenancy.infra.InstitutionRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +39,8 @@ import org.springframework.transaction.annotation.Transactional;
 /** Reads progress and history from the stored segments and entries; never replays history on read. */
 @Service
 public class ProgressService {
+
+    private static final Logger log = LoggerFactory.getLogger(ProgressService.class);
 
     static final int HISTORY_CAP = 500;
     private static final LocalDate MIN_DATE = LocalDate.of(1900, 1, 1);
@@ -121,12 +126,29 @@ public class ProgressService {
                     e.getRecordedAt(), e.getRatingLevelId(), level != null && level.isCountsAsMemorized(),
                     level != null && level.isFlagsRevision()));
             }
-            AyahRange target = s.getTargetFromIdx() == null || s.getTargetToIdx() == null ? null
-                : new AyahRange(s.getTargetFromIdx(), s.getTargetToIdx());
-            result.put(s.getId(), ProgressCalculator.compute(quran.structure(riwaya), segs, events, s.getDirection(),
-                s.getTrackingUnit(), target, today, inst.getRevisionIntervalDays()));
+            QuranStructure q = quran.structure(riwaya);
+            result.put(s.getId(), ProgressCalculator.compute(q, segs, events, s.getDirection(),
+                s.getTrackingUnit(), target(s, q), today, inst.getRevisionIntervalDays()));
         }
         return result;
+    }
+
+    /**
+     * The student's target, or null when unset or outside {@code 1..ayahCount} of the effective riwaya. Writes keep
+     * targets in range; this only stops one stray row from failing a whole class read.
+     */
+    private static AyahRange target(Student s, QuranStructure q) {
+        Integer from = s.getTargetFromIdx();
+        Integer to = s.getTargetToIdx();
+        if (from == null || to == null) {
+            return null;
+        }
+        if (from < 1 || from > to || to > q.ayahCount()) {
+            log.warn("Ignoring target {}..{} of student {}: outside 1..{} of {}", from, to, s.getId(), q.ayahCount(),
+                q.riwaya());
+            return null;
+        }
+        return new AyahRange(from, to);
     }
 
     @Transactional(readOnly = true)
