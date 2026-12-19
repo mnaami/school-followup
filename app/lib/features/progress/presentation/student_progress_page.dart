@@ -129,10 +129,11 @@ class _PercentBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l = AppLocalizations.of(context);
     return Semantics(
       container: true,
       label: label,
-      value: formatPercent(value),
+      value: formatPercent(value, l),
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,7 +142,7 @@ class _PercentBar extends StatelessWidget {
             children: [
               Expanded(child: Text(label)),
               Text(
-                formatPercent(value),
+                formatPercent(value, l),
                 style: const TextStyle(fontWeight: FontWeight.w600),
               ),
             ],

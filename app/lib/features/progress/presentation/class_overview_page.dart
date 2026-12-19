@@ -153,7 +153,7 @@ class _OverviewRow extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    Text(formatPercent(entry.percent.toDouble())),
+                    Text(formatPercent(entry.percent.toDouble(), l)),
                   ],
                 ),
                 if (entry.reached != null) ...[

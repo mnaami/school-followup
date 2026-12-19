@@ -85,10 +85,10 @@ class _HizbCell extends StatelessWidget {
         ThemeData.estimateBrightnessForColor(seen) == Brightness.dark
         ? Colors.white
         : Colors.black87;
-    final percent = formatPercent(hizb.memorizedFraction);
-    final label =
-        '${l.hizbCellLabel(hizb.number)}، $percent'
-        '${hizb.needsRevision ? '، ${l.hizbNeedsRevisionNote}' : ''}';
+    final percent = formatPercent(hizb.memorizedFraction, l);
+    final label = hizb.needsRevision
+        ? l.hizbCellSemanticsRevision(l.hizbCellLabel(hizb.number), percent, l.hizbNeedsRevisionNote)
+        : l.hizbCellSemantics(l.hizbCellLabel(hizb.number), percent);
     return Semantics(
       button: true,
       label: label,
@@ -139,7 +139,7 @@ class _HizbCell extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                l.hizbInfo(hizb.number, formatPercent(hizb.memorizedFraction)),
+                l.hizbInfo(hizb.number, formatPercent(hizb.memorizedFraction, l)),
                 key: const Key('hizbInfo'),
                 style: Theme.of(context).textTheme.titleMedium,
               ),

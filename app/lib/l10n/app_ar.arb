@@ -449,6 +449,39 @@
       }
     }
   },
+  "percentValue": "{value}٪",
+  "@percentValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "hizbCellSemantics": "{cell}، {percent}",
+  "@hizbCellSemantics": {
+    "placeholders": {
+      "cell": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "hizbCellSemanticsRevision": "{cell}، {percent}، {note}",
+  "@hizbCellSemanticsRevision": {
+    "placeholders": {
+      "cell": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      },
+      "note": {
+        "type": "String"
+      }
+    }
+  },
   "hizbInfo": "الحزب {n} — نسبة الحفظ {percent}",
   "@hizbInfo": {
     "placeholders": {

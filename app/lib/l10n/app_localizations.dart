@@ -1720,6 +1720,24 @@ abstract class AppLocalizations {
   /// **'الحزب {n}'**
   String hizbCellLabel(int n);
 
+  /// No description provided for @percentValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'{value}٪'**
+  String percentValue(String value);
+
+  /// No description provided for @hizbCellSemantics.
+  ///
+  /// In ar, this message translates to:
+  /// **'{cell}، {percent}'**
+  String hizbCellSemantics(String cell, String percent);
+
+  /// No description provided for @hizbCellSemanticsRevision.
+  ///
+  /// In ar, this message translates to:
+  /// **'{cell}، {percent}، {note}'**
+  String hizbCellSemanticsRevision(String cell, String percent, String note);
+
   /// No description provided for @hizbInfo.
   ///
   /// In ar, this message translates to:

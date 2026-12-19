@@ -893,6 +893,21 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String percentValue(String value) {
+    return '$value٪';
+  }
+
+  @override
+  String hizbCellSemantics(String cell, String percent) {
+    return '$cell، $percent';
+  }
+
+  @override
+  String hizbCellSemanticsRevision(String cell, String percent, String note) {
+    return '$cell، $percent، $note';
+  }
+
+  @override
   String hizbInfo(int n, String percent) {
     return 'الحزب $n — نسبة الحفظ $percent';
   }
