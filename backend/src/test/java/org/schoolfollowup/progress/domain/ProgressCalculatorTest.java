@@ -42,7 +42,7 @@ class ProgressCalculatorTest {
     void percentOfWholeQuranIsOneWhenAllMemorized() {
         Progress p = run(List.of(seg(1, 6214, TODAY, null, false)), Direction.FORWARD, TrackingUnit.SMALL,
             new AyahRange(1, 7), TODAY, 14);
-        assertThat(p.percent()).isCloseTo(1.0, within(1e-9));
+        assertThat(p.percent()).isEqualTo(1.0);
         assertThat(p.targetPercent()).isCloseTo(1.0, within(1e-9));
         assertThat(p.nextNew()).isNull();
         assertThat(p.needsRevision()).isEmpty();
@@ -88,11 +88,17 @@ class ProgressCalculatorTest {
 
     @Test
     void backwardMovesDownwardButKeepsAyahOrderInside() {
-        // last thumn fully memorized: thumn 479 (ends at Q.indexOf(106,1)-1) is next, as a whole
-        int start480 = Q.indexOf(106, 1);
-        Progress p = next(List.of(seg(start480, 6214, DEC1, null, false)), Direction.BACKWARD, null);
-        assertThat(p.nextNew().to()).isEqualTo(start480 - 1);
-        assertThat(p.nextNew().from()).isLessThan(start480 - 1);
+        // thumn 480 = 6172..6214 (106:1), thumn 479 = 6134..6171 (100:9)
+        Progress p = next(List.of(seg(6172, 6214, DEC1, null, false)), Direction.BACKWARD, null);
+        assertThat(p.nextNew()).isEqualTo(new AyahRange(6134, 6171));
+    }
+
+    @Test
+    void backwardInPartlyMemorizedLastDivisionSuggestsFirstGapInAyahOrder() {
+        assertThat(next(List.of(seg(6172, 6192, DEC1, null, false)), Direction.BACKWARD, null).nextNew())
+            .isEqualTo(new AyahRange(6193, 6214));
+        assertThat(next(List.of(seg(6193, 6214, DEC1, null, false)), Direction.BACKWARD, null).nextNew())
+            .isEqualTo(new AyahRange(6172, 6192));
     }
 
     @Test

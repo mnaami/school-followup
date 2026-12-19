@@ -26,7 +26,7 @@ class StateBuilderTest {
 
     static EntryEvent ev(int n, EntryKind kind, int from, int to, LocalDate date, Instant recorded,
                          UUID level, boolean counts, boolean flags) {
-        return new EntryEvent(UUID.fromString("00000000-0000-0000-0000-00000000010" + n), kind, from, to,
+        return new EntryEvent(id(n), kind, from, to,
             date, recorded, level, counts, flags);
     }
 
@@ -39,7 +39,7 @@ class StateBuilderTest {
     }
 
     static UUID id(int n) {
-        return UUID.fromString("00000000-0000-0000-0000-00000000010" + n);
+        return UUID.fromString("00000000-0000-0000-0000-" + String.format("%012x", 0x100 + n));
     }
 
     @Test
@@ -86,6 +86,33 @@ class StateBuilderTest {
             new SegmentState(1, 49, DEC1, null, null, false, id(1)),
             new SegmentState(50, 100, DEC1, DEC5, GOOD, false, id(2)),
             new SegmentState(101, 120, DEC5, null, GOOD, false, id(2)));
+    }
+
+    @Test
+    void baselineOverAlreadyMemorizedKeepsDatesButResetsHistory() {
+        EntryEvent weak = ev(1, EntryKind.NEW, 1, 10, DEC1, at(DEC1), WEAK, true, true);
+        EntryEvent base = ev(2, EntryKind.BASELINE, 1, 20, DEC5, at(DEC5), null, true, false);
+        assertThat(StateBuilder.build(Q, List.of(weak, base))).containsExactly(
+            new SegmentState(1, 10, DEC1, null, null, false, id(2)),
+            new SegmentState(11, 20, DEC5, null, null, false, id(2)));
+    }
+
+    @Test
+    void adjacentRangesWithSameDateAndRatingSplitByEntryId() {
+        List<SegmentState> s = StateBuilder.build(Q, List.of(
+            good(1, EntryKind.NEW, 1, 5, DEC1), good(2, EntryKind.NEW, 6, 10, DEC1)));
+        assertThat(s).containsExactly(
+            new SegmentState(1, 5, DEC1, null, GOOD, false, id(1)),
+            new SegmentState(6, 10, DEC1, null, GOOD, false, id(2)));
+    }
+
+    @Test
+    void entryIdBreaksTiesWhenDateAndRecordedAtMatch() {
+        EntryEvent a = ev(1, EntryKind.NEW, 1, 10, DEC1, at(DEC1), GOOD, true, false);
+        EntryEvent b = ev(2, EntryKind.NEW, 1, 10, DEC1, at(DEC1), WEAK, true, true);
+        SegmentState expected = new SegmentState(1, 10, DEC1, DEC1, WEAK, true, id(2));
+        assertThat(StateBuilder.build(Q, List.of(b, a))).containsExactly(expected);
+        assertThat(StateBuilder.build(Q, List.of(a, b))).containsExactly(expected);
     }
 
     @Test

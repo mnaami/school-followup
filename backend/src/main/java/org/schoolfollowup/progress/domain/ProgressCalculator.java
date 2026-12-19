@@ -26,7 +26,8 @@ public final class ProgressCalculator {
                                    Direction dir, TrackingUnit unit, AyahRange target, LocalDate today,
                                    int revisionIntervalDays) {
         RangeSet memorized = memorizedSet(segs);
-        double percent = memorized.weight(q);
+        double percent = memorized.ayahCount() == q.ayahCount()
+            ? 1.0 : Math.min(1.0, Math.max(0.0, memorized.weight(q)));
         Double targetPercent = null;
         if (target != null) {
             target.requireWithin(q);
