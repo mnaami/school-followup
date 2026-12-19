@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:school_followup/core/outbox/outbox_item.dart';
+import 'package:school_followup/core/outbox/outbox_store.dart';
+import 'package:sembast/sembast_memory.dart' show databaseFactoryMemory;
 import 'package:school_followup/core/auth/auth_controller.dart';
 
 import '../../core/fake_backend.dart';
@@ -84,6 +87,44 @@ void main() {
     await tapAndWait(tester, find.byKey(const Key('logout')));
 
     expect(h.location, startsWith('/login'));
+  });
+
+  testWidgets('logout warns about unsent sessions first', (tester) async {
+    final db = await tester.runAsync(() async {
+      final db = await databaseFactoryMemory.openDatabase('logout-unsent');
+      final now = DateTime.now();
+      await OutboxStore(Future.value(db)).put(OutboxItem(
+        sessionId: 's1',
+        institutionId: 'i1',
+        userId: 'u1',
+        body: const {'classId': 'c1'},
+        status: OutboxStatus.pending,
+        attempts: 2,
+        nextAttemptAt: now.add(const Duration(minutes: 5)),
+        updatedAt: now,
+        revision: 1,
+      ));
+      return db;
+    });
+    final h = await startApp(tester, '/institutions', refreshToken: 'r1', db: Future.value(db!));
+
+    Future<void> chooseLogout() async {
+      await tester.tap(find.byKey(const Key('menu')));
+      await tester.pumpAndSettle();
+      await tapAndWait(tester, find.byKey(const Key('logout')));
+    }
+
+    await chooseLogout();
+    expect(find.text('حصص لم تُرسل بعد'), findsOneWidget);
+    expect(find.textContaining('عددها 1'), findsOneWidget);
+    await tapAndWait(tester, find.byKey(const Key('logoutStay')));
+    expect(h.location, '/institutions', reason: 'still signed in');
+
+    await chooseLogout();
+    await tapAndWait(tester, find.byKey(const Key('logoutAnyway')));
+    expect(h.location, startsWith('/login'));
+    final left = await tester.runAsync(() => OutboxStore(Future.value(db)).all());
+    expect(left!.single.sessionId, 's1', reason: 'kept on the device for the next sign-in');
   });
 
   testWidgets(

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sembast/sembast_memory.dart';
-import 'package:school_followup/core/storage/local_db.dart';
 import 'package:school_followup/core/time/institution_today.dart';
 
 import '../../core/fake_backend.dart';
@@ -165,7 +164,7 @@ void main() {
       tester,
       '/i/i1/classes/c1',
       refreshToken: 'r1',
-      overrides: [localDbProvider.overrideWithValue(Future.value(db))],
+      db: Future.value(db),
     );
     await _open(tester, 's1', 'baseline');
     expect(
@@ -203,7 +202,7 @@ void main() {
       '/i/i1/classes/c1',
       backend: backend,
       refreshToken: 'r1',
-      overrides: [localDbProvider.overrideWithValue(Future.value(db))],
+      db: Future.value(db),
     );
     await _open(tester, 's1', 'baseline');
     await tester.tap(find.byKey(const Key('baselineAdd')));
@@ -282,7 +281,7 @@ void main() {
       tester,
       '/i/i1/classes/c1/students/new',
       refreshToken: 'r1',
-      overrides: [localDbProvider.overrideWithValue(Future.value(db))],
+      db: Future.value(db),
     );
     await tester.ensureVisible(find.byKey(const Key('targetPick')));
     await tester.tap(find.byKey(const Key('targetPick')));

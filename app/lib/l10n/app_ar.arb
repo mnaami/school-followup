@@ -278,5 +278,24 @@
   "outboxErrorInvalid": "رفض الخادم بيانات هذه الحصة لأنها غير صالحة.",
   "outboxErrorForbidden": "ليست لديك صلاحية تسجيل هذه الحصة.",
   "outboxErrorNotFound": "لم يعد القسم أو أحد الطلاب موجودًا على الخادم.",
-  "outboxErrorConflict": "تتعارض هذه الحصة مع بيانات محفوظة على الخادم."
+  "outboxErrorConflict": "تتعارض هذه الحصة مع بيانات محفوظة على الخادم.",
+  "outboxUnreadable": "تعذّرت قراءة بعض الحصص المحفوظة على هذا الجهاز (عددها {count})، فلن تُرسل. بقيت محفوظة ولم تُحذف.",
+  "@outboxUnreadable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outboxReadFailed": "تعذّرت قراءة الحصص المحفوظة على هذا الجهاز، فقد توجد حصص لم تُرسل.",
+  "logoutUnsentTitle": "حصص لم تُرسل بعد",
+  "logoutUnsentBody": "لديك حصص لم تُرسل بعد إلى الخادم (عددها {count}). إذا خرجت ستبقى محفوظة على هذا الجهاز، ولن تُرسل إلا عندما تدخل بحسابك مرة أخرى على هذا الجهاز.",
+  "@logoutUnsentBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "logoutAnyway": "الخروج على أي حال"
 }

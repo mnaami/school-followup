@@ -683,4 +683,24 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get outboxErrorConflict =>
       'تتعارض هذه الحصة مع بيانات محفوظة على الخادم.';
+
+  @override
+  String outboxUnreadable(int count) {
+    return 'تعذّرت قراءة بعض الحصص المحفوظة على هذا الجهاز (عددها $count)، فلن تُرسل. بقيت محفوظة ولم تُحذف.';
+  }
+
+  @override
+  String get outboxReadFailed =>
+      'تعذّرت قراءة الحصص المحفوظة على هذا الجهاز، فقد توجد حصص لم تُرسل.';
+
+  @override
+  String get logoutUnsentTitle => 'حصص لم تُرسل بعد';
+
+  @override
+  String logoutUnsentBody(int count) {
+    return 'لديك حصص لم تُرسل بعد إلى الخادم (عددها $count). إذا خرجت ستبقى محفوظة على هذا الجهاز، ولن تُرسل إلا عندما تدخل بحسابك مرة أخرى على هذا الجهاز.';
+  }
+
+  @override
+  String get logoutAnyway => 'الخروج على أي حال';
 }

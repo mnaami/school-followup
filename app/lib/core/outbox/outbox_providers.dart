@@ -66,18 +66,19 @@ SyncEngine outboxSync(Ref ref) {
   return engine;
 }
 
-/// The current user's outbox items, oldest save first. If the local database
-/// cannot be read the outbox shows as empty (logged) rather than erroring:
-/// the failed open is cached by [localDbProvider], so retrying cannot help,
-/// and a save will surface the failure itself when it tries to enqueue.
+/// The current user's outbox: readable items (oldest save first) and the
+/// count of unreadable records. If the outbox itself cannot be read, the
+/// snapshot says so ([OutboxSnapshot.readFailed]) so the badge can warn
+/// instead of pretending nothing is pending (a failed open is cached by
+/// [localDbProvider], so an automatic retry could not help).
 @riverpod
-Stream<List<OutboxItem>> outboxItems(Ref ref) {
+Stream<OutboxSnapshot> outbox(Ref ref) {
   final userId = ref.watch(currentUserIdProvider);
-  if (userId == null) return Stream.value(const []);
+  if (userId == null) return Stream.value(const OutboxSnapshot());
   return ref.watch(outboxStoreProvider).watch(userId: userId).transform(
         StreamTransformer.fromHandlers(handleError: (e, st, sink) {
           debugPrint('Outbox: cannot read the outbox: $e');
-          sink.add(const []);
+          sink.add(const OutboxSnapshot(readFailed: true));
         }),
       );
 }
@@ -85,11 +86,11 @@ Stream<List<OutboxItem>> outboxItems(Ref ref) {
 /// Saves not yet accepted by the server (pending or being sent).
 @riverpod
 int pendingCount(Ref ref) =>
-    ref.watch(outboxItemsProvider).value?.where((i) => i.status != OutboxStatus.failed).length ?? 0;
+    ref.watch(outboxProvider).value?.items.where((i) => i.status != OutboxStatus.failed).length ?? 0;
 
 /// Saves the server refused for good; they wait for the teacher to retry or discard.
 @riverpod
 List<OutboxItem> failedItems(Ref ref) => [
-      for (final i in ref.watch(outboxItemsProvider).value ?? const <OutboxItem>[])
+      for (final i in ref.watch(outboxProvider).value?.items ?? const <OutboxItem>[])
         if (i.status == OutboxStatus.failed) i,
     ];

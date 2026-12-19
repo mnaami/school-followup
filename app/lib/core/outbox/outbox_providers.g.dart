@@ -140,7 +140,7 @@ String _$syncEngineHash() => r'd1cea13553bfa1d09f3c42d6918acef0fa2460e1';
 /// Wires the sync triggers for the app's lifetime: app start, app resume,
 /// connectivity regained and sign-in. (Enqueue and the engine's own wake-up
 /// timer — the backoff, checked at least every 30 s while items are pending —
-/// trigger it from inside the engine.) Read once from `main`.
+/// trigger it from inside the engine.) Listened to once from `main`.
 
 @ProviderFor(outboxSync)
 const outboxSyncProvider = OutboxSyncProvider._();
@@ -148,7 +148,7 @@ const outboxSyncProvider = OutboxSyncProvider._();
 /// Wires the sync triggers for the app's lifetime: app start, app resume,
 /// connectivity regained and sign-in. (Enqueue and the engine's own wake-up
 /// timer — the backoff, checked at least every 30 s while items are pending —
-/// trigger it from inside the engine.) Read once from `main`.
+/// trigger it from inside the engine.) Listened to once from `main`.
 
 final class OutboxSyncProvider
     extends $FunctionalProvider<SyncEngine, SyncEngine, SyncEngine>
@@ -156,7 +156,7 @@ final class OutboxSyncProvider
   /// Wires the sync triggers for the app's lifetime: app start, app resume,
   /// connectivity regained and sign-in. (Enqueue and the engine's own wake-up
   /// timer — the backoff, checked at least every 30 s while items are pending —
-  /// trigger it from inside the engine.) Read once from `main`.
+  /// trigger it from inside the engine.) Listened to once from `main`.
   const OutboxSyncProvider._()
     : super(
         from: null,
@@ -192,49 +192,61 @@ final class OutboxSyncProvider
 
 String _$outboxSyncHash() => r'49ed876730739fd5c174b19d74e3ed021978d94f';
 
-/// The current user's outbox items, oldest save first.
+/// The current user's outbox: readable items (oldest save first) and the
+/// count of unreadable records. If the outbox itself cannot be read, the
+/// snapshot says so ([OutboxSnapshot.readFailed]) so the badge can warn
+/// instead of pretending nothing is pending (a failed open is cached by
+/// [localDbProvider], so an automatic retry could not help).
 
-@ProviderFor(outboxItems)
-const outboxItemsProvider = OutboxItemsProvider._();
+@ProviderFor(outbox)
+const outboxProvider = OutboxProvider._();
 
-/// The current user's outbox items, oldest save first.
+/// The current user's outbox: readable items (oldest save first) and the
+/// count of unreadable records. If the outbox itself cannot be read, the
+/// snapshot says so ([OutboxSnapshot.readFailed]) so the badge can warn
+/// instead of pretending nothing is pending (a failed open is cached by
+/// [localDbProvider], so an automatic retry could not help).
 
-final class OutboxItemsProvider
+final class OutboxProvider
     extends
         $FunctionalProvider<
-          AsyncValue<List<OutboxItem>>,
-          List<OutboxItem>,
-          Stream<List<OutboxItem>>
+          AsyncValue<OutboxSnapshot>,
+          OutboxSnapshot,
+          Stream<OutboxSnapshot>
         >
-    with $FutureModifier<List<OutboxItem>>, $StreamProvider<List<OutboxItem>> {
-  /// The current user's outbox items, oldest save first.
-  const OutboxItemsProvider._()
+    with $FutureModifier<OutboxSnapshot>, $StreamProvider<OutboxSnapshot> {
+  /// The current user's outbox: readable items (oldest save first) and the
+  /// count of unreadable records. If the outbox itself cannot be read, the
+  /// snapshot says so ([OutboxSnapshot.readFailed]) so the badge can warn
+  /// instead of pretending nothing is pending (a failed open is cached by
+  /// [localDbProvider], so an automatic retry could not help).
+  const OutboxProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'outboxItemsProvider',
+        name: r'outboxProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$outboxItemsHash();
+  String debugGetCreateSourceHash() => _$outboxHash();
 
   @$internal
   @override
-  $StreamProviderElement<List<OutboxItem>> $createElement(
+  $StreamProviderElement<OutboxSnapshot> $createElement(
     $ProviderPointer pointer,
   ) => $StreamProviderElement(pointer);
 
   @override
-  Stream<List<OutboxItem>> create(Ref ref) {
-    return outboxItems(ref);
+  Stream<OutboxSnapshot> create(Ref ref) {
+    return outbox(ref);
   }
 }
 
-String _$outboxItemsHash() => r'261dca05a6e5699cec32f9cd04e0add17b96da71';
+String _$outboxHash() => r'9ba329a9a5ea615b02a3b1872f932be912c2dcb8';
 
 /// Saves not yet accepted by the server (pending or being sent).
 
@@ -279,7 +291,7 @@ final class PendingCountProvider extends $FunctionalProvider<int, int, int>
   }
 }
 
-String _$pendingCountHash() => r'f689a10719ace3ece4ab496abb8c9584e6507f6d';
+String _$pendingCountHash() => r'8fbdf3198c905f161f4d93e64c981f28a7ffd5e3';
 
 /// Saves the server refused for good; they wait for the teacher to retry or discard.
 
@@ -330,4 +342,4 @@ final class FailedItemsProvider
   }
 }
 
-String _$failedItemsHash() => r'852b98744fb07a513b98980a69707f90d8850076';
+String _$failedItemsHash() => r'7aca7c0e04052bbfa4f4c53a4a1550ff973f0f01';

@@ -46,22 +46,31 @@ class _Setup {
   final FakeSessionsApi api;
 }
 
-Future<_Setup> _pump(WidgetTester tester, List<OutboxItem> items) async {
+Future<_Setup> _pump(
+  WidgetTester tester,
+  List<OutboxItem> items, {
+  Map<String, Map<String, Object?>> rawRecords = const {},
+  bool dbFails = false,
+}) async {
   final db = await tester.runAsync(() async {
     final db = await databaseFactoryMemory.openDatabase('badge-${_dbCount++}');
     final store = OutboxStore(Future.value(db));
     for (final i in items) {
       await store.put(i);
     }
+    for (final r in rawRecords.entries) {
+      await stringMapStoreFactory.store('outbox').record(r.key).put(db, r.value);
+    }
     return db;
   });
-  final store = OutboxStore(Future.value(db!));
+  final dbFuture = dbFails ? (Future<Database>.error(StateError('no db'))..ignore()) : Future.value(db!);
+  final store = OutboxStore(dbFuture);
   final api = FakeSessionsApi();
   final time = FakeTime(_t0);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        localDbProvider.overrideWithValue(Future.value(db)),
+        localDbProvider.overrideWithValue(dbFuture),
         currentUserIdProvider.overrideWithValue('u1'),
         syncEngineProvider.overrideWith((ref) {
           final engine = SyncEngine(
@@ -183,5 +192,25 @@ void main() {
     await _settle(tester);
     expect(await tester.runAsync(() => s.store.all()), isEmpty);
     expect(s.api.puts, isEmpty);
+  });
+
+  testWidgets('an unreadable record keeps the badge visible and is explained', (tester) async {
+    await _pump(tester, [], rawRecords: {
+      'bad': {'userId': 'u1', 'status': 'pending', 'updatedAt': '2026-01-01'},
+    });
+    final badge = tester.widget<Badge>(find.byType(Badge));
+    expect(badge.backgroundColor, Theme.of(tester.element(find.byType(Badge))).colorScheme.error);
+    await tester.tap(find.byKey(const Key('outboxBadge')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('outboxUnreadable')), findsOneWidget);
+    expect(find.textContaining('عددها 1'), findsOneWidget);
+  });
+
+  testWidgets('an outbox that cannot be read shows a warning, not nothing', (tester) async {
+    await _pump(tester, [], dbFails: true);
+    expect(find.byKey(const Key('outboxBadge')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('outboxBadge')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('outboxReadFailed')), findsOneWidget);
   });
 }

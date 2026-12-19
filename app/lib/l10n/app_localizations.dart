@@ -1371,6 +1371,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تتعارض هذه الحصة مع بيانات محفوظة على الخادم.'**
   String get outboxErrorConflict;
+
+  /// No description provided for @outboxUnreadable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت قراءة بعض الحصص المحفوظة على هذا الجهاز (عددها {count})، فلن تُرسل. بقيت محفوظة ولم تُحذف.'**
+  String outboxUnreadable(int count);
+
+  /// No description provided for @outboxReadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت قراءة الحصص المحفوظة على هذا الجهاز، فقد توجد حصص لم تُرسل.'**
+  String get outboxReadFailed;
+
+  /// No description provided for @logoutUnsentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصص لم تُرسل بعد'**
+  String get logoutUnsentTitle;
+
+  /// No description provided for @logoutUnsentBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك حصص لم تُرسل بعد إلى الخادم (عددها {count}). إذا خرجت ستبقى محفوظة على هذا الجهاز، ولن تُرسل إلا عندما تدخل بحسابك مرة أخرى على هذا الجهاز.'**
+  String logoutUnsentBody(int count);
+
+  /// No description provided for @logoutAnyway.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخروج على أي حال'**
+  String get logoutAnyway;
 }
 
 class _AppLocalizationsDelegate

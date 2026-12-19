@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_controller.dart';
+import '../../../core/auth/confirm_logout.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/institutions_repository.dart';
 import 'admin_gate.dart';
@@ -27,7 +28,7 @@ class InstitutionsPage extends ConsumerWidget {
             key: const Key('menu'),
             tooltip: l.menuTooltip,
             onSelected: (v) {
-              if (v == 'logout') ref.read(authControllerProvider.notifier).logout();
+              if (v == 'logout') confirmLogout(context, ref);
             },
             itemBuilder: (_) => [
               PopupMenuItem(value: 'logout', key: const Key('logout'), child: Text(l.logout)),

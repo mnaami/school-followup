@@ -6,9 +6,13 @@ import 'package:school_followup/app.dart';
 import 'package:school_followup/core/api.dart';
 import 'package:school_followup/core/auth/auth_controller.dart';
 import 'package:school_followup/core/auth/token_store.dart';
+import 'package:school_followup/core/storage/local_db.dart';
+import 'package:sembast/sembast_memory.dart' show Database, databaseFactoryMemory;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/fake_backend.dart';
+
+var _dbCount = 0;
 
 class Harness {
   Harness(this.container, this.backend, this.router);
@@ -29,6 +33,7 @@ Future<Harness> startApp(
   String location, {
   FakeBackend? backend,
   String? refreshToken,
+  Future<Database>? db,
   List<Override> overrides = const [],
 }) async {
   SharedPreferences.setMockInitialValues({});
@@ -38,6 +43,8 @@ Future<Harness> startApp(
       tokenStoreProvider.overrideWithValue(MemoryTokenStore(refreshToken)),
       httpClientAdapterProvider.overrideWithValue(fake),
       sharedPreferencesProvider.overrideWithValue(await SharedPreferences.getInstance()),
+      // The app's local database, in memory (the outbox and Quran cache live there).
+      localDbProvider.overrideWithValue(db ?? databaseFactoryMemory.openDatabase('app-${_dbCount++}')),
       ...overrides,
     ],
   );

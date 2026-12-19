@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/app_localizations.dart';
 import 'outbox_item.dart';
 import 'outbox_providers.dart';
+import 'outbox_store.dart';
 
 /// App-bar action showing how many saves are still waiting to reach the
 /// server. Hidden when nothing is pending or failed; turns to the error
@@ -17,10 +18,12 @@ class OutboxBadge extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final pending = ref.watch(pendingCountProvider);
     final failed = ref.watch(failedItemsProvider).length;
-    if (pending == 0 && failed == 0) return const SizedBox.shrink();
+    final snapshot = ref.watch(outboxProvider).value;
+    final unreadable = (snapshot?.unreadable ?? 0) > 0 || (snapshot?.readFailed ?? false);
+    if (pending == 0 && failed == 0 && !unreadable) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
-    final warn = failed > 0;
+    final warn = failed > 0 || unreadable;
     return IconButton(
       key: const Key('outboxBadge'),
       tooltip: warn ? l.outboxBadgeFailedTooltip : l.outboxBadgeTooltip,
@@ -59,7 +62,8 @@ class _OutboxSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final items = ref.watch(outboxItemsProvider).value ?? const <OutboxItem>[];
+    final snapshot = ref.watch(outboxProvider).value ?? const OutboxSnapshot();
+    final items = snapshot.items;
     final pending = [for (final i in items) if (i.status != OutboxStatus.failed) i];
     final failed = [for (final i in items) if (i.status == OutboxStatus.failed) i];
     final theme = Theme.of(context);
@@ -72,7 +76,11 @@ class _OutboxSheet extends ConsumerWidget {
           children: [
             Text(l.outboxSheetTitle, style: theme.textTheme.titleLarge),
             const SizedBox(height: 8),
-            if (items.isEmpty) Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: Text(l.outboxEmpty)),
+            if (snapshot.readFailed)
+              _Warning(key: const Key('outboxReadFailed'), text: l.outboxReadFailed),
+            if (snapshot.unreadable > 0)
+              _Warning(key: const Key('outboxUnreadable'), text: l.outboxUnreadable(snapshot.unreadable)),
+            if (items.isEmpty && snapshot.unreadable == 0 && !snapshot.readFailed) Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: Text(l.outboxEmpty)),
             if (pending.isNotEmpty) ...[
               _Header(l.outboxPendingSection),
               for (final i in pending)
@@ -100,6 +108,28 @@ String _title(OutboxItem i, AppLocalizations l) {
   final t = i.updatedAt.toLocal();
   String two(int n) => n.toString().padLeft(2, '0');
   return l.outboxUntitled('${t.year}-${two(t.month)}-${two(t.day)} ${two(t.hour)}:${two(t.minute)}');
+}
+
+class _Warning extends StatelessWidget {
+  const _Warning({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.warning_amber_outlined, color: scheme.error),
+          const SizedBox(width: 12),
+          Expanded(child: Text(text)),
+        ],
+      ),
+    );
+  }
 }
 
 class _Header extends StatelessWidget {
@@ -142,7 +172,7 @@ class _FailedTile extends ConsumerWidget {
         ],
       ),
     );
-    if (ok == true) await ref.read(syncEngineProvider).discard(item.sessionId);
+    if (ok == true) await ref.read(syncEngineProvider).discard(item.sessionId, revision: item.revision);
   }
 
   @override

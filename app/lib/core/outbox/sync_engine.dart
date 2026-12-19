@@ -106,8 +106,19 @@ class SyncEngine {
     unawaited(run());
   }
 
-  /// Deletes an unsent item for good.
-  Future<void> discard(String sessionId) => _store.delete(sessionId);
+  /// Deletes a failed item for good — only if it is still the failed
+  /// [revision] the teacher chose to discard. A newer save of the session
+  /// (made while the confirm dialog was open) is kept. Returns whether it
+  /// was deleted.
+  Future<bool> discard(String sessionId, {required int revision}) async {
+    var deleted = false;
+    await _store.update(sessionId, (c) {
+      if (c == null || c.status != OutboxStatus.failed || c.revision != revision) return c;
+      deleted = true;
+      return null;
+    });
+    return deleted;
+  }
 
   /// Sends the current user's due items, one at a time. [force] makes every
   /// pending item due now (connectivity regained, app resumed, sign-in).
@@ -188,7 +199,27 @@ class SyncEngine {
       outcome = _Outcome.retry(null, e.toString());
     }
 
-    await _store.update(item.sessionId, (c) {
+    try {
+      await _applyOutcome(item.sessionId, rev, outcome);
+    } catch (e) {
+      // Recording the result failed: don't leave the item stuck `sending`
+      // until the next start. Resending is harmless (the PUT is idempotent).
+      debugPrint('Outbox: could not record the send result of ${item.sessionId}: $e');
+      await _store.update(
+        item.sessionId,
+        (c) => c != null && c.revision == rev && c.status == OutboxStatus.sending
+            ? c.copyWith(
+                status: OutboxStatus.pending,
+                attempts: c.attempts + 1,
+                nextAttemptAt: _now().add(backoffFor(c.attempts)),
+              )
+            : c,
+      );
+    }
+  }
+
+  Future<void> _applyOutcome(String sessionId, int rev, _Outcome outcome) async {
+    await _store.update(sessionId, (c) {
       // Discarded meanwhile, or edited meanwhile: the newer state wins.
       if (c == null || c.revision != rev) return c;
       return switch (outcome) {
