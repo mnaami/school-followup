@@ -101,7 +101,7 @@ Class | Method | HTTP request | Description
 [*NotificationsApi*](doc/NotificationsApi.md) | [**markAllNotificationsRead**](doc/NotificationsApi.md#markallnotificationsread) | **POST** /api/v1/me/notifications/read-all | 
 [*NotificationsApi*](doc/NotificationsApi.md) | [**markNotificationRead**](doc/NotificationsApi.md#marknotificationread) | **POST** /api/v1/me/notifications/{id}/read | 
 [*NotificationsApi*](doc/NotificationsApi.md) | [**registerDeviceToken**](doc/NotificationsApi.md#registerdevicetoken) | **PUT** /api/v1/me/device-tokens | 
-[*NotificationsApi*](doc/NotificationsApi.md) | [**removeDeviceToken**](doc/NotificationsApi.md#removedevicetoken) | **DELETE** /api/v1/me/device-tokens | 
+[*NotificationsApi*](doc/NotificationsApi.md) | [**removeDeviceToken**](doc/NotificationsApi.md#removedevicetoken) | **POST** /api/v1/me/device-tokens/remove | 
 [*ParentsApi*](doc/ParentsApi.md) | [**addStudentParent**](doc/ParentsApi.md#addstudentparent) | **POST** /api/v1/institutions/{iid}/students/{sid}/parents | 
 [*ParentsApi*](doc/ParentsApi.md) | [**listStudentParents**](doc/ParentsApi.md#liststudentparents) | **GET** /api/v1/institutions/{iid}/students/{sid}/parents | 
 [*ParentsApi*](doc/ParentsApi.md) | [**removePendingParent**](doc/ParentsApi.md#removependingparent) | **DELETE** /api/v1/institutions/{iid}/students/{sid}/parent-invitations/{invitationId} | 
@@ -142,6 +142,7 @@ Class | Method | HTTP request | Description
  - [ChildSummaryDto](doc/ChildSummaryDto.md)
  - [ClassRequest](doc/ClassRequest.md)
  - [ClassResponse](doc/ClassResponse.md)
+ - [DeviceTokenRemoveRequest](doc/DeviceTokenRemoveRequest.md)
  - [DeviceTokenRequest](doc/DeviceTokenRequest.md)
  - [EnrollmentResponse](doc/EnrollmentResponse.md)
  - [EntryDto](doc/EntryDto.md)

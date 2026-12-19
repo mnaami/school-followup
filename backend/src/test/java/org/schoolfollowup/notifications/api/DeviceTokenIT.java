@@ -2,8 +2,6 @@ package org.schoolfollowup.notifications.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.Map;
@@ -44,9 +42,10 @@ class DeviceTokenIT {
         return api().put("/api/v1/me/device-tokens", u.accessToken(), body).statusCode();
     }
 
+    /** The token travels in the body: a URL would put it in access logs. */
     private int remove(TestUser u, String token) throws Exception {
-        return api().delete("/api/v1/me/device-tokens?token=" + URLEncoder.encode(token, StandardCharsets.UTF_8),
-            u.accessToken()).statusCode();
+        return api().post("/api/v1/me/device-tokens/remove", u.accessToken(), "{\"token\":\"" + token + "\"}")
+            .statusCode();
     }
 
     private List<Map<String, Object>> rows(String token) {
@@ -102,9 +101,13 @@ class DeviceTokenIT {
         assertThat(remove(owner, t)).isEqualTo(204);
         assertThat(rows(t)).isEmpty();
         assertThat(remove(owner, t)).as("idempotent").isEqualTo(204);
-        assertThat(api().delete("/api/v1/me/device-tokens", owner.accessToken()).statusCode())
+        assertThat(api().post("/api/v1/me/device-tokens/remove", owner.accessToken(), "{}").statusCode())
             .as("token is required").isEqualTo(400);
-        assertThat(api().delete("/api/v1/me/device-tokens?token=x", null).statusCode()).isEqualTo(401);
+        assertThat(remove(owner, "")).as("blank token").isEqualTo(400);
+        assertThat(api().post("/api/v1/me/device-tokens/remove", null, "{\"token\":\"x\"}").statusCode())
+            .isEqualTo(401);
+        assertThat(api().delete("/api/v1/me/device-tokens?token=" + t, owner.accessToken()).statusCode())
+            .as("the token is never taken from the URL").isIn(404, 405);
     }
 
     @Test

@@ -34,6 +34,7 @@ export 'package:api_client/src/model/baseline_response.dart';
 export 'package:api_client/src/model/child_summary_dto.dart';
 export 'package:api_client/src/model/class_request.dart';
 export 'package:api_client/src/model/class_response.dart';
+export 'package:api_client/src/model/device_token_remove_request.dart';
 export 'package:api_client/src/model/device_token_request.dart';
 export 'package:api_client/src/model/enrollment_response.dart';
 export 'package:api_client/src/model/entry_dto.dart';

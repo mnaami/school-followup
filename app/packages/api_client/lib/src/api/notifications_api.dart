@@ -9,6 +9,7 @@ import 'package:built_value/serializer.dart';
 import 'package:dio/dio.dart';
 
 import 'package:api_client/src/api_util.dart';
+import 'package:api_client/src/model/device_token_remove_request.dart';
 import 'package:api_client/src/model/device_token_request.dart';
 import 'package:api_client/src/model/notifications_page.dart';
 import 'package:api_client/src/model/problem.dart';
@@ -292,7 +293,7 @@ class NotificationsApi {
   /// 
   ///
   /// Parameters:
-  /// * [token] 
+  /// * [deviceTokenRemoveRequest] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -303,7 +304,7 @@ class NotificationsApi {
   /// Returns a [Future]
   /// Throws [DioException] if API call or serialization fails
   Future<Response<void>> removeDeviceToken({ 
-    required String token,
+    required DeviceTokenRemoveRequest deviceTokenRemoveRequest,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -311,9 +312,9 @@ class NotificationsApi {
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
   }) async {
-    final _path = r'/api/v1/me/device-tokens';
+    final _path = r'/api/v1/me/device-tokens/remove';
     final _options = Options(
-      method: r'DELETE',
+      method: r'POST',
       headers: <String, dynamic>{
         ...?headers,
       },
@@ -327,17 +328,32 @@ class NotificationsApi {
         ],
         ...?extra,
       },
+      contentType: 'application/json',
       validateStatus: validateStatus,
     );
 
-    final _queryParameters = <String, dynamic>{
-      r'token': encodeQueryParameter(_serializers, token, const FullType(String)),
-    };
+    dynamic _bodyData;
+
+    try {
+      const _type = FullType(DeviceTokenRemoveRequest);
+      _bodyData = _serializers.serialize(deviceTokenRemoveRequest, specifiedType: _type);
+
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
 
     final _response = await _dio.request<Object>(
       _path,
+      data: _bodyData,
       options: _options,
-      queryParameters: _queryParameters,
       cancelToken: cancelToken,
       onSendProgress: onSendProgress,
       onReceiveProgress: onReceiveProgress,

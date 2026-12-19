@@ -35,6 +35,7 @@ lib/src/model/child_summary_dto.dart
 lib/src/model/class_request.dart
 lib/src/model/class_response.dart
 lib/src/model/date.dart
+lib/src/model/device_token_remove_request.dart
 lib/src/model/device_token_request.dart
 lib/src/model/enrollment_response.dart
 lib/src/model/entry_dto.dart

@@ -23,6 +23,7 @@ import 'package:api_client/src/model/baseline_response.dart';
 import 'package:api_client/src/model/child_summary_dto.dart';
 import 'package:api_client/src/model/class_request.dart';
 import 'package:api_client/src/model/class_response.dart';
+import 'package:api_client/src/model/device_token_remove_request.dart';
 import 'package:api_client/src/model/device_token_request.dart';
 import 'package:api_client/src/model/enrollment_response.dart';
 import 'package:api_client/src/model/entry_dto.dart';
@@ -97,6 +98,7 @@ part 'serializers.g.dart';
   ChildSummaryDto,
   ClassRequest,
   ClassResponse,
+  DeviceTokenRemoveRequest,
   DeviceTokenRequest,
   EnrollmentResponse,
   EntryDto,

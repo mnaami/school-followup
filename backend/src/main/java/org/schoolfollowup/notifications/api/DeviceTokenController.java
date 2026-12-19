@@ -4,14 +4,14 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.schoolfollowup.auth.api.CurrentUser;
+import org.schoolfollowup.notifications.api.NotificationDtos.DeviceTokenRemoveRequest;
 import org.schoolfollowup.notifications.api.NotificationDtos.DeviceTokenRequest;
 import org.schoolfollowup.notifications.domain.NotificationService;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -37,11 +37,14 @@ public class DeviceTokenController {
         service.registerToken(currentUser.id(), body.platform(), body.token());
     }
 
-    /** Removes the token only if it is the caller's; 204 either way. */
+    /**
+     * Removes the token only if it is the caller's; 204 either way. A POST with the token in the body, not a DELETE
+     * with it in the query: URLs end up in access logs.
+     */
     @Operation(operationId = "removeDeviceToken")
-    @DeleteMapping
+    @PostMapping("/remove")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void remove(@RequestParam String token) {
-        service.removeToken(currentUser.id(), token);
+    public void remove(@Valid @RequestBody DeviceTokenRemoveRequest body) {
+        service.removeToken(currentUser.id(), body.token());
     }
 }

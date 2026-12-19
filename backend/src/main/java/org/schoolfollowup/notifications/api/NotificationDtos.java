@@ -33,4 +33,6 @@ public final class NotificationDtos {
     }
 
     public record DeviceTokenRequest(@NotNull DevicePlatform platform, @NotBlank @Size(max = 2048) String token) {}
+
+    public record DeviceTokenRemoveRequest(@NotBlank @Size(max = 2048) String token) {}
 }

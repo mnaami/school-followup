@@ -189,6 +189,17 @@
         "required" : [ "archived", "id", "name", "studentCount", "teacherIds" ],
         "type" : "object"
       },
+      "DeviceTokenRemoveRequest" : {
+        "properties" : {
+          "token" : {
+            "maxLength" : 2048,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "token" ],
+        "type" : "object"
+      },
       "DeviceTokenRequest" : {
         "properties" : {
           "platform" : {
@@ -5977,16 +5988,18 @@
       }
     },
     "/api/v1/me/device-tokens" : {
-      "delete" : {
-        "operationId" : "removeDeviceToken",
-        "parameters" : [ {
-          "in" : "query",
-          "name" : "token",
-          "required" : true,
-          "schema" : {
-            "type" : "string"
-          }
-        } ],
+      "put" : {
+        "operationId" : "registerDeviceToken",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeviceTokenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
         "responses" : {
           "204" : {
             "description" : "No Content"
@@ -6023,14 +6036,16 @@
           }
         },
         "tags" : [ "notifications" ]
-      },
-      "put" : {
-        "operationId" : "registerDeviceToken",
+      }
+    },
+    "/api/v1/me/device-tokens/remove" : {
+      "post" : {
+        "operationId" : "removeDeviceToken",
         "requestBody" : {
           "content" : {
             "application/json" : {
               "schema" : {
-                "$ref" : "#/components/schemas/DeviceTokenRequest"
+                "$ref" : "#/components/schemas/DeviceTokenRemoveRequest"
               }
             }
           },
