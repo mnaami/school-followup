@@ -1,3 +1,5 @@
+--liquibase formatted sql
+--changeset school-followup:001-quran-reference
 create table riwaya (
     code varchar(10) primary key,
     name_ar text not null,

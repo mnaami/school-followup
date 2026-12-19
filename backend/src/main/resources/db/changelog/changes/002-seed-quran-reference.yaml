@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-seed-quran-reference
+      author: school-followup
+      changes:
+        - customChange:
+            class: org.schoolfollowup.quran.infra.SeedQuranReferenceChange

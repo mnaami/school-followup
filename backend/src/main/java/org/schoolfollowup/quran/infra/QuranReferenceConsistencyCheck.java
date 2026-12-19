@@ -125,6 +125,6 @@ public class QuranReferenceConsistencyCheck implements SmartInitializingSingleto
     private static IllegalStateException mismatch(String code, String what, Object actual, Object expected) {
         return new IllegalStateException("Quran reference data drift for " + code + ": " + what
             + " is " + actual + " in the database but " + expected + " in the CSV data; "
-            + "add a Flyway migration that updates the seeded rows (see docs/quran-data.md)");
+            + "add a Liquibase changeset that updates the seeded rows (see docs/quran-data.md)");
     }
 }

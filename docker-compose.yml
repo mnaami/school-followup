@@ -30,6 +30,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/schoolfollowup
       SPRING_DATASOURCE_USERNAME: schoolfollowup
       SPRING_DATASOURCE_PASSWORD: schoolfollowup
+      SPRING_MAIL_HOST: mailpit
+      APP_JWT_SECRET: dev-only-secret-change-me-0123456789abcdef
     ports:
       - "8080:8080"
 

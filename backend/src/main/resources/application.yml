@@ -8,6 +8,15 @@ spring:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/schoolfollowup}
     username: ${SPRING_DATASOURCE_USERNAME:schoolfollowup}
     password: ${SPRING_DATASOURCE_PASSWORD:schoolfollowup}
+  mail:
+    host: ${SPRING_MAIL_HOST:localhost}
+    port: 1025
+    properties:
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
   jpa:
     hibernate:
       ddl-auto: validate
@@ -18,7 +27,17 @@ springdoc:
     path: /swagger-ui
 
 management:
+  health:
+    mail:
+      enabled: false
   endpoints:
     web:
       exposure:
         include: health
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+  public-url: ${APP_PUBLIC_URL:http://localhost:8080}
+  google:
+    client-ids: ${APP_GOOGLE_CLIENT_IDS:}

@@ -176,12 +176,12 @@ JUZ ⊂ HIZB ⊂ RUB.
 
 ## Changing the data
 
-The seed migration `V2__SeedQuranReference` is versioned and reads the CSVs once, so editing a CSV does not
+The seed changeset `002-seed-quran-reference` (`SeedQuranReferenceChange`) runs once and reads the CSVs once, so editing a CSV does not
 change databases that already ran it. A data correction therefore needs all of:
 
 1. Update the sources or the documented override in `tools/quran-data/build_csv.py` and regenerate the CSVs
    (`python3 -I tools/quran-data/build_csv.py`, then `--check`).
-2. Add a new `V<n>__` migration that `UPDATE`s `division` and `ayah.weight` for the affected riwaya.
+2. Add a new Liquibase changeset (`db/changelog/changes/NNN-<name>.sql`, appended to the master changelog; never edit an applied one) that `UPDATE`s `division` and `ayah.weight` for the affected riwaya.
 3. `QuranReferenceConsistencyCheck` compares the database with the CSV data at startup (ayah counts, surah
    ranges, every JUZ/HIZB/small division, per-division weight sums) and refuses to start on any mismatch, so a
    forgotten migration is caught immediately.

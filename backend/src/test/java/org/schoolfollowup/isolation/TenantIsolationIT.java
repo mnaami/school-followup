@@ -1,0 +1,247 @@
+package org.schoolfollowup.isolation;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.net.http.HttpResponse;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.UUID;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.schoolfollowup.TestcontainersConfiguration;
+import org.schoolfollowup.support.Api;
+import org.schoolfollowup.support.TestTenants;
+import org.schoolfollowup.support.TestUsers;
+import org.schoolfollowup.support.TestUsers.TestUser;
+import org.schoolfollowup.tenancy.domain.Role;
+import org.schoolfollowup.tenancy.infra.MembershipRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
+import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+
+/**
+ * Anti-goal: a user must never see another institution's data. Every tenant endpoint answers 404 for another
+ * institution's ids, and a guard test fails the build if a tenant endpoint has no row in {@link #ROWS}.
+ */
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@Import(TestcontainersConfiguration.class)
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class TenantIsolationIT {
+
+    /** One tenant endpoint. Placeholders: {iid} {cid} {sid} {mid} {invId}; bodies are valid for the endpoint. */
+    record Row(String method, String path, String body) {
+        @Override
+        public String toString() {
+            return method + " " + path;
+        }
+
+        boolean hasResourceId() {
+            return path.matches(".*\\{(cid|sid|mid|invId)}.*");
+        }
+    }
+
+    static final String INSTITUTION = "{\"name\":\"Renamed\",\"kind\":\"MOSQUE\"}";
+    static final String CLASS = "{\"name\":\"Probe class\"}";
+    static final String STUDENT = "{\"firstName\":\"Ali\",\"lastName\":\"Probe\",\"gender\":\"MALE\"}";
+    static final String MEMBER = "{\"roles\":[\"TEACHER\"],\"status\":\"ACTIVE\"}";
+
+    static final List<Row> ROWS = List.of(
+        new Row("GET", "/api/v1/institutions/{iid}", null),
+        new Row("PUT", "/api/v1/institutions/{iid}", INSTITUTION),
+        new Row("GET", "/api/v1/institutions/{iid}/members", null),
+        new Row("PUT", "/api/v1/institutions/{iid}/members/{mid}", MEMBER),
+        new Row("POST", "/api/v1/institutions/{iid}/invitations", "{\"email\":\"probe@example.com\",\"role\":\"TEACHER\"}"),
+        new Row("GET", "/api/v1/institutions/{iid}/invitations", null),
+        new Row("DELETE", "/api/v1/institutions/{iid}/invitations/{invId}", null),
+        new Row("GET", "/api/v1/institutions/{iid}/classes", null),
+        new Row("POST", "/api/v1/institutions/{iid}/classes", CLASS),
+        new Row("GET", "/api/v1/institutions/{iid}/classes/{cid}", null),
+        new Row("PUT", "/api/v1/institutions/{iid}/classes/{cid}", CLASS),
+        new Row("DELETE", "/api/v1/institutions/{iid}/classes/{cid}", null),
+        new Row("PUT", "/api/v1/institutions/{iid}/classes/{cid}/teachers", "{\"userIds\":[]}"),
+        new Row("GET", "/api/v1/institutions/{iid}/students", null),
+        new Row("POST", "/api/v1/institutions/{iid}/students", STUDENT),
+        new Row("GET", "/api/v1/institutions/{iid}/students/{sid}", null),
+        new Row("PUT", "/api/v1/institutions/{iid}/students/{sid}", STUDENT),
+        new Row("DELETE", "/api/v1/institutions/{iid}/students/{sid}", null),
+        new Row("POST", "/api/v1/institutions/{iid}/students/{sid}/move-class", "{\"classId\":\"{cid}\"}"),
+        new Row("GET", "/api/v1/institutions/{iid}/students/{sid}/enrollments", null));
+
+    static Stream<Row> rows() {
+        return ROWS.stream();
+    }
+
+    static Stream<Row> rowsWithResourceId() {
+        return ROWS.stream().filter(Row::hasResourceId);
+    }
+
+    @LocalServerPort
+    int port;
+
+    @Autowired
+    MembershipRepository memberships;
+
+    @Autowired
+    @Qualifier("requestMappingHandlerMapping")
+    RequestMappingHandlerMapping handlerMapping;
+
+    Api api;
+    TestUser adminA;
+    TestUser adminB;
+    String snapshotB;
+    UUID iidA;
+    UUID iidB;
+    String cidB;
+    String sidB;
+    String midB;
+    String invIdB;
+
+    @BeforeAll
+    void seed() throws Exception {
+        api = new Api(port);
+        adminA = TestUsers.register(api, "iso-a");
+        iidA = TestTenants.institution(api, adminA);
+        seedClassAndStudent(adminA, iidA);
+
+        adminB = TestUsers.register(api, "iso-b");
+        iidB = TestTenants.institution(api, adminB);
+        String[] ids = seedClassAndStudent(adminB, iidB);
+        cidB = ids[0];
+        sidB = ids[1];
+        TestUser teacherB = TestUsers.register(api, "iso-bt");
+        midB = TestTenants.addMember(memberships, iidB, teacherB, Role.TEACHER).getId().toString();
+        var inv = api.post("/api/v1/institutions/" + iidB + "/invitations", adminB.accessToken(),
+            "{\"email\":\"iso-" + UUID.randomUUID() + "@example.com\",\"role\":\"TEACHER\"}");
+        assertThat(inv.statusCode()).as(inv.body()).isEqualTo(201);
+        invIdB = api.json(inv).get("id").asText();
+        snapshotB = snapshotOfB();
+    }
+
+    /** Everything seeded in B, read back as B's admin. A foreign write that changed any of it changes this string. */
+    private String snapshotOfB() throws Exception {
+        String base = "/api/v1/institutions/" + iidB;
+        StringBuilder sb = new StringBuilder();
+        for (String path : List.of("", "/members", "/invitations", "/classes", "/classes/" + cidB, "/students",
+            "/students/" + sidB, "/students/" + sidB + "/enrollments")) {
+            var r = api.get(base + path, adminB.accessToken());
+            assertThat(r.statusCode()).as("B's own %s: %s", path, r.body()).isEqualTo(200);
+            sb.append(path).append(" -> ").append(r.body()).append('\n');
+        }
+        return sb.toString();
+    }
+
+    private void assertBUnchanged(String what) throws Exception {
+        assertThat(snapshotOfB()).as("B's data after %s", what).isEqualTo(snapshotB);
+    }
+
+    private String[] seedClassAndStudent(TestUser admin, UUID iid) throws Exception {
+        var c = api.post("/api/v1/institutions/" + iid + "/classes", admin.accessToken(),
+            "{\"name\":\"Class " + UUID.randomUUID() + "\"}");
+        assertThat(c.statusCode()).as(c.body()).isEqualTo(201);
+        String cid = api.json(c).get("id").asText();
+        var s = api.post("/api/v1/institutions/" + iid + "/students", admin.accessToken(),
+            "{\"firstName\":\"Ali\",\"lastName\":\"Seed\",\"gender\":\"MALE\",\"classId\":\"" + cid + "\"}");
+        assertThat(s.statusCode()).as(s.body()).isEqualTo(201);
+        return new String[] {cid, api.json(s).get("id").asText()};
+    }
+
+    private String fill(String template, UUID iid) {
+        return template == null ? null : template
+            .replace("{iid}", iid.toString())
+            .replace("{cid}", cidB)
+            .replace("{sid}", sidB)
+            .replace("{mid}", midB)
+            .replace("{invId}", invIdB);
+    }
+
+    private HttpResponse<String> call(Row row, UUID iid, String token) throws Exception {
+        String path = fill(row.path(), iid);
+        String body = fill(row.body(), iid);
+        return switch (row.method()) {
+            case "GET" -> api.get(path, token);
+            case "POST" -> api.post(path, token, body);
+            case "PUT" -> api.put(path, token, body);
+            case "DELETE" -> api.delete(path, token);
+            default -> throw new IllegalStateException(row.method());
+        };
+    }
+
+    @ParameterizedTest
+    @MethodSource("rows")
+    void otherInstitutionIsNotFound(Row row) throws Exception {
+        var r = call(row, iidB, adminA.accessToken());
+        assertThat(r.statusCode()).as("%s with B's iid: %s", row, r.body()).isEqualTo(404);
+        assertThat(r.headers().firstValue("Content-Type").orElse("")).contains("problem+json");
+        assertBUnchanged(row.toString());
+    }
+
+    @ParameterizedTest
+    @MethodSource("rowsWithResourceId")
+    void otherInstitutionsResourceViaOwnInstitutionIsNotFound(Row row) throws Exception {
+        var r = call(row, iidA, adminA.accessToken());
+        assertThat(r.statusCode()).as("%s with A's iid, B's ids: %s", row, r.body()).isEqualTo(404);
+        assertThat(r.headers().firstValue("Content-Type").orElse("")).contains("problem+json");
+        assertBUnchanged(row + " via A");
+    }
+
+    @ParameterizedTest
+    @MethodSource("rows")
+    void withoutTokenIsUnauthorized(Row row) throws Exception {
+        var r = call(row, iidB, null);
+        assertThat(r.statusCode()).as("%s: %s", row, r.body()).isEqualTo(401);
+        assertThat(r.headers().firstValue("Content-Type").orElse("")).contains("problem+json");
+        assertBUnchanged(row + " without token");
+    }
+
+    @Test
+    void movingOwnStudentIntoOtherInstitutionsClassIsNotFound() throws Exception {
+        String[] own = seedClassAndStudent(adminA, iidA);
+        String sidA = own[1];
+        String studentUrl = "/api/v1/institutions/" + iidA + "/students/" + sidA;
+        String before = api.get(studentUrl, adminA.accessToken()).body();
+        var r = api.post("/api/v1/institutions/" + iidA + "/students/" + sidA + "/move-class", adminA.accessToken(),
+            "{\"classId\":\"" + cidB + "\"}");
+        assertThat(r.statusCode()).as(r.body()).isEqualTo(404);
+        assertThat(api.get(studentUrl, adminA.accessToken()).body()).as("A's student unchanged").isEqualTo(before);
+        assertBUnchanged("moving A's student into B's class");
+    }
+
+    /** A new tenant endpoint without a row in {@link #ROWS} fails here. */
+    @Test
+    void everyTenantEndpointHasARow() {
+        Set<String> mapped = new TreeSet<>();
+        for (RequestMappingInfo info : handlerMapping.getHandlerMethods().keySet()) {
+            Set<String> patterns = info.getPathPatternsCondition() != null
+                ? info.getPathPatternsCondition().getPatternValues()
+                : info.getPatternValues();
+            for (String pattern : patterns) {
+                if (!pattern.startsWith("/api/v1/institutions/{")) {
+                    continue;
+                }
+                var methods = info.getMethodsCondition().getMethods();
+                assertThat(methods).as("%s must declare explicit HTTP methods", pattern).isNotEmpty();
+                methods.forEach(m -> mapped.add(m.name() + " " + normalize(pattern)));
+            }
+        }
+        Set<String> tabled = new TreeSet<>();
+        ROWS.forEach(r -> tabled.add(r.method() + " " + normalize(r.path())));
+        assertThat(mapped).as("tenant endpoints found by reflection").isNotEmpty();
+        assertThat(tabled).as("every tenant endpoint needs an isolation row").containsAll(mapped);
+        assertThat(mapped).as("rows without an endpoint").containsAll(tabled);
+    }
+
+    /** Path variable names differ between controllers and the table; compare shapes only. */
+    private static String normalize(String path) {
+        return path.replaceAll("\\{[^}]+}", "{}");
+    }
+}

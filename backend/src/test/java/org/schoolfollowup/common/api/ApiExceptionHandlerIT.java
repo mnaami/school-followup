@@ -7,7 +7,10 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import org.junit.jupiter.api.Test;
+import java.util.UUID;
 import org.schoolfollowup.TestcontainersConfiguration;
+import org.schoolfollowup.auth.infra.JwtService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -20,8 +23,14 @@ class ApiExceptionHandlerIT {
     @LocalServerPort
     int port;
 
+    @Autowired
+    JwtService jwt;
+
+    /** Probe endpoints are not public, so requests carry a valid token. */
     private HttpResponse<String> get(String path) throws Exception {
-        var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).GET().build();
+        var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+            .header("Authorization", "Bearer " + jwt.issueAccessToken(UUID.randomUUID()))
+            .GET().build();
         return HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
     }
 
@@ -35,6 +44,14 @@ class ApiExceptionHandlerIT {
         assertThat(response.statusCode()).isEqualTo(400);
         assertThat(contentType(response)).contains("application/problem+json");
         assertThat(response.body()).contains("name is required");
+    }
+
+    @Test
+    void conflictExceptionIs409WithMessage() throws Exception {
+        var response = get("/test-errors/conflict");
+        assertThat(response.statusCode()).isEqualTo(409);
+        assertThat(contentType(response)).contains("application/problem+json");
+        assertThat(response.body()).contains("already exists");
     }
 
     @Test
