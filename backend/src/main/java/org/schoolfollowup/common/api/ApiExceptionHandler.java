@@ -28,6 +28,11 @@ public class ApiExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
     }
 
+    @ExceptionHandler(UnauthorizedException.class)
+    public ProblemDetail unauthorized(UnauthorizedException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, e.getMessage());
+    }
+
     /** Anything unhandled (including a stray IllegalArgumentException) is a server bug: no message leak. */
     @ExceptionHandler(Exception.class)
     public ProblemDetail unexpected(Exception e) {

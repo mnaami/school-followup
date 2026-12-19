@@ -1,7 +1,7 @@
 package org.schoolfollowup.auth.api;
 
 import org.schoolfollowup.auth.infra.AppUserRepository;
-import org.schoolfollowup.common.api.NotFoundException;
+import org.schoolfollowup.common.api.UnauthorizedException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,6 +21,6 @@ public class MeController {
     @GetMapping
     public MeDto me() {
         return users.findById(currentUser.id()).map(MeDto::from)
-            .orElseThrow(() -> new NotFoundException("User not found"));
+            .orElseThrow(() -> new UnauthorizedException("Authentication required"));
     }
 }

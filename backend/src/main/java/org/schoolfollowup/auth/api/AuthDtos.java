@@ -1,0 +1,21 @@
+package org.schoolfollowup.auth.api;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
+public final class AuthDtos {
+
+    private AuthDtos() {}
+
+    public record RegisterRequest(
+        @NotBlank @Size(max = 320) @Pattern(regexp = "^\\s*[^@\\s]+@[^@\\s]+\\s*$", message = "must be a valid email") String email,
+        @NotBlank @Size(min = 8, max = 72) String password,
+        @NotBlank @Size(max = 200) String displayName) {}
+
+    public record LoginRequest(@NotBlank String email, @NotBlank String password) {}
+
+    public record RefreshRequest(@NotBlank String refreshToken) {}
+
+    public record TokenPair(String accessToken, String refreshToken, long expiresIn) {}
+}
