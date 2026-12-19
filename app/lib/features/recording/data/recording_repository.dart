@@ -68,6 +68,8 @@ class RecordingRepository {
             suggestedNew: s.suggestedNew == null ? null : (s.suggestedNew!.fromIdx, s.suggestedNew!.toIdx),
             suggestedRevision:
                 s.suggestedRevision == null ? null : (s.suggestedRevision!.fromIdx, s.suggestedRevision!.toIdx),
+            suggestedNewLabel: s.suggestedNew?.label,
+            suggestedRevisionLabel: s.suggestedRevision?.label,
           ),
       ],
     );

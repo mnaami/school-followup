@@ -199,9 +199,12 @@ class _RecordAppBar extends ConsumerWidget implements PreferredSizeWidget {
                     items: [
                       for (final s in subjects) DropdownMenuItem(value: s.id, child: Text(s.nameAr)),
                     ],
-                    onChanged: (id) {
-                      if (id != null && id != subjectId) unawaited(_select(context, ref, subjectId: id));
-                    },
+                    // Not while saving: the save must finish for the draft it started with.
+                    onChanged: saving
+                        ? null
+                        : (id) {
+                            if (id != null && id != subjectId) unawaited(_select(context, ref, subjectId: id));
+                          },
                   ),
                 ),
               ),
@@ -209,7 +212,7 @@ class _RecordAppBar extends ConsumerWidget implements PreferredSizeWidget {
               TextButton.icon(
                 key: const Key('recordDate'),
                 style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: () => unawaited(_pickDate(context, ref, date, today)),
+                onPressed: saving ? null : () => unawaited(_pickDate(context, ref, date, today)),
                 icon: const Icon(Icons.calendar_today, size: 18),
                 label: Text(isoDate(date), semanticsLabel: '${l.recordDate} ${isoDate(date)}'),
               ),
@@ -251,6 +254,7 @@ class _SessionNoteDialogState extends State<_SessionNoteDialog> {
         autofocus: true,
         maxLines: 4,
         minLines: 2,
+        maxLength: maxNoteLength,
         decoration: InputDecoration(hintText: l.recordSessionNoteHint, border: const OutlineInputBorder()),
       ),
       actions: [
@@ -296,9 +300,10 @@ class _RecordBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final provider = recordSessionProvider(iid, cid);
-    final (loading, error, order, quran, levels, hasExisting) = ref.watch(provider.select((a) {
+    final (loading, error, order, quran, levels, hasExisting, dropped) = ref.watch(provider.select((a) {
       final s = a.value!;
-      return (s.loading, s.error, s.draft?.order, s.draft?.quran ?? true, s.levels, s.existing.isNotEmpty);
+      final d = s.draft;
+      return (s.loading, s.error, d?.order, d?.quran ?? true, s.levels, s.existing.isNotEmpty, d?.droppedLines.length ?? 0);
     }));
     if (loading) return const Center(child: CircularProgressIndicator());
     if (error != null) {
@@ -343,6 +348,18 @@ class _RecordBody extends ConsumerWidget {
                   ),
                 ],
               ),
+            ),
+          ),
+        if (dropped > 0)
+          Padding(
+            key: const Key('droppedStudents'),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Row(
+              children: [
+                const Icon(Icons.info_outline, size: 20),
+                const SizedBox(width: 8),
+                Expanded(child: Text(l.recordDroppedStudents(dropped))),
+              ],
             ),
           ),
         Expanded(

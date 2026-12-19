@@ -831,4 +831,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String recordHeader(String className, String subject, String date) {
     return '$className • $subject • $date';
   }
+
+  @override
+  String get recordStructureUnavailable =>
+      'تعذّر تحميل بيانات المصحف لهذه الرواية، فلا يمكن تغيير المقطع الآن. تحقق من الاتصال وحاول لاحقًا.';
+
+  @override
+  String recordDroppedStudents(int count) {
+    return 'تمت إزالة $count من التلاميذ الذين لم يعودوا في هذا القسم';
+  }
 }

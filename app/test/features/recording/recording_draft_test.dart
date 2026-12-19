@@ -64,7 +64,7 @@ void main() {
     expect(d.students['a']!.newEntry, isNull);
   });
 
-  test('reopening keeps entries this screen cannot show and students not in the template', () {
+  test('reopening keeps entries this screen cannot show and drops students not in the template', () {
     Map<String, Object?> e(String id, String kind) =>
         {'id': id, 'kind': kind, 'fromIdx': 1, 'toIdx': 2, 'ratingLevelId': 'L1'};
     final d = _draft().loadSaved('s9', {
@@ -89,6 +89,7 @@ void main() {
     final back = d.updateStudent('a', (s) => s.copyWith(attendance: Attendance.present)).toBody();
     final lines = (back['students'] as List).cast<Map<String, Object?>>();
     expect((lines.first['entries'] as List).map((e) => (e as Map)['id']), ['n1', 'r1', 'r2', 'r3', 'n2', 'r4']);
-    expect(lines.last['studentId'], 'gone', reason: 'sent back unchanged');
+    expect(d.droppedLines.single['studentId'], 'gone');
+    expect(lines.map((l) => l['studentId']), ['a', 'b'], reason: 'the server would refuse the whole session');
   });
 }

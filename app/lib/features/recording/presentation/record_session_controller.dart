@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../core/outbox/outbox_item.dart';
 import '../../../core/outbox/outbox_providers.dart';
 import '../../../core/quran/quran_structure.dart';
 import '../../../core/time/institution_today.dart';
@@ -210,6 +211,7 @@ class RecordSession extends _$RecordSession {
   /// the outbox (not yet on the server, or newer than it). Latest last.
   Future<List<String>> _existingIds(List<String> server, String subjectId, String date) async {
     final queued = <String>[];
+    final gone = <String>{};
     try {
       final userId = ref.read(currentUserIdProvider);
       if (userId != null) {
@@ -217,13 +219,21 @@ class RecordSession extends _$RecordSession {
         items.sort((a, b) => a.updatedAt.compareTo(b.updatedAt));
         for (final i in items) {
           final b = i.body;
-          if (b['classId'] == cid && b['subjectId'] == subjectId && b['date'] == date) queued.add(i.sessionId);
+          if (b['classId'] != cid || b['subjectId'] != subjectId || b['date'] != date) continue;
+          // 410: deleted on the server. Reopening it would only fail again.
+          // Other refused saves are offered: the teacher may fix and resend
+          // them (same ids: the server refused the body, not the ids).
+          if (i.status == OutboxStatus.failed && i.lastStatus == 410) {
+            gone.add(i.sessionId);
+            continue;
+          }
+          queued.add(i.sessionId);
         }
       }
     } catch (e) {
       debugPrint('Recording: cannot read the outbox ($e)');
     }
-    return [...server.where((id) => !queued.contains(id)), ...queued];
+    return [...server.where((id) => !queued.contains(id) && !gone.contains(id)), ...queued];
   }
 
   /// Switches subject and/or date and reloads the template (discarding the
@@ -348,9 +358,12 @@ class RecordSession extends _$RecordSession {
     }
     if (!ref.mounted) return outcome;
     final current = state.value!;
+    // The draft may have been replaced meanwhile (another session opened):
+    // the saved body then says nothing about what is on screen.
+    final same = current.draft?.sessionId == draft.sessionId;
     state = AsyncData(current.copyWith(
       saving: false,
-      savedJson: outcome == SaveOutcome.saved ? jsonEncode(body) : null,
+      savedJson: same && outcome == SaveOutcome.saved ? jsonEncode(body) : null,
     ));
     return outcome;
   }

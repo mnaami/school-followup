@@ -35,6 +35,7 @@ class RatingChip extends StatelessWidget {
       selected: selected,
       label: semanticLabel,
       excludeSemantics: true,
+      onTap: onTap, // excludeSemantics drops the InkWell's action
       child: Material(
         color: selected ? color : scheme.surface,
         shape: shape,

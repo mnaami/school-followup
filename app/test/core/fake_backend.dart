@@ -160,6 +160,9 @@ class FakeBackend implements HttpClientAdapter {
   /// a GENERAL subject gets no suggestions, as on the server).
   final List<Map<String, Object?>> templateStudents = [];
 
+  /// When true `GET /quran/{riwaya}/structure` answers 503.
+  bool quranUnavailable = false;
+
   /// `existingSessionIds` of the template (oldest first).
   final List<String> existingSessionIds = [];
 
@@ -276,6 +279,7 @@ class FakeBackend implements HttpClientAdapter {
         if (auth != 'Bearer $validAccess') return _json({'status': 401}, 401);
         if (options.path.startsWith('/api/v1/institutions')) return _institutions(options);
         if (options.path.startsWith('/api/v1/quran/')) {
+          if (quranUnavailable) return _problem(503, 'Unavailable');
           final r = options.path.toLowerCase().contains('/hafs/') ? 'hafs' : 'warsh';
           return _json(jsonDecode(File('test/fixtures/$r-structure.json').readAsStringSync()) as Object);
         }

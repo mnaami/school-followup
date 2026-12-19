@@ -1617,6 +1617,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{className} • {subject} • {date}'**
   String recordHeader(String className, String subject, String date);
+
+  /// No description provided for @recordStructureUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل بيانات المصحف لهذه الرواية، فلا يمكن تغيير المقطع الآن. تحقق من الاتصال وحاول لاحقًا.'**
+  String get recordStructureUnavailable;
+
+  /// No description provided for @recordDroppedStudents.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إزالة {count} من التلاميذ الذين لم يعودوا في هذا القسم'**
+  String recordDroppedStudents(int count);
 }
 
 class _AppLocalizationsDelegate

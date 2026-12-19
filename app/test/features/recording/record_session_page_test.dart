@@ -23,17 +23,17 @@ final _uuidV7 = RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}
 Map<String, Object?> _range((int, int) r, String label) => {'fromIdx': r.$1, 'toIdx': r.$2, 'label': label};
 
 Map<String, Object?> _rosterStudent(String id, String first, String last, String riwaya) => {
-      'id': id,
-      'firstName': first,
-      'lastName': last,
-      'gender': 'MALE',
-      'classId': 'c1',
-      'active': true,
-      'direction': 'BACKWARD',
-      'effectiveRiwaya': riwaya,
-      'trackingUnit': 'SMALL',
-      'createdAt': '2026-01-01T00:00:00.000Z',
-    };
+  'id': id,
+  'firstName': first,
+  'lastName': last,
+  'gender': 'MALE',
+  'classId': 'c1',
+  'active': true,
+  'direction': 'BACKWARD',
+  'effectiveRiwaya': riwaya,
+  'trackingUnit': 'SMALL',
+  'createdAt': '2026-01-01T00:00:00.000Z',
+};
 
 FakeBackend _backend() {
   final b = FakeBackend();
@@ -152,6 +152,53 @@ List<Map<String, Object?>> _entries(Map<String, Object?> body, String sid) =>
 
 Finder _inRow(String sid, Finder f) => find.descendant(of: find.byKey(Key('student-$sid')), matching: f);
 
+Future<Database> _queuedDb(WidgetTester tester, {OutboxStatus status = OutboxStatus.pending, int? lastStatus}) async {
+  final db = await tester.runAsync(() async {
+    final db = await databaseFactoryMemory.openDatabase('rec-outbox-${DateTime.now().microsecondsSinceEpoch}');
+    final now = DateTime.utc(2026, 12, 18, 8);
+    await OutboxStore(Future.value(db)).put(
+      OutboxItem(
+        sessionId: 'sess-queued',
+        institutionId: 'i1',
+        userId: 'u1',
+        status: status,
+        lastStatus: lastStatus,
+        attempts: 1,
+        nextAttemptAt: now.add(const Duration(hours: 1)),
+        updatedAt: now,
+        revision: 1,
+        body: {
+          'classId': 'c1',
+          'subjectId': FakeBackend.quranSubjectId,
+          'date': '2026-12-18',
+          'note': null,
+          'students': [
+            {
+              'studentId': 't1',
+              'attendance': 'PRESENT',
+              'teacherNote': null,
+              'privateNote': null,
+              'entries': [
+                {
+                  'id': 'e-queued',
+                  'kind': 'NEW',
+                  'fromIdx': _warshNew.$1,
+                  'toIdx': _warshNew.$2,
+                  'ratingLevelId': 'L2',
+                  'mistakesNote': null,
+                  'privateNote': null,
+                },
+              ],
+            },
+          ],
+        },
+      ),
+    );
+    return db;
+  });
+  return db!;
+}
+
 void main() {
   testWidgets('prefillsSuggestedNewPerStudent', (tester) async {
     await _open(tester);
@@ -159,14 +206,20 @@ void main() {
     expect(_inRow('t1', find.text('أحمد بن علي')), findsOneWidget);
     expect(_inRow('t1', find.text('الحزب 59، الثمن 4')), findsOneWidget);
     expect(_inRow('t1', find.text('حاضر')), findsOneWidget, reason: 'everyone starts present');
-    expect(find.descendant(of: find.byKey(const Key('newRange-t2')), matching: find.text('—')), findsOneWidget,
-        reason: 'nothing left to memorize: no suggestion');
+    expect(
+      find.descendant(of: find.byKey(const Key('newRange-t2')), matching: find.text('—')),
+      findsOneWidget,
+      reason: 'nothing left to memorize: no suggestion',
+    );
     expect(find.byKey(const Key('revRange-t1-0')), findsNothing, reason: 'revision collapsed until + مراجعة');
     for (final level in ['ممتاز', 'جيد', 'متوسط', 'ضعيف', 'لم يحفظ']) {
       expect(_inRow('t1', find.text(level)), findsOneWidget);
     }
-    expect(tester.widget<RatingChip>(find.byKey(const Key('rate-new-t1-L1'))).selected, isFalse,
-        reason: 'no rating until the teacher taps one');
+    expect(
+      tester.widget<RatingChip>(find.byKey(const Key('rate-new-t1-L1'))).selected,
+      isFalse,
+      reason: 'no rating until the teacher taps one',
+    );
   });
 
   testWidgets('oneTapRatingRecordsEntry', (tester) async {
@@ -234,7 +287,10 @@ void main() {
     final r = await _open(tester);
 
     await _tap(tester, 'addRevision-t1');
-    expect(find.descendant(of: find.byKey(const Key('revRange-t1-0')), matching: find.text('الحزب 60')), findsOneWidget);
+    expect(
+      find.descendant(of: find.byKey(const Key('revRange-t1-0')), matching: find.text('الحزب 60')),
+      findsOneWidget,
+    );
     await _tap(tester, 'rate-rev-t1-0-L2');
     await _save(tester);
 
@@ -249,8 +305,10 @@ void main() {
     final r = await _open(tester);
     await tester.scrollUntilVisible(find.byKey(const Key('newRange-t3')), 200);
     await _settle(tester);
-    expect(find.descendant(of: find.byKey(const Key('newRange-t3')), matching: find.text('الحزب 59، الربع 2')),
-        findsOneWidget);
+    expect(
+      find.descendant(of: find.byKey(const Key('newRange-t3')), matching: find.text('الحزب 59، الربع 2')),
+      findsOneWidget,
+    );
 
     // The picker steps a Hafs student by rub', not thumn.
     await _tap(tester, 'newRange-t3');
@@ -261,8 +319,10 @@ void main() {
     expect(tester.widget<Text>(find.byKey(const Key('range-label'))).data, 'الحزب 59، الربع 2–3');
     await tester.tap(find.byKey(const Key('range-confirm')));
     await tester.pumpAndSettle();
-    expect(find.descendant(of: find.byKey(const Key('newRange-t3')), matching: find.text('الحزب 59، الربع 2–3')),
-        findsOneWidget);
+    expect(
+      find.descendant(of: find.byKey(const Key('newRange-t3')), matching: find.text('الحزب 59، الربع 2–3')),
+      findsOneWidget,
+    );
 
     await _tap(tester, 'rate-new-t3-L1');
     await _save(tester);
@@ -310,7 +370,11 @@ void main() {
 
     expect(find.byKey(const Key('existingBanner')), findsOneWidget);
     expect(find.text('يوجد تسجيل سابق لهذا اليوم'), findsOneWidget);
-    expect(tester.widget<RatingChip>(find.byKey(const Key('rate-new-t1-L3'))).selected, isFalse, reason: 'not auto-opened');
+    expect(
+      tester.widget<RatingChip>(find.byKey(const Key('rate-new-t1-L3'))).selected,
+      isFalse,
+      reason: 'not auto-opened',
+    );
 
     await tester.tap(find.byKey(const Key('openExisting')));
     await _settle(tester);
@@ -358,6 +422,30 @@ void main() {
     expect(tester.getSize(find.byKey(const Key('rate-new-t1-L1'))).height, greaterThanOrEqualTo(48));
     expect(tester.getSize(find.byKey(const Key('attendance-t1'))).height, greaterThanOrEqualTo(48));
     expect(find.bySemanticsLabel('ممتاز لـ أحمد بن علي'), findsOneWidget);
+  });
+
+  testWidgets('screen readers can activate the rating, attendance and revision controls', (tester) async {
+    await _open(tester);
+    expect(
+      tester.getSemantics(find.byKey(const Key('rate-new-t1-L1'))),
+      containsSemantics(label: 'ممتاز لـ أحمد بن علي', isButton: true, hasTapAction: true),
+    );
+    expect(
+      tester.getSemantics(find.byKey(const Key('attendance-t1'))),
+      containsSemantics(isButton: true, hasTapAction: true),
+    );
+    expect(
+      tester.getSemantics(find.byKey(const Key('addRevision-t1'))),
+      containsSemantics(label: 'إضافة مراجعة لـ أحمد بن علي', hasTapAction: true),
+    );
+
+    // Through the semantics action, as TalkBack/VoiceOver would.
+    tester.semantics.tap(find.semantics.byLabel('ممتاز لـ أحمد بن علي'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<RatingChip>(find.byKey(const Key('rate-new-t1-L1'))).selected, isTrue);
+    tester.semantics.tap(find.semantics.byLabel(RegExp('^حضور أحمد بن علي')));
+    await tester.pumpAndSettle();
+    expect(_inRow('t1', find.text('غائب')), findsOneWidget);
   });
 
   testWidgets('tapping the same rating twice clears it', (tester) async {
@@ -469,6 +557,8 @@ void main() {
     await _tap(tester, 'note-t1');
     await tester.enterText(find.byKey(const Key('teacherNote')), 'شارك جيدًا');
     await tester.enterText(find.byKey(const Key('privateNote')), 'متعب اليوم');
+    expect(tester.widget<TextField>(find.byKey(const Key('teacherNote'))).maxLength, 2000);
+    expect(tester.widget<TextField>(find.byKey(const Key('privateNote'))).maxLength, 2000);
     await tester.tap(find.byKey(const Key('notesSave')));
     await tester.pumpAndSettle();
     await _save(tester);
@@ -490,47 +580,8 @@ void main() {
     expect(find.text('لا يمكنك تسجيل حصص هذا القسم إلا إذا كنت مشرفًا أو معلّمًا له.'), findsOneWidget);
   });
   testWidgets('a save still in the outbox is offered and reopened from it', (tester) async {
-    final db = await tester.runAsync(() async {
-      final db = await databaseFactoryMemory.openDatabase('rec-outbox-${DateTime.now().microsecondsSinceEpoch}');
-      final now = DateTime.utc(2026, 12, 18, 8);
-      await OutboxStore(Future.value(db)).put(OutboxItem(
-        sessionId: 'sess-queued',
-        institutionId: 'i1',
-        userId: 'u1',
-        status: OutboxStatus.pending,
-        attempts: 1,
-        nextAttemptAt: now.add(const Duration(hours: 1)),
-        updatedAt: now,
-        revision: 1,
-        body: {
-          'classId': 'c1',
-          'subjectId': FakeBackend.quranSubjectId,
-          'date': '2026-12-18',
-          'note': null,
-          'students': [
-            {
-              'studentId': 't1',
-              'attendance': 'PRESENT',
-              'teacherNote': null,
-              'privateNote': null,
-              'entries': [
-                {
-                  'id': 'e-queued',
-                  'kind': 'NEW',
-                  'fromIdx': _warshNew.$1,
-                  'toIdx': _warshNew.$2,
-                  'ratingLevelId': 'L2',
-                  'mistakesNote': null,
-                  'privateNote': null,
-                },
-              ],
-            },
-          ],
-        },
-      ));
-      return db;
-    });
-    final r = await _open(tester, db: Future.value(db!));
+    final db = await _queuedDb(tester);
+    final r = await _open(tester, db: Future.value(db));
 
     expect(find.byKey(const Key('existingBanner')), findsOneWidget, reason: 'not on the server yet, but saved');
     await tester.tap(find.byKey(const Key('openExisting')));
@@ -555,5 +606,69 @@ void main() {
     await tester.pumpAndSettle();
     await _save(tester);
     expect((await r.body(tester))['note'], 'حصة مراجعة عامة');
+  });
+
+  testWidgets('a refused save is still offered and keeps its ids; a deleted one (410) is not', (tester) async {
+    final r = await _open(
+      tester,
+      db: Future.value(await _queuedDb(tester, status: OutboxStatus.failed, lastStatus: 400)),
+    );
+    expect(find.byKey(const Key('existingBanner')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('openExisting')));
+    await _settle(tester);
+    await _tap(tester, 'rate-new-t1-L3');
+    await _save(tester);
+    final item = (await r.items(tester)).single;
+    expect(item.sessionId, 'sess-queued');
+    expect(_entries(item.body, 't1').single['id'], 'e-queued');
+  });
+
+  testWidgets('a save deleted on the server (410) is not offered', (tester) async {
+    await _open(tester, db: Future.value(await _queuedDb(tester, status: OutboxStatus.failed, lastStatus: 410)));
+    expect(find.byKey(const Key('existingBanner')), findsNothing);
+  });
+
+  testWidgets('without the Quran structure the server labels are shown and the picker explains', (tester) async {
+    final b = _backend()..quranUnavailable = true;
+    await _open(tester, backend: b);
+    expect(
+      find.descendant(of: find.byKey(const Key('newRange-t1')), matching: find.text('الحزب 59، الثمن 4')),
+      findsOneWidget,
+    );
+    await _tap(tester, 'newRange-t1');
+    expect(find.textContaining('تعذّر تحميل بيانات المصحف'), findsOneWidget);
+    expect(find.byKey(const Key('range-confirm')), findsNothing);
+
+    // Riverpod keeps retrying the failed structure load on a timer: unmount so it stops.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(minutes: 5));
+  });
+
+  testWidgets('students no longer in the class are dropped from a reopened session, and said so', (tester) async {
+    final b = _backend();
+    b.existingSessionIds.add('sess-old');
+    b.savedSessions['sess-old'] = {
+      'id': 'sess-old',
+      'classId': 'c1',
+      'subjectId': FakeBackend.quranSubjectId,
+      'date': '2026-12-18',
+      'teacherId': 'u1',
+      'createdAt': '2026-12-18T08:00:00.000Z',
+      'updatedAt': '2026-12-18T08:00:00.000Z',
+      'students': [
+        {'studentId': 't1', 'attendance': 'PRESENT', 'entries': <Object?>[]},
+        {'studentId': 'moved-away', 'attendance': 'PRESENT', 'entries': <Object?>[]},
+      ],
+    };
+    final r = await _open(tester, backend: b);
+    await tester.tap(find.byKey(const Key('openExisting')));
+    await _settle(tester);
+    expect(find.byKey(const Key('droppedStudents')), findsOneWidget);
+    expect(find.text('تمت إزالة 1 من التلاميذ الذين لم يعودوا في هذا القسم'), findsOneWidget);
+
+    await _tap(tester, 'attendance-t2');
+    await _save(tester);
+    final ids = ((await r.body(tester))['students'] as List).map((l) => (l as Map)['studentId']);
+    expect(ids, isNot(contains('moved-away')));
   });
 }

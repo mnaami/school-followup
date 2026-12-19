@@ -120,6 +120,8 @@ class TemplateRow {
     required this.unit,
     this.suggestedNew,
     this.suggestedRevision,
+    this.suggestedNewLabel,
+    this.suggestedRevisionLabel,
   });
 
   final String studentId;
@@ -128,6 +130,11 @@ class TemplateRow {
   final TrackingUnit unit;
   final (int, int)? suggestedNew;
   final (int, int)? suggestedRevision;
+
+  /// The server's labels of the suggestions: shown while the riwaya's
+  /// structure is unavailable (offline, nothing cached).
+  final String? suggestedNewLabel;
+  final String? suggestedRevisionLabel;
 }
 
 class StudentDraft {
@@ -143,6 +150,9 @@ class StudentDraft {
     this.revisions = const [],
     this.extraEntries = const [],
     this.suggestedRevision,
+    this.suggestedNew,
+    this.suggestedNewLabel,
+    this.suggestedRevisionLabel,
   });
 
   /// At most this many REVISION rows per student in this screen.
@@ -169,6 +179,17 @@ class StudentDraft {
   final List<DraftEntry> extraEntries;
 
   final (int, int)? suggestedRevision;
+  final (int, int)? suggestedNew;
+  final String? suggestedNewLabel;
+  final String? suggestedRevisionLabel;
+
+  /// The server's label for [e] if it is still exactly a suggested range.
+  String? serverLabel(DraftEntry e) {
+    final range = (e.fromIdx, e.toIdx);
+    if (range == suggestedNew) return suggestedNewLabel;
+    if (range == suggestedRevision) return suggestedRevisionLabel;
+    return null;
+  }
 
   bool get canAddRevision => revisions.length < maxRevisions;
 
@@ -193,6 +214,9 @@ class StudentDraft {
         revisions: revisions ?? this.revisions,
         extraEntries: extraEntries ?? this.extraEntries,
         suggestedRevision: suggestedRevision,
+        suggestedNew: suggestedNew,
+        suggestedNewLabel: suggestedNewLabel,
+        suggestedRevisionLabel: suggestedRevisionLabel,
       );
 
   /// The `StudentLine` of the PUT body. Only rated entries are sent, and none
@@ -222,7 +246,7 @@ class SessionDraft {
     required this.order,
     required this.students,
     this.note,
-    this.preservedLines = const [],
+    this.droppedLines = const [],
   });
 
   /// A fresh session: everyone present, NEW pre-filled from the suggestion
@@ -247,6 +271,9 @@ class SessionDraft {
             ? DraftEntry(id: newId(), kind: EntryKind.newMemorization, fromIdx: s.$1, toIdx: s.$2)
             : null,
         suggestedRevision: quran ? r.suggestedRevision : null,
+        suggestedNew: quran ? s : null,
+        suggestedNewLabel: quran ? r.suggestedNewLabel : null,
+        suggestedRevisionLabel: quran ? r.suggestedRevisionLabel : null,
       );
     }
     return SessionDraft(
@@ -273,12 +300,13 @@ class SessionDraft {
   final List<String> order;
   final Map<String, StudentDraft> students;
 
-  /// Lines of a reopened session for students no longer in the template:
-  /// sent back unchanged.
-  final List<Map<String, Object?>> preservedLines;
+  /// Lines of a reopened session for students no longer in this class on
+  /// that date. Not sent (the server would refuse the whole session); the
+  /// page says how many were removed.
+  final List<Map<String, Object?>> droppedLines;
 
   SessionDraft _with({String? sessionId, String? note, bool setNote = false, Map<String, StudentDraft>? students,
-          List<Map<String, Object?>>? preservedLines}) =>
+          List<Map<String, Object?>>? droppedLines}) =>
       SessionDraft(
         sessionId: sessionId ?? this.sessionId,
         classId: classId,
@@ -288,7 +316,7 @@ class SessionDraft {
         order: order,
         students: students ?? this.students,
         note: setNote ? note : this.note,
-        preservedLines: preservedLines ?? this.preservedLines,
+        droppedLines: droppedLines ?? this.droppedLines,
       );
 
   SessionDraft withNote(String? note) => _with(note: _blankToNull(note), setNote: true);
@@ -304,12 +332,12 @@ class SessionDraft {
   /// (with their ids) replace the fresh ones.
   SessionDraft loadSaved(String sessionId, Map<String, Object?> body) {
     final next = Map<String, StudentDraft>.of(students);
-    final preserved = <Map<String, Object?>>[];
+    final dropped = <Map<String, Object?>>[];
     for (final raw in (body['students'] as List? ?? const [])) {
       final line = Map<String, Object?>.from(raw as Map);
       final current = next[line['studentId']];
       if (current == null) {
-        preserved.add(line);
+        dropped.add(line);
         continue;
       }
       DraftEntry? newEntry;
@@ -339,6 +367,9 @@ class SessionDraft {
         revisions: List.unmodifiable(revisions),
         extraEntries: List.unmodifiable(extra),
         suggestedRevision: current.suggestedRevision,
+        suggestedNew: current.suggestedNew,
+        suggestedNewLabel: current.suggestedNewLabel,
+        suggestedRevisionLabel: current.suggestedRevisionLabel,
       );
     }
     return SessionDraft(
@@ -350,7 +381,7 @@ class SessionDraft {
       order: order,
       students: Map.unmodifiable(next),
       note: body['note'] as String?,
-      preservedLines: List.unmodifiable(preserved),
+      droppedLines: List.unmodifiable(dropped),
     );
   }
 
@@ -362,7 +393,6 @@ class SessionDraft {
         'note': note,
         'students': [
           for (final id in order) students[id]!.toJson(quran: quran),
-          ...preservedLines,
         ],
       };
 }

@@ -13,6 +13,9 @@ import '../domain/recording_draft.dart';
 import 'rating_chips.dart';
 import 'record_session_controller.dart';
 
+/// The server's limit on every note (`MAX_NOTE`).
+const maxNoteLength = 2000;
+
 String attendanceLabel(Attendance a, AppLocalizations l) => switch (a) {
       Attendance.present => l.attendancePresent,
       Attendance.absent => l.attendanceAbsent,
@@ -53,8 +56,30 @@ class StudentRow extends ConsumerWidget {
     final hasNotes = (st.teacherNote ?? '').isNotEmpty || (st.privateNote ?? '').isNotEmpty;
 
     Future<(int, int)?> pick(int from, int to) async {
-      if (q == null) return null;
+      if (q == null) {
+        // No structure for this riwaya (offline, nothing cached): no picker.
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(l.recordStructureUnavailable)));
+        return null;
+      }
       return showRangePicker(context, q: q, unit: st.unit, from: from, to: to);
+    }
+
+    Future<void> addRevision() async {
+      final suggested = st.suggestedRevision;
+      if (suggested != null && st.revisions.isEmpty) {
+        notifier.addRevision(sid, suggested.$1, suggested.$2);
+        return;
+      }
+      final last = st.revisions.lastOrNull ?? st.newEntry;
+      final initial = last != null ? (last.fromIdx, last.toIdx) : _defaultRange(q);
+      if (initial == null) {
+        await pick(1, 1); // explains why nothing can be picked
+        return;
+      }
+      final r = await pick(initial.$1, initial.$2);
+      if (r != null) notifier.addRevision(sid, r.$1, r.$2);
     }
 
     return Card(
@@ -91,8 +116,7 @@ class StudentRow extends ConsumerWidget {
                 onPick: () async {
                   final e = st.newEntry;
                   final initial = e != null ? (e.fromIdx, e.toIdx) : _defaultRange(q);
-                  if (initial == null) return;
-                  final r = await pick(initial.$1, initial.$2);
+                  final r = await pick(initial?.$1 ?? 1, initial?.$2 ?? 1);
                   if (r != null) notifier.setNewRange(sid, r.$1, r.$2);
                 },
                 chips: st.newEntry == null
@@ -133,21 +157,12 @@ class StudentRow extends ConsumerWidget {
                     label: l.recordAddRevisionFor(st.name),
                     excludeSemantics: true,
                     button: true,
+                    // excludeSemantics drops the button's own tap action: give it back.
+                    onTap: () => unawaited(addRevision()),
                     child: TextButton.icon(
                       key: Key('addRevision-$sid'),
                       style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                      onPressed: () async {
-                        final suggested = st.suggestedRevision;
-                        if (suggested != null && st.revisions.isEmpty) {
-                          notifier.addRevision(sid, suggested.$1, suggested.$2);
-                          return;
-                        }
-                        final last = st.revisions.lastOrNull ?? st.newEntry;
-                        final initial = last != null ? (last.fromIdx, last.toIdx) : _defaultRange(q);
-                        if (initial == null) return;
-                        final r = await pick(initial.$1, initial.$2);
-                        if (r != null) notifier.addRevision(sid, r.$1, r.$2);
-                      },
+                      onPressed: () => unawaited(addRevision()),
                       icon: const Icon(Icons.add),
                       label: Text(l.recordAddRevision),
                     ),
@@ -171,7 +186,7 @@ class StudentRow extends ConsumerWidget {
   /// The range label in the student's own riwaya and tracking unit.
   static String _label(QuranStructure? q, StudentDraft st, DraftEntry? e, AppLocalizations l) {
     if (e == null) return l.recordNoRange;
-    if (q == null) return '…';
+    if (q == null) return st.serverLabel(e) ?? '…';
     try {
       return RangeFormatter.format(q, st.unit, e.fromIdx, e.toIdx);
     } on ArgumentError {
@@ -277,6 +292,7 @@ class _AttendanceChip extends StatelessWidget {
       liveRegion: true,
       label: l.recordAttendanceFor(name, text),
       excludeSemantics: true,
+      onTap: onTap, // excludeSemantics drops the InkWell's action
       child: Material(
         color: bg,
         shape: const StadiumBorder(),
@@ -344,6 +360,7 @@ class _NotesSheetState extends State<_NotesSheet> {
             controller: _teacher,
             maxLines: 3,
             minLines: 1,
+            maxLength: maxNoteLength,
             decoration: InputDecoration(labelText: l.recordTeacherNote, border: const OutlineInputBorder()),
           ),
           const SizedBox(height: 12),
@@ -352,6 +369,7 @@ class _NotesSheetState extends State<_NotesSheet> {
             controller: _private,
             maxLines: 3,
             minLines: 1,
+            maxLength: maxNoteLength,
             decoration: InputDecoration(
               labelText: l.recordPrivateNote,
               border: const OutlineInputBorder(),

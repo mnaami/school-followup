@@ -407,5 +407,14 @@
         "type": "String"
       }
     }
+  },
+  "recordStructureUnavailable": "تعذّر تحميل بيانات المصحف لهذه الرواية، فلا يمكن تغيير المقطع الآن. تحقق من الاتصال وحاول لاحقًا.",
+  "recordDroppedStudents": "تمت إزالة {count} من التلاميذ الذين لم يعودوا في هذا القسم",
+  "@recordDroppedStudents": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }
