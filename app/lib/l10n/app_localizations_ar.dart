@@ -189,7 +189,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get roleAdmin => 'مدير';
+  String get roleAdmin => 'مشرف';
 
   @override
   String get roleTeacher => 'معلّم';
@@ -206,4 +206,144 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get invitationEmailMismatch =>
       'هذه الدعوة مرسلة إلى بريد إلكتروني آخر. سجّل الدخول بالبريد الذي وصلته عليه الدعوة.';
+
+  @override
+  String get logout => 'تسجيل الخروج';
+
+  @override
+  String get menuTooltip => 'القائمة';
+
+  @override
+  String get institutionsEmpty =>
+      'لا تنتمي إلى أي مؤسسة بعد. أنشئ مؤسسة جديدة أو اطلب دعوة من المشرف.';
+
+  @override
+  String get createInstitution => 'إنشاء مؤسسة';
+
+  @override
+  String get createInstitutionTitle => 'مؤسسة جديدة';
+
+  @override
+  String get institutionSettings => 'إعدادات المؤسسة';
+
+  @override
+  String get institutionMembers => 'الأعضاء والدعوات';
+
+  @override
+  String get institutionNameLabel => 'اسم المؤسسة';
+
+  @override
+  String get institutionKindLabel => 'نوع المؤسسة';
+
+  @override
+  String get kindMosque => 'مسجد';
+
+  @override
+  String get kindSchool => 'مدرسة';
+
+  @override
+  String get kindOther => 'أخرى';
+
+  @override
+  String get cityLabel => 'المدينة (اختياري)';
+
+  @override
+  String get defaultRiwayaLabel => 'الرواية الافتراضية';
+
+  @override
+  String get riwayaWarsh => 'ورش';
+
+  @override
+  String get riwayaHafs => 'حفص';
+
+  @override
+  String get revisionIntervalLabel => 'مدة المراجعة (بالأيام)';
+
+  @override
+  String get revisionIntervalInvalid => 'أدخل عددًا صحيحًا بين ١ و٣٦٥';
+
+  @override
+  String get nameTooLong => 'الاسم طويل جدًا (٢٠٠ حرف كحد أقصى)';
+
+  @override
+  String get settingsSaved => 'تم حفظ الإعدادات';
+
+  @override
+  String get notAllowed => 'ليست لديك صلاحية لعرض هذه الصفحة';
+
+  @override
+  String get forbiddenError => 'ليست لديك صلاحية لتنفيذ هذا الإجراء';
+
+  @override
+  String get errLastAdmin => 'يجب أن تحتفظ المؤسسة بمشرف نشط واحد على الأقل';
+
+  @override
+  String get errRiwayaLockEntries =>
+      'لا يمكن تغيير الرواية الافتراضية لأن لدى طلاب يستخدمونها سجلات حفظ';
+
+  @override
+  String get errRiwayaLockTarget =>
+      'لا يمكن تغيير الرواية الافتراضية لأن لدى طلاب يستخدمونها مدى مستهدفًا';
+
+  @override
+  String get errAlreadyMember => 'هذا الشخص عضو في المؤسسة بهذا الدور بالفعل';
+
+  @override
+  String get membersSection => 'الأعضاء';
+
+  @override
+  String get membersEmpty => 'لا يوجد أعضاء';
+
+  @override
+  String get statusActive => 'نشط';
+
+  @override
+  String get statusDisabled => 'معطّل';
+
+  @override
+  String get memberEditTitle => 'تعديل العضو';
+
+  @override
+  String get memberRolesLabel => 'الأدوار';
+
+  @override
+  String get memberActiveLabel => 'العضو نشط';
+
+  @override
+  String get memberNeedsRole => 'اختر دورًا واحدًا على الأقل';
+
+  @override
+  String get invitationsSection => 'الدعوات المعلّقة';
+
+  @override
+  String get invitationsEmpty => 'لا توجد دعوات معلّقة';
+
+  @override
+  String get inviteTitle => 'دعوة عضو جديد';
+
+  @override
+  String get inviteRoleLabel => 'الدور';
+
+  @override
+  String get inviteSend => 'إرسال الدعوة';
+
+  @override
+  String get inviteSent => 'تم إرسال الدعوة';
+
+  @override
+  String get revokeInvitation => 'إلغاء الدعوة';
+
+  @override
+  String get revokeConfirmTitle => 'إلغاء الدعوة؟';
+
+  @override
+  String revokeConfirmBody(String email) {
+    return 'سيتم إلغاء الدعوة المرسلة إلى $email.';
+  }
+
+  @override
+  String get revokeConfirmYes => 'نعم، ألغِ الدعوة';
+
+  @override
+  String get revokeConfirmNo => 'تراجع';
 }

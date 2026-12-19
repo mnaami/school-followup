@@ -67,6 +67,56 @@ class FakeBackend implements HttpClientAdapter {
   /// against the access token valid *at release time*.
   Completer<void>? slowGate;
 
+  /// Institutions the signed-in user belongs to, as `GET /institutions` items.
+  final List<Map<String, Object?>> institutions = [
+    {
+      'id': 'i1',
+      'name': 'مسجد النور',
+      'kind': 'MOSQUE',
+      'roles': ['ADMIN'],
+    },
+    {
+      'id': 'i2',
+      'name': 'مدرسة الأمل',
+      'kind': 'SCHOOL',
+      'roles': ['TEACHER'],
+    },
+  ];
+
+  /// Members and pending invitations served for every institution.
+  final List<Map<String, Object?>> members = [
+    {
+      'membershipId': 'm1',
+      'userId': 'u1',
+      'displayName': 'أحمد',
+      'email': 'ahmad@example.com',
+      'roles': ['ADMIN'],
+      'status': 'ACTIVE',
+    },
+    {
+      'membershipId': 'm2',
+      'userId': 'u2',
+      'displayName': 'سارة',
+      'email': 'sara@example.com',
+      'roles': ['TEACHER'],
+      'status': 'ACTIVE',
+    },
+  ];
+  final List<Map<String, Object?>> invitations = [];
+
+  /// Forces a problem answer for one request, keyed `'METHOD /path'`.
+  final Map<String, ({int status, String detail})> forcedProblems = {};
+
+  Map<String, Object?> institutionDetail = {
+    'id': 'i1',
+    'name': 'مسجد النور',
+    'kind': 'MOSQUE',
+    'city': 'الجزائر',
+    'defaultRiwaya': 'WARSH',
+    'revisionIntervalDays': 14,
+    'timezone': 'Africa/Algiers',
+  };
+
   final Duration refreshDelay;
   final List<RecordedCall> calls = [];
   int _rotations = 1;
@@ -162,9 +212,51 @@ class FakeBackend implements HttpClientAdapter {
       case '/api/v1/me':
       default:
         if (auth != 'Bearer $validAccess') return _json({'status': 401}, 401);
+        if (options.path.startsWith('/api/v1/institutions')) return _institutions(options);
         if (options.path == '/api/v1/me') return _json(meJson);
         return _json({'ok': true});
     }
+  }
+
+  ResponseBody _institutions(RequestOptions o) {
+    final forced = forcedProblems['${o.method} ${o.path}'];
+    if (forced != null) return _problem(forced.status, forced.detail);
+    final parts = o.path.substring('/api/v1/institutions'.length).split('/').where((p) => p.isNotEmpty).toList();
+    final body = o.data is Map ? Map<String, Object?>.from(o.data as Map) : <String, Object?>{};
+    switch ((o.method, parts.length)) {
+      case ('GET', 0):
+        return _json(institutions);
+      case ('POST', 0):
+        final created = {'id': 'i3', 'timezone': 'Africa/Algiers', ...body};
+        institutions.add({'id': 'i3', 'name': body['name'], 'kind': body['kind'], 'roles': ['ADMIN']});
+        return _json(created, 201);
+      case ('GET', 1):
+        return _json(institutionDetail);
+      case ('PUT', 1):
+        institutionDetail = {...institutionDetail, ...body};
+        return _json(institutionDetail);
+      case ('GET', 2) when parts[1] == 'members':
+        return _json(members);
+      case ('PUT', 3) when parts[1] == 'members':
+        final i = members.indexWhere((m) => m['membershipId'] == parts[2]);
+        members[i] = {...members[i], ...body};
+        return _json(members[i]);
+      case ('GET', 2) when parts[1] == 'invitations':
+        return _json(invitations);
+      case ('POST', 2) when parts[1] == 'invitations':
+        final inv = {
+          'id': 'inv${invitations.length + 1}',
+          'email': body['email'],
+          'role': body['role'],
+          'expiresAt': '2027-01-01T00:00:00.000Z',
+        };
+        invitations.add(inv);
+        return _json(inv, 201);
+      case ('DELETE', 3) when parts[1] == 'invitations':
+        invitations.removeWhere((i) => i['id'] == parts[2]);
+        return ResponseBody.fromString('', 204);
+    }
+    return _problem(404, 'Not found');
   }
 
   @override

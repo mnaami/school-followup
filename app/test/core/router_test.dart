@@ -80,6 +80,8 @@ void main() {
 
   testWidgets('a protocol-relative from (//evil.com) and from=/ are not followed', (tester) async {
     for (final from in ['//evil.com', '/']) {
+      // Unmount the previous iteration's app so two routers never share a tree.
+      await tester.pumpWidget(const SizedBox());
       final container = await _container();
       final router = await _start(tester, container, '/login?from=${Uri.encodeComponent(from)}');
       await tester.runAsync(() => container.read(authControllerProvider.notifier).login('a@b.c', 'x'));

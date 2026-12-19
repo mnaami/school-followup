@@ -439,7 +439,7 @@ abstract class AppLocalizations {
   /// No description provided for @roleAdmin.
   ///
   /// In ar, this message translates to:
-  /// **'مدير'**
+  /// **'مشرف'**
   String get roleAdmin;
 
   /// No description provided for @roleTeacher.
@@ -471,6 +471,276 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'هذه الدعوة مرسلة إلى بريد إلكتروني آخر. سجّل الدخول بالبريد الذي وصلته عليه الدعوة.'**
   String get invitationEmailMismatch;
+
+  /// No description provided for @logout.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الخروج'**
+  String get logout;
+
+  /// No description provided for @menuTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'القائمة'**
+  String get menuTooltip;
+
+  /// No description provided for @institutionsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تنتمي إلى أي مؤسسة بعد. أنشئ مؤسسة جديدة أو اطلب دعوة من المشرف.'**
+  String get institutionsEmpty;
+
+  /// No description provided for @createInstitution.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء مؤسسة'**
+  String get createInstitution;
+
+  /// No description provided for @createInstitutionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤسسة جديدة'**
+  String get createInstitutionTitle;
+
+  /// No description provided for @institutionSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات المؤسسة'**
+  String get institutionSettings;
+
+  /// No description provided for @institutionMembers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأعضاء والدعوات'**
+  String get institutionMembers;
+
+  /// No description provided for @institutionNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المؤسسة'**
+  String get institutionNameLabel;
+
+  /// No description provided for @institutionKindLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع المؤسسة'**
+  String get institutionKindLabel;
+
+  /// No description provided for @kindMosque.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسجد'**
+  String get kindMosque;
+
+  /// No description provided for @kindSchool.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدرسة'**
+  String get kindSchool;
+
+  /// No description provided for @kindOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get kindOther;
+
+  /// No description provided for @cityLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدينة (اختياري)'**
+  String get cityLabel;
+
+  /// No description provided for @defaultRiwayaLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرواية الافتراضية'**
+  String get defaultRiwayaLabel;
+
+  /// No description provided for @riwayaWarsh.
+  ///
+  /// In ar, this message translates to:
+  /// **'ورش'**
+  String get riwayaWarsh;
+
+  /// No description provided for @riwayaHafs.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفص'**
+  String get riwayaHafs;
+
+  /// No description provided for @revisionIntervalLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدة المراجعة (بالأيام)'**
+  String get revisionIntervalLabel;
+
+  /// No description provided for @revisionIntervalInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل عددًا صحيحًا بين ١ و٣٦٥'**
+  String get revisionIntervalInvalid;
+
+  /// No description provided for @nameTooLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم طويل جدًا (٢٠٠ حرف كحد أقصى)'**
+  String get nameTooLong;
+
+  /// No description provided for @settingsSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الإعدادات'**
+  String get settingsSaved;
+
+  /// No description provided for @notAllowed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليست لديك صلاحية لعرض هذه الصفحة'**
+  String get notAllowed;
+
+  /// No description provided for @forbiddenError.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليست لديك صلاحية لتنفيذ هذا الإجراء'**
+  String get forbiddenError;
+
+  /// No description provided for @errLastAdmin.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن تحتفظ المؤسسة بمشرف نشط واحد على الأقل'**
+  String get errLastAdmin;
+
+  /// No description provided for @errRiwayaLockEntries.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن تغيير الرواية الافتراضية لأن لدى طلاب يستخدمونها سجلات حفظ'**
+  String get errRiwayaLockEntries;
+
+  /// No description provided for @errRiwayaLockTarget.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن تغيير الرواية الافتراضية لأن لدى طلاب يستخدمونها مدى مستهدفًا'**
+  String get errRiwayaLockTarget;
+
+  /// No description provided for @errAlreadyMember.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الشخص عضو في المؤسسة بهذا الدور بالفعل'**
+  String get errAlreadyMember;
+
+  /// No description provided for @membersSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأعضاء'**
+  String get membersSection;
+
+  /// No description provided for @membersEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد أعضاء'**
+  String get membersEmpty;
+
+  /// No description provided for @statusActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشط'**
+  String get statusActive;
+
+  /// No description provided for @statusDisabled.
+  ///
+  /// In ar, this message translates to:
+  /// **'معطّل'**
+  String get statusDisabled;
+
+  /// No description provided for @memberEditTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل العضو'**
+  String get memberEditTitle;
+
+  /// No description provided for @memberRolesLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأدوار'**
+  String get memberRolesLabel;
+
+  /// No description provided for @memberActiveLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'العضو نشط'**
+  String get memberActiveLabel;
+
+  /// No description provided for @memberNeedsRole.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر دورًا واحدًا على الأقل'**
+  String get memberNeedsRole;
+
+  /// No description provided for @invitationsSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعوات المعلّقة'**
+  String get invitationsSection;
+
+  /// No description provided for @invitationsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد دعوات معلّقة'**
+  String get invitationsEmpty;
+
+  /// No description provided for @inviteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعوة عضو جديد'**
+  String get inviteTitle;
+
+  /// No description provided for @inviteRoleLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدور'**
+  String get inviteRoleLabel;
+
+  /// No description provided for @inviteSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الدعوة'**
+  String get inviteSend;
+
+  /// No description provided for @inviteSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم إرسال الدعوة'**
+  String get inviteSent;
+
+  /// No description provided for @revokeInvitation.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الدعوة'**
+  String get revokeInvitation;
+
+  /// No description provided for @revokeConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الدعوة؟'**
+  String get revokeConfirmTitle;
+
+  /// No description provided for @revokeConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم إلغاء الدعوة المرسلة إلى {email}.'**
+  String revokeConfirmBody(String email);
+
+  /// No description provided for @revokeConfirmYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، ألغِ الدعوة'**
+  String get revokeConfirmYes;
+
+  /// No description provided for @revokeConfirmNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get revokeConfirmNo;
 }
 
 class _AppLocalizationsDelegate

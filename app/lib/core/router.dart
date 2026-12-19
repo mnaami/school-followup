@@ -9,6 +9,10 @@ import '../features/auth/presentation/login_page.dart';
 import '../features/auth/presentation/register_page.dart';
 import '../features/auth/presentation/reset_password_page.dart';
 import '../features/auth/presentation/verify_email_page.dart';
+import '../features/institutions/presentation/create_institution_page.dart';
+import '../features/institutions/presentation/institutions_page.dart';
+import '../features/institutions/presentation/members_page.dart';
+import '../features/institutions/presentation/settings_page.dart';
 import 'auth/auth_controller.dart';
 
 const _publicPaths = {'/login', '/register', '/forgot', '/reset-password'};
@@ -102,14 +106,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/invitations/:token',
         builder: (context, state) => AcceptInvitationPage(token: state.pathParameters['token']!),
       ),
-      _route('/institutions', (l) => l.institutionsTitle),
+      GoRoute(path: '/institutions', builder: (context, state) => const InstitutionsPage()),
+      GoRoute(path: '/institutions/new', builder: (context, state) => const CreateInstitutionPage()),
       _route('/i/:iid/classes', (l) => l.classesTitle),
       _route('/i/:iid/classes/:cid', (l) => l.classTitle),
       _route('/i/:iid/classes/:cid/record', (l) => l.recordTitle),
       _route('/i/:iid/classes/:cid/overview', (l) => l.overviewTitle),
       _route('/i/:iid/students/:sid', (l) => l.studentTitle),
-      _route('/i/:iid/members', (l) => l.membersTitle),
-      _route('/i/:iid/settings', (l) => l.settingsTitle),
+      GoRoute(path: '/i/:iid/members', builder: (context, state) => MembersPage(iid: state.pathParameters['iid']!)),
+      GoRoute(path: '/i/:iid/settings', builder: (context, state) => SettingsPage(iid: state.pathParameters['iid']!)),
     ],
   );
   ref.onDispose(() {
