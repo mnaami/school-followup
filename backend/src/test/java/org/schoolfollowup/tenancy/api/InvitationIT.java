@@ -438,4 +438,27 @@ class InvitationIT {
         assertThat(body.get("institutionName").asText()).isEqualTo(name);
         assertThat(body.get("email").asText()).isEqualTo(email);
     }
+
+    @Test
+    void acceptingAStaffInvitationClaimsPendingParentInvitations() throws Exception {
+        var api = new Api(port);
+        var admin = TestUsers.register(api, "inv-claim-admin");
+        UUID iid = TestTenants.institution(api, admin);
+        var otherAdmin = TestUsers.register(api, "inv-claim-other");
+        UUID otherIid = TestTenants.institution(api, otherAdmin);
+        UUID child = TestParents.student(api, otherAdmin, otherIid, "سلمى");
+        var invitee = TestUsers.register(api, "inv-claim-p"); // unverified: the parent invitation stays pending
+        assertThat(TestParents.add(api, otherAdmin.accessToken(), otherIid, child, invitee.email(), "MOTHER"))
+            .isEqualTo("INVITED");
+        String token = invite(api, admin, iid, invitee.email(), "TEACHER");
+
+        assertThat(accept(api, token, invitee.accessToken())).isEqualTo(200);
+
+        assertThat(jdbc.queryForList("select student_id from parent_student where parent_user_id = ?", UUID.class,
+            invitee.id())).as("the verified email claims the other institution's parent invitation")
+            .containsExactly(child);
+        assertThat(jdbc.queryForObject("select count(*) from invitation where email = ? and intended = 'PARENT'"
+            + " and accepted_at is not null", Integer.class, invitee.email())).isEqualTo(1);
+        assertThat(api.json(api.get("/api/v1/me", invitee.accessToken())).get("childrenCount").asInt()).isEqualTo(1);
+    }
 }
