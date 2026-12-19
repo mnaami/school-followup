@@ -26,9 +26,18 @@ class QuranRepository {
 
   String _path(Riwaya r) => '/api/v1/quran/${r.apiName}/structure';
 
-  Future<QuranStructure> structure(Riwaya riwaya) async {
+  final _inflight = <Riwaya, Future<QuranStructure>>{};
+
+  /// Concurrent first calls for one riwaya share a single load.
+  Future<QuranStructure> structure(Riwaya riwaya) {
     final inMemory = _memory[riwaya];
-    if (inMemory != null) return inMemory;
+    if (inMemory != null) return Future.value(inMemory);
+    return _inflight[riwaya] ??= _load(riwaya).whenComplete(() {
+      _inflight.remove(riwaya); // block body: must not return the future being completed
+    });
+  }
+
+  Future<QuranStructure> _load(Riwaya riwaya) async {
     final cached = await _readCache(riwaya);
     if (cached != null) return _memory[riwaya] = cached;
     // Nothing cached: this must succeed (and a network error propagates).
@@ -44,9 +53,9 @@ class QuranRepository {
   /// newer structure replaced the cache. Never throws.
   Future<bool> revalidateOnce(Riwaya riwaya) async {
     if (!_revalidated.add(riwaya)) return false;
-    final current = _memory[riwaya] ?? await _readCache(riwaya);
-    if (current == null) return false;
     try {
+      final current = _memory[riwaya] ?? await _readCache(riwaya);
+      if (current == null) return false;
       final res = await _dio.get<Map<String, dynamic>>(
         _path(riwaya),
         options: Options(

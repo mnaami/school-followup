@@ -125,6 +125,7 @@ class _RangePickerSheetState extends State<_RangePickerSheet> with SingleTickerP
       setState(() => isStart ? _startAyahBad = true : _endAyahBad = true);
       return;
     }
+    setState(() => isStart ? _startAyahBad = false : _endAyahBad = false);
     final idx = q.indexOf(surah.number, ayah);
     if (isStart) {
       _setStart(idx, syncStart: false);

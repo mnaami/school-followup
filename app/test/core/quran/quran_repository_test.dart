@@ -94,4 +94,21 @@ void main() {
     expect(await repo.revalidateOnce(Riwaya.warsh), isFalse);
     expect((await repo.structure(Riwaya.warsh)).ayahCount, 6214);
   });
+
+  test('concurrent first calls share one network request', () async {
+    final repo = QuranRepository(dio: dio, db: Future.value(db));
+    final results = await Future.wait([repo.structure(Riwaya.warsh), repo.structure(Riwaya.warsh)]);
+    expect(results[0], same(results[1]));
+    expect(adapter.calls, hasLength(1));
+  });
+
+  test('a corrupt cache is refetched and overwritten', () async {
+    await stringMapStoreFactory.store('quran').record('WARSH').put(db, {'garbage': true});
+    final repo = QuranRepository(dio: dio, db: Future.value(db));
+    expect((await repo.structure(Riwaya.warsh)).ayahCount, 6214);
+    expect(adapter.calls, hasLength(1));
+    adapter.offline = true;
+    final again = QuranRepository(dio: dio, db: Future.value(db));
+    expect((await again.structure(Riwaya.warsh)).ayahCount, 6214);
+  });
 }

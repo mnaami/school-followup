@@ -107,4 +107,82 @@ void main() {
     await _confirm(tester);
     expect(result.value, (1, 3));
   });
+
+  bool enabled(WidgetTester t, String k) => t.widget<IconButton>(find.byKey(Key(k))).onPressed != null;
+
+  testWidgets('mid-unit range snaps to its own unit start and end first', (tester) async {
+    final q = loadStructure(Riwaya.warsh);
+    final d = q.divisions(DivisionKind.thumn);
+    const i = 100;
+    final from = d[i].startIdx + 1;
+    final to = d[i + 1].endIdx - 1;
+    final result = await _open(tester, q: q, unit: TrackingUnit.small, from: from, to: to);
+    await tester.tap(find.byKey(const Key('start-minus')));
+    await tester.tap(find.byKey(const Key('end-plus')));
+    await tester.pumpAndSettle();
+    await _confirm(tester);
+    expect(result.value, (d[i].startIdx, d[i + 1].endIdx));
+  });
+
+  testWidgets('start plus and end minus shrink by one unit; start plus is guarded', (tester) async {
+    final q = loadStructure(Riwaya.hafs);
+    final d = q.divisions(DivisionKind.rub);
+    const i = 50;
+    final result = await _open(tester, q: q, unit: TrackingUnit.small, from: d[i].startIdx, to: d[i + 2].endIdx);
+    await tester.tap(find.byKey(const Key('start-plus')));
+    await tester.tap(find.byKey(const Key('end-minus')));
+    await tester.pumpAndSettle();
+    // Now exactly one rub (i+1): neither can shrink further.
+    expect(enabled(tester, 'start-plus'), isFalse);
+    expect(enabled(tester, 'end-minus'), isFalse);
+    await _confirm(tester);
+    expect(result.value, (d[i + 1].startIdx, d[i + 1].endIdx));
+  });
+
+  testWidgets('start minus is disabled at ayah 1', (tester) async {
+    final q = loadStructure(Riwaya.warsh);
+    await _open(tester, q: q, unit: TrackingUnit.small, from: 1, to: q.divisions(DivisionKind.thumn)[0].endIdx);
+    expect(enabled(tester, 'start-minus'), isFalse);
+    expect(enabled(tester, 'end-plus'), isTrue);
+  });
+
+  for (final (unit, kind) in [(TrackingUnit.juz, DivisionKind.juz), (TrackingUnit.hizb, DivisionKind.hizb)]) {
+    testWidgets('${unit.name} stepping moves by one ${kind.name}', (tester) async {
+      final q = loadStructure(Riwaya.hafs);
+      final d = q.divisions(kind);
+      final result = await _open(tester, q: q, unit: unit, from: d[3].startIdx, to: d[3].endIdx);
+      await tester.tap(find.byKey(const Key('start-minus')));
+      await tester.tap(find.byKey(const Key('end-plus')));
+      await tester.pumpAndSettle();
+      await _confirm(tester);
+      expect(result.value, (d[2].startIdx, d[4].endIdx));
+    });
+  }
+
+  testWidgets('surah stepping moves by one surah', (tester) async {
+    final q = loadStructure(Riwaya.warsh);
+    final s = q.surahs;
+    final result = await _open(tester, q: q, unit: TrackingUnit.surah, from: s[66].firstIdx, to: s[66].lastIdx);
+    await tester.tap(find.byKey(const Key('start-minus')));
+    await tester.tap(find.byKey(const Key('end-plus')));
+    await tester.pumpAndSettle();
+    await _confirm(tester);
+    expect(result.value, (s[65].firstIdx, s[67].lastIdx));
+  });
+
+  testWidgets('an invalid ayah can be corrected and then confirmed', (tester) async {
+    final q = loadStructure(Riwaya.warsh);
+    final result = await _open(tester, q: q, unit: TrackingUnit.surah, from: 1, to: 7);
+    await tester.tap(find.byKey(const Key('tab-custom')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('end-ayah')), '300');
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(find.byKey(const Key('range-confirm'))).onPressed, isNull);
+    await tester.enterText(find.byKey(const Key('end-ayah')), '');
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('end-ayah')), '3');
+    await tester.pumpAndSettle();
+    await _confirm(tester);
+    expect(result.value, (1, 3));
+  });
 }
