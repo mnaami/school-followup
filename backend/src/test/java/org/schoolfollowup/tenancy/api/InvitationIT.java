@@ -117,6 +117,42 @@ class InvitationIT {
     }
 
     @Test
+    void reinvitedDisabledAdminComesBackWithOnlyTheInvitedRole() throws Exception {
+        var api = new Api(port);
+        var admin = TestUsers.register(api, "dis-admin");
+        var former = TestUsers.register(api, "dis-former");
+        UUID iid = TestTenants.institution(api, admin);
+        var m = TestTenants.addMember(memberships, iid, former, Role.ADMIN, Role.TEACHER);
+        var disable = api.put("/api/v1/institutions/" + iid + "/members/" + m.getId(), admin.accessToken(),
+            "{\"roles\":[\"ADMIN\",\"TEACHER\"],\"status\":\"DISABLED\"}");
+        assertThat(disable.statusCode()).isEqualTo(200);
+
+        String token = invite(api, admin, iid, former.email(), "TEACHER");
+        assertThat(accept(api, token, former.accessToken())).isEqualTo(200);
+
+        var mine = api.json(api.get("/api/v1/institutions", former.accessToken()));
+        assertThat(mine).hasSize(1);
+        assertThat(mine.get(0).get("roles").toString()).isEqualTo("[\"TEACHER\"]");
+    }
+
+    @Test
+    void invitationPendingWhenMemberDisabledCannotBeAccepted() throws Exception {
+        var api = new Api(port);
+        var admin = TestUsers.register(api, "pend-admin");
+        var member = TestUsers.register(api, "pend-member");
+        UUID iid = TestTenants.institution(api, admin);
+        var m = TestTenants.addMember(memberships, iid, member, Role.TEACHER);
+        String token = invite(api, admin, iid, member.email(), "ADMIN");
+
+        var disable = api.put("/api/v1/institutions/" + iid + "/members/" + m.getId(), admin.accessToken(),
+            "{\"roles\":[\"TEACHER\"],\"status\":\"DISABLED\"}");
+        assertThat(disable.statusCode()).isEqualTo(200);
+
+        assertThat(accept(api, token, member.accessToken())).isEqualTo(404);
+        assertThat(api.json(api.get("/api/v1/institutions", member.accessToken()))).isEmpty();
+    }
+
+    @Test
     void inviteExistingActiveMemberWithRoleIs409() throws Exception {
         var api = new Api(port);
         var admin = TestUsers.register(api, "dup-admin");

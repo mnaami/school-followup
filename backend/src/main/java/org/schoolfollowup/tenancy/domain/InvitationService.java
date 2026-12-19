@@ -105,15 +105,20 @@ public class InvitationService {
         if (user.getEmail() == null || !AuthService.normalizeEmail(user.getEmail()).equals(invitation.getEmail())) {
             throw new AccessDeniedException("This invitation was sent to another email address");
         }
+        UUID institutionId = invitation.getInstitutionId();
+        // Same lock as InstitutionService.updateMember: a concurrent disable cannot interleave with this accept.
+        institutions.findByIdForUpdate(institutionId).orElseThrow(() -> new NotFoundException(NOT_FOUND));
         if (invitations.consume(invitation.getId(), clock.instant()) != 1) {
             throw new NotFoundException(NOT_FOUND);
         }
-        UUID institutionId = invitation.getInstitutionId();
         var existing = memberships.findByInstitutionIdAndUserId(institutionId, callerId);
         if (existing.isPresent()) {
             Membership m = existing.get();
             Set<Role> roles = EnumSet.noneOf(Role.class);
-            roles.addAll(m.getRoles());
+            // A disabled member comes back with exactly the invited role; an active one keeps theirs.
+            if (m.getStatus() == MembershipStatus.ACTIVE) {
+                roles.addAll(m.getRoles());
+            }
             roles.add(invitation.getRole());
             m.change(roles, MembershipStatus.ACTIVE);
             memberships.save(m);

@@ -11,11 +11,13 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.schoolfollowup.auth.domain.AppUser;
+import org.schoolfollowup.auth.domain.AuthService;
 import org.schoolfollowup.auth.infra.AppUserRepository;
 import org.schoolfollowup.common.api.BadRequestException;
 import org.schoolfollowup.common.api.NotFoundException;
 import org.schoolfollowup.quran.domain.Riwaya;
 import org.schoolfollowup.tenancy.infra.InstitutionRepository;
+import org.schoolfollowup.tenancy.infra.InvitationRepository;
 import org.schoolfollowup.tenancy.infra.MembershipRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,10 +38,12 @@ public class InstitutionService {
     private final InstitutionRepository institutions;
     private final MembershipRepository memberships;
     private final AppUserRepository users;
+    private final InvitationRepository invitations;
     private final Clock clock;
 
     public InstitutionService(InstitutionRepository institutions, MembershipRepository memberships,
-                              AppUserRepository users, Clock clock) {
+                              AppUserRepository users, InvitationRepository invitations, Clock clock) {
+        this.invitations = invitations;
         this.institutions = institutions;
         this.memberships = memberships;
         this.users = users;
@@ -111,7 +115,12 @@ public class InstitutionService {
         }
         target.change(roles, status);
         memberships.save(target);
-        return new MemberView(target, users.findById(target.getUserId()).orElseThrow());
+        AppUser user = users.findById(target.getUserId()).orElseThrow();
+        if (status == MembershipStatus.DISABLED && user.getEmail() != null) {
+            // A disabled member must not be able to reinstate themselves through an invitation sent earlier.
+            invitations.revokePendingFor(institutionId, AuthService.normalizeEmail(user.getEmail()), clock.instant());
+        }
+        return new MemberView(target, user);
     }
 
     private void apply(Institution institution, Draft d) {
