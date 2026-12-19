@@ -23,8 +23,9 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Students and their class enrollments. Every method is scoped by the caller's institution id.
  *
- * <p>Milestone 3 concern: changing a student's riwaya or the institution's default riwaya is not re-validated
- * against the stored target range here, and a riwaya change once Quran entries exist is blocked in Milestone 3.
+ * <p>A change of the effective riwaya is refused once the student has Quran entries (their ranges are numbered in
+ * that riwaya). A target range is validated against the effective riwaya when it is written, and the institution
+ * refuses a default-riwaya change while a student using the default has a target, so stored targets stay in range.
  */
 @Service
 public class StudentService {
@@ -99,8 +100,13 @@ public class StudentService {
     @Transactional
     public StudentView update(UUID iid, UUID studentId, Draft draft) {
         Institution inst = institution(iid);
-        Student s = find(iid, studentId);
-        parse(draft, inst, iid).applyTo(s);
+        Student s = students.findForUpdate(studentId, iid).orElseThrow(StudentService::notFound);
+        Parsed p = parse(draft, inst, iid);
+        Riwaya before = view(s, inst, null).effectiveRiwaya();
+        if (before != effective(p.riwaya(), inst) && students.hasQuranEntries(studentId)) {
+            throw new BadRequestException("Riwaya cannot change after Quran entries are recorded");
+        }
+        p.applyTo(s);
         return view(s, inst, openClassId(studentId));
     }
 

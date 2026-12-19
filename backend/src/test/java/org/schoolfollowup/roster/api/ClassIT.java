@@ -1,10 +1,14 @@
 package org.schoolfollowup.roster.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.UUID;
+import org.hibernate.SessionFactory;
 import org.junit.jupiter.api.Test;
 import org.schoolfollowup.TestcontainersConfiguration;
+import org.schoolfollowup.common.api.ConflictException;
+import org.schoolfollowup.roster.domain.ClassService;
 import org.schoolfollowup.support.Api;
 import org.schoolfollowup.support.TestTenants;
 import org.schoolfollowup.support.TestUsers;
@@ -17,6 +21,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.databind.JsonNode;
 
@@ -32,6 +37,12 @@ class ClassIT {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    ClassService classService;
+
+    @Autowired
+    jakarta.persistence.EntityManagerFactory emf;
 
     private String base(UUID iid) {
         return "/api/v1/institutions/" + iid + "/classes";
@@ -299,5 +310,51 @@ class ClassIT {
         Integer n = jdbc.queryForObject("select count(*) from pg_indexes where indexname in "
             + "('class_teacher_user_idx', 'enrollment_student_idx')", Integer.class);
         assertThat(n).isEqualTo(2);
+    }
+
+    @Test
+    void listUsesConstantQueries() throws Exception {
+        var api = new Api(port);
+        var admin = TestUsers.register(api, "cls-q-admin");
+        var t1 = TestUsers.register(api, "cls-q-t1");
+        var t2 = TestUsers.register(api, "cls-q-t2");
+        UUID few = TestTenants.institution(api, admin);
+        UUID many = TestTenants.institution(api, admin);
+        for (UUID iid : new UUID[] {few, many}) {
+            TestTenants.addMember(memberships, iid, t1, Role.TEACHER);
+            TestTenants.addMember(memberships, iid, t2, Role.TEACHER);
+        }
+        fillWithTeachers(api, admin, few, 2, t1, t2);
+        fillWithTeachers(api, admin, many, 12, t1, t2);
+
+        SessionFactory sf = emf.unwrap(SessionFactory.class);
+        api.get(base(few), admin.accessToken()); // warm up
+        long small = listStatements(sf, api, admin, few);
+        long large = listStatements(sf, api, admin, many);
+        assertThat(api.json(api.get(base(many), admin.accessToken())).size()).isEqualTo(12);
+        assertThat(api.json(api.get(base(many), admin.accessToken())).get(0).get("teacherIds").size()).isEqualTo(2);
+        assertThat(large).as("statements for 12 classes vs 2").isEqualTo(small);
+    }
+
+    private void fillWithTeachers(Api api, TestUser admin, UUID iid, int n, TestUser t1, TestUser t2) throws Exception {
+        for (int i = 0; i < n; i++) {
+            String cid = create(api, admin, iid, "Q" + i).get("id").asText();
+            var r = api.put(base(iid) + "/" + cid + "/teachers", admin.accessToken(), ids(t1.id(), t2.id()));
+            assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
+        }
+    }
+
+    private long listStatements(SessionFactory sf, Api api, TestUser admin, UUID iid) throws Exception {
+        sf.getStatistics().clear();
+        assertThat(api.get(base(iid), admin.accessToken()).statusCode()).isEqualTo(200);
+        return sf.getStatistics().getPrepareStatementCount();
+    }
+
+    @Test
+    void otherIntegrityErrorsAre500NotConflict() {
+        // An unknown institution violates the institution foreign key, not the active-name index.
+        assertThatThrownBy(() -> classService.create(UUID.randomUUID(), "Orphan", null))
+            .isInstanceOf(DataIntegrityViolationException.class)
+            .isNotInstanceOf(ConflictException.class);
     }
 }

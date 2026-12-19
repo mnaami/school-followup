@@ -38,7 +38,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class TenantIsolationIT {
 
-    /** One tenant endpoint. Placeholders: {iid} {cid} {sid} {mid} {invId}; bodies are valid for the endpoint. */
+    /** One tenant endpoint. Placeholders: {iid} {cid} {sid} {mid} {invId} {subId} {lvlId} {sesId}; bodies are valid for the endpoint. */
     record Row(String method, String path, String body) {
         @Override
         public String toString() {
@@ -46,13 +46,20 @@ class TenantIsolationIT {
         }
 
         boolean hasResourceId() {
-            return path.matches(".*\\{(cid|sid|mid|invId)}.*");
+            return path.replace("{iid}", "").contains("{");
         }
     }
 
     static final String INSTITUTION = "{\"name\":\"Renamed\",\"kind\":\"MOSQUE\"}";
     static final String CLASS = "{\"name\":\"Probe class\"}";
     static final String STUDENT = "{\"firstName\":\"Ali\",\"lastName\":\"Probe\",\"gender\":\"MALE\"}";
+    static final String SUBJECT = "{\"nameAr\":\"Probe subject\",\"kind\":\"GENERAL\"}";
+    static final String SUBJECT_RENAME = "{\"nameAr\":\"Renamed subject\"}";
+    static final String LEVEL = "{\"rank\":9,\"labelAr\":\"Probe\",\"countsAsMemorized\":true,"
+        + "\"flagsRevision\":false,\"color\":\"#112233\"}";
+    static final String SESSION = "{\"classId\":\"{cid}\",\"subjectId\":\"00000000-0000-7000-8000-000000000001\","
+        + "\"date\":\"2025-01-01\",\"students\":[]}";
+    static final String BASELINE = "{\"ranges\":[{\"fromIdx\":1,\"toIdx\":10}]}";
     static final String MEMBER = "{\"roles\":[\"TEACHER\"],\"status\":\"ACTIVE\"}";
 
     static final List<Row> ROWS = List.of(
@@ -75,7 +82,24 @@ class TenantIsolationIT {
         new Row("PUT", "/api/v1/institutions/{iid}/students/{sid}", STUDENT),
         new Row("DELETE", "/api/v1/institutions/{iid}/students/{sid}", null),
         new Row("POST", "/api/v1/institutions/{iid}/students/{sid}/move-class", "{\"classId\":\"{cid}\"}"),
-        new Row("GET", "/api/v1/institutions/{iid}/students/{sid}/enrollments", null));
+        new Row("GET", "/api/v1/institutions/{iid}/students/{sid}/enrollments", null),
+        new Row("POST", "/api/v1/institutions/{iid}/students/{sid}/baseline", BASELINE),
+        new Row("GET", "/api/v1/institutions/{iid}/students/{sid}/progress", null),
+        new Row("GET", "/api/v1/institutions/{iid}/students/{sid}/history", null),
+        new Row("GET", "/api/v1/institutions/{iid}/classes/{cid}/session-template?subject=00000000-0000-7000-8000-000000000001", null),
+        new Row("GET", "/api/v1/institutions/{iid}/classes/{cid}/overview", null),
+        new Row("GET", "/api/v1/institutions/{iid}/subjects", null),
+        new Row("POST", "/api/v1/institutions/{iid}/subjects", SUBJECT),
+        new Row("PUT", "/api/v1/institutions/{iid}/subjects/{subId}", SUBJECT_RENAME),
+        new Row("DELETE", "/api/v1/institutions/{iid}/subjects/{subId}", null),
+        new Row("GET", "/api/v1/institutions/{iid}/rating-scale", null),
+        new Row("POST", "/api/v1/institutions/{iid}/rating-scale", LEVEL),
+        new Row("PUT", "/api/v1/institutions/{iid}/rating-scale/{lvlId}", LEVEL),
+        new Row("DELETE", "/api/v1/institutions/{iid}/rating-scale/{lvlId}", null),
+        new Row("GET", "/api/v1/institutions/{iid}/sessions", null),
+        new Row("GET", "/api/v1/institutions/{iid}/sessions/{sesId}", null),
+        new Row("PUT", "/api/v1/institutions/{iid}/sessions/{sesId}", SESSION),
+        new Row("DELETE", "/api/v1/institutions/{iid}/sessions/{sesId}", null));
 
     static Stream<Row> rows() {
         return ROWS.stream();
@@ -105,6 +129,9 @@ class TenantIsolationIT {
     String sidB;
     String midB;
     String invIdB;
+    String subIdB;
+    String lvlIdB;
+    String sesIdB;
 
     @BeforeAll
     void seed() throws Exception {
@@ -124,6 +151,16 @@ class TenantIsolationIT {
             "{\"email\":\"iso-" + UUID.randomUUID() + "@example.com\",\"role\":\"TEACHER\"}");
         assertThat(inv.statusCode()).as(inv.body()).isEqualTo(201);
         invIdB = api.json(inv).get("id").asText();
+        var sub = api.post("/api/v1/institutions/" + iidB + "/subjects", adminB.accessToken(),
+            "{\"nameAr\":\"مادة خاصة\",\"kind\":\"GENERAL\"}");
+        assertThat(sub.statusCode()).as(sub.body()).isEqualTo(201);
+        subIdB = api.json(sub).get("id").asText();
+        var scale = api.get("/api/v1/institutions/" + iidB + "/rating-scale", adminB.accessToken());
+        lvlIdB = api.json(scale).get(0).get("id").asText();
+        sesIdB = UUID.randomUUID().toString();
+        var ses = api.put("/api/v1/institutions/" + iidB + "/sessions/" + sesIdB, adminB.accessToken(),
+            SESSION.replace("{cid}", cidB));
+        assertThat(ses.statusCode()).as(ses.body()).isEqualTo(200);
         snapshotB = snapshotOfB();
     }
 
@@ -132,7 +169,11 @@ class TenantIsolationIT {
         String base = "/api/v1/institutions/" + iidB;
         StringBuilder sb = new StringBuilder();
         for (String path : List.of("", "/members", "/invitations", "/classes", "/classes/" + cidB, "/students",
-            "/students/" + sidB, "/students/" + sidB + "/enrollments")) {
+            "/students/" + sidB, "/students/" + sidB + "/enrollments",
+            "/students/" + sidB + "/progress", "/students/" + sidB + "/history",
+            "/classes/" + cidB + "/session-template?subject=00000000-0000-7000-8000-000000000001",
+            "/classes/" + cidB + "/overview", "/subjects", "/rating-scale",
+            "/rating-scale?archived=true", "/sessions", "/sessions/" + sesIdB)) {
             var r = api.get(base + path, adminB.accessToken());
             assertThat(r.statusCode()).as("B's own %s: %s", path, r.body()).isEqualTo(200);
             sb.append(path).append(" -> ").append(r.body()).append('\n');
@@ -161,7 +202,10 @@ class TenantIsolationIT {
             .replace("{cid}", cidB)
             .replace("{sid}", sidB)
             .replace("{mid}", midB)
-            .replace("{invId}", invIdB);
+            .replace("{invId}", invIdB)
+            .replace("{subId}", subIdB)
+            .replace("{lvlId}", lvlIdB)
+            .replace("{sesId}", sesIdB);
     }
 
     private HttpResponse<String> call(Row row, UUID iid, String token) throws Exception {
@@ -240,8 +284,8 @@ class TenantIsolationIT {
         assertThat(mapped).as("rows without an endpoint").containsAll(tabled);
     }
 
-    /** Path variable names differ between controllers and the table; compare shapes only. */
+    /** Path variable names differ between controllers and the table; compare shapes only (query strings dropped). */
     private static String normalize(String path) {
-        return path.replaceAll("\\{[^}]+}", "{}");
+        return path.replaceAll("\\?.*$", "").replaceAll("\\{[^}]+}", "{}");
     }
 }

@@ -38,6 +38,37 @@ Integration tests (`*IT`) use Testcontainers, so Docker must be running. No loca
   - `APP_PUBLIC_URL`: base URL used in email links (default `http://localhost:8080`)
 - Migrations are Liquibase changesets under `backend/src/main/resources/db/changelog/`. Never edit a committed changeset; add a new one.
 
+## Recording sessions
+
+All routes sit under `/api/v1/institutions/{iid}` and need a bearer token. Admins record in any class; a teacher
+only in classes they are assigned to. Any member can read.
+
+1. `GET /subjects` lists the subjects (built-in: `QURAN`, `LESSON`, `SIRA`) and `GET /rating-scale` the rating levels
+   (rank 5 ممتاز to 1 لم يحفظ). Ratings are referenced by id.
+2. `GET /classes/{cid}/session-template?subject={subjectId}&date=YYYY-MM-DD` returns the class roster with, per
+   student, `suggestedNew` and `suggestedRevision` ranges, so the app can prefill the form (`date` defaults to today).
+3. `PUT /sessions/{sessionId}` saves a whole session. The client generates the session and entry ids, so a retried
+   upload is safe: the same body leaves exactly one session. Dates in the future are rejected, past dates are fine.
+4. `GET /students/{sid}/progress` (also `/history`) and `GET /classes/{cid}/overview` show the effect. A NEW entry
+   rated لم يحفظ adds nothing, and a REVISION rated ضعيف keeps the ayahs but lists them under `needsRevision`.
+   `DELETE /sessions/{sessionId}` removes a session and rewinds progress. Ayah positions (`fromIdx`..`toIdx`)
+   are 1-based and follow the student's riwaya (Warsh 6214, Hafs 6236).
+
+```json
+PUT /api/v1/institutions/{iid}/sessions/0192f0c4-7a52-7c1e-9a30-5d6f2b8e41aa
+{
+  "classId": "…", "subjectId": "…", "date": "2026-12-14",
+  "students": [{
+    "studentId": "…", "attendance": "PRESENT", "teacherNote": "Focused today",
+    "entries": [{ "id": "0192f0c4-7a52-7c1e-9a30-5d6f2b8e41ab", "kind": "NEW",
+                  "fromIdx": 5896, "toIdx": 5923, "ratingLevelId": "…" }]
+  }]
+}
+```
+
+To set what a student already knew, `POST /students/{sid}/baseline` with `{"date": "…", "ranges": [{"fromIdx": 5924, "toIdx": 6214}]}`.
+Admins can do this for any student, a teacher only for students of a class they are assigned to.
+
 ## Layout
 
 - `backend/`: Spring Boot API

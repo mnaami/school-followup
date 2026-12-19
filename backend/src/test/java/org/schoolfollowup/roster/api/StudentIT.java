@@ -421,4 +421,28 @@ class StudentIT {
         assertThat(get(api, admin, students(iid) + "?classId=" + c1).size()).isZero();
         assertThat(get(api, admin, students(iid) + "?classId=" + c2).size()).isEqualTo(1);
     }
+
+    @Test
+    void riwayaLockedAfterEntries() throws Exception {
+        var api = new Api(port);
+        var admin = TestUsers.register(api, "stu-riwaya-lock");
+        UUID iid = TestTenants.institution(api, admin);
+        JsonNode s = createStudent(api, admin, iid, "\"riwaya\":\"HAFS\"");
+        String url = students(iid) + "/" + s.get("id").asText();
+        // No entries yet: the riwaya may change freely.
+        assertThat(api.put(url, admin.accessToken(), body("\"riwaya\":\"WARSH\"")).statusCode()).isEqualTo(200);
+
+        var baseline = api.post(url + "/baseline", admin.accessToken(), "{\"ranges\":[{\"fromIdx\":1,\"toIdx\":10}]}");
+        assertThat(baseline.statusCode()).as(baseline.body()).isEqualTo(200);
+
+        var locked = api.put(url, admin.accessToken(), body("\"riwaya\":\"HAFS\""));
+        assertThat(locked.statusCode()).as(locked.body()).isEqualTo(400);
+        assertThat(locked.body()).contains("Riwaya cannot change after Quran entries are recorded");
+        assertThat(get(api, admin, url).get("riwaya").asText()).isEqualTo("WARSH");
+
+        // Same effective riwaya (own WARSH -> inherited default WARSH) and other edits stay allowed.
+        assertThat(api.put(url, admin.accessToken(), body("")).statusCode()).isEqualTo(200);
+        assertThat(api.put(url, admin.accessToken(), body("\"riwaya\":\"WARSH\",\"direction\":\"FORWARD\""))
+            .statusCode()).isEqualTo(200);
+    }
 }

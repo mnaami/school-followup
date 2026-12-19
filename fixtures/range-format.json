@@ -1,0 +1,170 @@
+[
+  {
+    "riwaya": "WARSH",
+    "unit": "SURAH",
+    "fromIdx": 5219,
+    "toIdx": 5249,
+    "expected": "سورة الملك",
+    "note": "Al-Mulk whole (surah 67, 30 ayahs from idx 5219)"
+  },
+  {
+    "riwaya": "WARSH",
+    "unit": "SURAH",
+    "fromIdx": 5219,
+    "toIdx": 6214,
+    "expected": "سورة الملك – سورة الناس",
+    "note": "Al-Mulk 1 through An-Nas last ayah"
+  },
+  {
+    "riwaya": "WARSH",
+    "unit": "SMALL",
+    "fromIdx": 5729,
+    "toIdx": 5923,
+    "expected": "الحزب 59، الثمن 3–8",
+    "note": "Warsh hizb 59 (5649-5923) thumns 3..8: thumn 3 starts 5729"
+  },
+  {
+    "riwaya": "WARSH",
+    "unit": "SMALL",
+    "fromIdx": 5924,
+    "toIdx": 6214,
+    "expected": "الحزب 60",
+    "note": "Warsh hizb 60 whole; hizb wins over thumns"
+  },
+  {
+    "riwaya": "HAFS",
+    "unit": "SMALL",
+    "fromIdx": 5759,
+    "toIdx": 5829,
+    "expected": "الحزب 59، الربع 2",
+    "note": "Hafs hizb 59 (5673-5948) rub 2"
+  },
+  {
+    "riwaya": "HAFS",
+    "unit": "SMALL",
+    "fromIdx": 5885,
+    "toIdx": 6023,
+    "expected": "الحزب 59 الربع 4 – الحزب 60 الربع 1",
+    "note": "Hafs rub 4 of hizb 59 (5885-5948) through rub 1 of hizb 60 (5949-6023)"
+  },
+  {
+    "riwaya": "HAFS",
+    "unit": "SMALL",
+    "fromIdx": 5830,
+    "toIdx": 5948,
+    "expected": "الحزب 59، الربع 3–4",
+    "note": "Hafs hizb 59 rubs 3..4"
+  },
+  {
+    "riwaya": "WARSH",
+    "unit": "JUZ",
+    "fromIdx": 5649,
+    "toIdx": 6214,
+    "expected": "الجزء 30",
+    "note": "Warsh juz 30 = hizbs 59-60"
+  },
+  {
+    "riwaya": "WARSH",
+    "unit": "HIZB",
+    "fromIdx": 5649,
+    "toIdx": 6214,
+    "expected": "الحزب 59–60",
+    "note": "Same range at HIZB unit"
+  },
+  {
+    "riwaya": "WARSH",
+    "unit": "SMALL",
+    "fromIdx": 5649,
+    "toIdx": 6214,
+    "expected": "الحزب 59–60",
+    "note": "Same range at SMALL unit: hizb range wins"
+  },
+  {
+    "riwaya": "HAFS",
+    "unit": "JUZ",
+    "fromIdx": 5673,
+    "toIdx": 6236,
+    "expected": "الجزء 30",
+    "note": "Hafs juz 30"
+  },
+  {
+    "riwaya": "WARSH",
+    "unit": "HIZB",
+    "fromIdx": 5649,
+    "toIdx": 5923,
+    "expected": "الحزب 59",
+    "note": "Single hizb 59"
+  },
+  {
+    "riwaya": "WARSH",
+    "unit": "SMALL",
+    "fromIdx": 445,
+    "toIdx": 477,
+    "expected": "الحزب 7 الثمن 7 – الحزب 8 الثمن 2",
+    "note": "Warsh thumn 55 (hizb 7 thumn 7, 445-451) through thumn 58 (hizb 8 thumn 2, ends 477)"
+  },
+  {
+    "riwaya": "WARSH",
+    "unit": "SMALL",
+    "fromIdx": 5219,
+    "toIdx": 5264,
+    "expected": "الملك 1 – القلم 15",
+    "note": "Al-Mulk 1 (5219) to Al-Qalam 15 (5250+14); crosses surahs, unaligned"
+  },
+  {
+    "riwaya": "WARSH",
+    "unit": "SMALL",
+    "fromIdx": 8,
+    "toIdx": 12,
+    "expected": "البقرة 1–5",
+    "note": "Al-Baqara 1-5 (surah starts at idx 8)"
+  },
+  {
+    "riwaya": "WARSH",
+    "unit": "SMALL",
+    "fromIdx": 1,
+    "toIdx": 1,
+    "expected": "الفاتحة 1",
+    "note": "Single ayah"
+  },
+  {
+    "riwaya": "WARSH",
+    "unit": "JUZ",
+    "fromIdx": 1,
+    "toIdx": 10,
+    "expected": "الفاتحة 1 – البقرة 3",
+    "note": "Al-Fatiha 1 to Al-Baqara 3 (idx 8+2=10); JUZ unit but not a whole juz"
+  },
+  {
+    "riwaya": "WARSH",
+    "unit": "HIZB",
+    "fromIdx": 5219,
+    "toIdx": 5249,
+    "expected": "سورة الملك",
+    "note": "Whole surah found after divisions fail for non-SURAH unit"
+  },
+  {
+    "riwaya": "WARSH",
+    "unit": "CUSTOM",
+    "fromIdx": 5729,
+    "toIdx": 5923,
+    "expected": "الحزب 59، الثمن 3–8",
+    "note": "CUSTOM behaves like SMALL"
+  },
+  {
+    "riwaya": "WARSH",
+    "unit": "CUSTOM",
+    "fromIdx": 5219,
+    "toIdx": 5264,
+    "expected": "الملك 1 – القلم 15",
+    "note": "CUSTOM falls to ayahs when unaligned"
+  },
+  {
+    "riwaya": "HAFS",
+    "unit": "SURAH",
+    "fromIdx": 5242,
+    "toIdx": 6236,
+    "expected": "سورة الملك – سورة الناس",
+    "note": "Hafs Al-Mulk (5242) to An-Nas end (6236)"
+  }
+]

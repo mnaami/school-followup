@@ -19,6 +19,7 @@ import org.schoolfollowup.quran.domain.Riwaya;
 import org.schoolfollowup.tenancy.infra.InstitutionRepository;
 import org.schoolfollowup.tenancy.infra.InvitationRepository;
 import org.schoolfollowup.tenancy.infra.MembershipRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,9 +41,12 @@ public class InstitutionService {
     private final AppUserRepository users;
     private final InvitationRepository invitations;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
 
     public InstitutionService(InstitutionRepository institutions, MembershipRepository memberships,
-                              AppUserRepository users, InvitationRepository invitations, Clock clock) {
+                              AppUserRepository users, InvitationRepository invitations, Clock clock,
+                              ApplicationEventPublisher events) {
+        this.events = events;
         this.invitations = invitations;
         this.institutions = institutions;
         this.memberships = memberships;
@@ -56,6 +60,7 @@ public class InstitutionService {
         apply(institution, draft);
         institutions.save(institution);
         memberships.save(new Membership(institution.getId(), creatorId, Set.of(Role.ADMIN, Role.TEACHER)));
+        events.publishEvent(new InstitutionCreated(institution.getId()));
         return institution;
     }
 
@@ -78,8 +83,19 @@ public class InstitutionService {
 
     @Transactional
     public Institution update(UUID institutionId, Draft draft) {
-        Institution institution = get(institutionId);
+        Institution institution = institutions.findByIdForUpdate(institutionId)
+            .orElseThrow(() -> new NotFoundException("Institution not found"));
+        String before = institution.getDefaultRiwaya();
         apply(institution, draft);
+        if (!institution.getDefaultRiwaya().equals(before)) {
+            if (institutions.hasEntriesOfStudentsUsingDefaultRiwaya(institutionId)) {
+                throw new BadRequestException("Default riwaya cannot change while students using it have Quran entries");
+            }
+            // A target range is numbered in the riwaya it was entered in and may not fit the new one.
+            if (institutions.hasTargetsOfStudentsUsingDefaultRiwaya(institutionId)) {
+                throw new BadRequestException("Default riwaya cannot change while students using it have a target range");
+            }
+        }
         return institution;
     }
 

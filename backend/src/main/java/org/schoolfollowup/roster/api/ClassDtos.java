@@ -17,7 +17,7 @@ public final class ClassDtos {
         static ClassResponse from(ClassView v) {
             var g = v.group();
             return new ClassResponse(g.getId(), g.getName(), g.getSubjectHint(), g.isArchived(),
-                g.getTeacherIds().stream().sorted().toList(), v.studentCount());
+                v.teacherIds().stream().sorted().toList(), v.studentCount());
         }
     }
 }

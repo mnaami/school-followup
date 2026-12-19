@@ -150,4 +150,65 @@ class InstitutionIT {
         assertThat(api.post("/api/v1/institutions", admin.accessToken(),
             "{\"name\":\"" + "x".repeat(200) + "\",\"kind\":\"MOSQUE\"}").statusCode()).isEqualTo(201);
     }
+
+    @Test
+    void defaultRiwayaLockedWhenUsedByStudentsWithEntries() throws Exception {
+        var api = new Api(port);
+        var admin = TestUsers.register(api, "inst-riwaya-lock");
+        UUID iid = TestTenants.institution(api, admin);
+        String inst = "/api/v1/institutions/" + iid;
+        String hafs = "{\"name\":\"Dar\",\"kind\":\"MOSQUE\",\"defaultRiwaya\":\"HAFS\"}";
+        String warsh = "{\"name\":\"Dar\",\"kind\":\"MOSQUE\",\"defaultRiwaya\":\"WARSH\"}";
+
+        var own = api.post(inst + "/students", admin.accessToken(),
+            "{\"firstName\":\"A\",\"lastName\":\"Own\",\"gender\":\"MALE\",\"riwaya\":\"WARSH\"}");
+        var inherits = api.post(inst + "/students", admin.accessToken(),
+            "{\"firstName\":\"B\",\"lastName\":\"Inherits\",\"gender\":\"MALE\"}");
+        String ownId = api.json(own).get("id").asText();
+        String inheritsId = api.json(inherits).get("id").asText();
+        String range = "{\"ranges\":[{\"fromIdx\":1,\"toIdx\":10}]}";
+
+        // Only a student with their own riwaya has entries: the default may change.
+        assertThat(api.post(inst + "/students/" + ownId + "/baseline", admin.accessToken(), range).statusCode())
+            .isEqualTo(200);
+        assertThat(api.put(inst, admin.accessToken(), hafs).statusCode()).isEqualTo(200);
+        assertThat(api.put(inst, admin.accessToken(), warsh).statusCode()).isEqualTo(200);
+
+        // A student that uses the default now has entries: the default is locked.
+        assertThat(api.post(inst + "/students/" + inheritsId + "/baseline", admin.accessToken(), range).statusCode())
+            .isEqualTo(200);
+        var locked = api.put(inst, admin.accessToken(), hafs);
+        assertThat(locked.statusCode()).as(locked.body()).isEqualTo(400);
+        assertThat(locked.body()).contains("Default riwaya cannot change while students using it have Quran entries");
+        assertThat(api.json(api.get(inst, admin.accessToken())).get("defaultRiwaya").asText()).isEqualTo("WARSH");
+        // Unchanged default and other edits are fine.
+        assertThat(api.put(inst, admin.accessToken(), "{\"name\":\"Dar 2\",\"kind\":\"MOSQUE\"}").statusCode())
+            .isEqualTo(200);
+    }
+
+    @Test
+    void defaultRiwayaLockedWhenStudentsUsingItHaveATarget() throws Exception {
+        var api = new Api(port);
+        var admin = TestUsers.register(api, "inst-riwaya-target");
+        UUID iid = TestTenants.institution(api, admin);
+        String inst = "/api/v1/institutions/" + iid;
+        String hafs = "{\"name\":\"Dar\",\"kind\":\"MOSQUE\",\"defaultRiwaya\":\"HAFS\"}";
+
+        // A target on a student with their own riwaya does not lock the default.
+        var own = api.post(inst + "/students", admin.accessToken(), "{\"firstName\":\"A\",\"lastName\":\"Own\","
+            + "\"gender\":\"MALE\",\"riwaya\":\"WARSH\",\"targetFromIdx\":5650,\"targetToIdx\":6214}");
+        assertThat(own.statusCode()).as(own.body()).isEqualTo(201);
+        assertThat(api.put(inst, admin.accessToken(), hafs).statusCode()).isEqualTo(200);
+
+        // Juz' 'Amma in Hafs numbering: out of range once the default becomes Warsh (6214 ayahs).
+        var inherits = api.post(inst + "/students", admin.accessToken(), "{\"firstName\":\"B\",\"lastName\":"
+            + "\"Inherits\",\"gender\":\"MALE\",\"targetFromIdx\":5673,\"targetToIdx\":6236}");
+        assertThat(inherits.statusCode()).as(inherits.body()).isEqualTo(201);
+        var locked = api.put(inst, admin.accessToken(), "{\"name\":\"Dar\",\"kind\":\"MOSQUE\",\"defaultRiwaya\":\"WARSH\"}");
+        assertThat(locked.statusCode()).as(locked.body()).isEqualTo(400);
+        assertThat(locked.body()).contains("Default riwaya cannot change while students using it have a target range");
+        assertThat(api.json(api.get(inst, admin.accessToken())).get("defaultRiwaya").asText()).isEqualTo("HAFS");
+        assertThat(api.put(inst, admin.accessToken(), "{\"name\":\"Dar 2\",\"kind\":\"MOSQUE\",\"defaultRiwaya\":"
+            + "\"HAFS\"}").statusCode()).isEqualTo(200);
+    }
 }

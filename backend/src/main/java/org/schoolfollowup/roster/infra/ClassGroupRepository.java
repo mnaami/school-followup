@@ -18,6 +18,11 @@ public interface ClassGroupRepository extends JpaRepository<ClassGroup, UUID> {
         long getTotal();
     }
 
+    interface TeacherLink {
+        UUID getClassId();
+        UUID getUserId();
+    }
+
     Optional<ClassGroup> findByIdAndInstitutionId(UUID id, UUID institutionId);
 
     /** Row lock serialising enrolling into / archiving this class. */
@@ -35,6 +40,10 @@ public interface ClassGroupRepository extends JpaRepository<ClassGroup, UUID> {
     @Query(value = "select class_id as classId, count(*) as total from enrollment"
         + " where end_date is null and class_id in (:ids) group by class_id", nativeQuery = true)
     List<OpenCount> openEnrollmentCounts(@Param("ids") Collection<UUID> classIds);
+
+    @Query(value = "select class_id as classId, user_id as userId from class_teacher where class_id in (:ids)",
+        nativeQuery = true)
+    List<TeacherLink> teacherLinks(@Param("ids") Collection<UUID> classIds);
 
     @Query(value = "select count(*) from enrollment where end_date is null and class_id = :id", nativeQuery = true)
     long openEnrollmentCount(@Param("id") UUID classId);

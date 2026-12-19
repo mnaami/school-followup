@@ -1,6 +1,7 @@
 package org.schoolfollowup.roster.domain;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -10,8 +11,10 @@ import java.util.UUID;
 import org.schoolfollowup.common.api.BadRequestException;
 import org.schoolfollowup.common.api.ConflictException;
 import org.schoolfollowup.common.api.NotFoundException;
+import org.schoolfollowup.common.infra.ConstraintViolations;
 import org.schoolfollowup.roster.infra.ClassGroupRepository;
 import org.schoolfollowup.roster.infra.ClassGroupRepository.OpenCount;
+import org.schoolfollowup.roster.infra.ClassGroupRepository.TeacherLink;
 import org.schoolfollowup.tenancy.domain.MembershipStatus;
 import org.schoolfollowup.tenancy.domain.Role;
 import org.schoolfollowup.tenancy.infra.MembershipRepository;
@@ -23,9 +26,10 @@ import org.springframework.transaction.annotation.Transactional;
 public class ClassService {
 
     static final int MAX_TEXT = 200;
+    private static final String ACTIVE_NAME_INDEX = "class_group_active_name_uq";
     private static final String DUPLICATE = "A class with this name already exists";
 
-    public record ClassView(ClassGroup group, long studentCount) {}
+    public record ClassView(ClassGroup group, long studentCount, Set<UUID> teacherIds) {}
 
     private final ClassGroupRepository classes;
     private final MembershipRepository memberships;
@@ -39,18 +43,25 @@ public class ClassService {
     public List<ClassView> list(UUID iid, boolean archived) {
         List<ClassGroup> groups = classes.findByInstitutionIdAndArchivedOrderByNameAsc(iid, archived);
         Map<UUID, Long> counts = new HashMap<>();
+        Map<UUID, Set<UUID>> teachers = new HashMap<>();
         if (!groups.isEmpty()) {
-            for (OpenCount c : classes.openEnrollmentCounts(groups.stream().map(ClassGroup::getId).toList())) {
+            List<UUID> ids = groups.stream().map(ClassGroup::getId).toList();
+            for (OpenCount c : classes.openEnrollmentCounts(ids)) {
                 counts.put(c.getClassId(), c.getTotal());
             }
+            for (TeacherLink t : classes.teacherLinks(ids)) {
+                teachers.computeIfAbsent(t.getClassId(), k -> new HashSet<>()).add(t.getUserId());
+            }
         }
-        return groups.stream().map(g -> new ClassView(g, counts.getOrDefault(g.getId(), 0L))).toList();
+        return groups.stream()
+            .map(g -> new ClassView(g, counts.getOrDefault(g.getId(), 0L), teachers.getOrDefault(g.getId(), Set.of())))
+            .toList();
     }
 
     @Transactional(readOnly = true)
     public ClassView get(UUID iid, UUID classId) {
         ClassGroup group = find(iid, classId);
-        return new ClassView(group, classes.openEnrollmentCount(classId));
+        return new ClassView(group, classes.openEnrollmentCount(classId), group.getTeacherIds());
     }
 
     @Transactional
@@ -60,7 +71,7 @@ public class ClassService {
         if (classes.activeNameTaken(iid, lower(clean), null)) {
             throw new ConflictException(DUPLICATE);
         }
-        return new ClassView(saveChecked(new ClassGroup(iid, clean, hint)), 0);
+        return new ClassView(saveChecked(new ClassGroup(iid, clean, hint)), 0, Set.of());
     }
 
     @Transactional
@@ -73,7 +84,7 @@ public class ClassService {
         }
         group.rename(clean, hint);
         saveChecked(group);
-        return new ClassView(group, classes.openEnrollmentCount(classId));
+        return new ClassView(group, classes.openEnrollmentCount(classId), group.getTeacherIds());
     }
 
     @Transactional
@@ -115,7 +126,7 @@ public class ClassService {
         }
         group.setTeachers(unique);
         classes.save(group);
-        return new ClassView(group, classes.openEnrollmentCount(classId));
+        return new ClassView(group, classes.openEnrollmentCount(classId), group.getTeacherIds());
     }
 
     /**
@@ -143,8 +154,16 @@ public class ClassService {
         try {
             return classes.saveAndFlush(group);
         } catch (DataIntegrityViolationException e) {
-            throw new ConflictException(DUPLICATE);
+            if (isActiveNameViolation(e)) {
+                throw new ConflictException(DUPLICATE);
+            }
+            throw e;
         }
+    }
+
+    /** Only the active-name unique index means "duplicate name"; any other violation is a bug, not a conflict. */
+    private static boolean isActiveNameViolation(DataIntegrityViolationException e) {
+        return ConstraintViolations.violates(e, ACTIVE_NAME_INDEX);
     }
 
     private static String cleanName(String name) {
