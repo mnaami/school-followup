@@ -81,10 +81,7 @@ class StudentProgressPage extends ConsumerWidget {
                 const SizedBox(height: 16),
                 HizbMap(hizbs: p.hizbs.toList()),
                 const SizedBox(height: 24),
-                _Revision(
-                  items: [...p.needsRevision]
-                    ..sort((a, b) => (b.weak ? 1 : 0) - (a.weak ? 1 : 0)),
-                ),
+                _Revision(items: weakFirst(p.needsRevision)),
                 const SizedBox(height: 24),
                 Text(
                   l.historyTitle,
@@ -250,4 +247,15 @@ class _History extends ConsumerWidget {
       data: (h) => HistoryTimeline(history: h, levels: levels),
     );
   }
+}
+
+/// Weak items first; within each group the server's order is kept
+/// (an index tiebreak, because `List.sort` is not guaranteed stable).
+List<RevisionDto> weakFirst(Iterable<RevisionDto> items) {
+  final indexed = items.toList().asMap().entries.toList()
+    ..sort((a, b) {
+      final w = (b.value.weak ? 1 : 0) - (a.value.weak ? 1 : 0);
+      return w != 0 ? w : a.key.compareTo(b.key);
+    });
+  return [for (final e in indexed) e.value];
 }

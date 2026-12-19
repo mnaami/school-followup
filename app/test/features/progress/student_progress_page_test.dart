@@ -119,6 +119,29 @@ void main() {
     expect(find.text('الحزب 2 — نسبة الحفظ 50.0٪'), findsOneWidget);
   });
 
+  testWidgets('revisions keep the server order within weak and non-weak', (
+    tester,
+  ) async {
+    Map<String, Object?> r(int i, bool weak) => {
+      'fromIdx': i,
+      'toIdx': i,
+      'label': 'مقطع$i',
+      'since': '2026-11-01',
+      'weak': weak,
+    };
+    await _open(
+      tester,
+      progress: _progress(
+        needsRevision: [for (var i = 1; i <= 30; i++) r(i, i % 3 == 0)],
+      ),
+    );
+    final order = [3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 1, 2, 4, 5, 7, 8];
+    final ys = [
+      for (final i in order) tester.getTopLeft(find.text('مقطع$i')).dy,
+    ];
+    expect(ys, orderedEquals([...ys]..sort()));
+  });
+
   testWidgets('revisionListWeakFirst', (tester) async {
     await _open(tester);
     final weak = tester.getTopLeft(find.text('سورة الإخلاص')).dy;
