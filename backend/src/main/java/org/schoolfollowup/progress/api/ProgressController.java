@@ -44,8 +44,8 @@ public class ProgressController {
         Student s = service.student(iid, sid);
         Institution inst = service.institution(iid);
         Progress p = service.forStudents(inst, java.util.List.of(s)).get(s.getId());
-        return new ProgressResponse(s.getId(), service.effectiveRiwaya(inst, s).name(), s.getDirection().name(),
-            s.getTrackingUnit().name(), ProgressDtos.round(p.percent()),
+        return new ProgressResponse(s.getId(), service.effectiveRiwaya(inst, s), s.getDirection(),
+            s.getTrackingUnit(), ProgressDtos.round(p.percent()),
             p.targetPercent() == null ? null : ProgressDtos.round(p.targetPercent()),
             labeled(inst, s, p.reached()), labeled(inst, s, p.nextNew()),
             p.needsRevision().stream().map(r -> new RevisionDto(r.range().from(), r.range().to(),
@@ -65,11 +65,11 @@ public class ProgressController {
         ProgressService.History h = service.history(iid, s, from, to);
         return new HistoryResponse(h.entries().stream().map(he -> {
             QuranEntry e = he.entry();
-            return new EntryDto(e.getId(), e.getKind().name(), e.getFromIdx(), e.getToIdx(),
+            return new EntryDto(e.getId(), e.getKind(), e.getFromIdx(), e.getToIdx(),
                 service.label(inst, s, new AyahRange(e.getFromIdx(), e.getToIdx())), e.getEntryDate(),
                 e.getRatingLevelId(), he.ratingLabel(), e.getMistakesNote(), e.getPrivateNote(), e.getSessionId());
         }).toList(), h.attendance().stream().map(a -> new AttendanceDto(a.sessionId(), a.date(), a.classId(),
-            a.subjectId(), a.attendance().name(), a.teacherNote(), a.privateNote())).toList());
+            a.subjectId(), a.attendance(), a.teacherNote(), a.privateNote())).toList());
     }
 
     private LabeledRange labeled(Institution inst, Student s, AyahRange r) {

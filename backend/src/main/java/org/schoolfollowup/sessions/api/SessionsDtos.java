@@ -4,12 +4,13 @@ import java.util.UUID;
 import org.schoolfollowup.sessions.domain.RatingLevel;
 import org.schoolfollowup.sessions.domain.Subject;
 import org.schoolfollowup.sessions.domain.SubjectKind;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 public final class SessionsDtos {
 
     private SessionsDtos() {}
 
-    public record SubjectCreateRequest(String nameAr, String kind) {}
+    public record SubjectCreateRequest(String nameAr, @Schema(allowableValues = {"QURAN", "GENERAL"}) String kind) {}
 
     public record SubjectUpdateRequest(String nameAr) {}
 

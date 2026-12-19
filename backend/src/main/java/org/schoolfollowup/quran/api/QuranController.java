@@ -14,7 +14,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
-import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -39,9 +38,6 @@ public class QuranController {
         summary = "Quran structure (surahs and division starts) for a riwaya")
     @ApiResponse(responseCode = "200", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
         schema = @Schema(implementation = QuranStructureDto.class)))
-    @ApiResponse(responseCode = "404", description = "Unknown riwaya",
-        content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
-            schema = @Schema(implementation = ProblemDetail.class)))
     @GetMapping(value = "/{riwaya}/structure", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<QuranStructureDto> structure(@PathVariable String riwaya, WebRequest request) {
         Riwaya parsed = Riwaya.parse(riwaya)

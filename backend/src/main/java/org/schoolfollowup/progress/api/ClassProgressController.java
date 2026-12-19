@@ -60,7 +60,7 @@ public class ClassProgressController {
         return new ClassProgressDtos.OverviewEntry(r.student().getId(), r.student().getFirstName(),
             r.student().getLastName(), r.riwaya(), ProgressDtos.round(r.progress().percent()),
             r.reachedLabel() == null ? null : new ClassProgressDtos.Reached(r.reachedLabel()),
-            lr == null ? null : new ClassProgressDtos.LastResultDto(lr.date(), lr.ratingLabel(), lr.kind().name()),
+            lr == null ? null : new ClassProgressDtos.LastResultDto(lr.date(), lr.ratingLabel(), lr.kind()),
             r.attendanceStreak(), r.absentStreak(), r.progress().needsRevision().size());
     }
 

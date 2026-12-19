@@ -14,13 +14,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.jspecify.annotations.Nullable;
 
 @Tag(name = "students")
 @RestController
 @RequestMapping("/api/v1/institutions/{iid}/students/{sid}/baseline")
 public class BaselineController {
 
-    public record BaselineRequest(String date, List<Range> ranges) {}
+    public record BaselineRequest(@Nullable String date, List<Range> ranges) {}
 
     public record BaselineResponse(UUID studentId, LocalDate date, List<Range> ranges) {}
 
