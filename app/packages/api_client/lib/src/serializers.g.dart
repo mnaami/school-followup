@@ -1,0 +1,173 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'serializers.dart';
+
+// **************************************************************************
+// BuiltValueGenerator
+// **************************************************************************
+
+Serializers _$serializers = (Serializers().toBuilder()
+      ..add(AcceptResponse.serializer)
+      ..add(AttendanceDto.serializer)
+      ..add(AttendanceDtoAttendanceEnum.serializer)
+      ..add(BaselineRequest.serializer)
+      ..add(BaselineResponse.serializer)
+      ..add(ClassRequest.serializer)
+      ..add(ClassResponse.serializer)
+      ..add(EnrollmentResponse.serializer)
+      ..add(EntryDto.serializer)
+      ..add(EntryDtoKindEnum.serializer)
+      ..add(EntryLine.serializer)
+      ..add(EntryLineKindEnum.serializer)
+      ..add(EntryResponse.serializer)
+      ..add(EntryResponseKindEnum.serializer)
+      ..add(ForgotPasswordRequest.serializer)
+      ..add(GoogleSignInRequest.serializer)
+      ..add(HistoryResponse.serializer)
+      ..add(HizbDto.serializer)
+      ..add(InstitutionRequest.serializer)
+      ..add(InstitutionRequestDefaultRiwayaEnum.serializer)
+      ..add(InstitutionRequestKindEnum.serializer)
+      ..add(InstitutionResponse.serializer)
+      ..add(InstitutionResponseDefaultRiwayaEnum.serializer)
+      ..add(InstitutionResponseKindEnum.serializer)
+      ..add(InstitutionSummary.serializer)
+      ..add(InstitutionSummaryKindEnum.serializer)
+      ..add(InvitationPreview.serializer)
+      ..add(InvitationPreviewRoleEnum.serializer)
+      ..add(InvitationResponse.serializer)
+      ..add(InvitationResponseRoleEnum.serializer)
+      ..add(InviteRequest.serializer)
+      ..add(InviteRequestRoleEnum.serializer)
+      ..add(LabeledRange.serializer)
+      ..add(LastResultDto.serializer)
+      ..add(LastResultDtoKindEnum.serializer)
+      ..add(LoginRequest.serializer)
+      ..add(MeDto.serializer)
+      ..add(MemberResponse.serializer)
+      ..add(MemberResponseStatusEnum.serializer)
+      ..add(MemberUpdateRequest.serializer)
+      ..add(MemberUpdateRequestStatusEnum.serializer)
+      ..add(MoveRequest.serializer)
+      ..add(OverviewEntry.serializer)
+      ..add(OverviewEntryRiwayaEnum.serializer)
+      ..add(Problem.serializer)
+      ..add(ProgressResponse.serializer)
+      ..add(ProgressResponseDirectionEnum.serializer)
+      ..add(ProgressResponseRiwayaEnum.serializer)
+      ..add(ProgressResponseTrackingUnitEnum.serializer)
+      ..add(QuranStructureDto.serializer)
+      ..add(QuranStructureDtoRiwayaEnum.serializer)
+      ..add(QuranStructureDtoSmallDivisionEnum.serializer)
+      ..add(Range.serializer)
+      ..add(RangeDto.serializer)
+      ..add(RatingLevelRequest.serializer)
+      ..add(RatingLevelResponse.serializer)
+      ..add(Reached.serializer)
+      ..add(RefreshRequest.serializer)
+      ..add(RegisterRequest.serializer)
+      ..add(ResetPasswordRequest.serializer)
+      ..add(RevisionDto.serializer)
+      ..add(Role.serializer)
+      ..add(SessionCommand.serializer)
+      ..add(SessionResponse.serializer)
+      ..add(SessionStudentResponse.serializer)
+      ..add(SessionStudentResponseAttendanceEnum.serializer)
+      ..add(SessionSummaryResponse.serializer)
+      ..add(StudentLine.serializer)
+      ..add(StudentLineAttendanceEnum.serializer)
+      ..add(StudentRequest.serializer)
+      ..add(StudentRequestDirectionEnum.serializer)
+      ..add(StudentRequestGenderEnum.serializer)
+      ..add(StudentRequestRiwayaEnum.serializer)
+      ..add(StudentRequestTrackingUnitEnum.serializer)
+      ..add(StudentResponse.serializer)
+      ..add(StudentResponseDirectionEnum.serializer)
+      ..add(StudentResponseEffectiveRiwayaEnum.serializer)
+      ..add(StudentResponseGenderEnum.serializer)
+      ..add(StudentResponseRiwayaEnum.serializer)
+      ..add(StudentResponseTrackingUnitEnum.serializer)
+      ..add(SubjectCreateRequest.serializer)
+      ..add(SubjectCreateRequestKindEnum.serializer)
+      ..add(SubjectResponse.serializer)
+      ..add(SubjectResponseKindEnum.serializer)
+      ..add(SubjectUpdateRequest.serializer)
+      ..add(SurahDto.serializer)
+      ..add(TeachersRequest.serializer)
+      ..add(TemplateResponse.serializer)
+      ..add(TemplateStudent.serializer)
+      ..add(TemplateStudentRiwayaEnum.serializer)
+      ..add(TokenPair.serializer)
+      ..add(TokenRequest.serializer)
+      ..add(ValidationProblem.serializer)
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(AttendanceDto)]),
+          () => ListBuilder<AttendanceDto>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(EntryDto)]),
+          () => ListBuilder<EntryDto>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(EntryLine)]),
+          () => ListBuilder<EntryLine>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(EntryResponse)]),
+          () => ListBuilder<EntryResponse>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(HizbDto)]),
+          () => ListBuilder<HizbDto>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(RangeDto)]),
+          () => ListBuilder<RangeDto>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(RevisionDto)]),
+          () => ListBuilder<RevisionDto>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(Range)]),
+          () => ListBuilder<Range>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(Range)]),
+          () => ListBuilder<Range>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(Role)]),
+          () => ListBuilder<Role>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(Role)]),
+          () => ListBuilder<Role>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(Role)]),
+          () => ListBuilder<Role>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltList, const [const FullType(SessionStudentResponse)]),
+          () => ListBuilder<SessionStudentResponse>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(TemplateStudent)]),
+          () => ListBuilder<TemplateStudent>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(StudentLine)]),
+          () => ListBuilder<StudentLine>())
+      ..addBuilderFactory(
+          const FullType(BuiltMap, const [
+            const FullType(String),
+            const FullType(BuiltList, const [const FullType(int)])
+          ]),
+          () => MapBuilder<String, BuiltList<int>>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(SurahDto)]),
+          () => ListBuilder<SurahDto>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltMap, const [const FullType(String), const FullType(String)]),
+          () => MapBuilder<String, String>()))
+    .build();
+
+// ignore_for_file: deprecated_member_use_from_same_package,type=lint
