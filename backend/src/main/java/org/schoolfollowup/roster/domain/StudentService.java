@@ -126,6 +126,9 @@ public class StudentService {
             throw new BadRequestException("classId is required");
         }
         LocalDate date = dateText == null || dateText.isBlank() ? today(inst) : parseDate(dateText, "date");
+        if (date.isAfter(today(inst))) {
+            throw new BadRequestException("date must not be in the future");
+        }
         Student s = students.findForUpdate(studentId, iid).orElseThrow(StudentService::notFound);
         if (!s.isActive()) {
             throw new BadRequestException("Student is inactive");

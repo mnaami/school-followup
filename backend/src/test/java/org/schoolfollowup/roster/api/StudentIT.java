@@ -223,6 +223,8 @@ class StudentIT {
         String c3 = newClass(api, admin, iid, "C");
         String sid = createStudent(api, admin, iid, "\"classId\":\"" + c1 + "\"").get("id").asText();
         String url = students(iid) + "/" + sid + "/move-class";
+        // backdate the enrollment so a later (but not future) move date exists
+        jdbc.update("update enrollment set start_date = start_date - 20 where student_id = ?::uuid", sid);
         // same day as the open enrollment started: allowed
         String start = get(api, admin, students(iid) + "/" + sid + "/enrollments").get(0).get("startDate").asText();
         var r = api.post(url, admin.accessToken(), "{\"classId\":\"" + c2 + "\",\"date\":\"" + start + "\"}");
@@ -284,6 +286,23 @@ class StudentIT {
             "{\"classId\":\"" + c2 + "\",\"date\":\"" + before + "\"}");
         assertThat(r.statusCode()).isEqualTo(400);
         assertThat(openEnrollments(sid)).isEqualTo(1);
+    }
+
+    @Test
+    void moveWithFutureDate400() throws Exception {
+        var api = new Api(port);
+        var admin = TestUsers.register(api, "stu-future");
+        UUID iid = TestTenants.institution(api, admin);
+        String c1 = newClass(api, admin, iid, "A");
+        String c2 = newClass(api, admin, iid, "B");
+        String sid = createStudent(api, admin, iid, "\"classId\":\"" + c1 + "\"").get("id").asText();
+        String tomorrow = LocalDate.now(java.time.ZoneId.of("Africa/Algiers")).plusDays(1).toString();
+        var r = api.post(students(iid) + "/" + sid + "/move-class", admin.accessToken(),
+            "{\"classId\":\"" + c2 + "\",\"date\":\"" + tomorrow + "\"}");
+        assertThat(r.statusCode()).isEqualTo(400);
+        assertThat(api.json(r).get("detail").asText()).isEqualTo("date must not be in the future");
+        assertThat(openEnrollments(sid)).isEqualTo(1);
+        assertThat(get(api, admin, students(iid) + "/" + sid).get("classId").asText()).isEqualTo(c1);
     }
 
     @Test
