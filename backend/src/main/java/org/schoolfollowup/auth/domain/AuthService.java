@@ -13,7 +13,7 @@ import org.schoolfollowup.auth.infra.UserTokenRepository;
 import org.schoolfollowup.common.api.BadRequestException;
 import org.schoolfollowup.common.api.ConflictException;
 import org.schoolfollowup.common.api.UnauthorizedException;
-import org.schoolfollowup.common.infra.Mailer;
+import org.schoolfollowup.common.infra.MailDispatcher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -36,13 +36,13 @@ public class AuthService {
     private final Clock clock;
     private final UserTokenRepository userTokens;
     private final PasswordEncoder encoder;
-    private final Mailer mailer;
+    private final MailDispatcher mailer;
     private final AccountEmails emails;
     /** Compared against when the email is unknown, so both failure paths cost the same. */
     private final String dummyHash;
 
     public AuthService(AppUserRepository users, RefreshTokenRepository refreshTokens, UserTokenRepository userTokens,
-                       JwtService jwt, Clock clock, PasswordEncoder encoder, Mailer mailer, AccountEmails emails) {
+                       JwtService jwt, Clock clock, PasswordEncoder encoder, MailDispatcher mailer, AccountEmails emails) {
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.userTokens = userTokens;
@@ -147,7 +147,7 @@ public class AuthService {
         users.findByEmail(normalizeEmail(email)).ifPresent(user -> {
             String raw = issueUserToken(user, UserToken.Purpose.RESET_PASSWORD, RESET_TTL);
             var mail = emails.passwordReset(user.getDisplayName(), raw);
-            mailer.send(user.getEmail(), mail.subject(), mail.body());
+            mailer.sendAfterCommit(user.getEmail(), mail.subject(), mail.body());
         });
     }
 
@@ -163,7 +163,7 @@ public class AuthService {
     private void sendVerification(AppUser user) {
         String raw = issueUserToken(user, UserToken.Purpose.VERIFY_EMAIL, VERIFY_TTL);
         var mail = emails.verification(user.getDisplayName(), raw);
-        mailer.send(user.getEmail(), mail.subject(), mail.body());
+        mailer.sendAfterCommit(user.getEmail(), mail.subject(), mail.body());
     }
 
     private String issueUserToken(AppUser user, UserToken.Purpose purpose, Duration ttl) {
@@ -176,10 +176,14 @@ public class AuthService {
     /** Marks a single-use token as used; unknown, wrong-purpose, used or expired all look the same. */
     private UserToken useToken(String rawToken, UserToken.Purpose purpose) {
         Instant now = clock.instant();
-        UserToken token = userTokens.findByTokenHash(TokenHasher.hash(rawToken))
-            .filter(t -> t.getPurpose() == purpose && t.isUsable(now))
+        String hash = TokenHasher.hash(rawToken);
+        UserToken token = userTokens.findByTokenHash(hash)
+            .filter(t -> t.getPurpose() == purpose)
             .orElseThrow(() -> new BadRequestException(INVALID_LINK));
-        token.markUsed(now);
+        // Conditional update: of two concurrent requests with the same token only one affects a row.
+        if (userTokens.consume(hash, purpose, now) != 1) {
+            throw new BadRequestException(INVALID_LINK);
+        }
         return token;
     }
 }

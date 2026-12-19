@@ -1,5 +1,6 @@
 package org.schoolfollowup.support;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -27,6 +28,20 @@ public class CapturingMailer implements Mailer {
     public Optional<Mail> lastTo(String email) {
         List<Mail> mails = byRecipient.get(email.trim().toLowerCase());
         return mails == null || mails.isEmpty() ? Optional.empty() : Optional.of(mails.get(mails.size() - 1));
+    }
+
+    /** Mails are sent asynchronously after commit: poll (bounded) for the next one to arrive. */
+    public Optional<Mail> awaitTo(String email, Duration timeout) throws InterruptedException {
+        return awaitCount(email, 1, timeout).stream().reduce((a, b) -> b);
+    }
+
+    /** Waits until at least {@code count} mails to the address were captured; returns what is there. */
+    public List<Mail> awaitCount(String email, int count, Duration timeout) throws InterruptedException {
+        long deadline = System.nanoTime() + timeout.toNanos();
+        while (allTo(email).size() < count && System.nanoTime() < deadline) {
+            Thread.sleep(20);
+        }
+        return allTo(email);
     }
 
     public List<Mail> allTo(String email) {

@@ -2,8 +2,13 @@ package org.schoolfollowup.auth.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.schoolfollowup.auth.domain.TokenHasher;
+import org.schoolfollowup.auth.domain.UserToken;
+import org.schoolfollowup.auth.infra.UserTokenRepository;
 import org.schoolfollowup.TestcontainersConfiguration;
 import org.schoolfollowup.support.Api;
 import org.schoolfollowup.support.CapturingMailer;
@@ -14,6 +19,7 @@ import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @Import(TestcontainersConfiguration.class)
@@ -27,6 +33,21 @@ class EmailFlowsIT {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    UserTokenRepository tokens;
+
+    @Autowired
+    TransactionTemplate tx;
+
+    private static final Duration WAIT = Duration.ofSeconds(5);
+
+    /** The register mail is mail #1; the forgot-password mail is #2. */
+    private String resetMailBody(String email) throws InterruptedException {
+        var mails = mailer.awaitCount(email, 2, WAIT);
+        assertThat(mails).hasSizeGreaterThanOrEqualTo(2);
+        return mails.get(mails.size() - 1).body();
+    }
 
     private static String json(String k1, String v1) {
         return "{\"" + k1 + "\":\"" + v1 + "\"}";
@@ -43,7 +64,7 @@ class EmailFlowsIT {
     @Test
     void registerSendsVerification() throws Exception {
         var user = TestUsers.register(new Api(port), "verif");
-        var mail = mailer.lastTo(user.email());
+        var mail = mailer.awaitTo(user.email(), WAIT);
         assertThat(mail).isPresent();
         assertThat(mail.get().body()).contains("/verify-email?token=");
     }
@@ -52,7 +73,7 @@ class EmailFlowsIT {
     void verifyEmail() throws Exception {
         var api = new Api(port);
         var user = TestUsers.register(api, "verify");
-        String token = CapturingMailer.extractToken(mailer.lastTo(user.email()).orElseThrow().body());
+        String token = CapturingMailer.extractToken(mailer.awaitTo(user.email(), WAIT).orElseThrow().body());
 
         assertThat(api.post("/api/v1/auth/email/verify", null, json("token", token)).statusCode()).isEqualTo(204);
         assertThat(api.json(api.get("/api/v1/me", user.accessToken())).get("emailVerified").asBoolean()).isTrue();
@@ -65,13 +86,14 @@ class EmailFlowsIT {
         assertThat(api.post("/api/v1/auth/email/verify/request", null, null).statusCode()).isEqualTo(401);
 
         var user = TestUsers.register(api, "reverify");
-        int before = mailer.allTo(user.email()).size();
+        int before = mailer.awaitCount(user.email(), 1, WAIT).size();
         assertThat(api.post("/api/v1/auth/email/verify/request", user.accessToken(), null).statusCode()).isEqualTo(202);
-        assertThat(mailer.allTo(user.email())).hasSize(before + 1);
+        assertThat(mailer.awaitCount(user.email(), before + 1, WAIT)).hasSize(before + 1);
 
         String token = CapturingMailer.extractToken(mailer.lastTo(user.email()).orElseThrow().body());
         api.post("/api/v1/auth/email/verify", null, json("token", token));
         assertThat(api.post("/api/v1/auth/email/verify/request", user.accessToken(), null).statusCode()).isEqualTo(202);
+        Thread.sleep(500);
         assertThat(mailer.allTo(user.email())).hasSize(before + 1);
     }
 
@@ -80,6 +102,7 @@ class EmailFlowsIT {
         String email = "nobody-" + UUID.randomUUID() + "@example.com";
         var response = new Api(port).post("/api/v1/auth/password/forgot", null, json("email", email));
         assertThat(response.statusCode()).isEqualTo(202);
+        Thread.sleep(500);
         assertThat(mailer.lastTo(email)).isEmpty();
     }
 
@@ -88,8 +111,8 @@ class EmailFlowsIT {
         var api = new Api(port);
         var user = TestUsers.register(api, "reset");
         assertThat(api.post("/api/v1/auth/password/forgot", null, json("email", user.email())).statusCode()).isEqualTo(202);
-        String token = CapturingMailer.extractToken(mailer.lastTo(user.email()).orElseThrow().body());
-        assertThat(mailer.lastTo(user.email()).get().body()).contains("/reset-password?token=");
+        String token = CapturingMailer.extractToken(resetMailBody(user.email()));
+        assertThat(resetMailBody(user.email())).contains("/reset-password?token=");
 
         assertThat(api.post("/api/v1/auth/password/reset", null, resetBody(token, "brandNewPass1")).statusCode()).isEqualTo(204);
 
@@ -101,11 +124,24 @@ class EmailFlowsIT {
     }
 
     @Test
+    void sameTokenCannotBeConsumedTwice() throws Exception {
+        var api = new Api(port);
+        var user = TestUsers.register(api, "twice");
+        api.post("/api/v1/auth/password/forgot", null, json("email", user.email()));
+        String token = CapturingMailer.extractToken(resetMailBody(user.email()));
+
+        String hash = TokenHasher.hash(token);
+        var purpose = UserToken.Purpose.RESET_PASSWORD;
+        assertThat((int) tx.execute(st -> tokens.consume(hash, purpose, Instant.now()))).isEqualTo(1);
+        assertThat((int) tx.execute(st -> tokens.consume(hash, purpose, Instant.now()))).isEqualTo(0);
+    }
+
+    @Test
     void expiredResetToken() throws Exception {
         var api = new Api(port);
         var user = TestUsers.register(api, "expired");
         api.post("/api/v1/auth/password/forgot", null, json("email", user.email()));
-        String token = CapturingMailer.extractToken(mailer.lastTo(user.email()).orElseThrow().body());
+        String token = CapturingMailer.extractToken(resetMailBody(user.email()));
         jdbc.update("update user_token set expires_at = now() - interval '1 minute' where user_id = ? and purpose = 'RESET_PASSWORD'",
             user.id());
 
@@ -119,7 +155,7 @@ class EmailFlowsIT {
         var api = new Api(port);
         var user = TestUsers.register(api, "weak");
         api.post("/api/v1/auth/password/forgot", null, json("email", user.email()));
-        String token = CapturingMailer.extractToken(mailer.lastTo(user.email()).orElseThrow().body());
+        String token = CapturingMailer.extractToken(resetMailBody(user.email()));
 
         assertThat(api.post("/api/v1/auth/password/reset", null, resetBody(token, "short")).statusCode()).isEqualTo(400);
         assertThat(api.post("/api/v1/auth/password/reset", null, resetBody(token, "é".repeat(40))).statusCode()).isEqualTo(400);
