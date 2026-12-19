@@ -18,11 +18,9 @@ void main() {
 
     await tester.tap(find.byKey(const Key('record-c1')));
     await tester.pumpAndSettle();
-    expect(
-      find.text('تسجيل الحصة'),
-      findsOneWidget,
-      reason: 'record page (placeholder title)',
-    );
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('recordSave')), findsOneWidget, reason: 'record page');
   });
 
   testWidgets('tapping a class opens its page', (tester) async {

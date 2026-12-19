@@ -13,6 +13,7 @@ import '../features/institutions/presentation/create_institution_page.dart';
 import '../features/institutions/presentation/institutions_page.dart';
 import '../features/institutions/presentation/members_page.dart';
 import '../features/institutions/presentation/settings_page.dart';
+import '../features/recording/presentation/record_session_page.dart';
 import '../features/roster/presentation/class_page.dart';
 import '../features/roster/presentation/classes_page.dart';
 import '../features/roster/presentation/student_form_page.dart';
@@ -126,7 +127,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             StudentFormPage(iid: state.pathParameters['iid']!, sid: state.pathParameters['sid']!),
       ),
-      _route('/i/:iid/classes/:cid/record', (l) => l.recordTitle),
+      GoRoute(
+        path: '/i/:iid/classes/:cid/record',
+        builder: (context, state) =>
+            RecordSessionPage(iid: state.pathParameters['iid']!, cid: state.pathParameters['cid']!),
+      ),
       _route('/i/:iid/classes/:cid/overview', (l) => l.overviewTitle),
       _route('/i/:iid/students/:sid', (l) => l.studentTitle),
       GoRoute(path: '/i/:iid/members', builder: (context, state) => MembersPage(iid: state.pathParameters['iid']!)),

@@ -297,5 +297,115 @@
       }
     }
   },
-  "logoutAnyway": "الخروج على أي حال"
+  "logoutAnyway": "الخروج على أي حال",
+  "recordNew": "حفظ جديد",
+  "recordRevision": "مراجعة",
+  "recordAddRevision": "مراجعة",
+  "recordAddRevisionFor": "إضافة مراجعة لـ {name}",
+  "@recordAddRevisionFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recordRemoveRevision": "حذف المراجعة",
+  "recordNoRange": "—",
+  "recordPickRangeFor": "اختيار مقطع {kind} لـ {name}",
+  "@recordPickRangeFor": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "attendancePresent": "حاضر",
+  "attendanceAbsent": "غائب",
+  "attendanceLate": "متأخر",
+  "attendanceExcused": "معذور",
+  "recordAttendanceFor": "حضور {name}: {state}. انقر للتغيير",
+  "@recordAttendanceFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "recordRatingFor": "{level} لـ {name}",
+  "@recordRatingFor": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recordRevisionRatingFor": "{level} لمراجعة {name}",
+  "@recordRevisionRatingFor": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recordNote": "ملاحظة",
+  "recordNoteFor": "ملاحظة عن {name}",
+  "@recordNoteFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recordNotesTitle": "ملاحظات عن {name}",
+  "@recordNotesTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recordTeacherNote": "ملاحظة المعلّم (سيراها الولي)",
+  "recordPrivateNote": "ملاحظة خاصة (للمشرفين والمعلّمين فقط)",
+  "recordSessionNote": "ملاحظة الحصة",
+  "recordSessionNoteHint": "ملاحظة عامة عن الحصة كلها",
+  "recordSaved": "تم الحفظ — سيُرسل تلقائيًا",
+  "recordSaveFailed": "تعذّر الحفظ على هذا الجهاز، فلم تُحفظ الحصة. حاول مجددًا.",
+  "recordSaveSignedOut": "انتهت جلستك، فلم تُحفظ الحصة. سجّل الدخول ثم احفظ مجددًا.",
+  "recordExistingBanner": "يوجد تسجيل سابق لهذا اليوم",
+  "recordOpenExisting": "فتح",
+  "recordOpenFailed": "تعذّر فتح التسجيل السابق. حاول مجددًا.",
+  "recordUnsavedTitle": "تغييرات غير محفوظة",
+  "recordUnsavedBody": "لم تحفظ تعديلاتك على هذه الحصة. هل تريد تركها؟",
+  "recordUnsavedDiscard": "ترك التعديلات",
+  "recordUnsavedStay": "متابعة التسجيل",
+  "recordForbidden": "لا يمكنك تسجيل حصص هذا القسم إلا إذا كنت مشرفًا أو معلّمًا له.",
+  "recordNoStudents": "لا يوجد طلاب في هذا القسم في هذا التاريخ.",
+  "recordSubject": "المادة",
+  "recordDate": "التاريخ",
+  "recordHeader": "{className} • {subject} • {date}",
+  "@recordHeader": {
+    "placeholders": {
+      "className": {
+        "type": "String"
+      },
+      "subject": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

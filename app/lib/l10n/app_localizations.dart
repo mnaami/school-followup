@@ -1401,6 +1401,222 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الخروج على أي حال'**
   String get logoutAnyway;
+
+  /// No description provided for @recordNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ جديد'**
+  String get recordNew;
+
+  /// No description provided for @recordRevision.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة'**
+  String get recordRevision;
+
+  /// No description provided for @recordAddRevision.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة'**
+  String get recordAddRevision;
+
+  /// No description provided for @recordAddRevisionFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مراجعة لـ {name}'**
+  String recordAddRevisionFor(String name);
+
+  /// No description provided for @recordRemoveRevision.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المراجعة'**
+  String get recordRemoveRevision;
+
+  /// No description provided for @recordNoRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'—'**
+  String get recordNoRange;
+
+  /// No description provided for @recordPickRangeFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار مقطع {kind} لـ {name}'**
+  String recordPickRangeFor(String kind, String name);
+
+  /// No description provided for @attendancePresent.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاضر'**
+  String get attendancePresent;
+
+  /// No description provided for @attendanceAbsent.
+  ///
+  /// In ar, this message translates to:
+  /// **'غائب'**
+  String get attendanceAbsent;
+
+  /// No description provided for @attendanceLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر'**
+  String get attendanceLate;
+
+  /// No description provided for @attendanceExcused.
+  ///
+  /// In ar, this message translates to:
+  /// **'معذور'**
+  String get attendanceExcused;
+
+  /// No description provided for @recordAttendanceFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'حضور {name}: {state}. انقر للتغيير'**
+  String recordAttendanceFor(String name, String state);
+
+  /// No description provided for @recordRatingFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'{level} لـ {name}'**
+  String recordRatingFor(String level, String name);
+
+  /// No description provided for @recordRevisionRatingFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'{level} لمراجعة {name}'**
+  String recordRevisionRatingFor(String level, String name);
+
+  /// No description provided for @recordNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get recordNote;
+
+  /// No description provided for @recordNoteFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة عن {name}'**
+  String recordNoteFor(String name);
+
+  /// No description provided for @recordNotesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات عن {name}'**
+  String recordNotesTitle(String name);
+
+  /// No description provided for @recordTeacherNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة المعلّم (سيراها الولي)'**
+  String get recordTeacherNote;
+
+  /// No description provided for @recordPrivateNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة خاصة (للمشرفين والمعلّمين فقط)'**
+  String get recordPrivateNote;
+
+  /// No description provided for @recordSessionNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة الحصة'**
+  String get recordSessionNote;
+
+  /// No description provided for @recordSessionNoteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة عامة عن الحصة كلها'**
+  String get recordSessionNoteHint;
+
+  /// No description provided for @recordSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الحفظ — سيُرسل تلقائيًا'**
+  String get recordSaved;
+
+  /// No description provided for @recordSaveFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الحفظ على هذا الجهاز، فلم تُحفظ الحصة. حاول مجددًا.'**
+  String get recordSaveFailed;
+
+  /// No description provided for @recordSaveSignedOut.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت جلستك، فلم تُحفظ الحصة. سجّل الدخول ثم احفظ مجددًا.'**
+  String get recordSaveSignedOut;
+
+  /// No description provided for @recordExistingBanner.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوجد تسجيل سابق لهذا اليوم'**
+  String get recordExistingBanner;
+
+  /// No description provided for @recordOpenExisting.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح'**
+  String get recordOpenExisting;
+
+  /// No description provided for @recordOpenFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح التسجيل السابق. حاول مجددًا.'**
+  String get recordOpenFailed;
+
+  /// No description provided for @recordUnsavedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغييرات غير محفوظة'**
+  String get recordUnsavedTitle;
+
+  /// No description provided for @recordUnsavedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تحفظ تعديلاتك على هذه الحصة. هل تريد تركها؟'**
+  String get recordUnsavedBody;
+
+  /// No description provided for @recordUnsavedDiscard.
+  ///
+  /// In ar, this message translates to:
+  /// **'ترك التعديلات'**
+  String get recordUnsavedDiscard;
+
+  /// No description provided for @recordUnsavedStay.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة التسجيل'**
+  String get recordUnsavedStay;
+
+  /// No description provided for @recordForbidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكنك تسجيل حصص هذا القسم إلا إذا كنت مشرفًا أو معلّمًا له.'**
+  String get recordForbidden;
+
+  /// No description provided for @recordNoStudents.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد طلاب في هذا القسم في هذا التاريخ.'**
+  String get recordNoStudents;
+
+  /// No description provided for @recordSubject.
+  ///
+  /// In ar, this message translates to:
+  /// **'المادة'**
+  String get recordSubject;
+
+  /// No description provided for @recordDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get recordDate;
+
+  /// No description provided for @recordHeader.
+  ///
+  /// In ar, this message translates to:
+  /// **'{className} • {subject} • {date}'**
+  String recordHeader(String className, String subject, String date);
 }
 
 class _AppLocalizationsDelegate

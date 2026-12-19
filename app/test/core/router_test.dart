@@ -6,9 +6,13 @@ import 'package:school_followup/app.dart';
 import 'package:school_followup/core/api.dart';
 import 'package:school_followup/core/auth/auth_controller.dart';
 import 'package:school_followup/core/auth/token_store.dart';
+import 'package:school_followup/core/storage/local_db.dart';
+import 'package:sembast/sembast_memory.dart' show databaseFactoryMemory;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_backend.dart';
+
+var _dbCount = 0;
 
 Future<ProviderContainer> _container({String? refreshToken, Map<String, Object> prefs = const {}}) async {
   SharedPreferences.setMockInitialValues(prefs);
@@ -17,6 +21,8 @@ Future<ProviderContainer> _container({String? refreshToken, Map<String, Object> 
       tokenStoreProvider.overrideWithValue(MemoryTokenStore(refreshToken)),
       httpClientAdapterProvider.overrideWithValue(FakeBackend()),
       sharedPreferencesProvider.overrideWithValue(await SharedPreferences.getInstance()),
+      // The recording page reads the outbox and the Quran cache: in memory here.
+      localDbProvider.overrideWithValue(databaseFactoryMemory.openDatabase('router-${_dbCount++}')),
     ],
   );
   addTearDown(container.dispose);

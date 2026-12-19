@@ -703,4 +703,132 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get logoutAnyway => 'الخروج على أي حال';
+
+  @override
+  String get recordNew => 'حفظ جديد';
+
+  @override
+  String get recordRevision => 'مراجعة';
+
+  @override
+  String get recordAddRevision => 'مراجعة';
+
+  @override
+  String recordAddRevisionFor(String name) {
+    return 'إضافة مراجعة لـ $name';
+  }
+
+  @override
+  String get recordRemoveRevision => 'حذف المراجعة';
+
+  @override
+  String get recordNoRange => '—';
+
+  @override
+  String recordPickRangeFor(String kind, String name) {
+    return 'اختيار مقطع $kind لـ $name';
+  }
+
+  @override
+  String get attendancePresent => 'حاضر';
+
+  @override
+  String get attendanceAbsent => 'غائب';
+
+  @override
+  String get attendanceLate => 'متأخر';
+
+  @override
+  String get attendanceExcused => 'معذور';
+
+  @override
+  String recordAttendanceFor(String name, String state) {
+    return 'حضور $name: $state. انقر للتغيير';
+  }
+
+  @override
+  String recordRatingFor(String level, String name) {
+    return '$level لـ $name';
+  }
+
+  @override
+  String recordRevisionRatingFor(String level, String name) {
+    return '$level لمراجعة $name';
+  }
+
+  @override
+  String get recordNote => 'ملاحظة';
+
+  @override
+  String recordNoteFor(String name) {
+    return 'ملاحظة عن $name';
+  }
+
+  @override
+  String recordNotesTitle(String name) {
+    return 'ملاحظات عن $name';
+  }
+
+  @override
+  String get recordTeacherNote => 'ملاحظة المعلّم (سيراها الولي)';
+
+  @override
+  String get recordPrivateNote => 'ملاحظة خاصة (للمشرفين والمعلّمين فقط)';
+
+  @override
+  String get recordSessionNote => 'ملاحظة الحصة';
+
+  @override
+  String get recordSessionNoteHint => 'ملاحظة عامة عن الحصة كلها';
+
+  @override
+  String get recordSaved => 'تم الحفظ — سيُرسل تلقائيًا';
+
+  @override
+  String get recordSaveFailed =>
+      'تعذّر الحفظ على هذا الجهاز، فلم تُحفظ الحصة. حاول مجددًا.';
+
+  @override
+  String get recordSaveSignedOut =>
+      'انتهت جلستك، فلم تُحفظ الحصة. سجّل الدخول ثم احفظ مجددًا.';
+
+  @override
+  String get recordExistingBanner => 'يوجد تسجيل سابق لهذا اليوم';
+
+  @override
+  String get recordOpenExisting => 'فتح';
+
+  @override
+  String get recordOpenFailed => 'تعذّر فتح التسجيل السابق. حاول مجددًا.';
+
+  @override
+  String get recordUnsavedTitle => 'تغييرات غير محفوظة';
+
+  @override
+  String get recordUnsavedBody =>
+      'لم تحفظ تعديلاتك على هذه الحصة. هل تريد تركها؟';
+
+  @override
+  String get recordUnsavedDiscard => 'ترك التعديلات';
+
+  @override
+  String get recordUnsavedStay => 'متابعة التسجيل';
+
+  @override
+  String get recordForbidden =>
+      'لا يمكنك تسجيل حصص هذا القسم إلا إذا كنت مشرفًا أو معلّمًا له.';
+
+  @override
+  String get recordNoStudents => 'لا يوجد طلاب في هذا القسم في هذا التاريخ.';
+
+  @override
+  String get recordSubject => 'المادة';
+
+  @override
+  String get recordDate => 'التاريخ';
+
+  @override
+  String recordHeader(String className, String subject, String date) {
+    return '$className • $subject • $date';
+  }
 }

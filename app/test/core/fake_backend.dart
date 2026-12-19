@@ -128,6 +128,44 @@ class FakeBackend implements HttpClientAdapter {
         'createdAt': '2026-01-01T00:00:00.000Z',
       };
 
+  /// Subjects served by `GET /subjects` (the built-in QURAN one first).
+  static const quranSubjectId = '00000000-0000-7000-8000-000000000001';
+  static const lessonSubjectId = '00000000-0000-7000-8000-000000000002';
+  final List<Map<String, Object?>> subjects = [
+    {'id': quranSubjectId, 'code': 'QURAN', 'kind': 'QURAN', 'nameAr': 'تحفيظ', 'builtIn': true, 'archived': false},
+    {'id': lessonSubjectId, 'code': 'LESSON', 'kind': 'GENERAL', 'nameAr': 'درس', 'builtIn': true, 'archived': false},
+  ];
+
+  /// Active rating levels served by `GET /rating-scale` (rank descending).
+  final List<Map<String, Object?>> ratingLevels = [
+    for (final (i, (id, label, color)) in const [
+      ('L1', 'ممتاز', '#2E7D32'),
+      ('L2', 'جيد', '#558B2F'),
+      ('L3', 'متوسط', '#F9A825'),
+      ('L4', 'ضعيف', '#EF6C00'),
+      ('L5', 'لم يحفظ', '#C62828'),
+    ].indexed)
+      {
+        'id': id,
+        'labelAr': label,
+        'color': color,
+        'rank': 5 - i,
+        'countsAsMemorized': i < 4,
+        'flagsRevision': i >= 3,
+        'archived': false,
+      },
+  ];
+
+  /// Rows of `GET /classes/{cid}/session-template` (any class, any subject;
+  /// a GENERAL subject gets no suggestions, as on the server).
+  final List<Map<String, Object?>> templateStudents = [];
+
+  /// `existingSessionIds` of the template (oldest first).
+  final List<String> existingSessionIds = [];
+
+  /// Sessions served by `GET /sessions/{id}`.
+  final Map<String, Map<String, Object?>> savedSessions = {};
+
   /// Forces a problem answer for one request, keyed `'METHOD /path'`.
   final Map<String, ({int status, String detail})> forcedProblems = {};
 
@@ -238,7 +276,7 @@ class FakeBackend implements HttpClientAdapter {
         if (auth != 'Bearer $validAccess') return _json({'status': 401}, 401);
         if (options.path.startsWith('/api/v1/institutions')) return _institutions(options);
         if (options.path.startsWith('/api/v1/quran/')) {
-          final r = options.path.contains('/hafs/') ? 'hafs' : 'warsh';
+          final r = options.path.toLowerCase().contains('/hafs/') ? 'hafs' : 'warsh';
           return _json(jsonDecode(File('test/fixtures/$r-structure.json').readAsStringSync()) as Object);
         }
         if (options.path == '/api/v1/me') return _json(meJson);
@@ -269,6 +307,26 @@ class FakeBackend implements HttpClientAdapter {
         final i = members.indexWhere((m) => m['membershipId'] == parts[2]);
         members[i] = {...members[i], ...body};
         return _json(members[i]);
+      case ('GET', 2) when parts[1] == 'subjects':
+        return _json(subjects);
+      case ('GET', 2) when parts[1] == 'rating-scale':
+        return _json(ratingLevels);
+      case ('GET', 4) when parts[1] == 'classes' && parts[3] == 'session-template':
+        final subject = o.queryParameters['subject'];
+        final general = subjects.any((s) => s['id'] == subject && s['kind'] == 'GENERAL');
+        return _json({
+          'classId': parts[2],
+          'subjectId': subject,
+          'date': o.queryParameters['date'] ?? '2026-12-18',
+          'existingSessionIds': existingSessionIds,
+          'students': [
+            for (final t in templateStudents)
+              general ? {...t, 'suggestedNew': null, 'suggestedRevision': null} : t,
+          ],
+        });
+      case ('GET', 3) when parts[1] == 'sessions':
+        final session = savedSessions[parts[2]];
+        return session == null ? _problem(404, 'Session not found') : _json(session);
       case (_, >= 2) when parts[1] == 'classes' || parts[1] == 'students':
         return _roster(o, parts, body);
       case ('GET', 2) when parts[1] == 'invitations':
