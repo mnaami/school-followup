@@ -6,7 +6,7 @@
 
 **Architecture:** This milestone adds four feature packages (`auth`, `tenancy`, `roster`, plus shared pieces in `common`) to the existing Spring Boot monolith. The backend issues its own HS256 access JWTs through Spring Security's resource server. Refresh tokens are opaque random strings, stored hashed and rotated on every use. Every tenant route sits under `/api/v1/institutions/{iid}/…`, and one `TenantAccess` component resolves the caller's membership on each request. A foreign or unknown ID always answers 404.
 
-**Tech Stack:** Spring Security 7 (`spring-boot-starter-security`, `spring-boot-starter-oauth2-resource-server`, Nimbus JOSE), `spring-boot-starter-mail` (Mailpit in dev), Spring Data JPA, Flyway SQL migrations, JUnit 5, AssertJ, Testcontainers.
+**Tech Stack:** Spring Security 7 (`spring-boot-starter-security`, `spring-boot-starter-oauth2-resource-server`, Nimbus JOSE), `spring-boot-starter-mail` (Mailpit in dev), Spring Data JPA, Liquibase changelogs (Flyway until Task 6b), JUnit 5, AssertJ, Testcontainers.
 
 **Spec:** `docs/superpowers/specs/2026-12-18-school-followup-design.md` (sections 2, 4, 5.2, 5.3, 6, 8, 9, 10).
 
@@ -244,10 +244,36 @@
 - [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS.
 - [ ] **Step 5: Commit** `feat(tenancy): invite teachers and admins by email link`.
 
+### Task 6b: Switch database migrations from Flyway to Liquibase
+
+Added 2026-12-19 at the user's request ("use Liquibase instead of Flyway"). It runs after Task 6 and before Task 7, so Task 7's roster schema is the first new changeset. No database has been deployed yet, so Flyway history is dropped rather than migrated.
+
+**Files:**
+- Modify: `backend/build.gradle.kts`: remove `spring-boot-starter-flyway`, `flyway-database-postgresql` and `spring-boot-starter-flyway-test`; add `spring-boot-starter-liquibase` (and its `-test` starter if Boot 4.2 has one; check Maven Central).
+- Create: `backend/src/main/resources/db/changelog/db.changelog-master.yaml`, which includes, in order:
+  1. `changes/001-quran-reference.sql`, the content of `V1__quran_reference.sql` as a Liquibase *formatted SQL* changeset;
+  2. `changes/002-seed-quran-reference.yaml`, a `customChange` running `org.schoolfollowup.quran.infra.SeedQuranReferenceChange` (a `liquibase.change.custom.CustomTaskChange`, ported from `V2__SeedQuranReference`, same batched inserts and the same CSV loader);
+  3. `changes/003-identity.sql`, from `V3__identity.sql`;
+  4. `changes/004-tenancy.sql`, from `V4__tenancy.sql`.
+- Delete: `backend/src/main/resources/db/migration/` and `backend/src/main/java/db/migration/`.
+- Modify: `application.yml` (`spring.liquibase.change-log: classpath:db/changelog/db.changelog-master.yaml`); `QuranReferenceConsistencyCheck` failure message (it says "add a Flyway migration"); `docs/quran-data.md` "Changing the data"; spec §2, §4 and §5.1 mentions of Flyway; `README.md` if it mentions migrations.
+- Test: `backend/src/test/java/org/schoolfollowup/common/infra/LiquibaseChangelogIT.java`
+
+**Interfaces:**
+- Produces: the changeset convention for every later schema change. One formatted-SQL file per change, `db/changelog/changes/NNN-<name>.sql`, starting with `--liquibase formatted sql` and one `--changeset school-followup:NNN-<name>` header, then appended to the master changelog. Changesets are never edited once committed; a correction is a new changeset.
+
+- [ ] **Step 1: Write the failing test** `LiquibaseChangelogIT`:
+  - `allChangesetsApplied`: `databasechangelog` has exactly the 4 changeset IDs, in order.
+  - `noFlywayHistory`: the table `flyway_schema_history` does not exist.
+- [ ] **Step 2: Run it.** Expected: FAIL (no `databasechangelog` table).
+- [ ] **Step 3: Port** the migrations and the dependencies. Keep the SQL byte-for-byte except for the Liquibase header comments. The seed changeset must still produce exactly the rows `QuranSeedIT` and `QuranReferenceConsistencyCheck` expect.
+- [ ] **Step 4: Run** `./gradlew test`. Expected: all green, with every existing test unchanged.
+- [ ] **Step 5: Update the docs and the consistency-check message**, then commit `chore(db): replace Flyway with Liquibase changelogs`.
+
 ### Task 7: Classes and class teachers
 
 **Files:**
-- Create: `V5__roster.sql` (`class_group`, `class_teacher`, `student`, `enrollment`; students are used in Task 8). Partial unique indexes:
+- Create: `db/changelog/changes/005-roster.sql` plus its include in the master changelog (`class_group`, `class_teacher`, `student`, `enrollment`; students are used in Task 8). Partial unique indexes:
   - `class_group (institution_id, lower(name)) WHERE NOT archived`;
   - `enrollment (student_id) WHERE end_date IS NULL`.
 - Create: `roster/domain/{ClassGroup, ClassService}.java`, `roster/infra/ClassGroupRepository.java`, `roster/api/{ClassController, ClassDtos}.java`
