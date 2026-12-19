@@ -69,12 +69,44 @@ PUT /api/v1/institutions/{iid}/sessions/0192f0c4-7a52-7c1e-9a30-5d6f2b8e41aa
 To set what a student already knew, `POST /students/{sid}/baseline` with `{"date": "…", "ranges": [{"fromIdx": 5924, "toIdx": 6214}]}`.
 Admins can do this for any student, a teacher only for students of a class they are assigned to.
 
+## Parents
+
+**Staff** (admins and teachers) open a student and tap «أولياء الأمور», then add a parent by email with a relation
+(father, mother, guardian): `POST /institutions/{iid}/students/{sid}/parents`.
+
+- If the email belongs to an account whose email is verified, the parent is **linked** at once and gets a notice email.
+- Otherwise the parent is **invited**: an email with a link to `/invitations/{token}` (valid 7 days). Inviting the
+  same email for another child of the same institution adds that child to the pending invitation. Pending
+  invitations are listed on the student's parents page and can be withdrawn there; a link can be removed, which
+  also deletes what that parent was told about that child.
+
+**Parents** become linked in one of three ways: they open the invitation link and accept it (registering first if
+needed), or — without the link — they verify their email or sign in with Google using the invited address; any
+pending parent invitation for a verified email is claimed then (accepting a staff invitation verifies the email too).
+A linked parent lands on «أبنائي» (`GET /me/children`): one card per child, and a read-only child dashboard with
+progress, history and attendance (`/me/children/{sid}/progress|history|attendance`; staff-only notes never appear).
+A parent who is also staff sees «أبنائي» above their institutions.
+
+**Notifications.** Every saved session creates one in-app notification per linked parent per student
+(`SESSION_RECORDED`, or `ABSENT` for an absence), for sessions dated within the last 2 days of the institution's
+today. A re-save never notifies again; it corrects the existing notification silently (text and type; it turns
+unread only when the type changes), a student taken out of the session loses theirs, and deleting a session deletes
+its notifications. The app shows a bell with the unread count (refreshed when the app resumes) and an
+inbox (`GET /me/notifications`, `POST /me/notifications/{id}/read`, `POST /me/notifications/read-all`).
+
+**Known issue (Milestone 6):** links in emails are built from `APP_PUBLIC_URL` as `{url}/invitations/{token}` and
+`{url}/verify-email?token=…`, while the web app uses hash routes (`/#/invitations/…`). Until the web app switches to
+path URLs or the links are built for it, open the link and insert `#` after the host (see `docs/m5-smoke.md`).
+
 ## Push notifications
 
 Parents' in-app notifications are always on. Pushes are only logged (ids, never the text) until Firebase Cloud
 Messaging is switched on: set `app.push.fcm.credentials-file` (env `FIREBASE_CREDENTIALS_FILE`) to the path of a
 Firebase service-account JSON file and restart the backend. The Firebase project and that file come with Milestone 6.
 Tokens FCM reports as unregistered or invalid are deleted. Only Android and web tokens get pushes; macOS is in-app only.
+Only new notifications are pushed, never a correction. Devices register with `PUT /me/device-tokens` and unregister
+with `POST /me/device-tokens/remove` (token in the body, never in the URL). The app does not register for pushes
+yet: that arrives with the Firebase project in Milestone 6.
 
 ## Layout
 

@@ -37,6 +37,7 @@ Setup:
    - The app re-requests `/me/children/{sid}/progress` (404) every few seconds and never shows the error state.
    - The likely cause is Riverpod 3's automatic retry of failing providers: `ProviderScope`/`ProviderContainer` has no `retry` setting.
    - Widget tests don't advance real time, so they pass. The same may affect every `LoadError` screen in the app.
+   - **Fixed** after the final review: a shared retry policy (`app/lib/core/retry_policy.dart`) retries only connection errors, timeouts and 5xx, twice within a second; a 4xx shows its error at once.
 3. **Minor:**
    - On the staff parents page, the pending invitation's email is forced LTR and sits at the far left, away from the rest of the row.
    - The parents page opened by URL has no back arrow, because it is a top-level route.
