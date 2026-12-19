@@ -35,11 +35,14 @@ import org.schoolfollowup.quran.infra.QuranReference;
 import org.schoolfollowup.roster.domain.Student;
 import org.schoolfollowup.roster.infra.StudentRepository;
 import org.schoolfollowup.sessions.domain.RatingLevel;
+import org.schoolfollowup.sessions.domain.SessionDeleted;
+import org.schoolfollowup.sessions.domain.SessionLock;
 import org.schoolfollowup.sessions.domain.SessionSaved;
 import org.schoolfollowup.sessions.domain.SessionSaved.EntryOutcome;
 import org.schoolfollowup.sessions.domain.SessionSaved.StudentOutcome;
 import org.schoolfollowup.sessions.domain.Subject;
 import org.schoolfollowup.sessions.infra.RatingLevelRepository;
+import org.schoolfollowup.sessions.infra.SessionRepository;
 import org.schoolfollowup.sessions.infra.SubjectRepository;
 import org.schoolfollowup.tenancy.domain.Institution;
 import org.schoolfollowup.tenancy.infra.InstitutionRepository;
@@ -62,7 +65,9 @@ import org.springframework.transaction.support.TransactionTemplate;
  *
  * <p>A saved session becomes one notification per linked parent per student, created after the session commits in
  * a transaction of its own. Nothing here can fail or roll back the save: every error is logged (ids only) and
- * dropped. The unique key (user, session, student) and {@code on conflict do nothing} make re-saves silent.
+ * dropped. A re-save never notifies again (unique key (user, session, student)), but it corrects what was said: the
+ * text and type follow the session, students taken out of the session lose their rows, and a deleted session takes
+ * its notifications with it. Only new rows are pushed.
  */
 @Service
 public class NotificationService {
@@ -82,6 +87,7 @@ public class NotificationService {
     private final InstitutionRepository institutions;
     private final StudentRepository students;
     private final SubjectRepository subjects;
+    private final SessionRepository sessions;
     private final RatingLevelRepository levels;
     private final QuranReference quran;
     private final NotificationText text;
@@ -92,7 +98,8 @@ public class NotificationService {
 
     public NotificationService(NotificationRepository notifications, DeviceTokenRepository tokens,
                                ParentLinkService parents, InstitutionRepository institutions,
-                               StudentRepository students, SubjectRepository subjects, RatingLevelRepository levels,
+                               StudentRepository students, SubjectRepository subjects, SessionRepository sessions,
+                               RatingLevelRepository levels,
                                QuranReference quran, NotificationText text, ApplicationEventPublisher events,
                                PlatformTransactionManager txManager, Clock clock,
                                @Qualifier("notificationExecutor") Executor executor) {
@@ -102,6 +109,7 @@ public class NotificationService {
         this.institutions = institutions;
         this.students = students;
         this.subjects = subjects;
+        this.sessions = sessions;
         this.levels = levels;
         this.quran = quran;
         this.text = text;
@@ -148,19 +156,37 @@ public class NotificationService {
         }
     }
 
-    /** Inserts what is missing; returns the ids actually inserted. */
+    /**
+     * Brings the session's notifications in line with the save, under the session's advisory lock (so it never
+     * interleaves with a save or delete of the same session): rows of students no longer in the session go; existing
+     * rows are corrected in place (any session date); missing rows are inserted only for a recent session. Returns
+     * the ids actually inserted: only those are pushed, a correction never is.
+     */
     private List<UUID> create(SessionSaved event) {
         UUID iid = event.institutionId();
+        UUID sessionId = event.sessionId();
+        notifications.lockSession(SessionLock.key(sessionId));
+        if (!sessions.existsById(sessionId)) {
+            // Deleted after this save committed; the delete already removed the rows.
+            notifications.deleteBySession(iid, sessionId);
+            return List.of();
+        }
+        List<UUID> inSession = event.students().stream().map(StudentOutcome::studentId).toList();
+        if (inSession.isEmpty()) {
+            notifications.deleteBySession(iid, sessionId);
+            return List.of();
+        }
+        notifications.deleteBySessionExcept(iid, sessionId, inSession);
         Institution inst = institutions.findById(iid).orElse(null);
         if (inst == null) {
             return List.of();
         }
         LocalDate today = LocalDate.now(clock.withZone(ZoneId.of(inst.getTimezone())));
-        if (event.date().isBefore(today.minusDays(NOTIFY_WITHIN_DAYS))) {
+        boolean recent = !event.date().isBefore(today.minusDays(NOTIFY_WITHIN_DAYS));
+        if (!recent && !notifications.existsBySessionId(sessionId)) {
             return List.of();
         }
-        Map<UUID, List<UUID>> parentsByStudent = parents.parentsOf(
-            event.students().stream().map(StudentOutcome::studentId).toList());
+        Map<UUID, List<UUID>> parentsByStudent = parents.parentsOf(inSession);
         if (parentsByStudent.isEmpty()) {
             return List.of();
         }
@@ -183,14 +209,29 @@ public class NotificationService {
                 lines(inst, student, outcome.entries(), ratingLabels));
             String type = text.typeOf(outcome.attendance()).name();
             for (UUID parentId : parentIds) {
+                if (notifications.correct(parentId, sessionId, student.getId(), type, t.title(), t.body()) > 0
+                    || !recent) {
+                    continue;
+                }
                 UUID id = UuidV7.next();
-                if (notifications.insertIfAbsent(id, parentId, type, student.getId(), event.sessionId(), iid,
+                if (notifications.insertIfAbsent(id, parentId, type, student.getId(), sessionId, iid,
                     t.title(), t.body(), base.plus(seq++, ChronoUnit.MICROS)) == 1) {
                     created.add(id);
                 }
             }
         }
         return created;
+    }
+
+    /**
+     * In the delete's transaction, which holds the session's advisory lock: the session's notifications go with it.
+     * A save's notification work still queued takes that lock after the delete commits, finds no session and writes
+     * nothing, so no notification outlives its session.
+     */
+    @EventListener
+    @Transactional
+    public void on(SessionDeleted event) {
+        notifications.deleteBySession(event.institutionId(), event.sessionId());
     }
 
     private Map<UUID, String> ratingLabels(UUID iid, SessionSaved event) {

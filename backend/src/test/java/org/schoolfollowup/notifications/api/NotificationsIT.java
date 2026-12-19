@@ -2,7 +2,10 @@ package org.schoolfollowup.notifications.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -13,7 +16,9 @@ import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.schoolfollowup.TestcontainersConfiguration;
+import org.schoolfollowup.notifications.domain.NotificationCreated;
 import org.schoolfollowup.notifications.domain.NotificationText;
+import org.schoolfollowup.notifications.domain.PushDispatcher;
 import org.schoolfollowup.sessions.domain.BuiltInSubjects;
 import org.schoolfollowup.support.Api;
 import org.schoolfollowup.support.PushExecutorDrain;
@@ -48,6 +53,10 @@ class NotificationsIT {
 
     @MockitoSpyBean
     NotificationText text;
+
+    /** Watched to prove that a correction is not pushed again. */
+    @MockitoSpyBean
+    PushDispatcher dispatcher;
 
     /** Notifications are created off the request thread: tests wait for it after every save. */
     @Autowired
@@ -165,6 +174,11 @@ class NotificationsIT {
 
     private JsonNode inbox(TestUser u) throws Exception {
         return inbox(u, "");
+    }
+
+    private void markRead(TestUser u, String notificationId) throws Exception {
+        var r = api.post("/api/v1/me/notifications/" + notificationId + "/read", u.accessToken(), null);
+        assertThat(r.statusCode()).as(r.body()).isEqualTo(204);
     }
 
     @Test
@@ -423,5 +437,102 @@ class NotificationsIT {
         assertThat(api.get(s.base() + "/sessions/" + sessionId, s.admin().accessToken()).statusCode())
             .isEqualTo(200);
         assertThat(inbox(p).get("items")).isEmpty();
+    }
+
+    @Test
+    void correctionAbsentToPresentUpdatesTheNotificationAndMarksItUnread() throws Exception {
+        School s = school("notif-correct");
+        UUID zaid = student(s, "Zaid");
+        TestUser p = parent(s, "notif-correct-p", zaid);
+        UUID sessionId = UUID.randomUUID();
+        save(s, sessionId, BuiltInSubjects.QURAN_ID, today(s), Line.of(zaid, "ABSENT"));
+        String id = inbox(p).get("items").get(0).get("id").asText();
+        markRead(p, id);
+
+        save(s, sessionId, BuiltInSubjects.QURAN_ID, today(s), quranLine(s, zaid));
+
+        JsonNode page = inbox(p);
+        assertThat(page.get("items")).hasSize(1);
+        JsonNode n = page.get("items").get(0);
+        assertThat(n.get("id").asText()).as("the same notification, corrected").isEqualTo(id);
+        assertThat(n.get("type").asText()).isEqualTo("SESSION_RECORDED");
+        assertThat(n.get("title").asText()).isEqualTo("Zaid — حصة تحفيظ");
+        assertThat(n.get("body").asText()).isEqualTo(MULK_1_15_TOP_HIZB_60_SECOND);
+        assertThat(n.get("readAt").isNull()).as("news of another kind: unread again").isTrue();
+        assertThat(page.get("unreadCount").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    void addingRecitationsUpdatesTheBodyKeepsItReadAndSendsNoPush() throws Exception {
+        School s = school("notif-amend");
+        UUID zaid = student(s, "Zaid");
+        TestUser p = parent(s, "notif-amend-p", zaid);
+        UUID sessionId = UUID.randomUUID();
+        save(s, sessionId, BuiltInSubjects.QURAN_ID, today(s), Line.of(zaid, "PRESENT"));
+        JsonNode before = inbox(p).get("items").get(0);
+        assertThat(before.get("body").asText()).isEqualTo("حاضر");
+        markRead(p, before.get("id").asText());
+        clearInvocations(dispatcher);
+
+        save(s, sessionId, BuiltInSubjects.QURAN_ID, today(s), quranLine(s, zaid));
+
+        JsonNode n = inbox(p).get("items").get(0);
+        assertThat(n.get("id").asText()).isEqualTo(before.get("id").asText());
+        assertThat(n.get("type").asText()).isEqualTo("SESSION_RECORDED");
+        assertThat(n.get("body").asText()).isEqualTo(MULK_1_15_TOP_HIZB_60_SECOND);
+        assertThat(n.get("readAt").isNull()).as("same kind of news: stays read").isFalse();
+        verify(dispatcher, never()).on(any(NotificationCreated.class));
+    }
+
+    @Test
+    void correctionsApplyToSessionsOutsideTheNotifyWindow() throws Exception {
+        School s = school("notif-redate");
+        UUID zaid = student(s, "Zaid");
+        TestUser p = parent(s, "notif-redate-p", zaid);
+        UUID sessionId = UUID.randomUUID();
+        save(s, sessionId, BuiltInSubjects.SIRA_ID, today(s), Line.of(zaid, "ABSENT"));
+
+        LocalDate earlier = today(s).minusDays(5);
+        save(s, sessionId, BuiltInSubjects.SIRA_ID, earlier, Line.of(zaid, "ABSENT"));
+
+        JsonNode items = inbox(p).get("items");
+        assertThat(items).hasSize(1);
+        assertThat(items.get(0).get("body").asText()).isEqualTo("غاب عن حصة سيرة يوم " + earlier);
+    }
+
+    @Test
+    void deletingTheSessionDeletesItsNotifications() throws Exception {
+        School s = school("notif-delete");
+        UUID zaid = student(s, "Zaid");
+        TestUser p = parent(s, "notif-delete-p", zaid);
+        UUID doomed = UUID.randomUUID();
+        UUID kept = UUID.randomUUID();
+        save(s, doomed, BuiltInSubjects.LESSON_ID, today(s), Line.of(zaid, "PRESENT"));
+        save(s, kept, BuiltInSubjects.SIRA_ID, today(s), Line.of(zaid, "PRESENT"));
+        assertThat(inbox(p).get("items")).hasSize(2);
+
+        var r = api.delete(s.base() + "/sessions/" + doomed, s.admin().accessToken());
+        assertThat(r.statusCode()).as(r.body()).isEqualTo(204);
+
+        JsonNode items = inbox(p).get("items");
+        assertThat(items).hasSize(1);
+        assertThat(items.get(0).get("sessionId").asText()).isEqualTo(kept.toString());
+    }
+
+    @Test
+    void aStudentRemovedFromTheSessionLosesTheirNotification() throws Exception {
+        School s = school("notif-removed");
+        UUID zaid = student(s, "Zaid");
+        UUID amina = student(s, "Amina");
+        TestUser zaidsParent = parent(s, "notif-removed-z", zaid);
+        TestUser aminasParent = parent(s, "notif-removed-a", amina);
+        UUID sessionId = UUID.randomUUID();
+        save(s, sessionId, BuiltInSubjects.LESSON_ID, today(s), Line.of(zaid, "PRESENT"), Line.of(amina, "PRESENT"));
+        assertThat(inbox(zaidsParent).get("items")).hasSize(1);
+
+        save(s, sessionId, BuiltInSubjects.LESSON_ID, today(s), Line.of(amina, "PRESENT"));
+
+        assertThat(inbox(zaidsParent).get("items")).isEmpty();
+        assertThat(inbox(aminasParent).get("items")).hasSize(1);
     }
 }

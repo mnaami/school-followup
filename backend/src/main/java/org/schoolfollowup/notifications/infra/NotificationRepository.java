@@ -1,6 +1,7 @@
 package org.schoolfollowup.notifications.infra;
 
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.schoolfollowup.notifications.domain.Notification;
@@ -21,6 +22,35 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
                        @Param("sid") UUID studentId, @Param("sessionId") UUID sessionId,
                        @Param("iid") UUID institutionId, @Param("title") String title, @Param("body") String body,
                        @Param("createdAt") Instant createdAt);
+
+    /**
+     * Corrects an existing (user, session, student) row in place: type and text follow the session. It stays read when
+     * the type is unchanged and becomes unread when it changes (absent became present, say). Returns 0 when there is
+     * no such row.
+     */
+    @Modifying
+    @Query(value = "update notification set read_at = case when type = :type then read_at end, type = :type,"
+        + " title_ar = :title, body_ar = :body where user_id = :uid and session_id = :sessionId and student_id = :sid",
+        nativeQuery = true)
+    int correct(@Param("uid") UUID userId, @Param("sessionId") UUID sessionId, @Param("sid") UUID studentId,
+                @Param("type") String type, @Param("title") String title, @Param("body") String body);
+
+    boolean existsBySessionId(UUID sessionId);
+
+    /** No clearing: it runs inside the session delete, whose managed entities must stay attached. */
+    @Modifying(flushAutomatically = true)
+    @Query("delete from Notification n where n.sessionId = :sessionId and n.institutionId = :iid")
+    int deleteBySession(@Param("iid") UUID institutionId, @Param("sessionId") UUID sessionId);
+
+    /** The session's notifications about students who are no longer in it. */
+    @Modifying(flushAutomatically = true)
+    @Query("delete from Notification n where n.sessionId = :sessionId and n.institutionId = :iid"
+        + " and n.studentId not in :kept")
+    int deleteBySessionExcept(@Param("iid") UUID institutionId, @Param("sessionId") UUID sessionId,
+                              @Param("kept") Collection<UUID> keptStudentIds);
+
+    @Query(value = "select 1 from pg_advisory_xact_lock(:key)", nativeQuery = true)
+    int lockSession(@Param("key") long key);
 
     @Query("select n from Notification n where n.userId = :uid order by n.createdAt desc, n.id desc")
     List<Notification> newest(@Param("uid") UUID userId, Pageable page);

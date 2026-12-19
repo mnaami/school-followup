@@ -215,6 +215,7 @@ public class SessionService {
         jdbc.update("insert into deleted_session (id, institution_id, deleted_at) values (?, ?, ?) "
             + "on conflict (id) do nothing", sessionId, iid, Timestamp.from(clock.instant()));
         state.rebuild(iid, affected);
+        events.publishEvent(new SessionDeleted(iid, sessionId));
     }
 
     private static SessionSaved saved(UUID iid, UUID sessionId, Checked checked) {
@@ -252,8 +253,7 @@ public class SessionService {
 
     /** Serialises concurrent writes of one session id (retries from the outbox) until the transaction ends. */
     private void lock(UUID sessionId) {
-        long key = sessionId.getMostSignificantBits() ^ sessionId.getLeastSignificantBits();
-        jdbc.queryForObject("select 1 from pg_advisory_xact_lock(?)", Integer.class, key);
+        jdbc.queryForObject("select 1 from pg_advisory_xact_lock(?)", Integer.class, SessionLock.key(sessionId));
     }
 
     /** Students by (last name, first name); entries by (recordedAt, id). */
