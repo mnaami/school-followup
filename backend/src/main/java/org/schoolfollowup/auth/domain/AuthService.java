@@ -201,7 +201,7 @@ public class AuthService {
     public void forgotPassword(String email) {
         users.findByEmail(normalizeEmail(email)).ifPresent(user -> {
             String raw = issueUserToken(user, UserToken.Purpose.RESET_PASSWORD, RESET_TTL);
-            var mail = emails.passwordReset(user.getDisplayName(), raw);
+            var mail = emails.passwordReset(raw);
             mailer.sendAfterCommit(user.getEmail(), mail.subject(), mail.body());
         });
     }
@@ -217,7 +217,7 @@ public class AuthService {
 
     private void sendVerification(AppUser user) {
         String raw = issueUserToken(user, UserToken.Purpose.VERIFY_EMAIL, VERIFY_TTL);
-        var mail = emails.verification(user.getDisplayName(), raw);
+        var mail = emails.verification(raw);
         mailer.sendAfterCommit(user.getEmail(), mail.subject(), mail.body());
     }
 

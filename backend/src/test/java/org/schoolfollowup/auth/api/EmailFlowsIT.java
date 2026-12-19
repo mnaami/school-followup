@@ -70,6 +70,21 @@ class EmailFlowsIT {
     }
 
     @Test
+    void accountEmailsDoNotCarryTheUserSuppliedName() throws Exception {
+        var api = new Api(port);
+        String email = "name-" + java.util.UUID.randomUUID() + "@example.com";
+        var registered = api.post("/api/v1/auth/register", null,
+            "{\"email\":\"" + email + "\",\"password\":\"password123\",\"displayName\":\"Click http://evil.example\"}");
+        assertThat(registered.statusCode()).isEqualTo(201);
+        assertThat(mailer.awaitTo(email, WAIT).orElseThrow().body()).doesNotContain("evil.example");
+
+        assertThat(api.post("/api/v1/auth/password/forgot", null, json("email", email)).statusCode()).isEqualTo(202);
+        assertThat(mailer.awaitCount(email, 2, WAIT)).hasSize(2);
+        assertThat(mailer.lastTo(email).orElseThrow().body()).contains("/reset-password?token=")
+            .doesNotContain("evil.example");
+    }
+
+    @Test
     void verifyEmail() throws Exception {
         var api = new Api(port);
         var user = TestUsers.register(api, "verify");
