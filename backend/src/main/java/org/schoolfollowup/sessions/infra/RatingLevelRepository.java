@@ -1,5 +1,6 @@
 package org.schoolfollowup.sessions.infra;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,4 +21,7 @@ public interface RatingLevelRepository extends JpaRepository<RatingLevel, UUID> 
         + " and l.rank = :rank and (:excludeId is null or l.id <> :excludeId)")
     boolean activeRankTaken(@Param("iid") UUID institutionId, @Param("rank") int rank,
                             @Param("excludeId") UUID excludeId);
+
+    /** Archived levels included: old entries may still use them. */
+    List<RatingLevel> findByInstitutionIdAndIdIn(UUID institutionId, Collection<UUID> ids);
 }

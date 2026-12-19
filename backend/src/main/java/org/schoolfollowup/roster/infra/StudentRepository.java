@@ -1,6 +1,7 @@
 package org.schoolfollowup.roster.infra;
 
 import jakarta.persistence.LockModeType;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -26,4 +27,11 @@ public interface StudentRepository extends JpaRepository<Student, UUID> {
         + " order by s.lastName, s.firstName, s.id")
     List<Student> findInClass(@Param("iid") UUID institutionId, @Param("active") boolean active,
                               @Param("classId") UUID classId);
+
+    List<Student> findByInstitutionIdAndIdIn(UUID institutionId, Collection<UUID> ids);
+
+    /** Row locks in ascending id order (the only order anyone locks several students in). */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select s from Student s where s.institutionId = :iid and s.id in :ids order by s.id")
+    List<Student> lockAll(@Param("iid") UUID institutionId, @Param("ids") Collection<UUID> ids);
 }

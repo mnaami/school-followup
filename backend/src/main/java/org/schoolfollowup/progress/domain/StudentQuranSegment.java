@@ -7,7 +7,7 @@ import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** A memorized range of a student, derived from entries. Behaviour and repository arrive with the progress task. */
+/** A memorized range of a student, derived from entries by {@link StudentStateService}; never edited directly. */
 @Entity
 @Table(name = "student_quran_segment")
 public class StudentQuranSegment {

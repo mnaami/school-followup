@@ -38,7 +38,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class TenantIsolationIT {
 
-    /** One tenant endpoint. Placeholders: {iid} {cid} {sid} {mid} {invId} {subId} {lvlId}; bodies are valid for the endpoint. */
+    /** One tenant endpoint. Placeholders: {iid} {cid} {sid} {mid} {invId} {subId} {lvlId} {sesId}; bodies are valid for the endpoint. */
     record Row(String method, String path, String body) {
         @Override
         public String toString() {
@@ -57,6 +57,8 @@ class TenantIsolationIT {
     static final String SUBJECT_RENAME = "{\"nameAr\":\"Renamed subject\"}";
     static final String LEVEL = "{\"rank\":9,\"labelAr\":\"Probe\",\"countsAsMemorized\":true,"
         + "\"flagsRevision\":false,\"color\":\"#112233\"}";
+    static final String SESSION = "{\"classId\":\"{cid}\",\"subjectId\":\"00000000-0000-7000-8000-000000000001\","
+        + "\"date\":\"2025-01-01\",\"students\":[]}";
     static final String MEMBER = "{\"roles\":[\"TEACHER\"],\"status\":\"ACTIVE\"}";
 
     static final List<Row> ROWS = List.of(
@@ -87,7 +89,11 @@ class TenantIsolationIT {
         new Row("GET", "/api/v1/institutions/{iid}/rating-scale", null),
         new Row("POST", "/api/v1/institutions/{iid}/rating-scale", LEVEL),
         new Row("PUT", "/api/v1/institutions/{iid}/rating-scale/{lvlId}", LEVEL),
-        new Row("DELETE", "/api/v1/institutions/{iid}/rating-scale/{lvlId}", null));
+        new Row("DELETE", "/api/v1/institutions/{iid}/rating-scale/{lvlId}", null),
+        new Row("GET", "/api/v1/institutions/{iid}/sessions", null),
+        new Row("GET", "/api/v1/institutions/{iid}/sessions/{sesId}", null),
+        new Row("PUT", "/api/v1/institutions/{iid}/sessions/{sesId}", SESSION),
+        new Row("DELETE", "/api/v1/institutions/{iid}/sessions/{sesId}", null));
 
     static Stream<Row> rows() {
         return ROWS.stream();
@@ -119,6 +125,7 @@ class TenantIsolationIT {
     String invIdB;
     String subIdB;
     String lvlIdB;
+    String sesIdB;
 
     @BeforeAll
     void seed() throws Exception {
@@ -144,6 +151,10 @@ class TenantIsolationIT {
         subIdB = api.json(sub).get("id").asText();
         var scale = api.get("/api/v1/institutions/" + iidB + "/rating-scale", adminB.accessToken());
         lvlIdB = api.json(scale).get(0).get("id").asText();
+        sesIdB = UUID.randomUUID().toString();
+        var ses = api.put("/api/v1/institutions/" + iidB + "/sessions/" + sesIdB, adminB.accessToken(),
+            SESSION.replace("{cid}", cidB));
+        assertThat(ses.statusCode()).as(ses.body()).isEqualTo(200);
         snapshotB = snapshotOfB();
     }
 
@@ -153,7 +164,7 @@ class TenantIsolationIT {
         StringBuilder sb = new StringBuilder();
         for (String path : List.of("", "/members", "/invitations", "/classes", "/classes/" + cidB, "/students",
             "/students/" + sidB, "/students/" + sidB + "/enrollments", "/subjects", "/rating-scale",
-            "/rating-scale?archived=true")) {
+            "/rating-scale?archived=true", "/sessions", "/sessions/" + sesIdB)) {
             var r = api.get(base + path, adminB.accessToken());
             assertThat(r.statusCode()).as("B's own %s: %s", path, r.body()).isEqualTo(200);
             sb.append(path).append(" -> ").append(r.body()).append('\n');
@@ -184,7 +195,8 @@ class TenantIsolationIT {
             .replace("{mid}", midB)
             .replace("{invId}", invIdB)
             .replace("{subId}", subIdB)
-            .replace("{lvlId}", lvlIdB);
+            .replace("{lvlId}", lvlIdB)
+            .replace("{sesId}", sesIdB);
     }
 
     private HttpResponse<String> call(Row row, UUID iid, String token) throws Exception {

@@ -8,7 +8,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/** A teaching session. The id is client-generated. Behaviour and repository arrive with the session API. */
+/** A teaching session. The id is client-generated; {@code teacherId} is whoever first recorded it. */
 @Entity
 @Table(name = "session")
 public class Session {
@@ -51,6 +51,15 @@ public class Session {
         this.date = date;
         this.note = note;
         this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    /** Replaces the editable fields; the creator ({@code teacherId}) and {@code createdAt} stay. */
+    public void update(UUID newClassId, UUID newSubjectId, LocalDate newDate, String newNote, Instant now) {
+        this.classId = newClassId;
+        this.subjectId = newSubjectId;
+        this.date = newDate;
+        this.note = newNote;
         this.updatedAt = now;
     }
 

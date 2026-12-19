@@ -1,0 +1,19 @@
+package org.schoolfollowup.progress.infra;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.UUID;
+import org.schoolfollowup.progress.domain.StudentQuranSegment;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface SegmentRepository extends JpaRepository<StudentQuranSegment, UUID> {
+
+    List<StudentQuranSegment> findByStudentIdOrderByFromIdxAsc(UUID studentId);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from StudentQuranSegment s where s.studentId in :ids")
+    int deleteForStudents(@Param("ids") Collection<UUID> studentIds);
+}
