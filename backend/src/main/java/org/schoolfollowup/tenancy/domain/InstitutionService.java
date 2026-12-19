@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.DateTimeException;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -23,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class InstitutionService {
 
     static final String DEFAULT_TIMEZONE = "Africa/Algiers";
+    static final int MAX_TEXT = 200;
     static final int DEFAULT_REVISION_INTERVAL_DAYS = 14;
 
     /** Raw, unvalidated institution input; optional fields may be null. */
@@ -84,7 +86,7 @@ public class InstitutionService {
             .stream().collect(Collectors.toMap(AppUser::getId, Function.identity()));
         return list.stream()
             .map(m -> new MemberView(m, byId.get(m.getUserId())))
-            .sorted(java.util.Comparator.comparing(v -> v.user().getDisplayName().toLowerCase()))
+            .sorted(java.util.Comparator.comparing(v -> v.user().getDisplayName().toLowerCase(Locale.ROOT)))
             .toList();
     }
 
@@ -117,9 +119,12 @@ public class InstitutionService {
         if (name.isEmpty()) {
             throw new BadRequestException("name must not be blank");
         }
+        if (name.length() > MAX_TEXT) {
+            throw new BadRequestException("name must be at most 200 characters");
+        }
         InstitutionKind kind;
         try {
-            kind = InstitutionKind.valueOf(d.kind() == null ? "" : d.kind().trim().toUpperCase());
+            kind = InstitutionKind.valueOf(d.kind() == null ? "" : d.kind().trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
             throw new BadRequestException("kind must be one of MOSQUE, SCHOOL, OTHER");
         }
@@ -137,6 +142,9 @@ public class InstitutionService {
             throw new BadRequestException("revisionIntervalDays must be between 1 and 365");
         }
         String city = d.city() == null || d.city().isBlank() ? null : d.city().trim();
+        if (city != null && city.length() > MAX_TEXT) {
+            throw new BadRequestException("city must be at most 200 characters");
+        }
         institution.apply(name, kind, city, timezone, riwaya.name(), interval);
     }
 }

@@ -132,4 +132,22 @@ class InstitutionIT {
         var got = api.json(api.get("/api/v1/institutions/" + iid, admin.accessToken()));
         assertThat(got.get("name").asText()).isEqualTo("New");
     }
+
+    @Test
+    void overLongNameOrCityIs400() throws Exception {
+        var api = new Api(port);
+        var admin = TestUsers.register(api, "long-admin");
+        String tooLong = "x".repeat(201);
+        assertThat(api.post("/api/v1/institutions", admin.accessToken(),
+            "{\"name\":\"" + tooLong + "\",\"kind\":\"MOSQUE\"}").statusCode()).isEqualTo(400);
+        assertThat(api.post("/api/v1/institutions", admin.accessToken(),
+            "{\"name\":\"ok\",\"kind\":\"MOSQUE\",\"city\":\"" + tooLong + "\"}").statusCode()).isEqualTo(400);
+        UUID iid = TestTenants.institution(api, admin);
+        assertThat(api.put("/api/v1/institutions/" + iid, admin.accessToken(),
+            "{\"name\":\"" + tooLong + "\",\"kind\":\"MOSQUE\"}").statusCode()).isEqualTo(400);
+        assertThat(api.put("/api/v1/institutions/" + iid, admin.accessToken(),
+            "{\"name\":\"ok\",\"kind\":\"MOSQUE\",\"city\":\"" + tooLong + "\"}").statusCode()).isEqualTo(400);
+        assertThat(api.post("/api/v1/institutions", admin.accessToken(),
+            "{\"name\":\"" + "x".repeat(200) + "\",\"kind\":\"MOSQUE\"}").statusCode()).isEqualTo(201);
+    }
 }

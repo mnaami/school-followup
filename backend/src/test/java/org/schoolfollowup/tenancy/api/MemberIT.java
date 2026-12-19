@@ -145,4 +145,14 @@ class MemberIT {
         assertThat(api.get("/api/v1/institutions/" + iid + "/members", outsider.accessToken()).statusCode()).isEqualTo(404);
         assertThat(api.put(url, outsider.accessToken(), "{\"roles\":[\"ADMIN\"],\"status\":\"ACTIVE\"}").statusCode()).isEqualTo(404);
     }
+
+    @Test
+    void nullRoleEntryIs400() throws Exception {
+        var api = new Api(port);
+        var admin = TestUsers.register(api, "nullrole-admin");
+        UUID iid = TestTenants.institution(api, admin);
+        String mid = memberOf(api, admin.accessToken(), iid, admin.id()).get("membershipId").asText();
+        assertThat(api.put("/api/v1/institutions/" + iid + "/members/" + mid, admin.accessToken(),
+            "{\"roles\":[null],\"status\":\"ACTIVE\"}").statusCode()).isEqualTo(400);
+    }
 }

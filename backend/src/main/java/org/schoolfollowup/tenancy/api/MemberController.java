@@ -2,6 +2,7 @@ package org.schoolfollowup.tenancy.api;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import org.schoolfollowup.common.api.BadRequestException;
@@ -21,6 +22,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/institutions/{iid}/members")
 public class MemberController {
+
+    private static final String INVALID = "roles must be ADMIN or TEACHER and status ACTIVE or DISABLED";
 
     private final InstitutionService service;
     private final TenantAccess access;
@@ -44,11 +47,16 @@ public class MemberController {
         MembershipStatus status;
         try {
             if (body.roles() != null) {
-                body.roles().forEach(r -> roles.add(Role.valueOf(r.trim().toUpperCase())));
+                for (String r : body.roles()) {
+                    if (r == null) {
+                        throw new BadRequestException(INVALID);
+                    }
+                    roles.add(Role.valueOf(r.trim().toUpperCase(Locale.ROOT)));
+                }
             }
-            status = MembershipStatus.valueOf(body.status() == null ? "" : body.status().trim().toUpperCase());
+            status = MembershipStatus.valueOf(body.status() == null ? "" : body.status().trim().toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
-            throw new BadRequestException("roles must be ADMIN or TEACHER and status ACTIVE or DISABLED");
+            throw new BadRequestException(INVALID);
         }
         return MemberResponse.from(service.updateMember(iid, membershipId, roles, status));
     }
