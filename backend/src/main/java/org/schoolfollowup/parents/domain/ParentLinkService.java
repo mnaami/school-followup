@@ -10,6 +10,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.schoolfollowup.auth.domain.AppUser;
 import org.schoolfollowup.auth.domain.AuthService;
+import org.schoolfollowup.auth.domain.ChildrenCounter;
 import org.schoolfollowup.auth.domain.ParentClaimable;
 import org.schoolfollowup.auth.domain.TokenHasher;
 import org.schoolfollowup.auth.infra.AppUserRepository;
@@ -36,7 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
  * institution, so a foreign student is 404.
  */
 @Service
-public class ParentLinkService implements ParentInvitationHandler {
+public class ParentLinkService implements ParentInvitationHandler, ChildrenCounter {
 
     private static final String STUDENT_NOT_FOUND = "Student not found";
 
@@ -203,6 +204,22 @@ public class ParentLinkService implements ParentInvitationHandler {
             invitation.getInstitutionId(), Relation.valueOf(relation), invitation.getCreatedBy(), now));
         invitation.markAccepted(now);
         invitations.save(invitation);
+    }
+
+    /**
+     * The caller's link to the student, or 404 for an unlinked or unknown student. Parent reads take the
+     * institution from this link, never from the request.
+     */
+    @Transactional(readOnly = true)
+    public ParentLink requireLinked(UUID parentUserId, UUID studentId) {
+        return links.findById(new ParentLinkId(parentUserId, studentId))
+            .orElseThrow(() -> new NotFoundException(STUDENT_NOT_FOUND));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public int countChildren(UUID userId) {
+        return Math.toIntExact(links.countActiveChildren(userId));
     }
 
     @Transactional(readOnly = true)

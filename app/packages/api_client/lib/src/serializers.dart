@@ -20,6 +20,7 @@ import 'package:api_client/src/model/add_parent_result.dart';
 import 'package:api_client/src/model/attendance_dto.dart';
 import 'package:api_client/src/model/baseline_request.dart';
 import 'package:api_client/src/model/baseline_response.dart';
+import 'package:api_client/src/model/child_summary_dto.dart';
 import 'package:api_client/src/model/class_request.dart';
 import 'package:api_client/src/model/class_response.dart';
 import 'package:api_client/src/model/enrollment_response.dart';
@@ -45,6 +46,9 @@ import 'package:api_client/src/model/member_response.dart';
 import 'package:api_client/src/model/member_update_request.dart';
 import 'package:api_client/src/model/move_request.dart';
 import 'package:api_client/src/model/overview_entry.dart';
+import 'package:api_client/src/model/parent_attendance_dto.dart';
+import 'package:api_client/src/model/parent_entry_dto.dart';
+import 'package:api_client/src/model/parent_history_response.dart';
 import 'package:api_client/src/model/pending_parent_dto.dart';
 import 'package:api_client/src/model/problem.dart';
 import 'package:api_client/src/model/progress_response.dart';
@@ -87,6 +91,7 @@ part 'serializers.g.dart';
   AttendanceDto,
   BaselineRequest,
   BaselineResponse,
+  ChildSummaryDto,
   ClassRequest,
   ClassResponse,
   EnrollmentResponse,
@@ -112,6 +117,9 @@ part 'serializers.g.dart';
   MemberUpdateRequest,
   MoveRequest,
   OverviewEntry,
+  ParentAttendanceDto,
+  ParentEntryDto,
+  ParentHistoryResponse,
   PendingParentDto,
   Problem,
   ProgressResponse,
@@ -155,6 +163,10 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<InvitationResponse>(),
       )
       ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(ChildSummaryDto)]),
+        () => ListBuilder<ChildSummaryDto>(),
+      )
+      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(RatingLevelResponse)]),
         () => ListBuilder<RatingLevelResponse>(),
       )
@@ -169,6 +181,10 @@ Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(OverviewEntry)]),
         () => ListBuilder<OverviewEntry>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(ParentAttendanceDto)]),
+        () => ListBuilder<ParentAttendanceDto>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(ClassResponse)]),

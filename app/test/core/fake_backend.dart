@@ -199,6 +199,7 @@ class FakeBackend implements HttpClientAdapter {
     'displayName': 'معلم',
     'emailVerified': true,
     'platformAdmin': false,
+    'childrenCount': 0,
   };
 
   ResponseBody _json(Object body, [int status = 200]) => ResponseBody.fromString(

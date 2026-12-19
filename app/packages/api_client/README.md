@@ -74,6 +74,10 @@ Class | Method | HTTP request | Description
 [*AuthApi*](doc/AuthApi.md) | [**requestEmailVerification**](doc/AuthApi.md#requestemailverification) | **POST** /api/v1/auth/email/verify/request | 
 [*AuthApi*](doc/AuthApi.md) | [**resetPassword**](doc/AuthApi.md#resetpassword) | **POST** /api/v1/auth/password/reset | 
 [*AuthApi*](doc/AuthApi.md) | [**verifyEmail**](doc/AuthApi.md#verifyemail) | **POST** /api/v1/auth/email/verify | 
+[*ChildrenApi*](doc/ChildrenApi.md) | [**getChildAttendance**](doc/ChildrenApi.md#getchildattendance) | **GET** /api/v1/me/children/{sid}/attendance | 
+[*ChildrenApi*](doc/ChildrenApi.md) | [**getChildHistory**](doc/ChildrenApi.md#getchildhistory) | **GET** /api/v1/me/children/{sid}/history | 
+[*ChildrenApi*](doc/ChildrenApi.md) | [**getChildProgress**](doc/ChildrenApi.md#getchildprogress) | **GET** /api/v1/me/children/{sid}/progress | 
+[*ChildrenApi*](doc/ChildrenApi.md) | [**listMyChildren**](doc/ChildrenApi.md#listmychildren) | **GET** /api/v1/me/children | 
 [*ClassesApi*](doc/ClassesApi.md) | [**archiveClass**](doc/ClassesApi.md#archiveclass) | **DELETE** /api/v1/institutions/{iid}/classes/{cid} | 
 [*ClassesApi*](doc/ClassesApi.md) | [**createClass**](doc/ClassesApi.md#createclass) | **POST** /api/v1/institutions/{iid}/classes | 
 [*ClassesApi*](doc/ClassesApi.md) | [**getClass**](doc/ClassesApi.md#getclass) | **GET** /api/v1/institutions/{iid}/classes/{cid} | 
@@ -130,6 +134,7 @@ Class | Method | HTTP request | Description
  - [AttendanceDto](doc/AttendanceDto.md)
  - [BaselineRequest](doc/BaselineRequest.md)
  - [BaselineResponse](doc/BaselineResponse.md)
+ - [ChildSummaryDto](doc/ChildSummaryDto.md)
  - [ClassRequest](doc/ClassRequest.md)
  - [ClassResponse](doc/ClassResponse.md)
  - [EnrollmentResponse](doc/EnrollmentResponse.md)
@@ -155,6 +160,9 @@ Class | Method | HTTP request | Description
  - [MemberUpdateRequest](doc/MemberUpdateRequest.md)
  - [MoveRequest](doc/MoveRequest.md)
  - [OverviewEntry](doc/OverviewEntry.md)
+ - [ParentAttendanceDto](doc/ParentAttendanceDto.md)
+ - [ParentEntryDto](doc/ParentEntryDto.md)
+ - [ParentHistoryResponse](doc/ParentHistoryResponse.md)
  - [PendingParentDto](doc/PendingParentDto.md)
  - [Problem](doc/Problem.md)
  - [ProgressResponse](doc/ProgressResponse.md)

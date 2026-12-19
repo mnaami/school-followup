@@ -17,6 +17,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(AttendanceDtoAttendanceEnum.serializer)
       ..add(BaselineRequest.serializer)
       ..add(BaselineResponse.serializer)
+      ..add(ChildSummaryDto.serializer)
+      ..add(ChildSummaryDtoRelationEnum.serializer)
+      ..add(ChildSummaryDtoRiwayaEnum.serializer)
       ..add(ClassRequest.serializer)
       ..add(ClassResponse.serializer)
       ..add(EnrollmentResponse.serializer)
@@ -59,6 +62,11 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(MoveRequest.serializer)
       ..add(OverviewEntry.serializer)
       ..add(OverviewEntryRiwayaEnum.serializer)
+      ..add(ParentAttendanceDto.serializer)
+      ..add(ParentAttendanceDtoAttendanceEnum.serializer)
+      ..add(ParentEntryDto.serializer)
+      ..add(ParentEntryDtoKindEnum.serializer)
+      ..add(ParentHistoryResponse.serializer)
       ..add(PendingParentDto.serializer)
       ..add(PendingParentDtoRelationEnum.serializer)
       ..add(Problem.serializer)
@@ -138,6 +146,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(PendingParentDto)]),
           () => ListBuilder<PendingParentDto>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(ParentEntryDto)]),
+          () => ListBuilder<ParentEntryDto>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(Range)]),
           () => ListBuilder<Range>())

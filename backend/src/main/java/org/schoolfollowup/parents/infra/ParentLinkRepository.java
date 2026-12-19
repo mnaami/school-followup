@@ -20,6 +20,11 @@ public interface ParentLinkRepository extends JpaRepository<ParentLink, ParentLi
     @Query("select l.parentUserId from ParentLink l where l.studentId = :sid order by l.createdAt")
     List<UUID> findParentIds(@Param("sid") UUID studentId);
 
+    /** Links of the parent to active students. */
+    @Query("select count(l) from ParentLink l, Student s where s.id = l.studentId and l.parentUserId = :uid"
+        + " and s.active = true")
+    long countActiveChildren(@Param("uid") UUID parentUserId);
+
     /** Returns 1 if the link existed. */
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from ParentLink l where l.parentUserId = :uid and l.studentId = :sid")

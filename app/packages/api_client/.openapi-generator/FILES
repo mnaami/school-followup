@@ -5,6 +5,7 @@ analysis_options.yaml
 lib/api_client.dart
 lib/src/api.dart
 lib/src/api/auth_api.dart
+lib/src/api/children_api.dart
 lib/src/api/classes_api.dart
 lib/src/api/institutions_api.dart
 lib/src/api/invitations_api.dart
@@ -29,6 +30,7 @@ lib/src/model/add_parent_result.dart
 lib/src/model/attendance_dto.dart
 lib/src/model/baseline_request.dart
 lib/src/model/baseline_response.dart
+lib/src/model/child_summary_dto.dart
 lib/src/model/class_request.dart
 lib/src/model/class_response.dart
 lib/src/model/date.dart
@@ -55,6 +57,9 @@ lib/src/model/member_response.dart
 lib/src/model/member_update_request.dart
 lib/src/model/move_request.dart
 lib/src/model/overview_entry.dart
+lib/src/model/parent_attendance_dto.dart
+lib/src/model/parent_entry_dto.dart
+lib/src/model/parent_history_response.dart
 lib/src/model/pending_parent_dto.dart
 lib/src/model/problem.dart
 lib/src/model/progress_response.dart
