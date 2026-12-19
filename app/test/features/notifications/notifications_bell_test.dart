@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:school_followup/core/api.dart';
 
 import '../auth/auth_harness.dart';
 import 'notifications_fixtures.dart';
@@ -110,7 +108,7 @@ void main() {
 
   testWidgets('resumeRefreshesCount', (tester) async {
     final backend = notifiedParent(_unread(1));
-    final h = await startApp(
+    await startApp(
       tester,
       '/children',
       backend: backend,
@@ -147,6 +145,5 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(h.container.read(dioProvider), isNotNull);
   });
 }

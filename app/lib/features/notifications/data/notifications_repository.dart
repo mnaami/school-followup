@@ -50,8 +50,14 @@ Future<int> unreadCount(Ref ref) async {
 /// The first page of notifications plus [loadMore].
 @Riverpod(keepAlive: true)
 class Notifications extends _$Notifications {
+  /// Bumped by every [build] (first load, refresh, user change). A page
+  /// fetched under an older generation is dropped; local read marks do not
+  /// bump it, so they never lose an in-flight page.
+  int _generation = 0;
+
   @override
   Future<NotificationsListState> build() async {
+    _generation++;
     if (ref.watch(currentUserIdProvider) == null) {
       return const NotificationsListState();
     }
@@ -75,7 +81,7 @@ class Notifications extends _$Notifications {
         current.items.isEmpty) {
       return;
     }
-    final userId = ref.read(currentUserIdProvider);
+    final generation = _generation;
     state = AsyncData(current.copyWith(loadingMore: true));
     try {
       final res = await ref
@@ -85,23 +91,27 @@ class Notifications extends _$Notifications {
             before: current.items.last.createdAt.toUtc().toIso8601String(),
             limit: notificationsPageSize,
           );
-      // Dropped when the user changed or the list was rebuilt meanwhile.
-      if (!ref.mounted ||
-          ref.read(currentUserIdProvider) != userId ||
-          state.value?.items != current.items) {
-        return;
-      }
+      if (!ref.mounted || generation != _generation) return;
       final more = res.data!.items.toList();
+      // Merge into the latest state: it may carry read marks applied while
+      // the request was in flight.
+      final latest = state.value ?? current;
+      final known = {for (final n in latest.items) n.id};
       state = AsyncData(
         NotificationsListState(
-          items: [...current.items, ...more],
+          items: [
+            ...latest.items,
+            for (final n in more)
+              if (!known.contains(n.id)) n,
+          ],
           hasMore: more.length >= notificationsPageSize,
         ),
       );
     } catch (e) {
       debugPrint('Notifications: loading more failed: $e');
-      if (ref.mounted && state.value?.items == current.items) {
-        state = AsyncData(current.copyWith(loadingMore: false));
+      if (ref.mounted && generation == _generation) {
+        final latest = state.value ?? current;
+        state = AsyncData(latest.copyWith(loadingMore: false));
       }
     }
   }

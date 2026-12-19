@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/auth/auth_controller.dart';
 
 import '../auth/auth_harness.dart';
+import '../children/children_fixtures.dart';
 import 'notifications_fixtures.dart';
 
 void main() {
@@ -201,5 +204,99 @@ void main() {
 
     expect(find.text('إشعار أحمد'), findsNothing);
     expect(find.text('إشعار بلال'), findsOneWidget);
+  });
+
+  testWidgets('marking read while a page loads keeps paging working', (
+    tester,
+  ) async {
+    final start = DateTime.utc(2026, 12, 19, 8);
+    final backend = notifiedParent([
+      for (var i = 0; i < 70; i++)
+        notificationJson('n$i', createdAt: start.subtract(Duration(hours: i))),
+    ])..notificationsPageGate = Completer<void>();
+    await startApp(
+      tester,
+      '/notifications',
+      backend: backend,
+      refreshToken: 'r1',
+      overrides: fixedClock,
+    );
+    // Reaching the end starts the second page, which the fake holds back.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -20000));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(backend.notificationQueries, hasLength(2));
+
+    // (No pumpAndSettle: the paging spinner animates.)
+    await tester.tap(find.byKey(const Key('markAllRead')));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(backend.callsTo('/api/v1/me/notifications/read-all'), hasLength(1));
+    backend.notificationsPageGate!.complete();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pumpAndSettle();
+
+    // The page arrived, the spinner is gone, and read marks were kept.
+    expect(
+      find.byType(CircularProgressIndicator, skipOffstage: false),
+      findsNothing,
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -20000));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('notification-n59')), findsOneWidget);
+    expect(find.byKey(const Key('unreadDot-n59')), findsNothing);
+
+    // A further page still loads (the guard is not stuck).
+    backend.notificationsPageGate = null;
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -20000));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -20000));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('notification-n69')), findsOneWidget);
+  });
+
+  testWidgets('two children from one session each open their own page', (
+    tester,
+  ) async {
+    final at = DateTime.utc(2026, 12, 19, 8);
+    final backend =
+        parentBackend([
+            childJson('s1', 'يوسف', 'بن علي'),
+            childJson('s2', 'مريم', 'بن علي'),
+          ])
+          ..notifications = [
+            notificationJson(
+              'n1',
+              createdAt: at,
+              studentId: 's1',
+              title: 'يوسف',
+            ),
+            notificationJson(
+              'n2',
+              createdAt: at.subtract(const Duration(seconds: 1)),
+              studentId: 's2',
+              title: 'مريم',
+            ),
+          ];
+    final h = await startApp(
+      tester,
+      '/notifications',
+      backend: backend,
+      refreshToken: 'r1',
+      overrides: fixedClock,
+    );
+    await tapAndWait(tester, find.byKey(const Key('notification-n2')));
+    expect(h.location, '/children/s2');
+    expect(backend.callsTo('/api/v1/me/children/s2/progress'), isNotEmpty);
+    expect(backend.callsTo('/api/v1/me/children/s1/progress'), isEmpty);
   });
 }

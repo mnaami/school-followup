@@ -81,6 +81,9 @@ class FakeBackend implements HttpClientAdapter {
   /// `unreadCount` counts every row without `readAt`.
   List<Map<String, Object?>> notifications = [];
 
+  /// Pages after the first (`before` set) wait on this gate, if set.
+  Completer<void>? notificationsPageGate;
+
   /// The query of each `GET /me/notifications` request, in order.
   final List<Map<String, dynamic>> notificationQueries = [];
 
@@ -331,11 +334,12 @@ class FakeBackend implements HttpClientAdapter {
     }
   }
 
-  ResponseBody _notifications(RequestOptions o) {
+  Future<ResponseBody> _notifications(RequestOptions o) async {
     final parts = o.path.substring('/api/v1/me/notifications'.length).split('/').where((p) => p.isNotEmpty).toList();
     if (parts.isEmpty) {
       notificationQueries.add(Map.of(o.queryParameters));
       final before = o.queryParameters['before'] as String?;
+      if (before != null && before.isNotEmpty) await notificationsPageGate?.future;
       final limit = int.tryParse('${o.queryParameters['limit'] ?? 30}') ?? 30;
       // The generated client sends an unset `before` as an empty value.
       final older = before == null || before.isEmpty
