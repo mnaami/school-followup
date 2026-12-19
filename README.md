@@ -1,13 +1,13 @@
 # School Follow-up
 
 Tracks Quran memorization progress for students: teachers record sessions, and parents follow along.
-Spring Boot backend and a Flutter app (to come).
+Spring Boot backend and a Flutter app.
 
 ## Prerequisites
 
 - Docker
 - JDK 25
-- Flutter (later, for `app/`)
+- Flutter (for `app/`)
 
 ## Run
 
@@ -72,9 +72,10 @@ Admins can do this for any student, a teacher only for students of a class they 
 ## Layout
 
 - `backend/`: Spring Boot API
-- `app/`: Flutter app (later)
+- `app/`: Flutter app (Android, macOS, Web), see [app/README.md](app/README.md)
+- `fixtures/`: shared test fixtures, e.g. the range-format cases used by both the backend and the app
 - `docs/`: specs and plans
-- `tools/`: data tooling (`tools/quran-data/` builds the Quran reference CSVs)
+- `tools/`: `gen-api-client.sh` (regenerates the app's API client) and `quran-data/` (builds the Quran reference CSVs)
 - `docker-compose.yml`: Postgres, Mailpit, backend
 
 ## Data & licences
