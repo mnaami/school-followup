@@ -2,9 +2,8 @@ import 'package:api_client/api_client.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/ui/format_percent.dart';
+import '../../../core/ui/warning_colors.dart';
 import '../../../l10n/app_localizations.dart';
-
-const hizbRevisionColor = Color(0xFFEF6C00);
 
 /// 60 hizb cells, hizb 1 at the start (right in RTL), coloured by status.
 class HizbMap extends StatelessWidget {
@@ -52,7 +51,7 @@ class HizbMap extends StatelessWidget {
             _Legend(
               color: Colors.transparent,
               label: l.legendRevision,
-              border: hizbRevisionColor,
+              border: warningColor,
               width: 2,
             ),
           ],
@@ -80,7 +79,12 @@ class _HizbCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final fill = hizbFill(scheme, hizb.memorizedFraction);
-    final solid = hizb.memorizedFraction >= 1;
+    // Pick the text colour from the fill as actually seen over the surface.
+    final seen = Color.alphaBlend(fill, scheme.surface);
+    final textColor =
+        ThemeData.estimateBrightnessForColor(seen) == Brightness.dark
+        ? Colors.white
+        : Colors.black87;
     final percent = formatPercent(hizb.memorizedFraction);
     final label =
         '${l.hizbCellLabel(hizb.number)}، $percent'
@@ -90,27 +94,36 @@ class _HizbCell extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       onTap: () => _show(context),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8),
-        onTap: () => _show(context),
-        child: Container(
-          key: Key('hizb-${hizb.number}'),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: fill,
-            borderRadius: BorderRadius.circular(8),
-            border: hizb.needsRevision
-                ? Border.all(color: hizbRevisionColor, width: 2)
-                : null,
-          ),
-          child: Text(
-            '${hizb.number}',
-            style: TextStyle(
-              color: solid ? scheme.onPrimary : scheme.onSurface,
-              fontWeight: FontWeight.w600,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Container(
+              key: Key('hizb-${hizb.number}'),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: fill,
+                borderRadius: BorderRadius.circular(8),
+                border: hizb.needsRevision
+                    ? Border.all(color: warningColor, width: 2)
+                    : null,
+              ),
+              child: Text(
+                '${hizb.number}',
+                style: TextStyle(color: textColor, fontWeight: FontWeight.w600),
+              ),
             ),
           ),
-        ),
+          // Above the painted fill so the splash is visible.
+          Positioned.fill(
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => _show(context),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

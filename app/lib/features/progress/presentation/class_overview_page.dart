@@ -5,11 +5,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/ui/format_percent.dart';
 import '../../../core/ui/riwaya_badge.dart';
+import '../../../core/ui/warning_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../institutions/presentation/admin_gate.dart' show LoadError;
 import '../../roster/data/roster_repository.dart' show classesProvider, isoDate;
 import '../data/progress_repository.dart';
-import 'history_timeline.dart' show hizbWarn;
 import 'rating_pill.dart';
 
 class ClassOverviewPage extends ConsumerWidget {
@@ -132,7 +132,8 @@ class _OverviewRow extends StatelessWidget {
                         label: Text(
                           l.overviewRevisionCount(entry.needsRevisionCount),
                         ),
-                        backgroundColor: hizbWarn,
+                        backgroundColor: warningStrongColor,
+                        textColor: Colors.white,
                       ),
                     ],
                   ],
@@ -184,7 +185,7 @@ class _OverviewRow extends StatelessWidget {
                       streakText,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: warn
-                            ? hizbWarn
+                            ? warningStrongColor
                             : theme.colorScheme.onSurfaceVariant,
                         fontWeight: warn ? FontWeight.w600 : null,
                       ),

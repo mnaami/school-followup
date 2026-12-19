@@ -18,18 +18,18 @@ Map<String, Object?> _progress({List<Map<String, Object?>>? needsRevision}) => {
       needsRevision ??
       [
         {
-          'fromIdx': 1,
-          'toIdx': 5,
-          'label': 'سورة الإخلاص',
-          'since': '2026-11-01',
-          'weak': true,
-        },
-        {
           'fromIdx': 6,
           'toIdx': 9,
           'label': 'سورة المسد',
           'since': '2026-10-01',
           'weak': false,
+        },
+        {
+          'fromIdx': 1,
+          'toIdx': 5,
+          'label': 'سورة الإخلاص',
+          'since': '2026-11-01',
+          'weak': true,
         },
       ],
   'hizbs': [
@@ -215,6 +215,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('historyItem-e129')), findsOneWidget);
     expect(find.byKey(const Key('historyMore')), findsNothing);
+  });
+
+  testWidgets('pull to refresh reloads the progress', (tester) async {
+    final backend = await _open(tester);
+    expect(find.text('1.9٪'), findsOneWidget);
+    backend.progress = {..._progress(), 'percent': 0.25};
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 400));
+    await tester.pumpAndSettle();
+    expect(find.text('25.0٪'), findsOneWidget);
+    expect(find.text('1.9٪'), findsNothing);
   });
 
   testWidgets('a failed load shows retry', (tester) async {

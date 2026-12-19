@@ -1,6 +1,7 @@
 import 'package:api_client/api_client.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/warning_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../roster/data/roster_repository.dart' show isoDate;
 import 'rating_pill.dart';
@@ -225,7 +226,7 @@ class _AttendanceTile extends StatelessWidget {
       AttendanceDtoAttendanceEnum.LATE => (
         l.attendanceLate,
         Icons.schedule,
-        hizbWarn,
+        warningStrongColor,
       ),
       _ => (l.attendanceExcused, Icons.info_outline, theme.colorScheme.outline),
     };
@@ -256,5 +257,3 @@ class _AttendanceTile extends StatelessWidget {
     );
   }
 }
-
-const hizbWarn = Color(0xFFEF6C00);

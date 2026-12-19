@@ -64,7 +64,11 @@ void main() {
     };
     await tester.tap(find.byKey(const Key('overviewRow-s1')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('overviewRow-s1')), findsNothing, reason: 'left the overview');
+    expect(
+      find.byKey(const Key('overviewRow-s1')),
+      findsNothing,
+      reason: 'left the overview',
+    );
     expect(find.byKey(const Key('percentBar')), findsOneWidget);
   });
 
@@ -76,6 +80,38 @@ void main() {
     final warn = tester.widget<Text>(find.text('غياب متتالٍ: 3')).style?.color;
     final ok = tester.widget<Text>(find.text('حضور متتالٍ: 4')).style?.color;
     expect(warn, isNot(ok));
+  });
+
+  testWidgets('pull to refresh reloads the overview', (tester) async {
+    final (backend, _) = await _open(tester);
+    backend.overview = [_row('s3', 'خالد', 'سعدي')];
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 400));
+    await tester.pumpAndSettle();
+    expect(find.text('خالد سعدي'), findsOneWidget);
+    expect(find.text('يوسف بن علي'), findsNothing);
+  });
+
+  testWidgets('a failed load shows retry and recovers', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(400, 1600);
+    addTearDown(tester.view.reset);
+    final backend = FakeBackend()
+      ..overview = [_row('s1', 'يوسف', 'بن علي')]
+      ..forcedProblems['GET /api/v1/institutions/i1/classes/c1/overview'] = (
+        status: 500,
+        detail: 'boom',
+      );
+    await startApp(
+      tester,
+      '/i/i1/classes/c1/overview',
+      backend: backend,
+      refreshToken: 'r1',
+    );
+    expect(find.byKey(const Key('loadError')), findsOneWidget);
+    backend.forcedProblems.clear();
+    await tester.tap(find.byKey(const Key('retry')));
+    await tester.pumpAndSettle();
+    expect(find.text('يوسف بن علي'), findsOneWidget);
   });
 
   testWidgets('empty class shows the empty state', (tester) async {

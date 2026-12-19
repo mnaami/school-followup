@@ -81,7 +81,10 @@ class StudentProgressPage extends ConsumerWidget {
                 const SizedBox(height: 16),
                 HizbMap(hizbs: p.hizbs.toList()),
                 const SizedBox(height: 24),
-                _Revision(items: p.needsRevision.toList()),
+                _Revision(
+                  items: [...p.needsRevision]
+                    ..sort((a, b) => (b.weak ? 1 : 0) - (a.weak ? 1 : 0)),
+                ),
                 const SizedBox(height: 24),
                 Text(
                   l.historyTitle,
@@ -129,29 +132,35 @@ class _PercentBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(child: Text(label)),
-            Text(
-              formatPercent(value),
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
-          ],
-        ),
-        const SizedBox(height: 4),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(6),
-          child: LinearProgressIndicator(
-            value: value.clamp(0.0, 1.0),
-            minHeight: 10,
-            color: secondary ? scheme.tertiary : scheme.primary,
-            backgroundColor: scheme.surfaceContainerHighest,
+    return Semantics(
+      container: true,
+      label: label,
+      value: formatPercent(value),
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text(label)),
+              Text(
+                formatPercent(value),
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ],
           ),
-        ),
-      ],
+          const SizedBox(height: 4),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: value.clamp(0.0, 1.0),
+              minHeight: 10,
+              color: secondary ? scheme.tertiary : scheme.primary,
+              backgroundColor: scheme.surfaceContainerHighest,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
