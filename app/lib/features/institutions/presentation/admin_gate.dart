@@ -19,7 +19,9 @@ class AdminGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final roles = ref.watch(rolesForProvider(iid));
+    // A reload (e.g. after a member edit) keeps the page, and what was typed in it.
     return roles.when(
+      skipLoadingOnReload: true,
       loading: () => Scaffold(
         appBar: AppBar(title: Text(title)),
         body: const Center(child: CircularProgressIndicator()),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:school_followup/features/institutions/data/institutions_repository.dart';
 
 import '../../core/fake_backend.dart';
 import '../auth/auth_harness.dart';
@@ -19,6 +20,19 @@ void main() {
     expect(find.widgetWithText(Chip, 'مشرف'), findsOneWidget);
     expect(find.widgetWithText(Chip, 'معلّم'), findsOneWidget);
     expect(find.text('لا توجد دعوات معلّقة'), findsOneWidget);
+  });
+
+  testWidgets('reloading the roles keeps half-typed input', (tester) async {
+    final h = await startApp(tester, '/i/i1/members', refreshToken: 'r1');
+    await tester.enterText(find.byKey(const Key('inviteEmail')), 'half@exam');
+
+    h.container.invalidate(institutionsProvider);
+    await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('inviteEmail')), findsOneWidget);
+    expect(tester.widget<TextFormField>(find.byKey(const Key('inviteEmail'))).controller?.text, 'half@exam');
   });
 
   testWidgets('inviteSendsAndListsPending', (tester) async {
