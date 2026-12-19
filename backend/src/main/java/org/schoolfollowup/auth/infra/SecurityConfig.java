@@ -11,6 +11,7 @@ import java.util.Map;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -19,6 +20,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -37,6 +39,10 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) {
+        AuthenticationEntryPoint entryPoint = (req, res, e) -> {
+            res.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
+            writeProblem(res, HttpStatus.UNAUTHORIZED, "Authentication required");
+        };
         http
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -49,11 +55,9 @@ public class SecurityConfig {
                 .anyRequest().authenticated())
             .oauth2ResourceServer(o -> o
                 .jwt(Customizer.withDefaults())
-                .authenticationEntryPoint((req, res, e) ->
-                    writeProblem(res, HttpStatus.UNAUTHORIZED, "Authentication required")))
+                .authenticationEntryPoint(entryPoint))
             .exceptionHandling(e -> e
-                .authenticationEntryPoint((req, res, ex) ->
-                    writeProblem(res, HttpStatus.UNAUTHORIZED, "Authentication required"))
+                .authenticationEntryPoint(entryPoint)
                 .accessDeniedHandler((req, res, ex) ->
                     writeProblem(res, HttpStatus.FORBIDDEN, "Access denied")));
         return http.build();

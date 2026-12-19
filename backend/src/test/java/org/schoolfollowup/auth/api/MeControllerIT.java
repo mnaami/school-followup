@@ -59,6 +59,20 @@ class MeControllerIT {
     }
 
     @Test
+    void filterLevel403IsProblemJson() throws Exception {
+        var response = new Api(port).get("/test-errors/forbidden", jwt.issueAccessToken(UuidV7.next()));
+        assertThat(response.statusCode()).isEqualTo(403);
+        assertThat(response.headers().firstValue("Content-Type").orElse("")).contains("application/problem+json");
+        assertThat(new Api(port).json(response).get("status").asInt()).isEqualTo(403);
+    }
+
+    @Test
+    void unauthenticatedAdvertisesBearer() throws Exception {
+        var response = new Api(port).get("/api/v1/me", null);
+        assertThat(response.headers().firstValue("WWW-Authenticate").orElse("")).startsWith("Bearer");
+    }
+
+    @Test
     void quranStillPublic() throws Exception {
         assertThat(new Api(port).get("/api/v1/quran/WARSH/structure", null).statusCode()).isEqualTo(200);
     }
