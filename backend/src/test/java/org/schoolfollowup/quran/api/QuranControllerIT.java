@@ -104,6 +104,7 @@ class QuranControllerIT {
         var cached = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
         assertThat(cached.statusCode()).isEqualTo(304);
         assertThat(cached.body()).isEmpty();
+        assertThat(cached.headers().firstValue("Cache-Control").orElse("")).contains("max-age=86400");
 
         String hafs = mapper.readTree(get("/api/v1/quran/HAFS/structure").body()).get("dataVersion").asText();
         assertThat(hafs).isNotEqualTo(version);

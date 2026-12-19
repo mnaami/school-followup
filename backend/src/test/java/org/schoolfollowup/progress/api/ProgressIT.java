@@ -166,6 +166,18 @@ class ProgressIT {
     }
 
     @Test
+    void percentSnapsToExactFraction() throws Exception {
+        Ctx ctx = seed("prg-snap", null);
+        UUID sid = student(ctx, "WARSH", "");
+        Division first = division(Riwaya.WARSH, DivisionKind.THUMN, 472);
+        Division last = division(Riwaya.WARSH, DivisionKind.THUMN, 480);
+        record(ctx, sid, TODAY.minusDays(2), "NEW", first.startIdx(), last.endIdx(), 5, "PRESENT");
+
+        // 9 of 480 thumns = 0.01875 exactly: HALF_UP gives 0.0188 only if float noise is snapped away first
+        assertThat(progress(ctx, sid).get("percent").asText()).isEqualTo("0.0188");
+    }
+
+    @Test
     void failedNewNotCounted() throws Exception {
         Ctx ctx = seed("prg-fail", null);
         UUID sid = student(ctx, "WARSH", "");

@@ -32,7 +32,11 @@ public final class ProgressDtos {
 
     public record HistoryResponse(List<EntryDto> entries, List<AttendanceDto> attendance) {}
 
+    /**
+     * 4 dp HALF_UP, after snapping float noise (9/480 is 0.018749999… in binary) so exact fractions round as written.
+     * The one rounding helper for both the student and class progress DTOs.
+     */
     static BigDecimal round(double v) {
-        return BigDecimal.valueOf(v).setScale(4, RoundingMode.HALF_UP);
+        return BigDecimal.valueOf(Math.round(v * 1e9) / 1e9).setScale(4, RoundingMode.HALF_UP);
     }
 }

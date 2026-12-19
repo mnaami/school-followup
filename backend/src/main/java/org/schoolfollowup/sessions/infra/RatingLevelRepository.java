@@ -30,6 +30,11 @@ public interface RatingLevelRepository extends JpaRepository<RatingLevel, UUID> 
         nativeQuery = true)
     Optional<UUID> lockForUpdate(@Param("id") UUID id, @Param("iid") UUID institutionId);
 
+    /** Locks the institution's active levels {@code FOR UPDATE}, serialising concurrent archives. */
+    @Query(value = "select id from rating_scale_level where institution_id = :iid and archived = false for update",
+        nativeQuery = true)
+    List<UUID> lockActiveIds(@Param("iid") UUID institutionId);
+
     @Query(value = "select exists (select 1 from quran_entry where rating_level_id = :id)", nativeQuery = true)
     boolean isUsedByEntries(@Param("id") UUID levelId);
 

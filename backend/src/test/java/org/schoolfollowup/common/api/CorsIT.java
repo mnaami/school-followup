@@ -45,4 +45,14 @@ class CorsIT {
         assertThat(r.statusCode()).isEqualTo(403);
         assertThat(r.headers().firstValue("Access-Control-Allow-Origin")).isEmpty();
     }
+
+    @Test
+    void unauthenticatedCrossOriginGetIs401ProblemWithCorsHeader() throws Exception {
+        var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/institutions"))
+            .header("Origin", "http://localhost:5173").GET().build();
+        var r = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+        assertThat(r.statusCode()).isEqualTo(401);
+        assertThat(r.headers().firstValue("Content-Type").orElse("")).contains("application/problem+json");
+        assertThat(r.headers().firstValue("Access-Control-Allow-Origin")).hasValue("http://localhost:5173");
+    }
 }

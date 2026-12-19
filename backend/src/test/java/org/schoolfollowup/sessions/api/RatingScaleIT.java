@@ -85,6 +85,22 @@ class RatingScaleIT {
     }
 
     @Test
+    void cannotArchiveLastActiveLevel() throws Exception {
+        var api = new Api(port);
+        var admin = TestUsers.register(api, "rs-last");
+        UUID iid = TestTenants.institution(api, admin);
+        JsonNode levels = api.json(api.get(base(iid), admin.accessToken()));
+        for (int i = 0; i < levels.size() - 1; i++) {
+            var d = api.delete(base(iid) + "/" + levels.get(i).get("id").asText(), admin.accessToken());
+            assertThat(d.statusCode()).as(d.body()).isEqualTo(204);
+        }
+        var last = api.delete(base(iid) + "/" + levels.get(levels.size() - 1).get("id").asText(), admin.accessToken());
+        assertThat(last.statusCode()).as(last.body()).isEqualTo(400);
+        assertThat(api.json(last).get("detail").asText()).isEqualTo("At least one rating level must stay active");
+        assertThat(api.json(api.get(base(iid), admin.accessToken()))).hasSize(1);
+    }
+
+    @Test
     void createAndUpdate() throws Exception {
         var api = new Api(port);
         var admin = TestUsers.register(api, "rs-crud");
