@@ -12,22 +12,24 @@ import 'auth_controller.dart';
 Future<void> confirmLogout(BuildContext context, WidgetRef ref) async {
   final userId = ref.read(currentUserIdProvider);
   var unsent = 0;
+  var unknown = false;
   if (userId != null) {
     try {
       final snapshot = await ref.read(outboxStoreProvider).read(userId: userId);
       unsent = snapshot.items.length + snapshot.unreadable;
     } catch (e) {
       debugPrint('Outbox: cannot count unsent sessions before logout: $e');
+      unknown = true;
     }
   }
-  if (unsent > 0) {
+  if (unsent > 0 || unknown) {
     if (!context.mounted) return;
     final l = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(l.logoutUnsentTitle),
-        content: Text(l.logoutUnsentBody(unsent)),
+        title: Text(unknown ? l.logoutUnknownTitle : l.logoutUnsentTitle),
+        content: Text(unknown ? l.logoutUnknownBody : l.logoutUnsentBody(unsent)),
         actions: [
           TextButton(
             key: const Key('logoutStay'),

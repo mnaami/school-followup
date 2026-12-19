@@ -715,6 +715,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get logoutUnknownTitle => 'تعذّر التحقق من الحصص غير المرسلة';
+
+  @override
+  String get logoutUnknownBody =>
+      'لم نستطع معرفة إن كانت لديك حصص لم تُرسل بعد إلى الخادم. إذا خرجت فقد تبقى حصص على هذا الجهاز ولن تُرسل إلا عندما تدخل بحسابك مرة أخرى عليه.';
+
+  @override
   String get logoutAnyway => 'الخروج على أي حال';
 
   @override

@@ -1,12 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/outbox/outbox_item.dart';
+import 'package:school_followup/core/outbox/outbox_providers.dart';
 import 'package:school_followup/core/outbox/outbox_store.dart';
 import 'package:sembast/sembast_memory.dart' show databaseFactoryMemory;
 import 'package:school_followup/core/auth/auth_controller.dart';
 
 import '../../core/fake_backend.dart';
 import '../auth/auth_harness.dart';
+
+class _UnreadableStore extends OutboxStore {
+  _UnreadableStore(super.db);
+
+  @override
+  Future<OutboxSnapshot> read({String? userId}) async => throw StateError('unreadable');
+}
 
 void main() {
   testWidgets('listsInstitutionsWithRoles', (tester) async {
@@ -125,6 +133,30 @@ void main() {
     expect(h.location, startsWith('/login'));
     final left = await tester.runAsync(() => OutboxStore(Future.value(db)).all());
     expect(left!.single.sessionId, 's1', reason: 'kept on the device for the next sign-in');
+  });
+
+  testWidgets('logout warns when the unsent sessions cannot be counted', (tester) async {
+    final db = await tester.runAsync(() => databaseFactoryMemory.openDatabase('logout-unreadable'));
+    final h = await startApp(
+      tester,
+      '/institutions',
+      refreshToken: 'r1',
+      db: Future.value(db!),
+      overrides: [outboxStoreProvider.overrideWith((ref) => _UnreadableStore(Future.value(db)))],
+    );
+
+    await tester.tap(find.byKey(const Key('menu')));
+    await tester.pumpAndSettle();
+    await tapAndWait(tester, find.byKey(const Key('logout')));
+    expect(find.text('تعذّر التحقق من الحصص غير المرسلة'), findsOneWidget);
+    await tapAndWait(tester, find.byKey(const Key('logoutStay')));
+    expect(h.location, '/institutions', reason: 'still signed in');
+
+    await tester.tap(find.byKey(const Key('menu')));
+    await tester.pumpAndSettle();
+    await tapAndWait(tester, find.byKey(const Key('logout')));
+    await tapAndWait(tester, find.byKey(const Key('logoutAnyway')));
+    expect(h.location, startsWith('/login'));
   });
 
   testWidgets(

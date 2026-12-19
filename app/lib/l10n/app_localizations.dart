@@ -1420,6 +1420,18 @@ abstract class AppLocalizations {
   /// **'لديك حصص لم تُرسل بعد إلى الخادم (عددها {count}). إذا خرجت ستبقى محفوظة على هذا الجهاز، ولن تُرسل إلا عندما تدخل بحسابك مرة أخرى على هذا الجهاز.'**
   String logoutUnsentBody(int count);
 
+  /// No description provided for @logoutUnknownTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التحقق من الحصص غير المرسلة'**
+  String get logoutUnknownTitle;
+
+  /// No description provided for @logoutUnknownBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نستطع معرفة إن كانت لديك حصص لم تُرسل بعد إلى الخادم. إذا خرجت فقد تبقى حصص على هذا الجهاز ولن تُرسل إلا عندما تدخل بحسابك مرة أخرى عليه.'**
+  String get logoutUnknownBody;
+
   /// No description provided for @logoutAnyway.
   ///
   /// In ar, this message translates to:
