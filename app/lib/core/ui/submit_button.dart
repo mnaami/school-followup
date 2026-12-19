@@ -15,7 +15,10 @@ class SubmitButton extends StatelessWidget {
       style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
       onPressed: loading ? null : onPressed,
       child: loading
-          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+          ? Semantics(
+              label: label,
+              child: const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+            )
           : Text(label),
     );
   }

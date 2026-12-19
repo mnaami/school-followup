@@ -11,12 +11,13 @@ class FormErrors {
   final String? general;
 }
 
-const _defaultFields = {'email', 'password', 'displayName', 'newPassword', 'token'};
+const _defaultFields = {'email', 'password', 'displayName', 'newPassword'};
 
 /// Turns an API failure into Arabic form errors.
 ///
 /// * 400 with an `errors` map → one message per known field (the server's
-///   English text is never shown); unknown fields collapse into [FormErrors.general].
+///   English text is never shown); unknown fields (and `token`) collapse into
+///   [FormErrors.general].
 /// * a status listed in [byStatus] → that message (e.g. 401 on login).
 /// * no response (offline, timeout) → the connectivity message.
 /// * anything else → the generic message.
@@ -35,7 +36,8 @@ FormErrors mapProblem(
     final fields = <String, String>{};
     var unmatched = false;
     for (final name in (data['errors'] as Map).keys.map((k) => k.toString())) {
-      if (knownFields.contains(name)) {
+      // A `token` error has no field on screen: it belongs to the form as a whole.
+      if (name != 'token' && knownFields.contains(name)) {
         fields[name] = name == 'email' ? l.invalidEmail : l.invalidValue;
       } else {
         unmatched = true;
