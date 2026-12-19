@@ -8,6 +8,10 @@ part of 'serializers.dart';
 
 Serializers _$serializers = (Serializers().toBuilder()
       ..add(AcceptResponse.serializer)
+      ..add(AddParentRequest.serializer)
+      ..add(AddParentRequestRelationEnum.serializer)
+      ..add(AddParentResult.serializer)
+      ..add(AddParentResultStatusEnum.serializer)
       ..add(AttendanceDto.serializer)
       ..add(AttendanceDtoAttendanceEnum.serializer)
       ..add(BaselineRequest.serializer)
@@ -42,6 +46,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(LabeledRange.serializer)
       ..add(LastResultDto.serializer)
       ..add(LastResultDtoKindEnum.serializer)
+      ..add(LinkedParentDto.serializer)
+      ..add(LinkedParentDtoRelationEnum.serializer)
       ..add(LoginRequest.serializer)
       ..add(MeDto.serializer)
       ..add(MemberResponse.serializer)
@@ -51,6 +57,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(MoveRequest.serializer)
       ..add(OverviewEntry.serializer)
       ..add(OverviewEntryRiwayaEnum.serializer)
+      ..add(PendingParentDto.serializer)
+      ..add(PendingParentDtoRelationEnum.serializer)
       ..add(Problem.serializer)
       ..add(ProgressResponse.serializer)
       ..add(ProgressResponseDirectionEnum.serializer)
@@ -76,6 +84,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(SessionSummaryResponse.serializer)
       ..add(StudentLine.serializer)
       ..add(StudentLineAttendanceEnum.serializer)
+      ..add(StudentParentsResponse.serializer)
       ..add(StudentRequest.serializer)
       ..add(StudentRequestDirectionEnum.serializer)
       ..add(StudentRequestGenderEnum.serializer)
@@ -121,6 +130,12 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(RevisionDto)]),
           () => ListBuilder<RevisionDto>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(LinkedParentDto)]),
+          () => ListBuilder<LinkedParentDto>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(PendingParentDto)]),
+          () => ListBuilder<PendingParentDto>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(Range)]),
           () => ListBuilder<Range>())

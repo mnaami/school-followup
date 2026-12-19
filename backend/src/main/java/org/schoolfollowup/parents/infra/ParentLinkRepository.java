@@ -1,0 +1,27 @@
+package org.schoolfollowup.parents.infra;
+
+import java.util.List;
+import java.util.UUID;
+import org.schoolfollowup.parents.domain.ParentLink;
+import org.schoolfollowup.parents.domain.ParentLinkId;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface ParentLinkRepository extends JpaRepository<ParentLink, ParentLinkId> {
+
+    List<ParentLink> findByStudentIdOrderByCreatedAtAsc(UUID studentId);
+
+    List<ParentLink> findByParentUserIdOrderByCreatedAtAsc(UUID parentUserId);
+
+    boolean existsByParentUserIdAndStudentId(UUID parentUserId, UUID studentId);
+
+    @Query("select l.parentUserId from ParentLink l where l.studentId = :sid order by l.createdAt")
+    List<UUID> findParentIds(@Param("sid") UUID studentId);
+
+    /** Returns 1 if the link existed. */
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("delete from ParentLink l where l.parentUserId = :uid and l.studentId = :sid")
+    int unlink(@Param("uid") UUID parentUserId, @Param("sid") UUID studentId);
+}

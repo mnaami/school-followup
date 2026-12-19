@@ -15,6 +15,8 @@ import 'package:api_client/src/date_serializer.dart';
 import 'package:api_client/src/model/date.dart';
 
 import 'package:api_client/src/model/accept_response.dart';
+import 'package:api_client/src/model/add_parent_request.dart';
+import 'package:api_client/src/model/add_parent_result.dart';
 import 'package:api_client/src/model/attendance_dto.dart';
 import 'package:api_client/src/model/baseline_request.dart';
 import 'package:api_client/src/model/baseline_response.dart';
@@ -36,12 +38,14 @@ import 'package:api_client/src/model/invitation_response.dart';
 import 'package:api_client/src/model/invite_request.dart';
 import 'package:api_client/src/model/labeled_range.dart';
 import 'package:api_client/src/model/last_result_dto.dart';
+import 'package:api_client/src/model/linked_parent_dto.dart';
 import 'package:api_client/src/model/login_request.dart';
 import 'package:api_client/src/model/me_dto.dart';
 import 'package:api_client/src/model/member_response.dart';
 import 'package:api_client/src/model/member_update_request.dart';
 import 'package:api_client/src/model/move_request.dart';
 import 'package:api_client/src/model/overview_entry.dart';
+import 'package:api_client/src/model/pending_parent_dto.dart';
 import 'package:api_client/src/model/problem.dart';
 import 'package:api_client/src/model/progress_response.dart';
 import 'package:api_client/src/model/quran_structure_dto.dart';
@@ -60,6 +64,7 @@ import 'package:api_client/src/model/session_response.dart';
 import 'package:api_client/src/model/session_student_response.dart';
 import 'package:api_client/src/model/session_summary_response.dart';
 import 'package:api_client/src/model/student_line.dart';
+import 'package:api_client/src/model/student_parents_response.dart';
 import 'package:api_client/src/model/student_request.dart';
 import 'package:api_client/src/model/student_response.dart';
 import 'package:api_client/src/model/subject_create_request.dart';
@@ -77,6 +82,8 @@ part 'serializers.g.dart';
 
 @SerializersFor([
   AcceptResponse,
+  AddParentRequest,
+  AddParentResult,
   AttendanceDto,
   BaselineRequest,
   BaselineResponse,
@@ -98,12 +105,14 @@ part 'serializers.g.dart';
   InviteRequest,
   LabeledRange,
   LastResultDto,
+  LinkedParentDto,
   LoginRequest,
   MeDto,
   MemberResponse,
   MemberUpdateRequest,
   MoveRequest,
   OverviewEntry,
+  PendingParentDto,
   Problem,
   ProgressResponse,
   QuranStructureDto,
@@ -122,6 +131,7 @@ part 'serializers.g.dart';
   SessionStudentResponse,
   SessionSummaryResponse,
   StudentLine,
+  StudentParentsResponse,
   StudentRequest,
   StudentResponse,
   SubjectCreateRequest,

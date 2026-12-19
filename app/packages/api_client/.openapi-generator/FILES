@@ -9,6 +9,7 @@ lib/src/api/classes_api.dart
 lib/src/api/institutions_api.dart
 lib/src/api/invitations_api.dart
 lib/src/api/members_api.dart
+lib/src/api/parents_api.dart
 lib/src/api/progress_api.dart
 lib/src/api/quran_api.dart
 lib/src/api/rating_scale_api.dart
@@ -23,6 +24,8 @@ lib/src/auth/bearer_auth.dart
 lib/src/auth/oauth.dart
 lib/src/date_serializer.dart
 lib/src/model/accept_response.dart
+lib/src/model/add_parent_request.dart
+lib/src/model/add_parent_result.dart
 lib/src/model/attendance_dto.dart
 lib/src/model/baseline_request.dart
 lib/src/model/baseline_response.dart
@@ -45,12 +48,14 @@ lib/src/model/invitation_response.dart
 lib/src/model/invite_request.dart
 lib/src/model/labeled_range.dart
 lib/src/model/last_result_dto.dart
+lib/src/model/linked_parent_dto.dart
 lib/src/model/login_request.dart
 lib/src/model/me_dto.dart
 lib/src/model/member_response.dart
 lib/src/model/member_update_request.dart
 lib/src/model/move_request.dart
 lib/src/model/overview_entry.dart
+lib/src/model/pending_parent_dto.dart
 lib/src/model/problem.dart
 lib/src/model/progress_response.dart
 lib/src/model/quran_structure_dto.dart
@@ -69,6 +74,7 @@ lib/src/model/session_response.dart
 lib/src/model/session_student_response.dart
 lib/src/model/session_summary_response.dart
 lib/src/model/student_line.dart
+lib/src/model/student_parents_response.dart
 lib/src/model/student_request.dart
 lib/src/model/student_response.dart
 lib/src/model/subject_create_request.dart

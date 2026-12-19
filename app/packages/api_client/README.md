@@ -93,6 +93,10 @@ Class | Method | HTTP request | Description
 [*InvitationsApi*](doc/InvitationsApi.md) | [**revokeInvitation**](doc/InvitationsApi.md#revokeinvitation) | **DELETE** /api/v1/institutions/{iid}/invitations/{id} | 
 [*MembersApi*](doc/MembersApi.md) | [**listMembers**](doc/MembersApi.md#listmembers) | **GET** /api/v1/institutions/{iid}/members | 
 [*MembersApi*](doc/MembersApi.md) | [**updateMember**](doc/MembersApi.md#updatemember) | **PUT** /api/v1/institutions/{iid}/members/{membershipId} | 
+[*ParentsApi*](doc/ParentsApi.md) | [**addStudentParent**](doc/ParentsApi.md#addstudentparent) | **POST** /api/v1/institutions/{iid}/students/{sid}/parents | 
+[*ParentsApi*](doc/ParentsApi.md) | [**listStudentParents**](doc/ParentsApi.md#liststudentparents) | **GET** /api/v1/institutions/{iid}/students/{sid}/parents | 
+[*ParentsApi*](doc/ParentsApi.md) | [**removePendingParent**](doc/ParentsApi.md#removependingparent) | **DELETE** /api/v1/institutions/{iid}/students/{sid}/parent-invitations/{invitationId} | 
+[*ParentsApi*](doc/ParentsApi.md) | [**removeStudentParent**](doc/ParentsApi.md#removestudentparent) | **DELETE** /api/v1/institutions/{iid}/students/{sid}/parents/{parentUserId} | 
 [*ProgressApi*](doc/ProgressApi.md) | [**getStudentHistory**](doc/ProgressApi.md#getstudenthistory) | **GET** /api/v1/institutions/{iid}/students/{sid}/history | 
 [*ProgressApi*](doc/ProgressApi.md) | [**getStudentProgress**](doc/ProgressApi.md#getstudentprogress) | **GET** /api/v1/institutions/{iid}/students/{sid}/progress | 
 [*QuranApi*](doc/QuranApi.md) | [**getQuranStructure**](doc/QuranApi.md#getquranstructure) | **GET** /api/v1/quran/{riwaya}/structure | Quran structure (surahs and division starts) for a riwaya
@@ -121,6 +125,8 @@ Class | Method | HTTP request | Description
 ## Documentation For Models
 
  - [AcceptResponse](doc/AcceptResponse.md)
+ - [AddParentRequest](doc/AddParentRequest.md)
+ - [AddParentResult](doc/AddParentResult.md)
  - [AttendanceDto](doc/AttendanceDto.md)
  - [BaselineRequest](doc/BaselineRequest.md)
  - [BaselineResponse](doc/BaselineResponse.md)
@@ -142,12 +148,14 @@ Class | Method | HTTP request | Description
  - [InviteRequest](doc/InviteRequest.md)
  - [LabeledRange](doc/LabeledRange.md)
  - [LastResultDto](doc/LastResultDto.md)
+ - [LinkedParentDto](doc/LinkedParentDto.md)
  - [LoginRequest](doc/LoginRequest.md)
  - [MeDto](doc/MeDto.md)
  - [MemberResponse](doc/MemberResponse.md)
  - [MemberUpdateRequest](doc/MemberUpdateRequest.md)
  - [MoveRequest](doc/MoveRequest.md)
  - [OverviewEntry](doc/OverviewEntry.md)
+ - [PendingParentDto](doc/PendingParentDto.md)
  - [Problem](doc/Problem.md)
  - [ProgressResponse](doc/ProgressResponse.md)
  - [QuranStructureDto](doc/QuranStructureDto.md)
@@ -166,6 +174,7 @@ Class | Method | HTTP request | Description
  - [SessionStudentResponse](doc/SessionStudentResponse.md)
  - [SessionSummaryResponse](doc/SessionSummaryResponse.md)
  - [StudentLine](doc/StudentLine.md)
+ - [StudentParentsResponse](doc/StudentParentsResponse.md)
  - [StudentRequest](doc/StudentRequest.md)
  - [StudentResponse](doc/StudentResponse.md)
  - [SubjectCreateRequest](doc/SubjectCreateRequest.md)

@@ -27,7 +27,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class InvitationService {
 
-    static final Duration VALIDITY = Duration.ofDays(7);
+    /** How long an emailed invitation link (staff or parent) stays usable. */
+    public static final Duration VALIDITY = Duration.ofDays(7);
     private static final String NOT_FOUND = "Invitation not found";
 
     public record Preview(String institutionName, Role role, String email) {}
