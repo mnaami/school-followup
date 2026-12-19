@@ -15,7 +15,9 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.schoolfollowup.common.api.BadRequestException;
+import org.schoolfollowup.common.api.ConflictException;
 import org.schoolfollowup.common.api.NotFoundException;
+import org.schoolfollowup.common.infra.ConstraintViolations;
 import org.schoolfollowup.progress.domain.StudentStateService;
 import org.schoolfollowup.roster.domain.ClassService;
 import org.schoolfollowup.roster.domain.Student;
@@ -29,6 +31,7 @@ import org.schoolfollowup.sessions.infra.SessionRepository.Summary;
 import org.schoolfollowup.sessions.infra.SessionStudentRepository;
 import org.schoolfollowup.tenancy.domain.Caller;
 import org.schoolfollowup.tenancy.domain.Role;
+import org.schoolfollowup.tenancy.infra.InstitutionRepository;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.AccessDeniedException;
@@ -39,7 +42,17 @@ import org.springframework.transaction.annotation.Transactional;
  * Sessions are written as a whole ({@code PUT} upsert, retried by the mobile outbox) and every write rebuilds the
  * affected students' memorization state in the same transaction.
  *
- * <p>Lock order, everywhere: the session's advisory lock, then student rows by ascending id.
+ * <p>Lock order, for every writer of entries (session PUT and DELETE here, baselines in {@link BaselineService}):
+ * <ol>
+ *   <li>the session's advisory lock (sessions only), serialising retries of one session id;</li>
+ *   <li>the institution row {@code FOR SHARE}, before any institution entity is loaded: it waits for a running
+ *       settings change ({@code FOR UPDATE} in {@code InstitutionService.update}) so the default riwaya cannot change
+ *       under the write;</li>
+ *   <li>student rows {@code FOR UPDATE} by ascending id, for the body's students and the stored session's students:
+ *       they wait for a running riwaya, target or class change of those students ({@code StudentService});</li>
+ * </ol>
+ * and only then validation (enrollment, riwaya, ranges, entry ids), the write and the rebuild. Nobody takes the
+ * institution lock after a student lock, so the order has no cycle.
  */
 @Service
 public class SessionService {
@@ -47,6 +60,7 @@ public class SessionService {
     static final int LIST_LIMIT = 200;
     private static final Set<Attendance> ATTENDED = Set.of(Attendance.PRESENT, Attendance.LATE);
     private static final Set<Attendance> MISSED = Set.of(Attendance.ABSENT, Attendance.EXCUSED);
+    private static final String ENTRY_PK = "quran_entry_pkey";
 
     public record StudentView(SessionStudent row, List<QuranEntry> entries) {}
 
@@ -59,13 +73,15 @@ public class SessionService {
     private final SessionCommandValidator validator;
     private final StudentStateService state;
     private final ClassService classService;
+    private final InstitutionRepository institutions;
     private final JdbcTemplate jdbc;
     private final EntityManager em;
     private final Clock clock;
 
     public SessionService(SessionRepository sessions, SessionStudentRepository roster, QuranEntryRepository entries,
                           StudentRepository students, SessionCommandValidator validator, StudentStateService state,
-                          ClassService classService, JdbcTemplate jdbc, EntityManager em, Clock clock) {
+                          ClassService classService, InstitutionRepository institutions, JdbcTemplate jdbc,
+                          EntityManager em, Clock clock) {
         this.sessions = sessions;
         this.roster = roster;
         this.entries = entries;
@@ -73,6 +89,7 @@ public class SessionService {
         this.validator = validator;
         this.state = state;
         this.classService = classService;
+        this.institutions = institutions;
         this.jdbc = jdbc;
         this.em = em;
         this.clock = clock;
@@ -99,6 +116,7 @@ public class SessionService {
     public SessionView save(Caller caller, UUID sessionId, SessionCommand cmd) {
         UUID iid = caller.institutionId();
         lock(sessionId);
+        lockInstitution(iid);
         Session existing = sessions.findById(sessionId).orElse(null);
         if (existing != null && !existing.getInstitutionId().equals(iid)) {
             throw notFound();
@@ -110,14 +128,17 @@ public class SessionService {
         if (existing != null && !existing.getClassId().equals(cmd.classId())) {
             requireCanRecord(caller, existing.getClassId());
         }
-        Checked checked = validator.validate(iid, sessionId, cmd);
-
-        Set<UUID> affected = new HashSet<>(checked.studentIds());
+        Set<UUID> affected = new HashSet<>();
         if (existing != null) {
             affected.addAll(roster.studentIdsOf(sessionId));
             affected.addAll(entries.studentIdsOf(sessionId));
         }
-        state.lockStudents(iid, affected);
+        Set<UUID> locked = new HashSet<>(affected);
+        locked.addAll(bodyStudentIds(cmd));
+        state.lockStudents(iid, locked);
+
+        Checked checked = validator.validate(iid, sessionId, cmd);
+        affected.addAll(checked.studentIds());
 
         Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS); // what timestamptz stores
         if (existing != null) {
@@ -139,7 +160,15 @@ public class SessionService {
                     kept == null ? now : kept.getRecordedAt()));
             }
         }
-        em.flush();
+        try {
+            em.flush();
+        } catch (RuntimeException e) {
+            // Another session committed the same new entry id between our check and our insert.
+            if (ConstraintViolations.violates(e, ENTRY_PK)) {
+                throw new ConflictException("Entry id already used");
+            }
+            throw e;
+        }
         state.rebuild(iid, affected);
         em.clear();
         return load(iid, sessionId);
@@ -165,6 +194,7 @@ public class SessionService {
     public void delete(Caller caller, UUID sessionId) {
         UUID iid = caller.institutionId();
         lock(sessionId);
+        lockInstitution(iid);
         Session session = sessions.findByIdAndInstitutionId(sessionId, iid).orElseThrow(SessionService::notFound);
         requireCanRecord(caller, session.getClassId());
         Set<UUID> affected = new HashSet<>(roster.studentIdsOf(sessionId));
@@ -174,6 +204,24 @@ public class SessionService {
         roster.deleteBySession(sessionId);
         sessions.deleteSession(sessionId);
         state.rebuild(iid, affected);
+    }
+
+    /** Step 2 of the lock order; 404 for an unknown institution. */
+    private void lockInstitution(UUID iid) {
+        institutions.lockForShare(iid).orElseThrow(() -> new NotFoundException("Institution not found"));
+    }
+
+    /** The body's student ids, unvalidated; none when the body is too large to be valid (the validator says 400). */
+    private static Set<UUID> bodyStudentIds(SessionCommand cmd) {
+        Set<UUID> ids = new HashSet<>();
+        if (cmd.students() != null && cmd.students().size() <= SessionCommandValidator.MAX_STUDENTS) {
+            for (SessionCommand.StudentLine line : cmd.students()) {
+                if (line != null && line.studentId() != null) {
+                    ids.add(line.studentId());
+                }
+            }
+        }
+        return ids;
     }
 
     /** Serialises concurrent writes of one session id (retries from the outbox) until the transaction ends. */

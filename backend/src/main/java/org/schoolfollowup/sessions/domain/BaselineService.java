@@ -63,6 +63,8 @@ public class BaselineService {
     @Transactional
     public Result replace(Caller caller, UUID studentId, String dateText, List<Range> ranges) {
         UUID iid = caller.institutionId();
+        // Lock order of SessionService: the institution FOR SHARE, then the student FOR UPDATE, then validation.
+        institutions.lockForShare(iid).orElseThrow(() -> new NotFoundException("Institution not found"));
         Student student = students.findForUpdate(studentId, iid)
             .orElseThrow(() -> new NotFoundException("Student not found"));
         Institution inst = institutions.findById(iid).orElseThrow(() -> new NotFoundException("Institution not found"));

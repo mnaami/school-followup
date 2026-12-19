@@ -12,6 +12,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.schoolfollowup.TestcontainersConfiguration;
 import org.schoolfollowup.quran.domain.Division;
@@ -606,5 +612,48 @@ class SessionIT {
         assertThat(segments(b.s1())).isEqualTo(segsBefore);
         assertThat(count("select count(*) from session_student where session_id = ? and student_id = ?", sid, a.s1()))
             .isZero();
+    }
+
+    /**
+     * Two uploads of different sessions reusing one new entry id: exactly one wins, the other gets 409, never 500.
+     * Run for the same student (serialised by the student lock, caught by the pre-check) and for two students (no
+     * shared lock, so the loser may only find out from the primary key).
+     */
+    @Test
+    void concurrentSessionsReusingAnEntryIdGetOne409() throws Exception {
+        Ctx ctx = seed("ses-race");
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            for (int round = 0; round < 6; round++) {
+                UUID entryId = UUID.randomUUID();
+                UUID other = round % 2 == 0 ? ctx.s1() : ctx.s2();
+                String first = body(ctx.cid(), BuiltInSubjects.QURAN_ID, D.minusDays(round),
+                    student(ctx.s1(), "PRESENT", entry(entryId, "NEW", 1, 5, ctx.levels().get(5))));
+                String second = body(ctx.cid(), BuiltInSubjects.QURAN_ID, D.minusDays(round),
+                    student(other, "PRESENT", entry(entryId, "NEW", 1, 5, ctx.levels().get(5))));
+                CountDownLatch go = new CountDownLatch(1);
+                Callable<HttpResponse<String>> a = () -> {
+                    go.await();
+                    return put(ctx, UUID.randomUUID(), first, ctx.teacher());
+                };
+                Callable<HttpResponse<String>> b = () -> {
+                    go.await();
+                    return put(ctx, UUID.randomUUID(), second, ctx.teacher());
+                };
+                Future<HttpResponse<String>> fa = pool.submit(a);
+                Future<HttpResponse<String>> fb = pool.submit(b);
+                go.countDown();
+                HttpResponse<String> ra = fa.get(30, TimeUnit.SECONDS);
+                HttpResponse<String> rb = fb.get(30, TimeUnit.SECONDS);
+                List<Integer> codes = new ArrayList<>(List.of(ra.statusCode(), rb.statusCode()));
+                codes.sort(null);
+                assertThat(codes).as("round " + round + ": " + ra.body() + " / " + rb.body()).containsExactly(200, 409);
+                HttpResponse<String> lost = ra.statusCode() == 409 ? ra : rb;
+                assertThat(lost.body()).contains("Entry id already used");
+                assertThat(count("select count(*) from quran_entry where id = ?", entryId)).isEqualTo(1);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
     }
 }

@@ -8,10 +8,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import org.hibernate.exception.ConstraintViolationException;
 import org.schoolfollowup.common.api.BadRequestException;
 import org.schoolfollowup.common.api.ConflictException;
 import org.schoolfollowup.common.api.NotFoundException;
+import org.schoolfollowup.common.infra.ConstraintViolations;
 import org.schoolfollowup.roster.infra.ClassGroupRepository;
 import org.schoolfollowup.roster.infra.ClassGroupRepository.OpenCount;
 import org.schoolfollowup.roster.infra.ClassGroupRepository.TeacherLink;
@@ -163,12 +163,7 @@ public class ClassService {
 
     /** Only the active-name unique index means "duplicate name"; any other violation is a bug, not a conflict. */
     private static boolean isActiveNameViolation(DataIntegrityViolationException e) {
-        for (Throwable t = e; t != null; t = t.getCause() == t ? null : t.getCause()) {
-            if (t instanceof ConstraintViolationException cv && ACTIVE_NAME_INDEX.equals(cv.getConstraintName())) {
-                return true;
-            }
-        }
-        return false;
+        return ConstraintViolations.violates(e, ACTIVE_NAME_INDEX);
     }
 
     private static String cleanName(String name) {
