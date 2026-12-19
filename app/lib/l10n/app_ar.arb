@@ -607,5 +607,17 @@
     "placeholders": {
       "institution": {"type": "String"}
     }
-  }
+  },
+  "notificationsTitle": "الإشعارات",
+  "notificationsMarkAllRead": "تحديد الكل كمقروء",
+  "notificationsEmpty": "لا توجد إشعارات",
+  "notificationsBadgeCapped": "99+",
+  "notificationsBellLabel": "الإشعارات، {n} غير مقروءة",
+  "@notificationsBellLabel": {
+    "placeholders": {
+      "n": {"type": "int"}
+    }
+  },
+  "dateToday": "اليوم",
+  "dateYesterday": "أمس"
 }

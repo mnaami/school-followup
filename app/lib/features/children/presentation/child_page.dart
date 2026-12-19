@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../institutions/presentation/admin_gate.dart' show LoadError;
+import '../../notifications/presentation/notifications_bell.dart';
 import '../../progress/presentation/history_timeline.dart';
 import '../../progress/presentation/progress_view.dart';
 import '../data/children_repository.dart';
@@ -41,7 +42,7 @@ class ChildPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(name),
-        // Slot for the notifications bell (Milestone 5, Task 7).
+        actions: const [NotificationsBell()],
       ),
       body: progress.when(
         loading: () => const Center(child: CircularProgressIndicator()),

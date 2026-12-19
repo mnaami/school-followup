@@ -2025,6 +2025,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'دعوة لمتابعة أبنائك في {institution}'**
   String invitationParentFor(String institution);
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsMarkAllRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد الكل كمقروء'**
+  String get notificationsMarkAllRead;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد إشعارات'**
+  String get notificationsEmpty;
+
+  /// No description provided for @notificationsBadgeCapped.
+  ///
+  /// In ar, this message translates to:
+  /// **'99+'**
+  String get notificationsBadgeCapped;
+
+  /// No description provided for @notificationsBellLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات، {n} غير مقروءة'**
+  String notificationsBellLabel(int n);
+
+  /// No description provided for @dateToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get dateToday;
+
+  /// No description provided for @dateYesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمس'**
+  String get dateYesterday;
 }
 
 class _AppLocalizationsDelegate

@@ -186,5 +186,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(_loc(signedIn), '/children');
     });
+
+    testWidgets('a child opened with go has a back arrow to the children list', (tester) async {
+      final backend = parent()..childProgress['s1'] = {};
+      final container = await _container(refreshToken: 'r1', backend: backend);
+      final router = await _start(tester, container, '/children');
+      router.go('/children/s1');
+      await tester.pumpAndSettle();
+      expect(_loc(router), '/children/s1');
+      expect(find.byType(BackButton), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(_loc(router), '/children');
+    });
   });
 }

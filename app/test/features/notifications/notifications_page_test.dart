@@ -1,0 +1,205 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:school_followup/core/auth/auth_controller.dart';
+
+import '../auth/auth_harness.dart';
+import 'notifications_fixtures.dart';
+
+void main() {
+  testWidgets('listsNewestFirstUnreadBold', (tester) async {
+    final backend = notifiedParent([
+      notificationJson(
+        'n1',
+        createdAt: DateTime.utc(2026, 12, 19, 8),
+        title: 'جديد',
+      ),
+      notificationJson(
+        'n2',
+        createdAt: DateTime.utc(2026, 12, 18, 20),
+        title: 'مقروء',
+        read: true,
+      ),
+      notificationJson(
+        'n3',
+        createdAt: DateTime.utc(2026, 12, 10, 9),
+        title: 'قديم',
+        body: 'سطر\n' * 6,
+      ),
+    ]);
+    await startApp(
+      tester,
+      '/notifications',
+      backend: backend,
+      refreshToken: 'r1',
+      overrides: fixedClock,
+    );
+
+    expect(find.text('الإشعارات'), findsWidgets);
+    final y1 = tester.getTopLeft(find.byKey(const Key('notification-n1'))).dy;
+    final y2 = tester.getTopLeft(find.byKey(const Key('notification-n2'))).dy;
+    final y3 = tester.getTopLeft(find.byKey(const Key('notification-n3'))).dy;
+    expect(y1, lessThan(y2));
+    expect(y2, lessThan(y3));
+
+    FontWeight? weight(String t) =>
+        tester.widget<Text>(find.text(t)).style?.fontWeight;
+    expect(weight('جديد'), FontWeight.bold);
+    expect(weight('مقروء'), isNot(FontWeight.bold));
+    expect(find.byKey(const Key('unreadDot-n1')), findsOneWidget);
+    expect(find.byKey(const Key('unreadDot-n2')), findsNothing);
+    expect(find.byKey(const Key('unreadDot-n3')), findsOneWidget);
+
+    expect(find.text('اليوم'), findsOneWidget);
+    expect(find.text('أمس'), findsOneWidget);
+    expect(find.text('2026-12-10'), findsOneWidget);
+    final longBody = tester.widget<Text>(find.textContaining('سطر'));
+    expect(longBody.maxLines, 3);
+  });
+
+  testWidgets('empty state', (tester) async {
+    await startApp(
+      tester,
+      '/notifications',
+      backend: notifiedParent([]),
+      refreshToken: 'r1',
+      overrides: fixedClock,
+    );
+    expect(find.byKey(const Key('notificationsEmpty')), findsOneWidget);
+  });
+
+  testWidgets('tapMarksReadAndOpensChild', (tester) async {
+    final backend = notifiedParent([
+      notificationJson('n1', createdAt: DateTime.utc(2026, 12, 19, 8)),
+    ]);
+    final h = await startApp(
+      tester,
+      '/notifications',
+      backend: backend,
+      refreshToken: 'r1',
+      overrides: fixedClock,
+    );
+
+    await tapAndWait(tester, find.byKey(const Key('notification-n1')));
+
+    expect(h.backend.callsTo('/api/v1/me/notifications/n1/read'), hasLength(1));
+    expect(h.backend.notifications.single['readAt'], isNotNull);
+    expect(h.location, '/children/s1');
+    expect(find.byKey(const Key('percentBar')), findsOneWidget);
+  });
+
+  testWidgets('markAllRead', (tester) async {
+    final backend = notifiedParent([
+      notificationJson('n1', createdAt: DateTime.utc(2026, 12, 19, 8)),
+      notificationJson('n2', createdAt: DateTime.utc(2026, 12, 18, 8)),
+    ]);
+    final h = await startApp(
+      tester,
+      '/notifications',
+      backend: backend,
+      refreshToken: 'r1',
+      overrides: fixedClock,
+    );
+    expect(find.byKey(const Key('unreadDot-n1')), findsOneWidget);
+
+    await tapAndWait(tester, find.text('تحديد الكل كمقروء'));
+
+    expect(
+      h.backend.callsTo('/api/v1/me/notifications/read-all'),
+      hasLength(1),
+    );
+    expect(find.byKey(const Key('unreadDot-n1')), findsNothing);
+    expect(find.byKey(const Key('unreadDot-n2')), findsNothing);
+  });
+
+  testWidgets('loadsMoreOnScroll', (tester) async {
+    final start = DateTime.utc(2026, 12, 19, 8);
+    final backend = notifiedParent([
+      for (var i = 0; i < 40; i++)
+        notificationJson(
+          'n$i',
+          createdAt: start.subtract(Duration(hours: i)),
+          read: true,
+        ),
+    ]);
+    await startApp(
+      tester,
+      '/notifications',
+      backend: backend,
+      refreshToken: 'r1',
+      overrides: fixedClock,
+    );
+    expect(
+      backend.notificationQueries.where(
+        (q) => '${q['before'] ?? ''}'.isNotEmpty,
+      ),
+      isEmpty,
+    );
+    expect(find.byKey(const Key('notification-n39')), findsNothing);
+
+    final lastOfFirstPage = DateTime.parse(
+      backend.notifications[29]['createdAt']! as String,
+    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -20000));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -20000));
+    await tester.pumpAndSettle();
+
+    final paged = backend.notificationQueries
+        .where((q) => '${q['before'] ?? ''}'.isNotEmpty)
+        .toList();
+    expect(paged, hasLength(1));
+    expect(DateTime.parse(paged.single['before'] as String), lastOfFirstPage);
+    expect(find.byKey(const Key('notification-n39')), findsOneWidget);
+  });
+
+  testWidgets('otherUsersNotificationsNotShownAfterSwitch', (tester) async {
+    final backend = notifiedParent([
+      notificationJson(
+        'a1',
+        createdAt: DateTime.utc(2026, 12, 19, 8),
+        title: 'إشعار أحمد',
+      ),
+    ]);
+    final h = await startApp(
+      tester,
+      '/notifications',
+      backend: backend,
+      refreshToken: 'r1',
+      overrides: fixedClock,
+    );
+    expect(find.text('إشعار أحمد'), findsOneWidget);
+
+    await tester.runAsync(
+      () => h.container.read(authControllerProvider.notifier).logout(),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('إشعار أحمد'), findsNothing);
+
+    // Another user signs in on the same device; the old rows are gone.
+    backend
+      ..me = {...backend.me, 'id': 'u2', 'displayName': 'ثان'}
+      ..notifications = [
+        notificationJson(
+          'b1',
+          createdAt: DateTime.utc(2026, 12, 19, 8),
+          title: 'إشعار بلال',
+        ),
+      ];
+    await tester.runAsync(
+      () => h.container
+          .read(authControllerProvider.notifier)
+          .login('b@example.com', 'x'),
+    );
+    h.router.go('/notifications');
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('إشعار أحمد'), findsNothing);
+    expect(find.text('إشعار بلال'), findsOneWidget);
+  });
+}

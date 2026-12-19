@@ -16,6 +16,7 @@ import '../features/institutions/presentation/create_institution_page.dart';
 import '../features/institutions/presentation/institutions_page.dart';
 import '../features/institutions/presentation/members_page.dart';
 import '../features/institutions/presentation/settings_page.dart';
+import '../features/notifications/presentation/notifications_page.dart';
 import '../features/parents/presentation/student_parents_page.dart';
 import '../features/progress/presentation/class_overview_page.dart';
 import '../features/progress/presentation/student_progress_page.dart';
@@ -124,8 +125,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/invitations/:token',
         builder: (context, state) => AcceptInvitationPage(token: state.pathParameters['token']!),
       ),
-      GoRoute(path: '/children', builder: (context, state) => const ChildrenPage()),
-      GoRoute(path: '/children/:sid', builder: (context, state) => ChildPage(sid: state.pathParameters['sid']!)),
+      GoRoute(
+        path: '/children',
+        builder: (context, state) => const ChildrenPage(),
+        // Nested, so a child opened with `go` (e.g. from a notification) still
+        // has the children list under it for the back button.
+        routes: [
+          GoRoute(path: ':sid', builder: (context, state) => ChildPage(sid: state.pathParameters['sid']!)),
+        ],
+      ),
+      GoRoute(path: '/notifications', builder: (context, state) => const NotificationsPage()),
       GoRoute(path: '/institutions', builder: (context, state) => const InstitutionsPage()),
       GoRoute(path: '/institutions/new', builder: (context, state) => const CreateInstitutionPage()),
       GoRoute(path: '/i/:iid/classes', builder: (context, state) => ClassesPage(iid: state.pathParameters['iid']!)),

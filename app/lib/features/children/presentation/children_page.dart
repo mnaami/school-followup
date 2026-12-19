@@ -8,6 +8,7 @@ import '../../../core/ui/riwaya_badge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../institutions/data/institutions_repository.dart' show institutionsProvider;
 import '../../institutions/presentation/admin_gate.dart' show LoadError;
+import '../../notifications/presentation/notifications_bell.dart';
 import '../../progress/presentation/progress_view.dart' show PercentBar;
 import '../data/children_repository.dart';
 
@@ -33,7 +34,7 @@ class ChildrenPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l.childrenTitle),
         actions: [
-          // Slot for the notifications bell (Milestone 5, Task 7).
+          const NotificationsBell(),
           PopupMenuButton<String>(
             key: const Key('menu'),
             tooltip: l.menuTooltip,

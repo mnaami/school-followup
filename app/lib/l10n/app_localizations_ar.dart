@@ -1078,4 +1078,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String invitationParentFor(String institution) {
     return 'دعوة لمتابعة أبنائك في $institution';
   }
+
+  @override
+  String get notificationsTitle => 'الإشعارات';
+
+  @override
+  String get notificationsMarkAllRead => 'تحديد الكل كمقروء';
+
+  @override
+  String get notificationsEmpty => 'لا توجد إشعارات';
+
+  @override
+  String get notificationsBadgeCapped => '99+';
+
+  @override
+  String notificationsBellLabel(int n) {
+    return 'الإشعارات، $n غير مقروءة';
+  }
+
+  @override
+  String get dateToday => 'اليوم';
+
+  @override
+  String get dateYesterday => 'أمس';
 }

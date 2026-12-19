@@ -76,6 +76,14 @@ class FakeBackend implements HttpClientAdapter {
   final Map<String, List<Map<String, Object?>>> childHistory = {};
   final Map<String, List<Map<String, Object?>>> childAttendance = {};
 
+  /// The signed-in user's notifications, newest first, as `GET /me/notifications`
+  /// items. The page size honours `limit`, `before` pages by `createdAt`, and
+  /// `unreadCount` counts every row without `readAt`.
+  List<Map<String, Object?>> notifications = [];
+
+  /// The query of each `GET /me/notifications` request, in order.
+  final List<Map<String, dynamic>> notificationQueries = [];
+
   /// Status `/auth/refresh` answers instead of rotating (e.g. 503), if set.
   int? refreshStatus;
 
@@ -317,9 +325,39 @@ class FakeBackend implements HttpClientAdapter {
           return _json(jsonDecode(File('test/fixtures/$r-structure.json').readAsStringSync()) as Object);
         }
         if (options.path.startsWith('/api/v1/me/children')) return _children(options);
+        if (options.path.startsWith('/api/v1/me/notifications')) return _notifications(options);
         if (options.path == '/api/v1/me') return _json(me);
         return _json({'ok': true});
     }
+  }
+
+  ResponseBody _notifications(RequestOptions o) {
+    final parts = o.path.substring('/api/v1/me/notifications'.length).split('/').where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) {
+      notificationQueries.add(Map.of(o.queryParameters));
+      final before = o.queryParameters['before'] as String?;
+      final limit = int.tryParse('${o.queryParameters['limit'] ?? 30}') ?? 30;
+      // The generated client sends an unset `before` as an empty value.
+      final older = before == null || before.isEmpty
+          ? notifications
+          : notifications.where((n) => DateTime.parse(n['createdAt']! as String).isBefore(DateTime.parse(before)));
+      return _json({
+        'items': older.take(limit).toList(),
+        'unreadCount': notifications.where((n) => n['readAt'] == null).length,
+      });
+    }
+    final now = DateTime.now().toUtc().toIso8601String();
+    if (parts.length == 1 && parts[0] == 'read-all') {
+      notifications = [for (final n in notifications) {...n, 'readAt': n['readAt'] ?? now}];
+      return ResponseBody.fromString('', 204);
+    }
+    if (parts.length == 2 && parts[1] == 'read') {
+      final i = notifications.indexWhere((n) => n['id'] == parts[0]);
+      if (i < 0) return _problem(404, 'Not found');
+      notifications[i] = {...notifications[i], 'readAt': notifications[i]['readAt'] ?? now};
+      return ResponseBody.fromString('', 204);
+    }
+    return _problem(404, 'Not found');
   }
 
   ResponseBody _children(RequestOptions o) {
