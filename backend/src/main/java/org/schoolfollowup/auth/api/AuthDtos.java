@@ -17,6 +17,8 @@ public final class AuthDtos {
 
     public record RefreshRequest(@NotBlank String refreshToken) {}
 
+    public record GoogleSignInRequest(@NotBlank String idToken) {}
+
     public record TokenRequest(@NotBlank String token) {}
 
     public record ForgotPasswordRequest(@NotBlank String email) {}

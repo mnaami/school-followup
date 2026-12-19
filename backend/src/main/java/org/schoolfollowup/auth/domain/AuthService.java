@@ -38,11 +38,13 @@ public class AuthService {
     private final PasswordEncoder encoder;
     private final MailDispatcher mailer;
     private final AccountEmails emails;
+    private final GoogleTokenVerifier google;
     /** Compared against when the email is unknown, so both failure paths cost the same. */
     private final String dummyHash;
 
     public AuthService(AppUserRepository users, RefreshTokenRepository refreshTokens, UserTokenRepository userTokens,
-                       JwtService jwt, Clock clock, PasswordEncoder encoder, MailDispatcher mailer, AccountEmails emails) {
+                       JwtService jwt, Clock clock, PasswordEncoder encoder, MailDispatcher mailer, AccountEmails emails,
+                       GoogleTokenVerifier google) {
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.userTokens = userTokens;
@@ -51,6 +53,7 @@ public class AuthService {
         this.encoder = encoder;
         this.mailer = mailer;
         this.emails = emails;
+        this.google = google;
         this.dummyHash = encoder.encode("dummy-password");
     }
 
@@ -88,6 +91,46 @@ public class AuthService {
             throw new UnauthorizedException(INVALID_CREDENTIALS);
         }
         return issueTokens(user);
+    }
+
+    @Transactional
+    public TokenPair googleSignIn(String idToken) {
+        GoogleIdentity identity = google.verify(idToken);
+        if (!identity.emailVerified() || identity.email() == null || identity.email().isBlank()) {
+            throw new BadRequestException("Google account email is not verified");
+        }
+        AppUser user = users.findByGoogleSub(identity.sub()).orElse(null);
+        if (user == null) {
+            String email = normalizeEmail(identity.email());
+            user = users.findByEmail(email).map(existing -> linkGoogle(existing, identity.sub())).orElse(null);
+            if (user == null) {
+                user = createGoogleUser(email, identity);
+            }
+        }
+        return issueTokens(user);
+    }
+
+    /** An unverified account may have been registered by someone else with this address: drop its password and sessions. */
+    private AppUser linkGoogle(AppUser user, String sub) {
+        if (!user.isEmailVerified()) {
+            user.setPasswordHash(null);
+            refreshTokens.revokeAllForUser(user.getId(), clock.instant());
+        }
+        user.setGoogleSub(sub);
+        user.setEmailVerified(true);
+        return user;
+    }
+
+    private AppUser createGoogleUser(String email, GoogleIdentity identity) {
+        String name = identity.name() == null ? "" : identity.name().trim();
+        AppUser user = new AppUser(email, name.isEmpty() ? email.substring(0, email.indexOf('@')) : name, clock.instant());
+        user.setEmailVerified(true);
+        user.setGoogleSub(identity.sub());
+        try {
+            return users.saveAndFlush(user);
+        } catch (DataIntegrityViolationException e) {
+            throw new ConflictException("Account already exists, try again");
+        }
     }
 
     /** Reuse of a revoked token revokes the user's whole family; that must commit despite the 401. */

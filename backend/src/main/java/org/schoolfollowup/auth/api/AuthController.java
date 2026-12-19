@@ -2,6 +2,7 @@ package org.schoolfollowup.auth.api;
 
 import jakarta.validation.Valid;
 import org.schoolfollowup.auth.api.AuthDtos.ForgotPasswordRequest;
+import org.schoolfollowup.auth.api.AuthDtos.GoogleSignInRequest;
 import org.schoolfollowup.auth.api.AuthDtos.LoginRequest;
 import org.schoolfollowup.auth.api.AuthDtos.RefreshRequest;
 import org.schoolfollowup.auth.api.AuthDtos.RegisterRequest;
@@ -37,6 +38,11 @@ public class AuthController {
     @PostMapping("/login")
     public TokenPair login(@Valid @RequestBody LoginRequest request) {
         return auth.login(request.email(), request.password());
+    }
+
+    @PostMapping("/google")
+    public TokenPair google(@Valid @RequestBody GoogleSignInRequest request) {
+        return auth.googleSignIn(request.idToken());
     }
 
     @PostMapping("/refresh")

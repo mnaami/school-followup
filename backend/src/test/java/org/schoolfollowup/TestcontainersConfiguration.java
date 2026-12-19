@@ -1,6 +1,7 @@
 package org.schoolfollowup;
 
 import org.schoolfollowup.support.CapturingMailer;
+import org.schoolfollowup.support.FakeGoogleTokenVerifier;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
@@ -21,6 +22,12 @@ public class TestcontainersConfiguration {
 	@Primary
 	CapturingMailer capturingMailer() {
 		return new CapturingMailer();
+	}
+
+	@Bean
+	@Primary
+	FakeGoogleTokenVerifier fakeGoogleTokenVerifier() {
+		return new FakeGoogleTokenVerifier();
 	}
 
 }

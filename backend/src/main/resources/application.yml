@@ -37,3 +37,5 @@ app:
   jwt:
     secret: ${APP_JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
   public-url: ${APP_PUBLIC_URL:http://localhost:8080}
+  google:
+    client-ids: ${APP_GOOGLE_CLIENT_IDS:}
