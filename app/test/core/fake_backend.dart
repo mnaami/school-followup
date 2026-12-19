@@ -41,6 +41,13 @@ class FakeBackend implements HttpClientAdapter {
   /// When true `/auth/login` answers 401.
   bool rejectLogin = false;
 
+  /// Status `/auth/refresh` answers instead of rotating (e.g. 503), if set.
+  int? refreshStatus;
+
+  /// Requests to `/api/v1/data/slow` wait on this gate, then are judged
+  /// against the access token valid *at release time*.
+  Completer<void>? slowGate;
+
   final Duration refreshDelay;
   final List<RecordedCall> calls = [];
   int _rotations = 1;
@@ -84,6 +91,7 @@ class FakeBackend implements HttpClientAdapter {
         if (refreshNetworkError) {
           throw DioException.connectionError(requestOptions: options, reason: 'offline');
         }
+        if (refreshStatus != null) return _json({'status': refreshStatus}, refreshStatus!);
         final sent = (options.data as Map)['refreshToken'];
         if (rejectRefresh || sent != validRefresh) {
           return _json({'status': 401}, 401);
@@ -95,6 +103,12 @@ class FakeBackend implements HttpClientAdapter {
       case '/api/v1/auth/login':
         if (rejectLogin) return _json({'status': 401}, 401);
         return _json(_tokenPair(validAccess, validRefresh));
+      case '/api/v1/auth/logout':
+        return ResponseBody.fromString('', 204);
+      case '/api/v1/data/slow':
+        await slowGate?.future;
+        if (auth != 'Bearer $validAccess') return _json({'status': 401}, 401);
+        return _json({'ok': true});
       case '/api/v1/me':
       default:
         if (auth != 'Bearer $validAccess') return _json({'status': 401}, 401);

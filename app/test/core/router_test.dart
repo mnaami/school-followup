@@ -78,6 +78,16 @@ void main() {
     expect(_loc(router), '/institutions');
   });
 
+  testWidgets('a protocol-relative from (//evil.com) and from=/ are not followed', (tester) async {
+    for (final from in ['//evil.com', '/']) {
+      final container = await _container();
+      final router = await _start(tester, container, '/login?from=${Uri.encodeComponent(from)}');
+      await tester.runAsync(() => container.read(authControllerProvider.notifier).login('a@b.c', 'x'));
+      await tester.pumpAndSettle();
+      expect(_loc(router), '/institutions', reason: 'from=$from');
+    }
+  });
+
   testWidgets('verifyEmailRequiresSignIn', (tester) async {
     final signedOut = await _container();
     final router = await _start(tester, signedOut, '/verify-email?token=t1');

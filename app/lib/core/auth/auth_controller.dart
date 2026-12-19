@@ -56,12 +56,12 @@ class SessionManager implements AuthSession {
       return pair.accessToken;
     } on DioException catch (e) {
       final status = e.response?.statusCode;
-      if (status != null && status >= 400 && status < 500) {
+      if (status == 400 || status == 401 || status == 403) {
         // The refresh token is invalid, expired or already rotated.
         await _expire();
         return null;
       }
-      rethrow; // offline / 5xx: keep the session and let the caller retry later
+      rethrow; // offline / 408 / 429 / 5xx: keep the session and let the caller retry later
     }
   }
 

@@ -10,7 +10,7 @@ const _publicPaths = {'/login', '/register', '/forgot', '/reset-password'};
 bool _isPublic(String path) => _publicPaths.contains(path) || path.startsWith('/invitations/');
 
 /// Only same-app absolute paths: blocks `https://…` and `//host` redirects.
-bool _isSafeFrom(String? from) => from != null && from.startsWith('/') && !from.startsWith('//');
+bool _isSafeFrom(String? from) => from != null && from != '/' && from.startsWith('/') && !from.startsWith('//');
 
 /// Re-runs the router's redirects when auth or the chosen institution change.
 class _RouterRefresh extends ChangeNotifier {
@@ -35,7 +35,7 @@ String? _redirect(Ref ref, GoRouterState state) {
   if (auth.value is! SignedIn) {
     if (_isPublic(path)) return null;
     final target = path == '/' ? from : uri.toString();
-    return _isSafeFrom(target) && target != '/'
+    return _isSafeFrom(target)
         ? '/login?from=${Uri.encodeComponent(target!)}'
         : '/login';
   }
