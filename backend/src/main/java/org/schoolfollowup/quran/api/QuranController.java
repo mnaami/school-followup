@@ -7,6 +7,7 @@ import org.schoolfollowup.common.api.NotFoundException;
 import org.schoolfollowup.quran.domain.Riwaya;
 import org.schoolfollowup.quran.infra.QuranReference;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.request.WebRequest;
 
+@Tag(name = "quran")
 @RestController
 @RequestMapping("/api/v1/quran")
 public class QuranController {
@@ -33,7 +35,8 @@ public class QuranController {
         }
     }
 
-    @Operation(summary = "Quran structure (surahs and division starts) for a riwaya")
+    @Operation(operationId = "getQuranStructure",
+        summary = "Quran structure (surahs and division starts) for a riwaya")
     @ApiResponse(responseCode = "200", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE,
         schema = @Schema(implementation = QuranStructureDto.class)))
     @ApiResponse(responseCode = "404", description = "Unknown riwaya",

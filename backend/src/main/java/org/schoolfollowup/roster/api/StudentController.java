@@ -1,5 +1,7 @@
 package org.schoolfollowup.roster.api;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.UUID;
 import org.schoolfollowup.roster.api.StudentDtos.EnrollmentResponse;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "students")
 @RestController
 @RequestMapping("/api/v1/institutions/{iid}/students")
 public class StudentController {
@@ -32,6 +35,7 @@ public class StudentController {
         this.access = access;
     }
 
+    @Operation(operationId = "listStudents")
     @GetMapping
     public List<StudentResponse> list(@PathVariable UUID iid, @RequestParam(required = false) UUID classId,
                                       @RequestParam(defaultValue = "true") boolean active) {
@@ -39,6 +43,7 @@ public class StudentController {
         return service.list(iid, classId, active).stream().map(StudentResponse::from).toList();
     }
 
+    @Operation(operationId = "createStudent")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public StudentResponse create(@PathVariable UUID iid, @RequestBody StudentRequest body) {
@@ -46,18 +51,21 @@ public class StudentController {
         return StudentResponse.from(service.create(iid, body.draft(), body.classId()));
     }
 
+    @Operation(operationId = "getStudent")
     @GetMapping("/{sid}")
     public StudentResponse get(@PathVariable UUID iid, @PathVariable UUID sid) {
         access.member(iid);
         return StudentResponse.from(service.get(iid, sid));
     }
 
+    @Operation(operationId = "updateStudent")
     @PutMapping("/{sid}")
     public StudentResponse update(@PathVariable UUID iid, @PathVariable UUID sid, @RequestBody StudentRequest body) {
         access.teacher(iid);
         return StudentResponse.from(service.update(iid, sid, body.draft()));
     }
 
+    @Operation(operationId = "deactivateStudent")
     @DeleteMapping("/{sid}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deactivate(@PathVariable UUID iid, @PathVariable UUID sid) {
@@ -65,12 +73,14 @@ public class StudentController {
         service.deactivate(iid, sid);
     }
 
+    @Operation(operationId = "moveStudentClass")
     @PostMapping("/{sid}/move-class")
     public StudentResponse moveClass(@PathVariable UUID iid, @PathVariable UUID sid, @RequestBody MoveRequest body) {
         access.teacher(iid);
         return StudentResponse.from(service.moveClass(iid, sid, body.classId(), body.date()));
     }
 
+    @Operation(operationId = "listStudentEnrollments")
     @GetMapping("/{sid}/enrollments")
     public List<EnrollmentResponse> enrollments(@PathVariable UUID iid, @PathVariable UUID sid) {
         access.member(iid);

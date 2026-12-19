@@ -1,5 +1,7 @@
 package org.schoolfollowup.sessions.api;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.UUID;
 import org.schoolfollowup.sessions.api.SessionDtos.SessionResponse;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "sessions")
 @RestController
 @RequestMapping("/api/v1/institutions/{iid}/sessions")
 public class SessionController {
@@ -31,6 +34,7 @@ public class SessionController {
         this.access = access;
     }
 
+    @Operation(operationId = "listSessions")
     @GetMapping
     public List<SessionSummaryResponse> list(@PathVariable UUID iid, @RequestParam(required = false) UUID classId,
                                              @RequestParam(required = false) String from,
@@ -39,6 +43,7 @@ public class SessionController {
         return service.list(iid, classId, from, to).stream().map(SessionSummaryResponse::from).toList();
     }
 
+    @Operation(operationId = "getSession")
     @GetMapping("/{id}")
     public SessionResponse get(@PathVariable UUID iid, @PathVariable UUID id) {
         access.member(iid);
@@ -46,12 +51,14 @@ public class SessionController {
     }
 
     /** Idempotent upsert; who may record is decided per class by {@link SessionService#requireCanRecord}. */
+    @Operation(operationId = "putSession")
     @PutMapping("/{id}")
     public SessionResponse put(@PathVariable UUID iid, @PathVariable UUID id, @RequestBody SessionCommand body) {
         Caller caller = access.member(iid);
         return SessionResponse.from(service.save(caller, id, body));
     }
 
+    @Operation(operationId = "deleteSession")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable UUID iid, @PathVariable UUID id) {

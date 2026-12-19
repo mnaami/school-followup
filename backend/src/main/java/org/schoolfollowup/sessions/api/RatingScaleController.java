@@ -1,5 +1,7 @@
 package org.schoolfollowup.sessions.api;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.UUID;
 import org.schoolfollowup.sessions.api.SessionsDtos.RatingLevelRequest;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "ratingScale")
 @RestController
 @RequestMapping("/api/v1/institutions/{iid}/rating-scale")
 public class RatingScaleController {
@@ -31,12 +34,14 @@ public class RatingScaleController {
         this.access = access;
     }
 
+    @Operation(operationId = "listRatingLevels")
     @GetMapping
     public List<RatingLevelResponse> list(@PathVariable UUID iid, @RequestParam(defaultValue = "false") boolean archived) {
         access.member(iid);
         return service.list(iid, archived).stream().map(RatingLevelResponse::from).toList();
     }
 
+    @Operation(operationId = "createRatingLevel")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public RatingLevelResponse create(@PathVariable UUID iid, @RequestBody RatingLevelRequest body) {
@@ -44,12 +49,14 @@ public class RatingScaleController {
         return RatingLevelResponse.from(service.create(iid, draft(body)));
     }
 
+    @Operation(operationId = "updateRatingLevel")
     @PutMapping("/{id}")
     public RatingLevelResponse update(@PathVariable UUID iid, @PathVariable UUID id, @RequestBody RatingLevelRequest body) {
         access.admin(iid);
         return RatingLevelResponse.from(service.update(iid, id, draft(body)));
     }
 
+    @Operation(operationId = "archiveRatingLevel")
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void archive(@PathVariable UUID iid, @PathVariable UUID id) {

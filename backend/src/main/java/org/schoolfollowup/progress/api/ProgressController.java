@@ -1,5 +1,7 @@
 package org.schoolfollowup.progress.api;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.UUID;
 import org.schoolfollowup.progress.api.ProgressDtos.AttendanceDto;
 import org.schoolfollowup.progress.api.ProgressDtos.EntryDto;
@@ -22,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "progress")
 @RestController
 @RequestMapping("/api/v1/institutions/{iid}/students/{sid}")
 public class ProgressController {
@@ -34,6 +37,7 @@ public class ProgressController {
         this.access = access;
     }
 
+    @Operation(operationId = "getStudentProgress")
     @GetMapping("/progress")
     public ProgressResponse progress(@PathVariable UUID iid, @PathVariable UUID sid) {
         access.member(iid);
@@ -50,6 +54,7 @@ public class ProgressController {
             p.memorized().ranges().stream().map(r -> new RangeDto(r.from(), r.to())).toList());
     }
 
+    @Operation(operationId = "getStudentHistory")
     @GetMapping("/history")
     public HistoryResponse history(@PathVariable UUID iid, @PathVariable UUID sid,
                                    @RequestParam(required = false) String from,

@@ -1,5 +1,7 @@
 package org.schoolfollowup.progress.api;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+@Tag(name = "classes")
 @RestController
 @RequestMapping("/api/v1/institutions/{iid}/classes/{cid}")
 public class ClassProgressController {
@@ -29,6 +32,7 @@ public class ClassProgressController {
         this.access = access;
     }
 
+    @Operation(operationId = "getSessionTemplate")
     @GetMapping("/session-template")
     public ClassProgressDtos.TemplateResponse template(@PathVariable UUID iid, @PathVariable UUID cid,
                                                        @RequestParam UUID subject,
@@ -39,6 +43,7 @@ public class ClassProgressController {
             t.students().stream().map(ClassProgressController::row).toList());
     }
 
+    @Operation(operationId = "getClassOverview")
     @GetMapping("/overview")
     public List<ClassProgressDtos.OverviewEntry> overview(@PathVariable UUID iid, @PathVariable UUID cid) {
         access.member(iid);
