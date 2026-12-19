@@ -1,11 +1,13 @@
 {
-    "name": "school_followup",
-    "short_name": "school_followup",
+    "name": "متابعة الحفظ",
+    "short_name": "متابعة الحفظ",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FFFFFF",
+    "theme_color": "#2E7D32",
+    "description": "تطبيق لمتابعة حفظ القرآن الكريم في المساجد",
+    "dir": "rtl",
+    "lang": "ar",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
