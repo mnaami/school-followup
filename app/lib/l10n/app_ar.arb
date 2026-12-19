@@ -1,0 +1,9 @@
+{
+  "@@locale": "ar",
+  "appTitle": "متابعة الحفظ",
+  "@appTitle": {"description": "Application name shown in the title bar and task switcher"},
+  "loading": "جارٍ التحميل…",
+  "retry": "إعادة المحاولة",
+  "cancel": "إلغاء",
+  "save": "حفظ"
+}
