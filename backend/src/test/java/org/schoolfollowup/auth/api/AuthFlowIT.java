@@ -2,8 +2,11 @@ package org.schoolfollowup.auth.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.schoolfollowup.auth.domain.TokenHasher;
+import org.schoolfollowup.auth.infra.RefreshTokenRepository;
 import org.schoolfollowup.TestcontainersConfiguration;
 import org.schoolfollowup.support.Api;
 import org.schoolfollowup.support.TestUsers;
@@ -13,6 +16,7 @@ import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @Import(TestcontainersConfiguration.class)
@@ -23,6 +27,12 @@ class AuthFlowIT {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    RefreshTokenRepository refreshTokens;
+
+    @Autowired
+    TransactionTemplate tx;
 
     private static String registerBody(String email, String password, String name) {
         return "{\"email\":\"" + email + "\",\"password\":\"" + password + "\",\"displayName\":\"" + name + "\"}";
@@ -119,6 +129,14 @@ class AuthFlowIT {
         assertThat(api.post("/api/v1/auth/refresh", null, refreshBody(user.refreshToken())).statusCode())
             .isEqualTo(401);
         assertThat(api.post("/api/v1/auth/refresh", null, refreshBody(r2)).statusCode()).isEqualTo(401);
+    }
+
+    @Test
+    void sameRefreshTokenCanBeConsumedOnlyOnce() throws Exception {
+        var user = TestUsers.register(new Api(port), "consume");
+        String hash = TokenHasher.hash(user.refreshToken());
+        assertThat((int) tx.execute(st -> refreshTokens.consume(hash, Instant.now()))).isEqualTo(1);
+        assertThat((int) tx.execute(st -> refreshTokens.consume(hash, Instant.now()))).isEqualTo(0);
     }
 
     @Test

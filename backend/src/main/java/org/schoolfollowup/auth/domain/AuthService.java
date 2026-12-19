@@ -147,18 +147,16 @@ public class AuthService {
     @Transactional(noRollbackFor = UnauthorizedException.class)
     public TokenPair refresh(String rawToken) {
         Instant now = clock.instant();
-        RefreshToken token = refreshTokens.findByTokenHash(TokenHasher.hash(rawToken))
-            .orElseThrow(() -> new UnauthorizedException(INVALID_REFRESH));
-        if (token.isRevoked()) {
-            refreshTokens.revokeAllForUser(token.getUserId(), now);
+        String hash = TokenHasher.hash(rawToken);
+        // Conditional update: of two concurrent refreshes with the same token only one affects a row.
+        if (refreshTokens.consume(hash, now) != 1) {
+            refreshTokens.findByTokenHash(hash).filter(RefreshToken::isRevoked)
+                .ifPresent(t -> refreshTokens.revokeAllForUser(t.getUserId(), now));
             throw new UnauthorizedException(INVALID_REFRESH);
         }
-        if (!token.getExpiresAt().isAfter(now)) {
-            throw new UnauthorizedException(INVALID_REFRESH);
-        }
+        RefreshToken token = refreshTokens.findByTokenHash(hash).orElseThrow();
         AppUser user = users.findById(token.getUserId())
             .orElseThrow(() -> new UnauthorizedException(INVALID_REFRESH));
-        token.revoke(now);
         return issueTokens(user);
     }
 
