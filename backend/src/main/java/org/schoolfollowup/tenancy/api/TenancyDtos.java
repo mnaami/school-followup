@@ -1,9 +1,12 @@
 package org.schoolfollowup.tenancy.api;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.schoolfollowup.tenancy.domain.Institution;
+import org.schoolfollowup.tenancy.domain.Invitation;
+import org.schoolfollowup.tenancy.domain.InvitationService;
 import org.schoolfollowup.tenancy.domain.InstitutionService.MemberView;
 import org.schoolfollowup.tenancy.domain.Role;
 
@@ -39,4 +42,20 @@ public final class TenancyDtos {
     }
 
     public record MemberUpdateRequest(List<String> roles, String status) {}
+
+    public record InviteRequest(String email, String role) {}
+
+    public record InvitationResponse(UUID id, String email, String role, Instant expiresAt) {
+        static InvitationResponse from(Invitation i) {
+            return new InvitationResponse(i.getId(), i.getEmail(), i.getRole().name(), i.getExpiresAt());
+        }
+    }
+
+    public record InvitationPreview(String institutionName, String role, String email) {
+        static InvitationPreview from(InvitationService.Preview p) {
+            return new InvitationPreview(p.institutionName(), p.role().name(), p.email());
+        }
+    }
+
+    public record AcceptResponse(UUID institutionId) {}
 }

@@ -11,6 +11,8 @@ public interface MembershipRepository extends JpaRepository<Membership, UUID> {
 
     Optional<Membership> findByInstitutionIdAndUserIdAndStatus(UUID institutionId, UUID userId, MembershipStatus status);
 
+    Optional<Membership> findByInstitutionIdAndUserId(UUID institutionId, UUID userId);
+
     Optional<Membership> findByIdAndInstitutionId(UUID id, UUID institutionId);
 
     List<Membership> findByUserIdAndStatus(UUID userId, MembershipStatus status);

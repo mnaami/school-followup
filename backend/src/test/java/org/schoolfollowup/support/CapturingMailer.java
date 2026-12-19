@@ -17,6 +17,8 @@ public class CapturingMailer implements Mailer {
 
     private static final Pattern TOKEN = Pattern.compile("token=([A-Za-z0-9_-]+)");
 
+    private static final Pattern PATH_TOKEN = Pattern.compile("/invitations/([A-Za-z0-9_-]+)");
+
     private final Map<String, List<Mail>> byRecipient = new ConcurrentHashMap<>();
 
     @Override
@@ -52,6 +54,15 @@ public class CapturingMailer implements Mailer {
         Matcher m = TOKEN.matcher(body);
         if (!m.find()) {
             throw new IllegalArgumentException("no token= link in mail body");
+        }
+        return m.group(1);
+    }
+
+    /** Token of a link whose token is a path segment, e.g. {@code /invitations/<token>}. */
+    public static String extractPathToken(String body) {
+        Matcher m = PATH_TOKEN.matcher(body);
+        if (!m.find()) {
+            throw new IllegalArgumentException("no /invitations/<token> link in mail body");
         }
         return m.group(1);
     }
