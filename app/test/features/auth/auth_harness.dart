@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:school_followup/app.dart';
@@ -17,6 +18,9 @@ class Harness {
   final GoRouter router;
 
   String get location => router.routeInformationProvider.value.uri.toString();
+
+  /// The top-most route, including pages added with `push`.
+  String get topLocation => router.routerDelegate.currentConfiguration.uri.toString();
 }
 
 /// Boots the app on [location] against a [FakeBackend], restore finished.
@@ -25,6 +29,7 @@ Future<Harness> startApp(
   String location, {
   FakeBackend? backend,
   String? refreshToken,
+  List<Override> overrides = const [],
 }) async {
   SharedPreferences.setMockInitialValues({});
   final fake = backend ?? FakeBackend();
@@ -33,6 +38,7 @@ Future<Harness> startApp(
       tokenStoreProvider.overrideWithValue(MemoryTokenStore(refreshToken)),
       httpClientAdapterProvider.overrideWithValue(fake),
       sharedPreferencesProvider.overrideWithValue(await SharedPreferences.getInstance()),
+      ...overrides,
     ],
   );
   addTearDown(container.dispose);

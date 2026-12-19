@@ -825,6 +825,420 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر تحميل بيانات القرآن. تحقق من الاتصال ثم أعد المحاولة.'**
   String get quranLoadFailed;
+
+  /// No description provided for @classesEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أقسام بعد'**
+  String get classesEmpty;
+
+  /// No description provided for @newClass.
+  ///
+  /// In ar, this message translates to:
+  /// **'قسم جديد'**
+  String get newClass;
+
+  /// No description provided for @renameClass.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل اسم القسم'**
+  String get renameClass;
+
+  /// No description provided for @assignTeachers.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعيين المعلّمين'**
+  String get assignTeachers;
+
+  /// No description provided for @archiveClass.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرشفة القسم'**
+  String get archiveClass;
+
+  /// No description provided for @classNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم القسم'**
+  String get classNameLabel;
+
+  /// No description provided for @classStudentCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الطلاب: {count}'**
+  String classStudentCount(int count);
+
+  /// No description provided for @recordAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل حصة'**
+  String get recordAction;
+
+  /// No description provided for @overviewAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'نظرة عامة'**
+  String get overviewAction;
+
+  /// No description provided for @archiveClassTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرشفة القسم؟'**
+  String get archiveClassTitle;
+
+  /// No description provided for @archiveClassBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم إخفاء القسم «{name}» من القائمة.'**
+  String archiveClassBody(String name);
+
+  /// No description provided for @archiveClassYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، أرشِف'**
+  String get archiveClassYes;
+
+  /// No description provided for @teachersTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلّمو القسم'**
+  String get teachersTitle;
+
+  /// No description provided for @noTeachers.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد معلّمون نشطون في المؤسسة'**
+  String get noTeachers;
+
+  /// No description provided for @errClassHasStudents.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن أرشفة قسم ما زال فيه طلاب. انقل الطلاب أولًا.'**
+  String get errClassHasStudents;
+
+  /// No description provided for @errClassArchived.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا القسم مؤرشف'**
+  String get errClassArchived;
+
+  /// No description provided for @errClassNameTaken.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوجد قسم بهذا الاسم بالفعل'**
+  String get errClassNameTaken;
+
+  /// No description provided for @errNotTeacher.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا المستخدم ليس معلّمًا في المؤسسة'**
+  String get errNotTeacher;
+
+  /// No description provided for @studentsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد طلاب في هذا القسم'**
+  String get studentsEmpty;
+
+  /// No description provided for @newStudent.
+  ///
+  /// In ar, this message translates to:
+  /// **'طالب جديد'**
+  String get newStudent;
+
+  /// No description provided for @editStudent.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل بيانات الطالب'**
+  String get editStudent;
+
+  /// No description provided for @moveStudent.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقل إلى قسم آخر'**
+  String get moveStudent;
+
+  /// No description provided for @deactivateStudent.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف الطالب'**
+  String get deactivateStudent;
+
+  /// No description provided for @setBaseline.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقطة البداية'**
+  String get setBaseline;
+
+  /// No description provided for @deactivateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف الطالب؟'**
+  String get deactivateTitle;
+
+  /// No description provided for @deactivateBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم إيقاف الطالب «{name}». تبقى سجلاته محفوظة.'**
+  String deactivateBody(String name);
+
+  /// No description provided for @deactivateYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، أوقِف'**
+  String get deactivateYes;
+
+  /// No description provided for @errAlreadyInClass.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطالب موجود في هذا القسم بالفعل'**
+  String get errAlreadyInClass;
+
+  /// No description provided for @errFutureDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يجوز اختيار تاريخ في المستقبل'**
+  String get errFutureDate;
+
+  /// No description provided for @errBeforeEnrollment.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ سابق لبداية التسجيل الحالي في القسم'**
+  String get errBeforeEnrollment;
+
+  /// No description provided for @errStudentInactive.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطالب موقوف'**
+  String get errStudentInactive;
+
+  /// No description provided for @errRiwayaLockedEntries.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكن تغيير الرواية بعد تسجيل حفظ لهذا الطالب'**
+  String get errRiwayaLockedEntries;
+
+  /// No description provided for @errInvalidTarget.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدى المستهدف غير صالح'**
+  String get errInvalidTarget;
+
+  /// No description provided for @errBaselineForbidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يمكنك تعديل نقطة البداية إلا إذا كنت مشرفًا أو معلّم قسم الطالب'**
+  String get errBaselineForbidden;
+
+  /// No description provided for @studentNewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'طالب جديد'**
+  String get studentNewTitle;
+
+  /// No description provided for @studentEditTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الطالب'**
+  String get studentEditTitle;
+
+  /// No description provided for @firstNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get firstNameLabel;
+
+  /// No description provided for @lastNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللقب'**
+  String get lastNameLabel;
+
+  /// No description provided for @genderLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجنس'**
+  String get genderLabel;
+
+  /// No description provided for @genderMale.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكر'**
+  String get genderMale;
+
+  /// No description provided for @genderFemale.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنثى'**
+  String get genderFemale;
+
+  /// No description provided for @birthDateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الميلاد (اختياري)'**
+  String get birthDateLabel;
+
+  /// No description provided for @clearField.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح'**
+  String get clearField;
+
+  /// No description provided for @riwayaLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرواية'**
+  String get riwayaLabel;
+
+  /// No description provided for @riwayaInstitutionDefault.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب المؤسسة ({riwaya})'**
+  String riwayaInstitutionDefault(String riwaya);
+
+  /// No description provided for @directionLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتجاه الحفظ'**
+  String get directionLabel;
+
+  /// No description provided for @directionBackward.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الناس إلى الفاتحة'**
+  String get directionBackward;
+
+  /// No description provided for @directionForward.
+  ///
+  /// In ar, this message translates to:
+  /// **'من الفاتحة إلى الناس'**
+  String get directionForward;
+
+  /// No description provided for @trackingUnitLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'وحدة المتابعة'**
+  String get trackingUnitLabel;
+
+  /// No description provided for @unitSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة'**
+  String get unitSurah;
+
+  /// No description provided for @unitJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'جزء'**
+  String get unitJuz;
+
+  /// No description provided for @unitHizb.
+  ///
+  /// In ar, this message translates to:
+  /// **'حزب'**
+  String get unitHizb;
+
+  /// No description provided for @unitThumn.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثمن'**
+  String get unitThumn;
+
+  /// No description provided for @unitRub.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربع'**
+  String get unitRub;
+
+  /// No description provided for @unitCustom.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخصص'**
+  String get unitCustom;
+
+  /// No description provided for @targetRangeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدى المستهدف (اختياري)'**
+  String get targetRangeLabel;
+
+  /// No description provided for @targetRangeNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون مدى مستهدف'**
+  String get targetRangeNone;
+
+  /// No description provided for @targetRangePick.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد المدى'**
+  String get targetRangePick;
+
+  /// No description provided for @moveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقل الطالب'**
+  String get moveTitle;
+
+  /// No description provided for @moveClassLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'القسم الجديد'**
+  String get moveClassLabel;
+
+  /// No description provided for @moveDateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ النقل'**
+  String get moveDateLabel;
+
+  /// No description provided for @moveNoClasses.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد أقسام أخرى متاحة'**
+  String get moveNoClasses;
+
+  /// No description provided for @moveConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقل'**
+  String get moveConfirm;
+
+  /// No description provided for @baselineTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقطة البداية'**
+  String get baselineTitle;
+
+  /// No description provided for @baselineReplaceNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحفظ يستبدل نقطة البداية السابقة بالكامل.'**
+  String get baselineReplaceNote;
+
+  /// No description provided for @baselineAddRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مقطع'**
+  String get baselineAddRange;
+
+  /// No description provided for @baselineDateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ نقطة البداية'**
+  String get baselineDateLabel;
+
+  /// No description provided for @baselineEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُضف أي مقاطع بعد'**
+  String get baselineEmpty;
+
+  /// No description provided for @removeRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المقطع'**
+  String get removeRange;
 }
 
 class _AppLocalizationsDelegate

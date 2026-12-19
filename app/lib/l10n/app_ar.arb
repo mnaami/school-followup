@@ -152,5 +152,102 @@
   "surahLabel": "السورة",
   "ayahLabel": "الآية",
   "ayahInvalid": "رقم الآية غير صحيح",
-  "quranLoadFailed": "تعذّر تحميل بيانات القرآن. تحقق من الاتصال ثم أعد المحاولة."
+  "quranLoadFailed": "تعذّر تحميل بيانات القرآن. تحقق من الاتصال ثم أعد المحاولة.",
+  "classesEmpty": "لا توجد أقسام بعد",
+  "newClass": "قسم جديد",
+  "renameClass": "تعديل اسم القسم",
+  "assignTeachers": "تعيين المعلّمين",
+  "archiveClass": "أرشفة القسم",
+  "classNameLabel": "اسم القسم",
+  "classStudentCount": "عدد الطلاب: {count}",
+  "@classStudentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recordAction": "تسجيل حصة",
+  "overviewAction": "نظرة عامة",
+  "archiveClassTitle": "أرشفة القسم؟",
+  "archiveClassBody": "سيتم إخفاء القسم «{name}» من القائمة.",
+  "@archiveClassBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "archiveClassYes": "نعم، أرشِف",
+  "teachersTitle": "معلّمو القسم",
+  "noTeachers": "لا يوجد معلّمون نشطون في المؤسسة",
+  "errClassHasStudents": "لا يمكن أرشفة قسم ما زال فيه طلاب. انقل الطلاب أولًا.",
+  "errClassArchived": "هذا القسم مؤرشف",
+  "errClassNameTaken": "يوجد قسم بهذا الاسم بالفعل",
+  "errNotTeacher": "هذا المستخدم ليس معلّمًا في المؤسسة",
+  "studentsEmpty": "لا يوجد طلاب في هذا القسم",
+  "newStudent": "طالب جديد",
+  "editStudent": "تعديل بيانات الطالب",
+  "moveStudent": "نقل إلى قسم آخر",
+  "deactivateStudent": "إيقاف الطالب",
+  "setBaseline": "نقطة البداية",
+  "deactivateTitle": "إيقاف الطالب؟",
+  "deactivateBody": "سيتم إيقاف الطالب «{name}». تبقى سجلاته محفوظة.",
+  "@deactivateBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deactivateYes": "نعم، أوقِف",
+  "errAlreadyInClass": "الطالب موجود في هذا القسم بالفعل",
+  "errFutureDate": "لا يجوز اختيار تاريخ في المستقبل",
+  "errBeforeEnrollment": "التاريخ سابق لبداية التسجيل الحالي في القسم",
+  "errStudentInactive": "الطالب موقوف",
+  "errRiwayaLockedEntries": "لا يمكن تغيير الرواية بعد تسجيل حفظ لهذا الطالب",
+  "errInvalidTarget": "المدى المستهدف غير صالح",
+  "errBaselineForbidden": "لا يمكنك تعديل نقطة البداية إلا إذا كنت مشرفًا أو معلّم قسم الطالب",
+  "studentNewTitle": "طالب جديد",
+  "studentEditTitle": "تعديل الطالب",
+  "firstNameLabel": "الاسم",
+  "lastNameLabel": "اللقب",
+  "genderLabel": "الجنس",
+  "genderMale": "ذكر",
+  "genderFemale": "أنثى",
+  "birthDateLabel": "تاريخ الميلاد (اختياري)",
+  "clearField": "مسح",
+  "riwayaLabel": "الرواية",
+  "riwayaInstitutionDefault": "حسب المؤسسة ({riwaya})",
+  "@riwayaInstitutionDefault": {
+    "placeholders": {
+      "riwaya": {
+        "type": "String"
+      }
+    }
+  },
+  "directionLabel": "اتجاه الحفظ",
+  "directionBackward": "من الناس إلى الفاتحة",
+  "directionForward": "من الفاتحة إلى الناس",
+  "trackingUnitLabel": "وحدة المتابعة",
+  "unitSurah": "سورة",
+  "unitJuz": "جزء",
+  "unitHizb": "حزب",
+  "unitThumn": "ثمن",
+  "unitRub": "ربع",
+  "unitCustom": "مخصص",
+  "targetRangeLabel": "المدى المستهدف (اختياري)",
+  "targetRangeNone": "بدون مدى مستهدف",
+  "targetRangePick": "تحديد المدى",
+  "moveTitle": "نقل الطالب",
+  "moveClassLabel": "القسم الجديد",
+  "moveDateLabel": "تاريخ النقل",
+  "moveNoClasses": "لا توجد أقسام أخرى متاحة",
+  "moveConfirm": "نقل",
+  "baselineTitle": "نقطة البداية",
+  "baselineReplaceNote": "الحفظ يستبدل نقطة البداية السابقة بالكامل.",
+  "baselineAddRange": "إضافة مقطع",
+  "baselineDateLabel": "تاريخ نقطة البداية",
+  "baselineEmpty": "لم تُضف أي مقاطع بعد",
+  "removeRange": "حذف المقطع"
 }

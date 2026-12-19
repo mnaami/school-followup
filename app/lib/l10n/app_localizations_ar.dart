@@ -389,4 +389,224 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get quranLoadFailed =>
       'تعذّر تحميل بيانات القرآن. تحقق من الاتصال ثم أعد المحاولة.';
+
+  @override
+  String get classesEmpty => 'لا توجد أقسام بعد';
+
+  @override
+  String get newClass => 'قسم جديد';
+
+  @override
+  String get renameClass => 'تعديل اسم القسم';
+
+  @override
+  String get assignTeachers => 'تعيين المعلّمين';
+
+  @override
+  String get archiveClass => 'أرشفة القسم';
+
+  @override
+  String get classNameLabel => 'اسم القسم';
+
+  @override
+  String classStudentCount(int count) {
+    return 'عدد الطلاب: $count';
+  }
+
+  @override
+  String get recordAction => 'تسجيل حصة';
+
+  @override
+  String get overviewAction => 'نظرة عامة';
+
+  @override
+  String get archiveClassTitle => 'أرشفة القسم؟';
+
+  @override
+  String archiveClassBody(String name) {
+    return 'سيتم إخفاء القسم «$name» من القائمة.';
+  }
+
+  @override
+  String get archiveClassYes => 'نعم، أرشِف';
+
+  @override
+  String get teachersTitle => 'معلّمو القسم';
+
+  @override
+  String get noTeachers => 'لا يوجد معلّمون نشطون في المؤسسة';
+
+  @override
+  String get errClassHasStudents =>
+      'لا يمكن أرشفة قسم ما زال فيه طلاب. انقل الطلاب أولًا.';
+
+  @override
+  String get errClassArchived => 'هذا القسم مؤرشف';
+
+  @override
+  String get errClassNameTaken => 'يوجد قسم بهذا الاسم بالفعل';
+
+  @override
+  String get errNotTeacher => 'هذا المستخدم ليس معلّمًا في المؤسسة';
+
+  @override
+  String get studentsEmpty => 'لا يوجد طلاب في هذا القسم';
+
+  @override
+  String get newStudent => 'طالب جديد';
+
+  @override
+  String get editStudent => 'تعديل بيانات الطالب';
+
+  @override
+  String get moveStudent => 'نقل إلى قسم آخر';
+
+  @override
+  String get deactivateStudent => 'إيقاف الطالب';
+
+  @override
+  String get setBaseline => 'نقطة البداية';
+
+  @override
+  String get deactivateTitle => 'إيقاف الطالب؟';
+
+  @override
+  String deactivateBody(String name) {
+    return 'سيتم إيقاف الطالب «$name». تبقى سجلاته محفوظة.';
+  }
+
+  @override
+  String get deactivateYes => 'نعم، أوقِف';
+
+  @override
+  String get errAlreadyInClass => 'الطالب موجود في هذا القسم بالفعل';
+
+  @override
+  String get errFutureDate => 'لا يجوز اختيار تاريخ في المستقبل';
+
+  @override
+  String get errBeforeEnrollment =>
+      'التاريخ سابق لبداية التسجيل الحالي في القسم';
+
+  @override
+  String get errStudentInactive => 'الطالب موقوف';
+
+  @override
+  String get errRiwayaLockedEntries =>
+      'لا يمكن تغيير الرواية بعد تسجيل حفظ لهذا الطالب';
+
+  @override
+  String get errInvalidTarget => 'المدى المستهدف غير صالح';
+
+  @override
+  String get errBaselineForbidden =>
+      'لا يمكنك تعديل نقطة البداية إلا إذا كنت مشرفًا أو معلّم قسم الطالب';
+
+  @override
+  String get studentNewTitle => 'طالب جديد';
+
+  @override
+  String get studentEditTitle => 'تعديل الطالب';
+
+  @override
+  String get firstNameLabel => 'الاسم';
+
+  @override
+  String get lastNameLabel => 'اللقب';
+
+  @override
+  String get genderLabel => 'الجنس';
+
+  @override
+  String get genderMale => 'ذكر';
+
+  @override
+  String get genderFemale => 'أنثى';
+
+  @override
+  String get birthDateLabel => 'تاريخ الميلاد (اختياري)';
+
+  @override
+  String get clearField => 'مسح';
+
+  @override
+  String get riwayaLabel => 'الرواية';
+
+  @override
+  String riwayaInstitutionDefault(String riwaya) {
+    return 'حسب المؤسسة ($riwaya)';
+  }
+
+  @override
+  String get directionLabel => 'اتجاه الحفظ';
+
+  @override
+  String get directionBackward => 'من الناس إلى الفاتحة';
+
+  @override
+  String get directionForward => 'من الفاتحة إلى الناس';
+
+  @override
+  String get trackingUnitLabel => 'وحدة المتابعة';
+
+  @override
+  String get unitSurah => 'سورة';
+
+  @override
+  String get unitJuz => 'جزء';
+
+  @override
+  String get unitHizb => 'حزب';
+
+  @override
+  String get unitThumn => 'ثمن';
+
+  @override
+  String get unitRub => 'ربع';
+
+  @override
+  String get unitCustom => 'مخصص';
+
+  @override
+  String get targetRangeLabel => 'المدى المستهدف (اختياري)';
+
+  @override
+  String get targetRangeNone => 'بدون مدى مستهدف';
+
+  @override
+  String get targetRangePick => 'تحديد المدى';
+
+  @override
+  String get moveTitle => 'نقل الطالب';
+
+  @override
+  String get moveClassLabel => 'القسم الجديد';
+
+  @override
+  String get moveDateLabel => 'تاريخ النقل';
+
+  @override
+  String get moveNoClasses => 'لا توجد أقسام أخرى متاحة';
+
+  @override
+  String get moveConfirm => 'نقل';
+
+  @override
+  String get baselineTitle => 'نقطة البداية';
+
+  @override
+  String get baselineReplaceNote =>
+      'الحفظ يستبدل نقطة البداية السابقة بالكامل.';
+
+  @override
+  String get baselineAddRange => 'إضافة مقطع';
+
+  @override
+  String get baselineDateLabel => 'تاريخ نقطة البداية';
+
+  @override
+  String get baselineEmpty => 'لم تُضف أي مقاطع بعد';
+
+  @override
+  String get removeRange => 'حذف المقطع';
 }

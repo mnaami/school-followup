@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -103,6 +104,29 @@ class FakeBackend implements HttpClientAdapter {
     },
   ];
   final List<Map<String, Object?>> invitations = [];
+
+  /// Classes and students served for every institution (roster tests).
+  final List<Map<String, Object?>> classes = [
+    {'id': 'c1', 'name': 'القسم الأول', 'subjectHint': null, 'archived': false, 'studentCount': 2, 'teacherIds': ['u2']},
+    {'id': 'c2', 'name': 'القسم الثاني', 'subjectHint': null, 'archived': false, 'studentCount': 0, 'teacherIds': <String>[]},
+  ];
+  final List<Map<String, Object?>> students = [
+    _student('s1', 'يوسف', 'بن علي', 'c1'),
+    _student('s2', 'مريم', 'حداد', 'c1', gender: 'FEMALE'),
+  ];
+
+  static Map<String, Object?> _student(String id, String first, String last, String? classId, {String gender = 'MALE'}) => {
+        'id': id,
+        'firstName': first,
+        'lastName': last,
+        'gender': gender,
+        'classId': classId,
+        'active': true,
+        'direction': 'BACKWARD',
+        'effectiveRiwaya': 'WARSH',
+        'trackingUnit': 'SURAH',
+        'createdAt': '2026-01-01T00:00:00.000Z',
+      };
 
   /// Forces a problem answer for one request, keyed `'METHOD /path'`.
   final Map<String, ({int status, String detail})> forcedProblems = {};
@@ -213,6 +237,10 @@ class FakeBackend implements HttpClientAdapter {
       default:
         if (auth != 'Bearer $validAccess') return _json({'status': 401}, 401);
         if (options.path.startsWith('/api/v1/institutions')) return _institutions(options);
+        if (options.path.startsWith('/api/v1/quran/')) {
+          final r = options.path.contains('/hafs/') ? 'hafs' : 'warsh';
+          return _json(jsonDecode(File('test/fixtures/$r-structure.json').readAsStringSync()) as Object);
+        }
         if (options.path == '/api/v1/me') return _json(meJson);
         return _json({'ok': true});
     }
@@ -241,6 +269,8 @@ class FakeBackend implements HttpClientAdapter {
         final i = members.indexWhere((m) => m['membershipId'] == parts[2]);
         members[i] = {...members[i], ...body};
         return _json(members[i]);
+      case (_, >= 2) when parts[1] == 'classes' || parts[1] == 'students':
+        return _roster(o, parts, body);
       case ('GET', 2) when parts[1] == 'invitations':
         return _json(invitations);
       case ('POST', 2) when parts[1] == 'invitations':
@@ -255,6 +285,44 @@ class FakeBackend implements HttpClientAdapter {
       case ('DELETE', 3) when parts[1] == 'invitations':
         invitations.removeWhere((i) => i['id'] == parts[2]);
         return ResponseBody.fromString('', 204);
+    }
+    return _problem(404, 'Not found');
+  }
+
+  ResponseBody _roster(RequestOptions o, List<String> parts, Map<String, Object?> body) {
+    final list = parts[1] == 'classes' ? classes : students;
+    final id = parts.length > 2 ? parts[2] : null;
+    int idx() => list.indexWhere((e) => e['id'] == id);
+    final action = parts.length > 3 ? parts[3] : null;
+    switch ((o.method, parts.length, action)) {
+      case ('GET', 2, _):
+        if (parts[1] == 'students') {
+          final cid = o.queryParameters['classId'];
+          return _json([for (final s in students) if (cid == null || s['classId'] == cid) s]);
+        }
+        return _json([for (final c in classes) if (c['archived'] != true) c]);
+      case ('POST', 2, _):
+        final created = parts[1] == 'classes'
+            ? {'id': 'c${classes.length + 1}', 'archived': false, 'studentCount': 0, 'teacherIds': <String>[], ...body}
+            : {..._student('s${students.length + 1}', '', '', null), ...body};
+        list.add(created);
+        return _json(created, 201);
+      case ('GET', 3, _):
+        return idx() < 0 ? _problem(404, 'Not found') : _json(list[idx()]);
+      case ('PUT', 3, _):
+        list[idx()] = {...list[idx()], ...body};
+        return _json(list[idx()]);
+      case ('DELETE', 3, _):
+        list[idx()] = {...list[idx()], parts[1] == 'classes' ? 'archived' : 'active': parts[1] == 'classes'};
+        return ResponseBody.fromString('', 204);
+      case ('PUT', 4, 'teachers'):
+        list[idx()] = {...list[idx()], 'teacherIds': body['userIds']};
+        return _json(list[idx()]);
+      case ('POST', 4, 'move-class'):
+        list[idx()] = {...list[idx()], 'classId': body['classId']};
+        return _json(list[idx()]);
+      case ('POST', 4, 'baseline'):
+        return _json({'studentId': id, 'ranges': body['ranges'], 'date': body['date'] ?? '2026-12-19'});
     }
     return _problem(404, 'Not found');
   }

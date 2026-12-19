@@ -13,6 +13,9 @@ import '../features/institutions/presentation/create_institution_page.dart';
 import '../features/institutions/presentation/institutions_page.dart';
 import '../features/institutions/presentation/members_page.dart';
 import '../features/institutions/presentation/settings_page.dart';
+import '../features/roster/presentation/class_page.dart';
+import '../features/roster/presentation/classes_page.dart';
+import '../features/roster/presentation/student_form_page.dart';
 import 'auth/auth_controller.dart';
 
 const _publicPaths = {'/login', '/register', '/forgot', '/reset-password'};
@@ -108,8 +111,21 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/institutions', builder: (context, state) => const InstitutionsPage()),
       GoRoute(path: '/institutions/new', builder: (context, state) => const CreateInstitutionPage()),
-      _route('/i/:iid/classes', (l) => l.classesTitle),
-      _route('/i/:iid/classes/:cid', (l) => l.classTitle),
+      GoRoute(path: '/i/:iid/classes', builder: (context, state) => ClassesPage(iid: state.pathParameters['iid']!)),
+      GoRoute(
+        path: '/i/:iid/classes/:cid',
+        builder: (context, state) => ClassPage(iid: state.pathParameters['iid']!, cid: state.pathParameters['cid']!),
+      ),
+      GoRoute(
+        path: '/i/:iid/classes/:cid/students/new',
+        builder: (context, state) =>
+            StudentFormPage(iid: state.pathParameters['iid']!, cid: state.pathParameters['cid']!),
+      ),
+      GoRoute(
+        path: '/i/:iid/students/:sid/edit',
+        builder: (context, state) =>
+            StudentFormPage(iid: state.pathParameters['iid']!, sid: state.pathParameters['sid']!),
+      ),
       _route('/i/:iid/classes/:cid/record', (l) => l.recordTitle),
       _route('/i/:iid/classes/:cid/overview', (l) => l.overviewTitle),
       _route('/i/:iid/students/:sid', (l) => l.studentTitle),
