@@ -115,8 +115,8 @@ class DeviceTokenIT {
         assertThat(api().put("/api/v1/me/device-tokens", u.accessToken(), "{\"token\":\"abc\"}").statusCode())
             .as("platform is required").isEqualTo(400);
         assertThat(register(u, "ANDROID", "")).as("blank token").isEqualTo(400);
-        assertThat(register(u, "ANDROID", "x".repeat(4097))).as("token too long").isEqualTo(400);
-        assertThat(register(u, "ANDROID", "x".repeat(4096))).isEqualTo(204);
+        assertThat(register(u, "ANDROID", "x".repeat(2049))).as("token too long").isEqualTo(400);
+        assertThat(register(u, "ANDROID", "x".repeat(2048))).isEqualTo(204);
         assertThat(jdbc.queryForObject("select count(*) from device_token where user_id = ?", Integer.class, u.id()))
             .isEqualTo(1);
     }

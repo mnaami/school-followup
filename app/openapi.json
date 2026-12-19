@@ -196,7 +196,7 @@
             "type" : "string"
           },
           "token" : {
-            "maxLength" : 4096,
+            "maxLength" : 2048,
             "minLength" : 0,
             "type" : "string"
           }

@@ -83,4 +83,16 @@ class NotificationTextTest {
         String full = String.join(" · ", Collections.nCopies(40, "حفظ: الملك 1–15 (ممتاز)"));
         assertThat(t.body()).isEqualTo(full.substring(0, 499) + "…");
     }
+
+    @Test
+    void cutNeverSplitsASurrogatePair() {
+        // 498 letters, then an emoji (2 chars) whose high surrogate would be the last char kept by a naive cut.
+        String body = "a".repeat(498) + "😀" + "bbb";
+
+        String cut = NotificationText.cut(body, 500);
+
+        assertThat(cut).isEqualTo("a".repeat(498) + "…");
+        assertThat(cut.length()).isLessThanOrEqualTo(500);
+        assertThat(NotificationText.cut("a".repeat(497) + "😀" + "bbb", 500)).isEqualTo("a".repeat(497) + "😀…");
+    }
 }

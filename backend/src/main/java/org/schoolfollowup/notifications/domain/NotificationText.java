@@ -61,8 +61,15 @@ public class NotificationText {
         return new Text(cut(title, MAX_TITLE), cut(body, MAX_BODY));
     }
 
-    /** At most {@code max} characters; a cut text ends with an ellipsis. */
+    /** At most {@code max} characters; a cut text ends with an ellipsis and never splits a surrogate pair. */
     static String cut(String s, int max) {
-        return s.length() <= max ? s : s.substring(0, max - 1) + ELLIPSIS;
+        if (s.length() <= max) {
+            return s;
+        }
+        int end = max - 1;
+        if (Character.isHighSurrogate(s.charAt(end - 1))) {
+            end--;
+        }
+        return s.substring(0, end) + ELLIPSIS;
     }
 }
