@@ -9,6 +9,7 @@ import 'package:school_followup/core/auth/token_store.dart';
 import 'package:school_followup/core/storage/local_db.dart';
 import 'package:sembast/sembast_memory.dart' show Database, databaseFactoryMemory;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:school_followup/core/retry_policy.dart';
 
 import '../../core/fake_backend.dart';
 
@@ -36,10 +37,12 @@ Future<Harness> startApp(
   Future<Database>? db,
   List<Override> overrides = const [],
   Map<String, Object> prefs = const {},
+  bool settle = true,
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final fake = backend ?? FakeBackend();
   final container = ProviderContainer(
+    retry: appRetry,
     overrides: [
       tokenStoreProvider.overrideWithValue(MemoryTokenStore(refreshToken)),
       httpClientAdapterProvider.overrideWithValue(fake),
@@ -55,7 +58,9 @@ Future<Harness> startApp(
   final router = container.read(routerProvider);
   router.go(location);
   await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const SchoolFollowupApp()));
-  await tester.pumpAndSettle();
+  // Without settling, fake time does not run ahead: a test can then see what
+  // the user sees before any timer (a provider retry, say) fires.
+  if (settle) await tester.pumpAndSettle();
   return Harness(container, fake, router);
 }
 

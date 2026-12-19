@@ -9,6 +9,7 @@ import 'package:school_followup/core/auth/token_store.dart';
 import 'package:school_followup/core/storage/local_db.dart';
 import 'package:sembast/sembast_memory.dart' show databaseFactoryMemory;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:school_followup/core/retry_policy.dart';
 
 import 'fake_backend.dart';
 
@@ -21,6 +22,7 @@ Future<ProviderContainer> _container({
 }) async {
   SharedPreferences.setMockInitialValues(prefs);
   final container = ProviderContainer(
+    retry: appRetry,
     overrides: [
       tokenStoreProvider.overrideWithValue(MemoryTokenStore(refreshToken)),
       httpClientAdapterProvider.overrideWithValue(backend ?? FakeBackend()),

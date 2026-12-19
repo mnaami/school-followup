@@ -8,6 +8,7 @@ import 'package:school_followup/core/api.dart';
 import 'package:school_followup/core/auth/auth_controller.dart';
 import 'package:school_followup/core/auth/token_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:school_followup/core/retry_policy.dart';
 
 import 'fake_backend.dart';
 
@@ -15,6 +16,7 @@ Future<ProviderContainer> _container(FakeBackend backend, MemoryTokenStore store
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
   final container = ProviderContainer(
+    retry: appRetry,
     overrides: [
       tokenStoreProvider.overrideWithValue(store),
       httpClientAdapterProvider.overrideWithValue(backend),

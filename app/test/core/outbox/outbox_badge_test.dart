@@ -10,6 +10,7 @@ import 'package:school_followup/core/outbox/sync_engine.dart';
 import 'package:school_followup/core/storage/local_db.dart';
 import 'package:school_followup/l10n/app_localizations.dart';
 import 'package:sembast/sembast_memory.dart';
+import 'package:school_followup/core/retry_policy.dart';
 
 import 'outbox_fakes.dart';
 
@@ -69,6 +70,7 @@ Future<_Setup> _pump(
   final time = FakeTime(_t0);
   await tester.pumpWidget(
     ProviderScope(
+      retry: appRetry,
       overrides: [
         localDbProvider.overrideWithValue(dbFuture),
         currentUserIdProvider.overrideWithValue('u1'),
