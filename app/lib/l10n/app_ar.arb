@@ -564,5 +564,24 @@
       }
     }
   },
-  "overviewNoResult": "لا توجد نتيجة بعد"
+  "overviewNoResult": "لا توجد نتيجة بعد",
+  "parentsTitle": "أولياء الأمور",
+  "parentsEmpty": "لا يوجد أولياء أمور مرتبطون",
+  "parentAddTitle": "إضافة ولي أمر",
+  "parentAddSubmit": "إضافة",
+  "parentPending": "دعوة بانتظار القبول",
+  "parentExpires": "تنتهي في {date}",
+  "@parentExpires": {"placeholders": {"date": {"type": "String"}}},
+  "parentLinked": "تم ربط ولي الأمر",
+  "parentInvited": "أُرسلت دعوة إلى {email}",
+  "@parentInvited": {"placeholders": {"email": {"type": "String"}}},
+  "parentRemoveTitle": "إزالة ولي الأمر",
+  "parentRemoveBody": "إزالة {name}؟ لن يرى بيانات الطالب بعد الآن",
+  "@parentRemoveBody": {"placeholders": {"name": {"type": "String"}}},
+  "parentRemoveYes": "إزالة",
+  "relationLabel": "صلة القرابة",
+  "relationRequired": "اختر صلة القرابة",
+  "relationFather": "أب",
+  "relationMother": "أم",
+  "relationGuardian": "ولي"
 }

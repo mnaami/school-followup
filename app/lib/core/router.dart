@@ -14,6 +14,7 @@ import '../features/institutions/presentation/create_institution_page.dart';
 import '../features/institutions/presentation/institutions_page.dart';
 import '../features/institutions/presentation/members_page.dart';
 import '../features/institutions/presentation/settings_page.dart';
+import '../features/parents/presentation/student_parents_page.dart';
 import '../features/progress/presentation/class_overview_page.dart';
 import '../features/progress/presentation/student_progress_page.dart';
 import '../features/recording/presentation/record_session_page.dart';
@@ -148,6 +149,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/i/:iid/students/:sid',
         builder: (context, state) =>
             StudentProgressPage(iid: state.pathParameters['iid']!, sid: state.pathParameters['sid']!),
+      ),
+      GoRoute(
+        path: '/i/:iid/students/:sid/parents',
+        builder: (context, state) =>
+            StudentParentsPage(iid: state.pathParameters['iid']!, sid: state.pathParameters['sid']!),
       ),
       GoRoute(path: '/i/:iid/members', builder: (context, state) => MembersPage(iid: state.pathParameters['iid']!)),
       GoRoute(path: '/i/:iid/settings', builder: (context, state) => SettingsPage(iid: state.pathParameters['iid']!)),

@@ -160,6 +160,13 @@ class FakeBackend implements HttpClientAdapter {
   /// a GENERAL subject gets no suggestions, as on the server).
   final List<Map<String, Object?>> templateStudents = [];
 
+  /// Parents of every student: linked and pending rows served by
+  /// `GET /students/{sid}/parents`. POSTing an email in [verifiedParentEmails]
+  /// links it at once; any other email becomes a pending invitation.
+  final List<Map<String, Object?>> linkedParents = [];
+  final List<Map<String, Object?>> pendingParents = [];
+  final Set<String> verifiedParentEmails = {};
+
   /// Served by `GET /students/{sid}/progress`, `/history` and `GET /classes/{cid}/overview`.
   Map<String, Object?>? progress;
   Map<String, Object?> history = {'entries': <Object?>[], 'attendance': <Object?>[]};
@@ -337,6 +344,41 @@ class FakeBackend implements HttpClientAdapter {
       case ('GET', 3) when parts[1] == 'sessions':
         final session = savedSessions[parts[2]];
         return session == null ? _problem(404, 'Session not found') : _json(session);
+      case ('GET', 4) when parts[1] == 'students' && parts[3] == 'parents':
+        return _json({'linked': linkedParents, 'pending': pendingParents});
+      case ('POST', 4) when parts[1] == 'students' && parts[3] == 'parents':
+        final email = body['email'] as String?;
+        if (email == null || !email.contains('@') || body['relation'] == null) {
+          return _json({
+            'type': 'about:blank',
+            'title': 'Bad Request',
+            'status': 400,
+            'detail': 'Invalid request',
+            'errors': {'email': 'invalid'},
+          }, 400);
+        }
+        if (verifiedParentEmails.contains(email)) {
+          linkedParents.add({
+            'userId': 'p${linkedParents.length + 1}',
+            'displayName': 'ولي $email',
+            'email': email,
+            'relation': body['relation'],
+          });
+          return _json({'status': 'LINKED'});
+        }
+        pendingParents.add({
+          'invitationId': 'pi${pendingParents.length + 1}',
+          'email': email,
+          'relation': body['relation'],
+          'expiresAt': '2027-01-01T00:00:00.000Z',
+        });
+        return _json({'status': 'INVITED'});
+      case ('DELETE', 5) when parts[1] == 'students' && parts[3] == 'parents':
+        linkedParents.removeWhere((p) => p['userId'] == parts[4]);
+        return ResponseBody.fromString('', 204);
+      case ('DELETE', 5) when parts[1] == 'students' && parts[3] == 'parent-invitations':
+        pendingParents.removeWhere((p) => p['invitationId'] == parts[4]);
+        return ResponseBody.fromString('', 204);
       case ('GET', 4) when parts[1] == 'students' && parts[3] == 'progress':
         return progress == null ? _problem(404, 'Not found') : _json({'studentId': parts[2], ...progress!});
       case ('GET', 4) when parts[1] == 'students' && parts[3] == 'history':

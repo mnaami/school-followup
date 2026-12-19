@@ -1881,6 +1881,102 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا توجد نتيجة بعد'**
   String get overviewNoResult;
+
+  /// No description provided for @parentsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أولياء الأمور'**
+  String get parentsTitle;
+
+  /// No description provided for @parentsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد أولياء أمور مرتبطون'**
+  String get parentsEmpty;
+
+  /// No description provided for @parentAddTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة ولي أمر'**
+  String get parentAddTitle;
+
+  /// No description provided for @parentAddSubmit.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get parentAddSubmit;
+
+  /// No description provided for @parentPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعوة بانتظار القبول'**
+  String get parentPending;
+
+  /// No description provided for @parentExpires.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنتهي في {date}'**
+  String parentExpires(String date);
+
+  /// No description provided for @parentLinked.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم ربط ولي الأمر'**
+  String get parentLinked;
+
+  /// No description provided for @parentInvited.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُرسلت دعوة إلى {email}'**
+  String parentInvited(String email);
+
+  /// No description provided for @parentRemoveTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة ولي الأمر'**
+  String get parentRemoveTitle;
+
+  /// No description provided for @parentRemoveBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة {name}؟ لن يرى بيانات الطالب بعد الآن'**
+  String parentRemoveBody(String name);
+
+  /// No description provided for @parentRemoveYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة'**
+  String get parentRemoveYes;
+
+  /// No description provided for @relationLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'صلة القرابة'**
+  String get relationLabel;
+
+  /// No description provided for @relationRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر صلة القرابة'**
+  String get relationRequired;
+
+  /// No description provided for @relationFather.
+  ///
+  /// In ar, this message translates to:
+  /// **'أب'**
+  String get relationFather;
+
+  /// No description provided for @relationMother.
+  ///
+  /// In ar, this message translates to:
+  /// **'أم'**
+  String get relationMother;
+
+  /// No description provided for @relationGuardian.
+  ///
+  /// In ar, this message translates to:
+  /// **'ولي'**
+  String get relationGuardian;
 }
 
 class _AppLocalizationsDelegate

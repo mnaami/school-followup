@@ -1,6 +1,7 @@
 import 'package:api_client/api_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/ui/format_percent.dart';
 import '../../../core/ui/riwaya_badge.dart';
@@ -38,7 +39,17 @@ class StudentProgressPage extends ConsumerWidget {
         ? l.studentTitle
         : '${student.firstName} ${student.lastName}';
     return Scaffold(
-      appBar: AppBar(title: Text(l.studentTitle)),
+      appBar: AppBar(
+        title: Text(l.studentTitle),
+        actions: [
+          IconButton(
+            key: const Key('studentParents'),
+            tooltip: l.parentsTitle,
+            icon: const Icon(Icons.family_restroom),
+            onPressed: () => context.push('/i/$iid/students/$sid/parents'),
+          ),
+        ],
+      ),
       body: progress.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => LoadError(

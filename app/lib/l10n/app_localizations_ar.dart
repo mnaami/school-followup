@@ -994,4 +994,58 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get overviewNoResult => 'لا توجد نتيجة بعد';
+
+  @override
+  String get parentsTitle => 'أولياء الأمور';
+
+  @override
+  String get parentsEmpty => 'لا يوجد أولياء أمور مرتبطون';
+
+  @override
+  String get parentAddTitle => 'إضافة ولي أمر';
+
+  @override
+  String get parentAddSubmit => 'إضافة';
+
+  @override
+  String get parentPending => 'دعوة بانتظار القبول';
+
+  @override
+  String parentExpires(String date) {
+    return 'تنتهي في $date';
+  }
+
+  @override
+  String get parentLinked => 'تم ربط ولي الأمر';
+
+  @override
+  String parentInvited(String email) {
+    return 'أُرسلت دعوة إلى $email';
+  }
+
+  @override
+  String get parentRemoveTitle => 'إزالة ولي الأمر';
+
+  @override
+  String parentRemoveBody(String name) {
+    return 'إزالة $name؟ لن يرى بيانات الطالب بعد الآن';
+  }
+
+  @override
+  String get parentRemoveYes => 'إزالة';
+
+  @override
+  String get relationLabel => 'صلة القرابة';
+
+  @override
+  String get relationRequired => 'اختر صلة القرابة';
+
+  @override
+  String get relationFather => 'أب';
+
+  @override
+  String get relationMother => 'أم';
+
+  @override
+  String get relationGuardian => 'ولي';
 }
