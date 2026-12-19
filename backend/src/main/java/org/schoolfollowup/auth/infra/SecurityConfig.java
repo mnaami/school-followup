@@ -45,6 +45,7 @@ public class SecurityConfig {
             writeProblem(res, HttpStatus.UNAUTHORIZED, "Authentication required");
         };
         http
+            .cors(Customizer.withDefaults())
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a

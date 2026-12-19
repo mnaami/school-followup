@@ -11,6 +11,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.context.request.WebRequest;
 
 @RestController
 @RequestMapping("/api/v1/quran")
@@ -27,7 +29,7 @@ public class QuranController {
 
     public QuranController(QuranReference reference) {
         for (Riwaya riwaya : Riwaya.values()) {
-            dtos.put(riwaya, QuranStructureDto.from(reference.structure(riwaya)));
+            dtos.put(riwaya, QuranStructureDto.from(reference.structure(riwaya), reference.dataVersion(riwaya)));
         }
     }
 
@@ -38,11 +40,15 @@ public class QuranController {
         content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
             schema = @Schema(implementation = ProblemDetail.class)))
     @GetMapping(value = "/{riwaya}/structure", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<QuranStructureDto> structure(@PathVariable String riwaya) {
+    public ResponseEntity<QuranStructureDto> structure(@PathVariable String riwaya, WebRequest request) {
         Riwaya parsed = Riwaya.parse(riwaya)
             .orElseThrow(() -> new NotFoundException("Unknown riwaya: " + riwaya));
-        return ResponseEntity.ok()
-            .cacheControl(CacheControl.maxAge(Duration.ofDays(1)).cachePublic())
-            .body(dtos.get(parsed));
+        QuranStructureDto dto = dtos.get(parsed);
+        String etag = "\"" + dto.dataVersion() + "\"";
+        CacheControl cache = CacheControl.maxAge(Duration.ofDays(1)).cachePublic();
+        if (request.checkNotModified(etag)) {
+            return ResponseEntity.status(HttpStatus.NOT_MODIFIED).eTag(etag).cacheControl(cache).build();
+        }
+        return ResponseEntity.ok().eTag(etag).cacheControl(cache).body(dto);
     }
 }

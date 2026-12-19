@@ -1,6 +1,7 @@
 package org.schoolfollowup.sessions.domain;
 
 import jakarta.persistence.EntityManager;
+import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -16,6 +17,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import org.schoolfollowup.common.api.BadRequestException;
 import org.schoolfollowup.common.api.ConflictException;
+import org.schoolfollowup.common.api.GoneException;
 import org.schoolfollowup.common.api.NotFoundException;
 import org.schoolfollowup.common.infra.ConstraintViolations;
 import org.schoolfollowup.progress.domain.StudentStateService;
@@ -117,6 +119,9 @@ public class SessionService {
         UUID iid = caller.institutionId();
         lock(sessionId);
         lockInstitution(iid);
+        if (isTombstoned(iid, sessionId)) {
+            throw new GoneException("Session was deleted");
+        }
         Session existing = sessions.findById(sessionId).orElse(null);
         if (existing != null && !existing.getInstitutionId().equals(iid)) {
             throw notFound();
@@ -203,7 +208,16 @@ public class SessionService {
         entries.deleteBySession(sessionId);
         roster.deleteBySession(sessionId);
         sessions.deleteSession(sessionId);
+        jdbc.update("insert into deleted_session (id, institution_id, deleted_at) values (?, ?, ?) "
+            + "on conflict (id) do nothing", sessionId, iid, Timestamp.from(clock.instant()));
         state.rebuild(iid, affected);
+    }
+
+    /** A retried PUT from an offline outbox must not resurrect a session this institution deleted. */
+    private boolean isTombstoned(UUID iid, UUID sessionId) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(
+            "select exists (select 1 from deleted_session where id = ? and institution_id = ?)",
+            Boolean.class, sessionId, iid));
     }
 
     /** Step 2 of the lock order; 404 for an unknown institution. */

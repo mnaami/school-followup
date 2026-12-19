@@ -89,4 +89,23 @@ class QuranControllerIT {
             .get("paths").get("/api/v1/quran/{riwaya}/structure").get("get").get("responses").get("200");
         assertThat(ok.get("content").has("application/json")).isTrue();
     }
+
+    @Test
+    void dataVersionAndEtag() throws Exception {
+        var response = get("/api/v1/quran/WARSH/structure");
+        String version = mapper.readTree(response.body()).get("dataVersion").asText();
+        assertThat(version).matches("[0-9a-f]{64}");
+        String etag = response.headers().firstValue("ETag").orElseThrow();
+        assertThat(etag).isEqualTo("\"" + version + "\"");
+        assertThat(response.headers().firstValue("Cache-Control").orElse("")).contains("max-age=86400");
+
+        var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/quran/WARSH/structure"))
+            .header("If-None-Match", etag).GET().build();
+        var cached = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+        assertThat(cached.statusCode()).isEqualTo(304);
+        assertThat(cached.body()).isEmpty();
+
+        String hafs = mapper.readTree(get("/api/v1/quran/HAFS/structure").body()).get("dataVersion").asText();
+        assertThat(hafs).isNotEqualTo(version);
+    }
 }
