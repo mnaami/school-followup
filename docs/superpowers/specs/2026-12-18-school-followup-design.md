@@ -45,12 +45,13 @@ First users: a pilot with one or a few known mosques and teachers on a single se
 | Connectivity | Online-first. The session-recording screen saves to the device and retries automatically (an outbox), with idempotent, client-generated IDs. |
 | Backend | A single Spring Boot application, organized by feature. The backend issues its own JWTs; Google sign-in is checked by verifying Google ID tokens on the backend. No Firebase Auth or Keycloak. |
 | Flutter | Riverpod, go_router, and an API client generated from the backend's OpenAPI spec. |
+| Migrations | Liquibase (YAML master changelog + formatted-SQL changesets), replacing Flyway on 2026-12-19 at the user's request. |
 | Repo / process | Monorepo (`/backend`, `/app`, `/docs`, `docker-compose.yml`). Branches are `feat/`, `fix/`, `chore/` or `docs/`. Commits and PRs carry no AI attribution. |
 
 ## 3. Approaches considered
 
 **Tenancy.**
-- **(A) Shared schema plus `institution_id` and service-layer checks.** Chosen: simple, testable, and works with Flyway and Testcontainers.
+- **(A) Shared schema plus `institution_id` and service-layer checks.** Chosen: simple, testable, and works with Liquibase and Testcontainers.
 - (B) Row-level security from day one. Stronger, but adds friction with connection pooling and migrations. Deferred.
 - (C) A schema per tenant. Rejected, because teachers belong to several institutions.
 
@@ -78,10 +79,10 @@ Spring Boot API (modular monolith)
    ├─ progress    materialized student Quran state, progress / revision queries, class overview
    └─ notify      in-app notifications, device tokens, PushSender (FCM, log)
    ▼
-PostgreSQL (Flyway)      Mailpit in dev for e-mails (invites, password reset)
+PostgreSQL (Liquibase)     Mailpit in dev for e-mails (invites, password reset)
 ```
 
-- **Backend:** Java 25, Spring Boot 4.x, Gradle (Kotlin DSL), Spring Data JPA, Flyway, Spring Security (resource server with our own HS256/RS256 JWT), springdoc-openapi, and Testcontainers. Each feature is a package with `api` (controllers and DTOs), `domain` and `infra`. Cross-feature calls go through the services only.
+- **Backend:** Java 25, Spring Boot 4.x, Gradle (Kotlin DSL), Spring Data JPA, Liquibase, Spring Security (resource server with our own HS256/RS256 JWT), springdoc-openapi, and Testcontainers. Each feature is a package with `api` (controllers and DTOs), `domain` and `infra`. Cross-feature calls go through the services only.
 - **Docker Compose:** `postgres`, `backend` and `mailpit`.
 - **IDs:** UUID v7 everywhere. Sessions and entries take client-generated IDs, so a retried POST is idempotent: an upsert by ID.
 - **Time:** dates are `LocalDate` in the institution's timezone (default `Africa/Algiers`); timestamps are `timestamptz`.
@@ -100,7 +101,7 @@ division        (riwaya, kind: 'JUZ'|'HIZB'|'THUMN'|'RUB', number, start_idx, en
 ```
 - Warsh rows: 30 JUZ, 60 HIZB, 480 THUMN. Hafs rows: 30 JUZ, 60 HIZB, 240 RUB.
 - `ayah.weight` is used for progress %. Each smallest division counts equally (1/480 of the Quran for Warsh, 1/240 for Hafs). Inside a division, its weight is split evenly across its ayahs. This avoids the distortion of counting raw ayahs, where a short Juz' Amma ayah would count as much as a long Al-Baqara one, and needs no letter-count data.
-- The data ships as CSV files in `backend/src/main/resources/quran/` and is loaded by a repeatable Flyway Java migration.
+- The data ships as CSV files in `backend/src/main/resources/quran/` and is loaded by a Liquibase custom change (`SeedQuranReferenceChange`).
 - **A validation test must pass before seeding:**
   - surah ayah counts sum to the riwaya total;
   - each division kind exactly tiles 1..N, with no gaps or overlaps;

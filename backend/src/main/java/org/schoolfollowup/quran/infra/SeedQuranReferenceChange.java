@@ -1,24 +1,53 @@
-package db.migration;
+package org.schoolfollowup.quran.infra;
 
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.util.List;
-import org.flywaydb.core.api.migration.BaseJavaMigration;
-import org.flywaydb.core.api.migration.Context;
+import liquibase.change.custom.CustomTaskChange;
+import liquibase.database.Database;
+import liquibase.database.jvm.JdbcConnection;
+import liquibase.exception.CustomChangeException;
+import liquibase.exception.ValidationErrors;
+import liquibase.resource.ResourceAccessor;
 import org.schoolfollowup.quran.domain.Division;
 import org.schoolfollowup.quran.domain.DivisionKind;
 import org.schoolfollowup.quran.domain.QuranStructure;
 import org.schoolfollowup.quran.domain.Riwaya;
 import org.schoolfollowup.quran.domain.SurahInfo;
-import org.schoolfollowup.quran.infra.QuranCsvLoader;
 import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.core.io.ResourceLoader;
 
-public class V2__SeedQuranReference extends BaseJavaMigration {
+public class SeedQuranReferenceChange implements CustomTaskChange {
 
     @Override
-    public void migrate(Context context) throws Exception {
+    public void execute(Database database) throws CustomChangeException {
+        try {
+            seed(((JdbcConnection) database.getConnection()).getUnderlyingConnection());
+        } catch (Exception e) {
+            throw new CustomChangeException("Seeding Quran reference data failed", e);
+        }
+    }
+
+    @Override
+    public String getConfirmationMessage() {
+        return "Quran reference data seeded";
+    }
+
+    @Override
+    public void setUp() {
+    }
+
+    @Override
+    public void setFileOpener(ResourceAccessor resourceAccessor) {
+    }
+
+    @Override
+    public ValidationErrors validate(Database database) {
+        return new ValidationErrors();
+    }
+
+    private void seed(Connection conn) throws Exception {
         ResourceLoader loader = new DefaultResourceLoader();
-        var conn = context.getConnection();
 
         QuranStructure warsh = QuranCsvLoader.load(Riwaya.WARSH, loader);
         try (PreparedStatement ps = conn.prepareStatement(

@@ -1,3 +1,5 @@
+--liquibase formatted sql
+--changeset school-followup:004-tenancy
 create table institution (
     id uuid primary key,
     name varchar(200) not null,

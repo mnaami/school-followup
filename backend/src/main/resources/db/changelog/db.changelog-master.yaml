@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/changes/001-quran-reference.sql
+  - include:
+      file: db/changelog/changes/002-seed-quran-reference.yaml
+  - include:
+      file: db/changelog/changes/003-identity.sql
+  - include:
+      file: db/changelog/changes/004-tenancy.sql

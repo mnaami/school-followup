@@ -1,3 +1,5 @@
+--liquibase formatted sql
+--changeset school-followup:003-identity
 create table app_user (
     id uuid primary key,
     email varchar(320) unique,
