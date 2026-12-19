@@ -1,19 +1,20 @@
 package org.schoolfollowup.auth.domain;
 
-import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
+import java.util.UUID;
 import org.schoolfollowup.auth.api.AuthDtos.TokenPair;
 import org.schoolfollowup.auth.infra.AppUserRepository;
 import org.schoolfollowup.auth.infra.JwtService;
 import org.schoolfollowup.auth.infra.RefreshTokenRepository;
+import org.schoolfollowup.auth.infra.UserTokenRepository;
 import org.schoolfollowup.common.api.BadRequestException;
 import org.schoolfollowup.common.api.ConflictException;
 import org.schoolfollowup.common.api.UnauthorizedException;
+import org.schoolfollowup.common.infra.Mailer;
 import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,21 +25,33 @@ public class AuthService {
     static final Duration REFRESH_TTL = Duration.ofDays(30);
     static final long ACCESS_EXPIRES_IN_SECONDS = 900;
     private static final String INVALID_CREDENTIALS = "Invalid email or password";
+    private static final String INVALID_LINK = "Invalid or expired link";
+    private static final Duration VERIFY_TTL = Duration.ofHours(48);
+    private static final Duration RESET_TTL = Duration.ofHours(1);
     private static final String INVALID_REFRESH = "Invalid refresh token";
 
     private final AppUserRepository users;
     private final RefreshTokenRepository refreshTokens;
     private final JwtService jwt;
     private final Clock clock;
-    private final PasswordEncoder encoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    private final UserTokenRepository userTokens;
+    private final PasswordEncoder encoder;
+    private final Mailer mailer;
+    private final AccountEmails emails;
     /** Compared against when the email is unknown, so both failure paths cost the same. */
-    private final String dummyHash = encoder.encode("dummy-password");
+    private final String dummyHash;
 
-    public AuthService(AppUserRepository users, RefreshTokenRepository refreshTokens, JwtService jwt, Clock clock) {
+    public AuthService(AppUserRepository users, RefreshTokenRepository refreshTokens, UserTokenRepository userTokens,
+                       JwtService jwt, Clock clock, PasswordEncoder encoder, Mailer mailer, AccountEmails emails) {
         this.users = users;
         this.refreshTokens = refreshTokens;
+        this.userTokens = userTokens;
         this.jwt = jwt;
         this.clock = clock;
+        this.encoder = encoder;
+        this.mailer = mailer;
+        this.emails = emails;
+        this.dummyHash = encoder.encode("dummy-password");
     }
 
     public static String normalizeEmail(String email) {
@@ -48,9 +61,7 @@ public class AuthService {
     @Transactional
     public TokenPair register(String email, String password, String displayName) {
         String normalized = normalizeEmail(email);
-        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw new BadRequestException("Password is too long");
-        }
+        PasswordPolicy.check(password);
         if (users.findByEmail(normalized).isPresent()) {
             throw new ConflictException("Email already registered");
         }
@@ -61,11 +72,15 @@ public class AuthService {
         } catch (DataIntegrityViolationException e) {
             throw new ConflictException("Email already registered");
         }
+        sendVerification(user);
         return issueTokens(user);
     }
 
     @Transactional
     public TokenPair login(String email, String password) {
+        if (PasswordPolicy.tooLong(password)) {
+            throw new UnauthorizedException(INVALID_CREDENTIALS);
+        }
         AppUser user = users.findByEmail(normalizeEmail(email)).orElse(null);
         String hash = user != null && user.getPasswordHash() != null ? user.getPasswordHash() : dummyHash;
         boolean matches = encoder.matches(password, hash);
@@ -109,5 +124,62 @@ public class AuthService {
         String raw = TokenHasher.newToken();
         refreshTokens.save(new RefreshToken(user.getId(), TokenHasher.hash(raw), now.plus(REFRESH_TTL), now));
         return new TokenPair(jwt.issueAccessToken(user.getId()), raw, ACCESS_EXPIRES_IN_SECONDS);
+    }
+
+    /** Sends a fresh verification link; nothing is sent when the address is already verified. */
+    @Transactional
+    public void requestEmailVerification(UUID userId) {
+        AppUser user = users.findById(userId).orElseThrow(() -> new UnauthorizedException("Authentication required"));
+        if (!user.isEmailVerified()) {
+            sendVerification(user);
+        }
+    }
+
+    @Transactional
+    public void verifyEmail(String rawToken) {
+        UserToken token = useToken(rawToken, UserToken.Purpose.VERIFY_EMAIL);
+        users.findById(token.getUserId()).ifPresent(u -> u.setEmailVerified(true));
+    }
+
+    /** Always silent about whether the email exists. */
+    @Transactional
+    public void forgotPassword(String email) {
+        users.findByEmail(normalizeEmail(email)).ifPresent(user -> {
+            String raw = issueUserToken(user, UserToken.Purpose.RESET_PASSWORD, RESET_TTL);
+            var mail = emails.passwordReset(user.getDisplayName(), raw);
+            mailer.send(user.getEmail(), mail.subject(), mail.body());
+        });
+    }
+
+    @Transactional
+    public void resetPassword(String rawToken, String newPassword) {
+        PasswordPolicy.check(newPassword);
+        UserToken token = useToken(rawToken, UserToken.Purpose.RESET_PASSWORD);
+        AppUser user = users.findById(token.getUserId()).orElseThrow(() -> new BadRequestException(INVALID_LINK));
+        user.setPasswordHash(encoder.encode(newPassword));
+        refreshTokens.revokeAllForUser(user.getId(), clock.instant());
+    }
+
+    private void sendVerification(AppUser user) {
+        String raw = issueUserToken(user, UserToken.Purpose.VERIFY_EMAIL, VERIFY_TTL);
+        var mail = emails.verification(user.getDisplayName(), raw);
+        mailer.send(user.getEmail(), mail.subject(), mail.body());
+    }
+
+    private String issueUserToken(AppUser user, UserToken.Purpose purpose, Duration ttl) {
+        Instant now = clock.instant();
+        String raw = TokenHasher.newToken();
+        userTokens.save(new UserToken(user.getId(), purpose, TokenHasher.hash(raw), now.plus(ttl), now));
+        return raw;
+    }
+
+    /** Marks a single-use token as used; unknown, wrong-purpose, used or expired all look the same. */
+    private UserToken useToken(String rawToken, UserToken.Purpose purpose) {
+        Instant now = clock.instant();
+        UserToken token = userTokens.findByTokenHash(TokenHasher.hash(rawToken))
+            .filter(t -> t.getPurpose() == purpose && t.isUsable(now))
+            .orElseThrow(() -> new BadRequestException(INVALID_LINK));
+        token.markUsed(now);
+        return token;
     }
 }

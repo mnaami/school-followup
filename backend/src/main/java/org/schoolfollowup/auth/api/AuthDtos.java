@@ -17,5 +17,11 @@ public final class AuthDtos {
 
     public record RefreshRequest(@NotBlank String refreshToken) {}
 
+    public record TokenRequest(@NotBlank String token) {}
+
+    public record ForgotPasswordRequest(@NotBlank String email) {}
+
+    public record ResetPasswordRequest(@NotBlank String token, @NotBlank String newPassword) {}
+
     public record TokenPair(String accessToken, String refreshToken, long expiresIn) {}
 }

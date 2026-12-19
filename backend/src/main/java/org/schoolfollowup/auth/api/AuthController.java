@@ -1,10 +1,13 @@
 package org.schoolfollowup.auth.api;
 
 import jakarta.validation.Valid;
+import org.schoolfollowup.auth.api.AuthDtos.ForgotPasswordRequest;
 import org.schoolfollowup.auth.api.AuthDtos.LoginRequest;
 import org.schoolfollowup.auth.api.AuthDtos.RefreshRequest;
 import org.schoolfollowup.auth.api.AuthDtos.RegisterRequest;
+import org.schoolfollowup.auth.api.AuthDtos.ResetPasswordRequest;
 import org.schoolfollowup.auth.api.AuthDtos.TokenPair;
+import org.schoolfollowup.auth.api.AuthDtos.TokenRequest;
 import org.schoolfollowup.auth.domain.AuthService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,9 +21,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService auth;
+    private final CurrentUser currentUser;
 
-    public AuthController(AuthService auth) {
+    public AuthController(AuthService auth, CurrentUser currentUser) {
         this.auth = auth;
+        this.currentUser = currentUser;
     }
 
     @PostMapping("/register")
@@ -43,5 +48,29 @@ public class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logout(@Valid @RequestBody RefreshRequest request) {
         auth.logout(request.refreshToken());
+    }
+
+    @PostMapping("/email/verify/request")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public void requestEmailVerification() {
+        auth.requestEmailVerification(currentUser.id());
+    }
+
+    @PostMapping("/email/verify")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void verifyEmail(@Valid @RequestBody TokenRequest request) {
+        auth.verifyEmail(request.token());
+    }
+
+    @PostMapping("/password/forgot")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public void forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+        auth.forgotPassword(request.email());
+    }
+
+    @PostMapping("/password/reset")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        auth.resetPassword(request.token(), request.newPassword());
     }
 }
