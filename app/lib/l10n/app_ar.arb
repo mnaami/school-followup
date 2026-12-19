@@ -1,9 +1,25 @@
 {
   "@@locale": "ar",
   "appTitle": "متابعة الحفظ",
-  "@appTitle": {"description": "Application name shown in the title bar and task switcher"},
+  "@appTitle": {
+    "description": "Application name shown in the title bar and task switcher"
+  },
   "loading": "جارٍ التحميل…",
   "retry": "إعادة المحاولة",
   "cancel": "إلغاء",
-  "save": "حفظ"
+  "save": "حفظ",
+  "loginTitle": "تسجيل الدخول",
+  "registerTitle": "إنشاء حساب",
+  "forgotTitle": "نسيت كلمة المرور",
+  "resetPasswordTitle": "إعادة تعيين كلمة المرور",
+  "verifyEmailTitle": "تأكيد البريد الإلكتروني",
+  "invitationTitle": "دعوة",
+  "institutionsTitle": "المؤسسات",
+  "classesTitle": "الأقسام",
+  "classTitle": "القسم",
+  "recordTitle": "تسجيل الحصة",
+  "overviewTitle": "نظرة عامة",
+  "studentTitle": "الطالب",
+  "membersTitle": "الأعضاء",
+  "settingsTitle": "الإعدادات"
 }

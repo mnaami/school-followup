@@ -123,6 +123,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حفظ'**
   String get save;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get loginTitle;
+
+  /// No description provided for @registerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حساب'**
+  String get registerTitle;
+
+  /// No description provided for @forgotTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة المرور'**
+  String get forgotTitle;
+
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة تعيين كلمة المرور'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @verifyEmailTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد البريد الإلكتروني'**
+  String get verifyEmailTitle;
+
+  /// No description provided for @invitationTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعوة'**
+  String get invitationTitle;
+
+  /// No description provided for @institutionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المؤسسات'**
+  String get institutionsTitle;
+
+  /// No description provided for @classesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقسام'**
+  String get classesTitle;
+
+  /// No description provided for @classTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'القسم'**
+  String get classTitle;
+
+  /// No description provided for @recordTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الحصة'**
+  String get recordTitle;
+
+  /// No description provided for @overviewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نظرة عامة'**
+  String get overviewTitle;
+
+  /// No description provided for @studentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطالب'**
+  String get studentTitle;
+
+  /// No description provided for @membersTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأعضاء'**
+  String get membersTitle;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get settingsTitle;
 }
 
 class _AppLocalizationsDelegate

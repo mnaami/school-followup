@@ -1,25 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-
+import 'core/router.dart';
 import 'core/theme.dart';
 import 'l10n/app_localizations.dart';
 
-/// The app's router. Task 4 replaces this placeholder with the real routes and
-/// auth redirects; tests override it with their own router.
-final routerProvider = Provider<GoRouter>((ref) {
-  return GoRouter(
-    routes: [
-      GoRoute(
-        path: '/',
-        builder: (context, state) => Scaffold(
-          appBar: AppBar(title: Text(AppLocalizations.of(context).appTitle)),
-        ),
-      ),
-    ],
-  );
-});
+export 'core/router.dart' show routerProvider;
 
 class SchoolFollowupApp extends ConsumerWidget {
   const SchoolFollowupApp({super.key});

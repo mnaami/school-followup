@@ -1,0 +1,105 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../l10n/app_localizations.dart';
+import 'auth/auth_controller.dart';
+
+const _publicPaths = {'/login', '/register', '/forgot', '/reset-password'};
+
+bool _isPublic(String path) => _publicPaths.contains(path) || path.startsWith('/invitations/');
+
+/// Only same-app absolute paths: blocks `https://…` and `//host` redirects.
+bool _isSafeFrom(String? from) => from != null && from.startsWith('/') && !from.startsWith('//');
+
+/// Re-runs the router's redirects when auth or the chosen institution change.
+class _RouterRefresh extends ChangeNotifier {
+  _RouterRefresh(Ref ref) {
+    ref.listen(authControllerProvider, (_, _) => notifyListeners());
+    ref.listen(currentInstitutionProvider, (_, _) => notifyListeners());
+  }
+}
+
+String? _redirect(Ref ref, GoRouterState state) {
+  final auth = ref.read(authControllerProvider);
+  final uri = state.uri;
+  final path = uri.path;
+  final from = uri.queryParameters['from'];
+
+  // Restoring the session: park on the splash, remembering where we were.
+  if (auth.isLoading) {
+    if (path == '/') return null;
+    return '/?from=${Uri.encodeComponent(uri.toString())}';
+  }
+
+  if (auth.value is! SignedIn) {
+    if (_isPublic(path)) return null;
+    final target = path == '/' ? from : uri.toString();
+    return _isSafeFrom(target) && target != '/'
+        ? '/login?from=${Uri.encodeComponent(target!)}'
+        : '/login';
+  }
+
+  if (path == '/') {
+    if (_isSafeFrom(from)) return from;
+    final iid = ref.read(currentInstitutionProvider);
+    return iid == null ? '/institutions' : '/i/$iid/classes';
+  }
+  if (path == '/login' || path == '/register' || path == '/forgot') {
+    return _isSafeFrom(from) ? from : '/institutions';
+  }
+  return null;
+}
+
+class _Placeholder extends StatelessWidget {
+  const _Placeholder(this.title, {this.busy = false});
+
+  final String title;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: busy ? const Center(child: CircularProgressIndicator()) : null,
+      );
+}
+
+GoRoute _route(String path, String Function(AppLocalizations) title) => GoRoute(
+      path: path,
+      builder: (context, state) => _Placeholder(title(AppLocalizations.of(context))),
+    );
+
+/// The app's router. Page bodies owned by later tasks are placeholders here.
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = _RouterRefresh(ref);
+  final router = GoRouter(
+    initialLocation: '/',
+    refreshListenable: refresh,
+    redirect: (context, state) => _redirect(ref, state),
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => _Placeholder(AppLocalizations.of(context).appTitle, busy: true),
+      ),
+      _route('/login', (l) => l.loginTitle),
+      _route('/register', (l) => l.registerTitle),
+      _route('/forgot', (l) => l.forgotTitle),
+      _route('/reset-password', (l) => l.resetPasswordTitle),
+      _route('/verify-email', (l) => l.verifyEmailTitle),
+      _route('/invitations/:token', (l) => l.invitationTitle),
+      _route('/institutions', (l) => l.institutionsTitle),
+      _route('/i/:iid/classes', (l) => l.classesTitle),
+      _route('/i/:iid/classes/:cid', (l) => l.classTitle),
+      _route('/i/:iid/classes/:cid/record', (l) => l.recordTitle),
+      _route('/i/:iid/classes/:cid/overview', (l) => l.overviewTitle),
+      _route('/i/:iid/students/:sid', (l) => l.studentTitle),
+      _route('/i/:iid/members', (l) => l.membersTitle),
+      _route('/i/:iid/settings', (l) => l.settingsTitle),
+    ],
+  );
+  ref.onDispose(() {
+    router.dispose();
+    refresh.dispose();
+  });
+  return router;
+});
