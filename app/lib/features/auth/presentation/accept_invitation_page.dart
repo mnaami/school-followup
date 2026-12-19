@@ -1,0 +1,112 @@
+import 'package:api_client/api_client.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../../../core/api.dart';
+import '../../../core/auth/auth_controller.dart';
+import '../../../core/ui/problem_mapper.dart';
+import '../../../core/ui/submit_button.dart';
+import '../../../l10n/app_localizations.dart';
+import 'auth_scaffold.dart';
+import 'login_page.dart' show withFrom;
+
+part 'accept_invitation_page.g.dart';
+
+@riverpod
+Future<InvitationPreview> invitationPreview(Ref ref, String token) async {
+  final res = await ref.watch(apiClientProvider).getInvitationsApi().previewInvitation(token: token);
+  return res.data!;
+}
+
+class AcceptInvitationPage extends ConsumerStatefulWidget {
+  const AcceptInvitationPage({super.key, required this.token});
+
+  final String token;
+
+  @override
+  ConsumerState<AcceptInvitationPage> createState() => _AcceptInvitationPageState();
+}
+
+class _AcceptInvitationPageState extends ConsumerState<AcceptInvitationPage> {
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _accept() async {
+    final l = AppLocalizations.of(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final res = await ref.read(apiClientProvider).getInvitationsApi().acceptInvitation(token: widget.token);
+      final iid = res.data!.institutionId;
+      await ref.read(currentInstitutionProvider.notifier).select(iid);
+      if (mounted) context.go('/i/$iid/classes');
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = mapProblem(e, l, byStatus: {403: l.invitationEmailMismatch, 404: l.invitationInvalid}).general);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final preview = ref.watch(invitationPreviewProvider(widget.token));
+    final signedIn = ref.watch(authControllerProvider).value is SignedIn;
+    final back = '/invitations/${widget.token}';
+
+    return AuthScaffold(
+      title: l.invitationTitle,
+      children: [
+        preview.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (e, _) {
+            final msg = mapProblem(e, l, byStatus: {404: l.invitationInvalid, 410: l.invitationInvalid}).general;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(msg ?? l.genericError, key: const Key('previewError')),
+                TextButton(
+                  onPressed: () => ref.invalidate(invitationPreviewProvider(widget.token)),
+                  child: Text(l.retry),
+                ),
+              ],
+            );
+          },
+          data: (p) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l.invitationFor(p.institutionName), style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 8),
+              Text(l.invitationRoleLine(p.role == InvitationPreviewRoleEnum.ADMIN ? l.roleAdmin : l.roleTeacher)),
+              Text(l.invitationEmailLine(p.email)),
+              const SizedBox(height: 24),
+              FormErrorText(_error),
+              if (signedIn)
+                SubmitButton(key: const Key('accept'), label: l.invitationAccept, loading: _busy, onPressed: _accept)
+              else ...[
+                FilledButton(
+                  key: const Key('signIn'),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                  onPressed: () => context.go(withFrom('/login', back)),
+                  child: Text(l.invitationSignIn),
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  key: const Key('register'),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                  onPressed: () => context.go(withFrom('/register', back)),
+                  child: Text(l.invitationRegister),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

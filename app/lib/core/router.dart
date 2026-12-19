@@ -3,6 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../l10n/app_localizations.dart';
+import '../features/auth/presentation/accept_invitation_page.dart';
+import '../features/auth/presentation/forgot_password_page.dart';
+import '../features/auth/presentation/login_page.dart';
+import '../features/auth/presentation/register_page.dart';
+import '../features/auth/presentation/reset_password_page.dart';
+import '../features/auth/presentation/verify_email_page.dart';
 import 'auth/auth_controller.dart';
 
 const _publicPaths = {'/login', '/register', '/forgot', '/reset-password'};
@@ -81,12 +87,21 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/',
         builder: (context, state) => _Placeholder(AppLocalizations.of(context).appTitle, busy: true),
       ),
-      _route('/login', (l) => l.loginTitle),
-      _route('/register', (l) => l.registerTitle),
-      _route('/forgot', (l) => l.forgotTitle),
-      _route('/reset-password', (l) => l.resetPasswordTitle),
-      _route('/verify-email', (l) => l.verifyEmailTitle),
-      _route('/invitations/:token', (l) => l.invitationTitle),
+      GoRoute(path: '/login', builder: (context, state) => LoginPage(from: state.uri.queryParameters['from'])),
+      GoRoute(path: '/register', builder: (context, state) => RegisterPage(from: state.uri.queryParameters['from'])),
+      GoRoute(path: '/forgot', builder: (context, state) => const ForgotPasswordPage()),
+      GoRoute(
+        path: '/reset-password',
+        builder: (context, state) => ResetPasswordPage(token: state.uri.queryParameters['token']),
+      ),
+      GoRoute(
+        path: '/verify-email',
+        builder: (context, state) => VerifyEmailPage(token: state.uri.queryParameters['token']),
+      ),
+      GoRoute(
+        path: '/invitations/:token',
+        builder: (context, state) => AcceptInvitationPage(token: state.pathParameters['token']!),
+      ),
       _route('/institutions', (l) => l.institutionsTitle),
       _route('/i/:iid/classes', (l) => l.classesTitle),
       _route('/i/:iid/classes/:cid', (l) => l.classTitle),

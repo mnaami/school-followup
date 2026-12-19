@@ -21,5 +21,70 @@
   "overviewTitle": "نظرة عامة",
   "studentTitle": "الطالب",
   "membersTitle": "الأعضاء",
-  "settingsTitle": "الإعدادات"
+  "settingsTitle": "الإعدادات",
+  "emailLabel": "البريد الإلكتروني",
+  "passwordLabel": "كلمة المرور",
+  "displayNameLabel": "الاسم",
+  "showPassword": "إظهار كلمة المرور",
+  "hidePassword": "إخفاء كلمة المرور",
+  "loginAction": "دخول",
+  "registerAction": "إنشاء الحساب",
+  "noAccountPrompt": "ليس لديك حساب؟",
+  "haveAccountPrompt": "لديك حساب؟",
+  "forgotLink": "نسيت كلمة المرور؟",
+  "signInWithGoogle": "المتابعة باستخدام Google",
+  "googleFailed": "تعذّر تسجيل الدخول عبر Google",
+  "orDivider": "أو",
+  "requiredField": "هذا الحقل مطلوب",
+  "invalidValue": "قيمة غير صالحة",
+  "invalidEmail": "بريد إلكتروني غير صالح",
+  "passwordTooShort": "كلمة المرور يجب ألا تقل عن ٨ أحرف",
+  "passwordTooLong": "كلمة المرور طويلة جدًا",
+  "invalidCredentials": "بيانات الدخول غير صحيحة",
+  "emailAlreadyRegistered": "هذا البريد الإلكتروني مسجّل مسبقًا",
+  "networkError": "تعذّر الاتصال بالخادم. تحقق من اتصالك بالإنترنت وحاول مجددًا.",
+  "genericError": "حدث خطأ غير متوقع. حاول مجددًا.",
+  "forgotIntro": "أدخل بريدك الإلكتروني وسنرسل إليك رابطًا لإعادة تعيين كلمة المرور.",
+  "forgotSend": "إرسال الرابط",
+  "forgotSent": "إن كان هذا البريد مسجّلًا لدينا فقد أرسلنا إليه رابط إعادة تعيين كلمة المرور.",
+  "backToLogin": "العودة إلى تسجيل الدخول",
+  "newPasswordLabel": "كلمة المرور الجديدة",
+  "resetAction": "تعيين كلمة المرور",
+  "resetDone": "تم تغيير كلمة المرور. يمكنك تسجيل الدخول الآن.",
+  "resetInvalidToken": "رابط إعادة التعيين غير صالح أو منتهي",
+  "verifyInProgress": "جارٍ تأكيد بريدك الإلكتروني…",
+  "verifyDone": "تم تأكيد بريدك الإلكتروني",
+  "verifyFailed": "تعذّر تأكيد البريد: الرابط غير صالح أو منتهي",
+  "continueAction": "متابعة",
+  "invitationInvalid": "الدعوة غير صالحة أو منتهية",
+  "invitationFor": "دعوة للانضمام إلى {institution}",
+  "@invitationFor": {
+    "placeholders": {
+      "institution": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationRoleLine": "الدور: {role}",
+  "@invitationRoleLine": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationEmailLine": "الدعوة مرسلة إلى {email}",
+  "@invitationEmailLine": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "roleAdmin": "مدير",
+  "roleTeacher": "معلّم",
+  "invitationSignIn": "تسجيل الدخول للقبول",
+  "invitationRegister": "إنشاء حساب للقبول",
+  "invitationAccept": "قبول الدعوة",
+  "invitationEmailMismatch": "هذه الدعوة مرسلة إلى بريد إلكتروني آخر. سجّل الدخول بالبريد الذي وصلته عليه الدعوة."
 }

@@ -207,6 +207,270 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الإعدادات'**
   String get settingsTitle;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get emailLabel;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور'**
+  String get passwordLabel;
+
+  /// No description provided for @displayNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get displayNameLabel;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار كلمة المرور'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء كلمة المرور'**
+  String get hidePassword;
+
+  /// No description provided for @loginAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخول'**
+  String get loginAction;
+
+  /// No description provided for @registerAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء الحساب'**
+  String get registerAction;
+
+  /// No description provided for @noAccountPrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليس لديك حساب؟'**
+  String get noAccountPrompt;
+
+  /// No description provided for @haveAccountPrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك حساب؟'**
+  String get haveAccountPrompt;
+
+  /// No description provided for @forgotLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسيت كلمة المرور؟'**
+  String get forgotLink;
+
+  /// No description provided for @signInWithGoogle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتابعة باستخدام Google'**
+  String get signInWithGoogle;
+
+  /// No description provided for @googleFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تسجيل الدخول عبر Google'**
+  String get googleFailed;
+
+  /// No description provided for @orDivider.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو'**
+  String get orDivider;
+
+  /// No description provided for @requiredField.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الحقل مطلوب'**
+  String get requiredField;
+
+  /// No description provided for @invalidValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة غير صالحة'**
+  String get invalidValue;
+
+  /// No description provided for @invalidEmail.
+  ///
+  /// In ar, this message translates to:
+  /// **'بريد إلكتروني غير صالح'**
+  String get invalidEmail;
+
+  /// No description provided for @passwordTooShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور يجب ألا تقل عن ٨ أحرف'**
+  String get passwordTooShort;
+
+  /// No description provided for @passwordTooLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور طويلة جدًا'**
+  String get passwordTooLong;
+
+  /// No description provided for @invalidCredentials.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات الدخول غير صحيحة'**
+  String get invalidCredentials;
+
+  /// No description provided for @emailAlreadyRegistered.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا البريد الإلكتروني مسجّل مسبقًا'**
+  String get emailAlreadyRegistered;
+
+  /// No description provided for @networkError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الاتصال بالخادم. تحقق من اتصالك بالإنترنت وحاول مجددًا.'**
+  String get networkError;
+
+  /// No description provided for @genericError.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدث خطأ غير متوقع. حاول مجددًا.'**
+  String get genericError;
+
+  /// No description provided for @forgotIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل بريدك الإلكتروني وسنرسل إليك رابطًا لإعادة تعيين كلمة المرور.'**
+  String get forgotIntro;
+
+  /// No description provided for @forgotSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الرابط'**
+  String get forgotSend;
+
+  /// No description provided for @forgotSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'إن كان هذا البريد مسجّلًا لدينا فقد أرسلنا إليه رابط إعادة تعيين كلمة المرور.'**
+  String get forgotSent;
+
+  /// No description provided for @backToLogin.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى تسجيل الدخول'**
+  String get backToLogin;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة المرور الجديدة'**
+  String get newPasswordLabel;
+
+  /// No description provided for @resetAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعيين كلمة المرور'**
+  String get resetAction;
+
+  /// No description provided for @resetDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تغيير كلمة المرور. يمكنك تسجيل الدخول الآن.'**
+  String get resetDone;
+
+  /// No description provided for @resetInvalidToken.
+  ///
+  /// In ar, this message translates to:
+  /// **'رابط إعادة التعيين غير صالح أو منتهي'**
+  String get resetInvalidToken;
+
+  /// No description provided for @verifyInProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تأكيد بريدك الإلكتروني…'**
+  String get verifyInProgress;
+
+  /// No description provided for @verifyDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تأكيد بريدك الإلكتروني'**
+  String get verifyDone;
+
+  /// No description provided for @verifyFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تأكيد البريد: الرابط غير صالح أو منتهي'**
+  String get verifyFailed;
+
+  /// No description provided for @continueAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get continueAction;
+
+  /// No description provided for @invitationInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعوة غير صالحة أو منتهية'**
+  String get invitationInvalid;
+
+  /// No description provided for @invitationFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعوة للانضمام إلى {institution}'**
+  String invitationFor(String institution);
+
+  /// No description provided for @invitationRoleLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدور: {role}'**
+  String invitationRoleLine(String role);
+
+  /// No description provided for @invitationEmailLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعوة مرسلة إلى {email}'**
+  String invitationEmailLine(String email);
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدير'**
+  String get roleAdmin;
+
+  /// No description provided for @roleTeacher.
+  ///
+  /// In ar, this message translates to:
+  /// **'معلّم'**
+  String get roleTeacher;
+
+  /// No description provided for @invitationSignIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول للقبول'**
+  String get invitationSignIn;
+
+  /// No description provided for @invitationRegister.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حساب للقبول'**
+  String get invitationRegister;
+
+  /// No description provided for @invitationAccept.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبول الدعوة'**
+  String get invitationAccept;
+
+  /// No description provided for @invitationEmailMismatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه الدعوة مرسلة إلى بريد إلكتروني آخر. سجّل الدخول بالبريد الذي وصلته عليه الدعوة.'**
+  String get invitationEmailMismatch;
 }
 
 class _AppLocalizationsDelegate

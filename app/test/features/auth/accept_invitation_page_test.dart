@@ -1,0 +1,58 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:school_followup/core/auth/auth_controller.dart';
+
+import '../../core/fake_backend.dart';
+import 'auth_harness.dart';
+
+void main() {
+  testWidgets('invitationPreviewShowsInstitutionAndRole', (tester) async {
+    final h = await startApp(tester, '/invitations/tok');
+
+    expect(find.textContaining('مسجد النور'), findsWidgets);
+    expect(find.textContaining('معلّم'), findsOneWidget);
+    // Signed out: sign in / register, no accept button.
+    expect(find.byKey(const Key('signIn')), findsOneWidget);
+    expect(find.byKey(const Key('register')), findsOneWidget);
+    expect(find.byKey(const Key('accept')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('signIn')));
+    await tester.pumpAndSettle();
+    expect(h.location, '/login?from=${Uri.encodeComponent('/invitations/tok')}');
+  });
+
+  testWidgets('acceptAfterSignInJoinsAndOpensInstitution', (tester) async {
+    final h = await startApp(tester, '/invitations/tok');
+    await tester.tap(find.byKey(const Key('signIn')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('email')), 'new@example.com');
+    await tester.enterText(find.byKey(const Key('password')), 'password1');
+    await tapAndWait(tester, find.byKey(const Key('submit')));
+    expect(h.location, '/invitations/tok', reason: 'returns to the invitation after sign-in');
+
+    await tapAndWait(tester, find.byKey(const Key('accept')));
+
+    expect(h.backend.callsTo('/api/v1/invitations/tok/accept'), hasLength(1));
+    expect(h.container.read(currentInstitutionProvider), 'i9');
+    expect(h.location, '/i/i9/classes');
+  });
+
+  testWidgets('a mismatched email (403) explains why', (tester) async {
+    final backend = FakeBackend()..invitationAcceptStatus = 403;
+    final h = await startApp(tester, '/invitations/tok', backend: backend, refreshToken: 'r1');
+
+    await tapAndWait(tester, find.byKey(const Key('accept')));
+
+    expect(find.textContaining('بريد إلكتروني آخر'), findsOneWidget);
+    expect(h.location, '/invitations/tok');
+  });
+
+  testWidgets('an unknown or expired invitation (404) shows the invalid message', (tester) async {
+    final backend = FakeBackend()..invitationPreviewStatus = 404;
+    await startApp(tester, '/invitations/tok', backend: backend);
+
+    expect(find.text('الدعوة غير صالحة أو منتهية'), findsOneWidget);
+    expect(find.byKey(const Key('signIn')), findsNothing);
+  });
+}

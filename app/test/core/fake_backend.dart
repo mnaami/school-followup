@@ -41,6 +41,25 @@ class FakeBackend implements HttpClientAdapter {
   /// When true `/auth/login` answers 401.
   bool rejectLogin = false;
 
+  /// When set, `/auth/login` answers 400 with these field errors.
+  Map<String, String>? loginFieldErrors;
+
+  /// When set, `/auth/register` answers with this status instead of a token pair.
+  int? registerStatus;
+
+  /// When set, `/auth/password/reset` and `/auth/email/verify` answer with this status.
+  int? resetStatus;
+  int? verifyStatus;
+
+  /// When set, `GET /invitations/{token}` answers with this status.
+  int? invitationPreviewStatus;
+
+  /// When set, `POST /invitations/{token}/accept` answers with this status.
+  int? invitationAcceptStatus;
+
+  /// The invitation previewed and accepted by the fake.
+  String invitationInstitutionId = 'i9';
+
   /// Status `/auth/refresh` answers instead of rotating (e.g. 503), if set.
   int? refreshStatus;
 
@@ -69,6 +88,9 @@ class FakeBackend implements HttpClientAdapter {
           Headers.contentTypeHeader: ['application/json'],
         },
       );
+
+  ResponseBody _problem(int status, String detail) =>
+      _json({'type': 'about:blank', 'title': 'Error', 'status': status, 'detail': detail}, status);
 
   Map<String, Object> _tokenPair(String access, String refresh) => {
         'accessToken': access,
@@ -101,10 +123,38 @@ class FakeBackend implements HttpClientAdapter {
         validRefresh = 'r$_rotations';
         return _json(_tokenPair(validAccess, validRefresh));
       case '/api/v1/auth/login':
-        if (rejectLogin) return _json({'status': 401}, 401);
+        if (loginFieldErrors != null) {
+          return _json({
+            'type': 'about:blank',
+            'title': 'Bad Request',
+            'status': 400,
+            'detail': 'Invalid request',
+            'errors': loginFieldErrors,
+          }, 400);
+        }
+        if (rejectLogin) return _problem(401, 'Bad credentials');
         return _json(_tokenPair(validAccess, validRefresh));
+      case '/api/v1/auth/register':
+        if (registerStatus != null) return _problem(registerStatus!, 'Email already registered');
+        return _json(_tokenPair(validAccess, validRefresh));
+      case '/api/v1/auth/password/forgot':
+        return ResponseBody.fromString('', 204);
+      case '/api/v1/auth/password/reset':
+        if (resetStatus != null) return _problem(resetStatus!, 'Invalid token');
+        return ResponseBody.fromString('', 204);
+      case '/api/v1/auth/email/verify':
+        if (verifyStatus != null) return _problem(verifyStatus!, 'Invalid token');
+        return ResponseBody.fromString('', 204);
       case '/api/v1/auth/logout':
         return ResponseBody.fromString('', 204);
+      case final p when p.startsWith('/api/v1/invitations/'):
+        if (p.endsWith('/accept')) {
+          if (auth != 'Bearer $validAccess') return _json({'status': 401}, 401);
+          if (invitationAcceptStatus != null) return _problem(invitationAcceptStatus!, 'Invitation problem');
+          return _json({'institutionId': invitationInstitutionId});
+        }
+        if (invitationPreviewStatus != null) return _problem(invitationPreviewStatus!, 'Invitation problem');
+        return _json({'email': 'new@example.com', 'institutionName': 'مسجد النور', 'role': 'TEACHER'});
       case '/api/v1/data/slow':
         await slowGate?.future;
         if (auth != 'Bearer $validAccess') return _json({'status': 401}, 401);
