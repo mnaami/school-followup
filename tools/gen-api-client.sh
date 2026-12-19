@@ -2,6 +2,7 @@
 # Regenerates app/packages/api_client from app/openapi.json (the backend's committed contract).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+rm -rf app/packages/api_client
 docker run --rm -v "$PWD":/local openapitools/openapi-generator-cli:v7.10.0 generate \
   -i /local/app/openapi.json -g dart-dio -o /local/app/packages/api_client \
   --additional-properties=pubName=api_client,nullableFields=true
