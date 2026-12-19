@@ -14,7 +14,7 @@ import 'package:built_value/iso_8601_date_time_serializer.dart';
 import 'package:api_client/src/date_serializer.dart';
 import 'package:api_client/src/model/date.dart';
 
-import 'package:api_client/src/model/accept_response.dart';
+import 'package:api_client/src/model/accept_invitation_result.dart';
 import 'package:api_client/src/model/add_parent_request.dart';
 import 'package:api_client/src/model/add_parent_result.dart';
 import 'package:api_client/src/model/attendance_dto.dart';
@@ -81,7 +81,7 @@ import 'package:api_client/src/model/validation_problem.dart';
 part 'serializers.g.dart';
 
 @SerializersFor([
-  AcceptResponse,
+  AcceptInvitationResult,
   AddParentRequest,
   AddParentResult,
   AttendanceDto,

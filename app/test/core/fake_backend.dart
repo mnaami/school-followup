@@ -271,10 +271,10 @@ class FakeBackend implements HttpClientAdapter {
         if (p.endsWith('/accept')) {
           if (auth != 'Bearer $validAccess') return _json({'status': 401}, 401);
           if (invitationAcceptStatus != null) return _problem(invitationAcceptStatus!, 'Invitation problem');
-          return _json({'institutionId': invitationInstitutionId});
+          return _json({'kind': 'STAFF', 'institutionId': invitationInstitutionId});
         }
         if (invitationPreviewStatus != null) return _problem(invitationPreviewStatus!, 'Invitation problem');
-        return _json({'email': 'new@example.com', 'institutionName': 'مسجد النور', 'role': 'TEACHER'});
+        return _json({'kind': 'STAFF', 'email': 'new@example.com', 'institutionName': 'مسجد النور', 'role': 'TEACHER'});
       case '/api/v1/data/slow':
         await slowGate?.future;
         if (auth != 'Bearer $validAccess') return _json({'status': 401}, 401);

@@ -14,6 +14,7 @@ import org.schoolfollowup.common.api.BadRequestException;
 import org.schoolfollowup.common.api.ConflictException;
 import org.schoolfollowup.common.api.UnauthorizedException;
 import org.schoolfollowup.common.infra.MailDispatcher;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -41,12 +42,13 @@ public class AuthService {
     private final AccountEmails emails;
     private final GoogleTokenVerifier google;
     private final TransactionTemplate tx;
+    private final ApplicationEventPublisher events;
     /** Compared against when the email is unknown, so both failure paths cost the same. */
     private final String dummyHash;
 
     public AuthService(AppUserRepository users, RefreshTokenRepository refreshTokens, UserTokenRepository userTokens,
                        JwtService jwt, Clock clock, PasswordEncoder encoder, MailDispatcher mailer, AccountEmails emails,
-                       GoogleTokenVerifier google, TransactionTemplate tx) {
+                       GoogleTokenVerifier google, TransactionTemplate tx, ApplicationEventPublisher events) {
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.userTokens = userTokens;
@@ -57,6 +59,7 @@ public class AuthService {
         this.emails = emails;
         this.google = google;
         this.tx = tx;
+        this.events = events;
         this.dummyHash = encoder.encode("dummy-password");
     }
 
@@ -114,6 +117,7 @@ public class AuthService {
                 user = createGoogleUser(email, identity);
             }
         }
+        events.publishEvent(new ParentClaimable(user.getId(), user.getEmail()));
         return issueTokens(user);
     }
 
@@ -193,7 +197,10 @@ public class AuthService {
             .filter(t -> t.getPurpose() == UserToken.Purpose.VERIFY_EMAIL && t.getUserId().equals(callerId))
             .orElseThrow(() -> new BadRequestException(INVALID_LINK));
         useToken(rawToken, UserToken.Purpose.VERIFY_EMAIL);
-        users.findById(callerId).ifPresent(u -> u.setEmailVerified(true));
+        users.findById(callerId).ifPresent(u -> {
+            u.setEmailVerified(true);
+            events.publishEvent(new ParentClaimable(u.getId(), u.getEmail()));
+        });
     }
 
     /** Always silent about whether the email exists. */

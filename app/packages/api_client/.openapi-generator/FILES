@@ -23,7 +23,7 @@ lib/src/auth/basic_auth.dart
 lib/src/auth/bearer_auth.dart
 lib/src/auth/oauth.dart
 lib/src/date_serializer.dart
-lib/src/model/accept_response.dart
+lib/src/model/accept_invitation_result.dart
 lib/src/model/add_parent_request.dart
 lib/src/model/add_parent_result.dart
 lib/src/model/attendance_dto.dart

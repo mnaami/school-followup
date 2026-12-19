@@ -23,7 +23,7 @@ export 'package:api_client/src/api/sessions_api.dart';
 export 'package:api_client/src/api/students_api.dart';
 export 'package:api_client/src/api/subjects_api.dart';
 
-export 'package:api_client/src/model/accept_response.dart';
+export 'package:api_client/src/model/accept_invitation_result.dart';
 export 'package:api_client/src/model/add_parent_request.dart';
 export 'package:api_client/src/model/add_parent_result.dart';
 export 'package:api_client/src/model/attendance_dto.dart';

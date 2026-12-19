@@ -124,7 +124,7 @@ Class | Method | HTTP request | Description
 
 ## Documentation For Models
 
- - [AcceptResponse](doc/AcceptResponse.md)
+ - [AcceptInvitationResult](doc/AcceptInvitationResult.md)
  - [AddParentRequest](doc/AddParentRequest.md)
  - [AddParentResult](doc/AddParentResult.md)
  - [AttendanceDto](doc/AttendanceDto.md)

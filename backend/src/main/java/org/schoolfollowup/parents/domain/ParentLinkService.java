@@ -10,6 +10,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.schoolfollowup.auth.domain.AppUser;
 import org.schoolfollowup.auth.domain.AuthService;
+import org.schoolfollowup.auth.domain.ParentClaimable;
 import org.schoolfollowup.auth.domain.TokenHasher;
 import org.schoolfollowup.auth.infra.AppUserRepository;
 import org.schoolfollowup.common.api.BadRequestException;
@@ -22,8 +23,10 @@ import org.schoolfollowup.roster.domain.Student;
 import org.schoolfollowup.roster.infra.StudentRepository;
 import org.schoolfollowup.tenancy.domain.Invitation;
 import org.schoolfollowup.tenancy.domain.InvitationService;
+import org.schoolfollowup.tenancy.domain.ParentInvitationHandler;
 import org.schoolfollowup.tenancy.infra.InstitutionRepository;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,7 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
  * institution, so a foreign student is 404.
  */
 @Service
-public class ParentLinkService {
+public class ParentLinkService implements ParentInvitationHandler {
 
     private static final String STUDENT_NOT_FOUND = "Student not found";
 
@@ -162,6 +165,43 @@ public class ParentLinkService {
         if (invitation.getStudentIds().isEmpty()) {
             invitation.revoke(now);
         }
+        invitations.save(invitation);
+    }
+
+    /**
+     * Turns every pending PARENT invitation for the verified email (there can be several, across institutions, and
+     * even two in one institution after concurrent invites) into links and consumes it. Idempotent: a second claim
+     * finds nothing pending. No notice is mailed; the parent was invited and just proved the address.
+     */
+    @Transactional
+    public void claimPending(UUID userId, String verifiedEmail) {
+        if (verifiedEmail == null || verifiedEmail.isBlank()) {
+            return;
+        }
+        Instant now = clock.instant();
+        for (Invitation invitation : invitations.lockPendingForEmail(AuthService.normalizeEmail(verifiedEmail), now)) {
+            linkAll(invitation, userId, now);
+        }
+    }
+
+    /** Runs in the transaction that verified the email, so a failed claim rolls the verification back with it. */
+    @EventListener
+    public void on(ParentClaimable event) {
+        claimPending(event.userId(), event.email());
+    }
+
+    /** The invitation is pending, row-locked and addressed to the user (checked by {@code InvitationService}). */
+    @Override
+    @Transactional
+    public void acceptByToken(Invitation invitation, UUID userId) {
+        linkAll(invitation, userId, clock.instant());
+    }
+
+    /** Links the user to each student of the invitation with that student's relation, then consumes it. */
+    private void linkAll(Invitation invitation, UUID userId, Instant now) {
+        invitation.getStudents().forEach((studentId, relation) -> upsertLink(userId, studentId,
+            invitation.getInstitutionId(), Relation.valueOf(relation), invitation.getCreatedBy(), now));
+        invitation.markAccepted(now);
         invitations.save(invitation);
     }
 

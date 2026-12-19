@@ -1,14 +1,18 @@
 {
   "components" : {
     "schemas" : {
-      "AcceptResponse" : {
+      "AcceptInvitationResult" : {
         "properties" : {
           "institutionId" : {
             "format" : "uuid",
             "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "STAFF", "PARENT" ],
+            "type" : "string"
           }
         },
-        "required" : [ "institutionId" ],
+        "required" : [ "institutionId", "kind" ],
         "type" : "object"
       },
       "AddParentRequest" : {
@@ -428,12 +432,16 @@
           "institutionName" : {
             "type" : "string"
           },
+          "kind" : {
+            "enum" : [ "STAFF", "PARENT" ],
+            "type" : "string"
+          },
           "role" : {
             "enum" : [ "ADMIN", "TEACHER" ],
-            "type" : "string"
+            "type" : [ "null", "string" ]
           }
         },
-        "required" : [ "email", "institutionName", "role" ],
+        "required" : [ "email", "institutionName", "kind" ],
         "type" : "object"
       },
       "InvitationResponse" : {
@@ -5446,7 +5454,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/AcceptResponse"
+                  "$ref" : "#/components/schemas/AcceptInvitationResult"
                 }
               }
             },

@@ -337,7 +337,7 @@ class StudentParentsIT {
     }
 
     @Test
-    void parentInvitationTokenIsNotAStaffInvitation() throws Exception {
+    void parentInvitationTokenNeverMakesAMember() throws Exception {
         Tenant t = tenant("par-tok");
         String sid = student(t, "إياد");
         TestUser parent = TestUsers.register(api, "par-tok-p");
@@ -346,7 +346,10 @@ class StudentParentsIT {
         String token = CapturingMailer.extractPathToken(awaitMail(parent.email(), before + 1).body());
 
         var accept = api.post("/api/v1/invitations/" + token + "/accept", parent.accessToken(), null);
-        assertThat(accept.statusCode()).as(accept.body()).isEqualTo(404);
+        assertThat(accept.statusCode()).as(accept.body()).isEqualTo(200);
+        assertThat(api.json(accept).get("kind").asText()).isEqualTo("PARENT");
+        assertThat(list(t, sid).get("linked")).hasSize(1);
         assertThat(api.json(api.get("/api/v1/institutions", parent.accessToken()))).isEmpty();
+        assertThat(memberships.findByInstitutionIdAndUserId(t.iid(), parent.id())).isEmpty();
     }
 }

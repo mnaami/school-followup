@@ -7,7 +7,8 @@ part of 'serializers.dart';
 // **************************************************************************
 
 Serializers _$serializers = (Serializers().toBuilder()
-      ..add(AcceptResponse.serializer)
+      ..add(AcceptInvitationResult.serializer)
+      ..add(AcceptInvitationResultKindEnum.serializer)
       ..add(AddParentRequest.serializer)
       ..add(AddParentRequestRelationEnum.serializer)
       ..add(AddParentResult.serializer)
@@ -38,6 +39,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(InstitutionSummary.serializer)
       ..add(InstitutionSummaryKindEnum.serializer)
       ..add(InvitationPreview.serializer)
+      ..add(InvitationPreviewKindEnum.serializer)
       ..add(InvitationPreviewRoleEnum.serializer)
       ..add(InvitationResponse.serializer)
       ..add(InvitationResponseRoleEnum.serializer)

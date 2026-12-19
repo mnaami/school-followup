@@ -28,6 +28,20 @@ public interface ParentInvitationRepository extends Repository<Invitation, UUID>
     List<Invitation> lockPendingFor(@Param("iid") UUID institutionId, @Param("email") String email,
                                     @Param("now") Instant now);
 
+    /**
+     * Every pending PARENT invitation for the email, in any institution, oldest first, row-locked: concurrent
+     * claims lock them in the same order, and a claim waiting here finds them accepted.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+        select i from Invitation i
+        where i.email = :email
+          and i.kind = org.schoolfollowup.tenancy.domain.InvitationKind.PARENT
+          and i.acceptedAt is null and i.revokedAt is null and i.expiresAt > :now
+        order by i.createdAt, i.id
+        """)
+    List<Invitation> lockPendingForEmail(@Param("email") String email, @Param("now") Instant now);
+
     /** Pending PARENT invitations that include the student, oldest first. */
     @Query("""
         select i from Invitation i join i.students s

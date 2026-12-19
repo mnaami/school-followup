@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.schoolfollowup.TestcontainersConfiguration;
 import org.schoolfollowup.support.Api;
 import org.schoolfollowup.support.CapturingMailer;
+import org.schoolfollowup.support.TestParents;
 import org.schoolfollowup.support.TestTenants;
 import org.schoolfollowup.support.TestUsers;
 import org.schoolfollowup.support.TestUsers.TestUser;
@@ -78,6 +79,7 @@ class InvitationIT {
         var accepted = api.post("/api/v1/invitations/" + token + "/accept", teacher.accessToken(), null);
         assertThat(accepted.statusCode()).isEqualTo(200);
         assertThat(api.json(accepted).get("institutionId").asText()).isEqualTo(iid.toString());
+        assertThat(api.json(accepted).get("kind").asText()).isEqualTo("STAFF");
 
         var mine = api.json(api.get("/api/v1/institutions", teacher.accessToken()));
         assertThat(mine).hasSize(1);
@@ -309,6 +311,7 @@ class InvitationIT {
         assertThat(r.statusCode()).isEqualTo(200);
         var body = api.json(r);
         assertThat(body.get("institutionName").asText()).isEqualTo(name);
+        assertThat(body.get("kind").asText()).isEqualTo("STAFF");
         assertThat(body.get("role").asText()).isEqualTo("ADMIN");
         assertThat(body.get("email").asText()).isEqualTo(invitee.email());
         assertThat(api.get("/api/v1/invitations/unknown-token", null).statusCode()).isEqualTo(404);
@@ -356,5 +359,83 @@ class InvitationIT {
         assertThat(invitePost(api, admin, iid, "{\"email\":\"a@example.com\",\"role\":\"PARENT\"}")).isEqualTo(400);
         assertThat(invitePost(api, admin, iid, "{\"email\":\"a@example.com\"}")).isEqualTo(400);
         assertThat(invitePost(api, admin, iid, "{\"email\":\"a@example.com\",\"role\":null}")).isEqualTo(400);
+    }
+
+    /** Adds an unverified or unknown email as a parent of a new student; returns the token from the mail. */
+    private String parentInvite(Api api, TestUser admin, UUID iid, UUID sid, String email, String relation)
+        throws Exception {
+        int before = mailer.allTo(email).size();
+        assertThat(TestParents.add(api, admin.accessToken(), iid, sid, email, relation)).isEqualTo("INVITED");
+        var mails = mailer.awaitCount(email, before + 1, WAIT);
+        assertThat(mails).hasSize(before + 1);
+        return CapturingMailer.extractPathToken(mails.get(mails.size() - 1).body());
+    }
+
+    private int links(UUID userId) {
+        return jdbc.queryForObject("select count(*) from parent_student where parent_user_id = ?", Integer.class,
+            userId);
+    }
+
+    @Test
+    void parentTokenAcceptLinksAndVerifies() throws Exception {
+        var api = new Api(port);
+        var admin = TestUsers.register(api, "pacc-admin");
+        UUID iid = TestTenants.institution(api, admin);
+        UUID first = TestParents.student(api, admin, iid, "يوسف");
+        UUID second = TestParents.student(api, admin, iid, "مريم");
+        var parent = TestUsers.register(api, "pacc-parent");
+        parentInvite(api, admin, iid, first, parent.email(), "FATHER");
+        String token = parentInvite(api, admin, iid, second, parent.email(), "GUARDIAN");
+
+        var accepted = api.post("/api/v1/invitations/" + token + "/accept", parent.accessToken(), null);
+        assertThat(accepted.statusCode()).as(accepted.body()).isEqualTo(200);
+        assertThat(api.json(accepted).get("kind").asText()).isEqualTo("PARENT");
+        assertThat(api.json(accepted).get("institutionId").asText()).isEqualTo(iid.toString());
+
+        assertThat(jdbc.queryForList("select student_id || ':' || relation from parent_student"
+            + " where parent_user_id = ? order by relation", String.class, parent.id()))
+            .containsExactly(first + ":FATHER", second + ":GUARDIAN");
+        assertThat(api.json(api.get("/api/v1/me", parent.accessToken())).get("emailVerified").asBoolean()).isTrue();
+        // A parent is not a member: no institution, and no membership row with a null role.
+        assertThat(api.json(api.get("/api/v1/institutions", parent.accessToken()))).isEmpty();
+        assertThat(jdbc.queryForObject("select count(*) from membership where user_id = ?", Integer.class,
+            parent.id())).isZero();
+        // Single use.
+        assertThat(accept(api, token, parent.accessToken())).isEqualTo(404);
+        assertThat(api.get("/api/v1/invitations/" + token, null).statusCode()).isEqualTo(404);
+    }
+
+    @Test
+    void parentTokenOtherEmail403() throws Exception {
+        var api = new Api(port);
+        var admin = TestUsers.register(api, "pother-admin");
+        UUID iid = TestTenants.institution(api, admin);
+        UUID sid = TestParents.student(api, admin, iid, "عمر");
+        String email = TestParents.unknownEmail("pother-parent");
+        String token = parentInvite(api, admin, iid, sid, email, "MOTHER");
+        var stranger = TestUsers.register(api, "pother-stranger");
+
+        assertThat(accept(api, token, stranger.accessToken())).isEqualTo(403);
+        assertThat(links(stranger.id())).isZero();
+        assertThat(api.get("/api/v1/invitations/" + token, null).statusCode()).as("still pending").isEqualTo(200);
+    }
+
+    @Test
+    void previewShowsParentKind() throws Exception {
+        var api = new Api(port);
+        var admin = TestUsers.register(api, "pprev-admin");
+        UUID iid = TestTenants.institution(api, admin);
+        String name = api.json(api.get("/api/v1/institutions/" + iid, admin.accessToken())).get("name").asText();
+        UUID sid = TestParents.student(api, admin, iid, "سلمان");
+        String email = TestParents.unknownEmail("pprev-parent");
+        String token = parentInvite(api, admin, iid, sid, email, "FATHER");
+
+        var r = api.get("/api/v1/invitations/" + token, null);
+        assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
+        var body = api.json(r);
+        assertThat(body.get("kind").asText()).isEqualTo("PARENT");
+        assertThat(body.has("role") && !body.get("role").isNull()).as(r.body()).isFalse();
+        assertThat(body.get("institutionName").asText()).isEqualTo(name);
+        assertThat(body.get("email").asText()).isEqualTo(email);
     }
 }
