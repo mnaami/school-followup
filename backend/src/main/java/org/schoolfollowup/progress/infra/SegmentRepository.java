@@ -13,6 +13,8 @@ public interface SegmentRepository extends JpaRepository<StudentQuranSegment, UU
 
     List<StudentQuranSegment> findByStudentIdOrderByFromIdxAsc(UUID studentId);
 
+    List<StudentQuranSegment> findByStudentIdIn(Collection<UUID> studentIds);
+
     /**
      * Flushes pending changes first and does not clear the persistence context: segments are only ever written by
      * {@code StudentStateService.rebuild}, so no caller holds a managed segment that could go stale.

@@ -84,6 +84,8 @@ class TenantIsolationIT {
         new Row("POST", "/api/v1/institutions/{iid}/students/{sid}/move-class", "{\"classId\":\"{cid}\"}"),
         new Row("GET", "/api/v1/institutions/{iid}/students/{sid}/enrollments", null),
         new Row("POST", "/api/v1/institutions/{iid}/students/{sid}/baseline", BASELINE),
+        new Row("GET", "/api/v1/institutions/{iid}/students/{sid}/progress", null),
+        new Row("GET", "/api/v1/institutions/{iid}/students/{sid}/history", null),
         new Row("GET", "/api/v1/institutions/{iid}/subjects", null),
         new Row("POST", "/api/v1/institutions/{iid}/subjects", SUBJECT),
         new Row("PUT", "/api/v1/institutions/{iid}/subjects/{subId}", SUBJECT_RENAME),
@@ -165,7 +167,8 @@ class TenantIsolationIT {
         String base = "/api/v1/institutions/" + iidB;
         StringBuilder sb = new StringBuilder();
         for (String path : List.of("", "/members", "/invitations", "/classes", "/classes/" + cidB, "/students",
-            "/students/" + sidB, "/students/" + sidB + "/enrollments", "/subjects", "/rating-scale",
+            "/students/" + sidB, "/students/" + sidB + "/enrollments",
+            "/students/" + sidB + "/progress", "/students/" + sidB + "/history", "/subjects", "/rating-scale",
             "/rating-scale?archived=true", "/sessions", "/sessions/" + sesIdB)) {
             var r = api.get(base + path, adminB.accessToken());
             assertThat(r.statusCode()).as("B's own %s: %s", path, r.body()).isEqualTo(200);
