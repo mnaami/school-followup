@@ -23,6 +23,11 @@ public class ApiExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
+    @ExceptionHandler(ConflictException.class)
+    public ProblemDetail conflict(ConflictException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+    }
+
     /** Anything unhandled (including a stray IllegalArgumentException) is a server bug: no message leak. */
     @ExceptionHandler(Exception.class)
     public ProblemDetail unexpected(Exception e) {

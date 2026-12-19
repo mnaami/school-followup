@@ -14,6 +14,11 @@ class ErrorProbeController {
         throw new BadRequestException("name is required");
     }
 
+    @GetMapping("/conflict")
+    String conflict() {
+        throw new ConflictException("already exists");
+    }
+
     @GetMapping("/illegal-argument")
     String illegalArgument() {
         throw new IllegalArgumentException("secret internal detail");
