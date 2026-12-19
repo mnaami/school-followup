@@ -1048,4 +1048,34 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get relationGuardian => 'ولي';
+
+  @override
+  String get childrenTitle => 'أبنائي';
+
+  @override
+  String get childrenEmpty => 'لا يوجد أبناء مرتبطون بحسابك بعد';
+
+  @override
+  String get myInstitutions => 'مؤسساتي';
+
+  @override
+  String childPlace(String institution, String className) {
+    return '$institution · $className';
+  }
+
+  @override
+  String childReachedLine(String reached) {
+    return 'وصل إلى: $reached';
+  }
+
+  @override
+  String get childUnlinked => 'لم يعد بإمكانك عرض هذا الطالب';
+
+  @override
+  String get backToChildren => 'العودة إلى أبنائي';
+
+  @override
+  String invitationParentFor(String institution) {
+    return 'دعوة لمتابعة أبنائك في $institution';
+  }
 }

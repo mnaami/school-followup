@@ -239,4 +239,38 @@ void main() {
     );
     expect(find.textContaining('cannot change'), findsNothing);
   });
+
+  testWidgets('staffWithChildrenSeesChildrenCard', (tester) async {
+    final backend = FakeBackend()..me = {...FakeBackend.meJson, 'childrenCount': 2};
+    final h = await startApp(tester, '/institutions', backend: backend, refreshToken: 'r1');
+
+    final card = find.byKey(const Key('myChildren'));
+    expect(card, findsOneWidget);
+    expect(find.text('مسجد النور'), findsOneWidget);
+    expect(
+      tester.getTopLeft(card).dy,
+      lessThan(tester.getTopLeft(find.text('مسجد النور')).dy),
+      reason: 'the children card comes first',
+    );
+    await tester.tap(card);
+    await tester.pumpAndSettle();
+    expect(h.location, '/children');
+  });
+
+  testWidgets('no children card for staff without children', (tester) async {
+    await startApp(tester, '/institutions', refreshToken: 'r1');
+    expect(find.byKey(const Key('myChildren')), findsNothing);
+  });
+
+  testWidgets('the empty state offers my children to a parent', (tester) async {
+    final backend = FakeBackend()
+      ..institutions.clear()
+      ..me = {...FakeBackend.meJson, 'childrenCount': 1};
+    final h = await startApp(tester, '/institutions', backend: backend, refreshToken: 'r1');
+
+    expect(find.byKey(const Key('institutionsEmpty')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('emptyMyChildren')));
+    await tester.pumpAndSettle();
+    expect(h.location, '/children');
+  });
 }

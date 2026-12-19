@@ -583,5 +583,29 @@
   "relationRequired": "اختر صلة القرابة",
   "relationFather": "أب",
   "relationMother": "أم",
-  "relationGuardian": "ولي"
+  "relationGuardian": "ولي",
+  "childrenTitle": "أبنائي",
+  "childrenEmpty": "لا يوجد أبناء مرتبطون بحسابك بعد",
+  "myInstitutions": "مؤسساتي",
+  "childPlace": "{institution} · {className}",
+  "@childPlace": {
+    "placeholders": {
+      "institution": {"type": "String"},
+      "className": {"type": "String"}
+    }
+  },
+  "childReachedLine": "وصل إلى: {reached}",
+  "@childReachedLine": {
+    "placeholders": {
+      "reached": {"type": "String"}
+    }
+  },
+  "childUnlinked": "لم يعد بإمكانك عرض هذا الطالب",
+  "backToChildren": "العودة إلى أبنائي",
+  "invitationParentFor": "دعوة لمتابعة أبنائك في {institution}",
+  "@invitationParentFor": {
+    "placeholders": {
+      "institution": {"type": "String"}
+    }
+  }
 }

@@ -1977,6 +1977,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ولي'**
   String get relationGuardian;
+
+  /// No description provided for @childrenTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبنائي'**
+  String get childrenTitle;
+
+  /// No description provided for @childrenEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد أبناء مرتبطون بحسابك بعد'**
+  String get childrenEmpty;
+
+  /// No description provided for @myInstitutions.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤسساتي'**
+  String get myInstitutions;
+
+  /// No description provided for @childPlace.
+  ///
+  /// In ar, this message translates to:
+  /// **'{institution} · {className}'**
+  String childPlace(String institution, String className);
+
+  /// No description provided for @childReachedLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل إلى: {reached}'**
+  String childReachedLine(String reached);
+
+  /// No description provided for @childUnlinked.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد بإمكانك عرض هذا الطالب'**
+  String get childUnlinked;
+
+  /// No description provided for @backToChildren.
+  ///
+  /// In ar, this message translates to:
+  /// **'العودة إلى أبنائي'**
+  String get backToChildren;
+
+  /// No description provided for @invitationParentFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعوة لمتابعة أبنائك في {institution}'**
+  String invitationParentFor(String institution);
 }
 
 class _AppLocalizationsDelegate

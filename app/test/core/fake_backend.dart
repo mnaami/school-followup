@@ -61,6 +61,21 @@ class FakeBackend implements HttpClientAdapter {
   /// The invitation previewed and accepted by the fake.
   String invitationInstitutionId = 'i9';
 
+  /// `STAFF` or `PARENT`: the kind of invitation previewed and accepted.
+  String invitationKind = 'STAFF';
+
+  /// Served by `GET /me` (replace it to sign in as another user).
+  Map<String, Object?> me = Map.of(meJson);
+
+  /// The signed-in parent's children, served by `GET /me/children`. A child's
+  /// progress, history and attendance are served from [childProgress],
+  /// [childHistory] and [childAttendance]; an id missing from [childProgress]
+  /// answers 404 (unlinked or unknown), as on the server.
+  List<Map<String, Object?>> children = [];
+  final Map<String, Map<String, Object?>> childProgress = {};
+  final Map<String, List<Map<String, Object?>>> childHistory = {};
+  final Map<String, List<Map<String, Object?>>> childAttendance = {};
+
   /// Status `/auth/refresh` answers instead of rotating (e.g. 503), if set.
   int? refreshStatus;
 
@@ -279,10 +294,15 @@ class FakeBackend implements HttpClientAdapter {
         if (p.endsWith('/accept')) {
           if (auth != 'Bearer $validAccess') return _json({'status': 401}, 401);
           if (invitationAcceptStatus != null) return _problem(invitationAcceptStatus!, 'Invitation problem');
-          return _json({'kind': 'STAFF', 'institutionId': invitationInstitutionId});
+          return _json({'kind': invitationKind, 'institutionId': invitationInstitutionId});
         }
         if (invitationPreviewStatus != null) return _problem(invitationPreviewStatus!, 'Invitation problem');
-        return _json({'kind': 'STAFF', 'email': 'new@example.com', 'institutionName': 'مسجد النور', 'role': 'TEACHER'});
+        return _json({
+          'kind': invitationKind,
+          'email': 'new@example.com',
+          'institutionName': 'مسجد النور',
+          'role': invitationKind == 'PARENT' ? null : 'TEACHER',
+        });
       case '/api/v1/data/slow':
         await slowGate?.future;
         if (auth != 'Bearer $validAccess') return _json({'status': 401}, 401);
@@ -296,9 +316,24 @@ class FakeBackend implements HttpClientAdapter {
           final r = options.path.toLowerCase().contains('/hafs/') ? 'hafs' : 'warsh';
           return _json(jsonDecode(File('test/fixtures/$r-structure.json').readAsStringSync()) as Object);
         }
-        if (options.path == '/api/v1/me') return _json(meJson);
+        if (options.path.startsWith('/api/v1/me/children')) return _children(options);
+        if (options.path == '/api/v1/me') return _json(me);
         return _json({'ok': true});
     }
+  }
+
+  ResponseBody _children(RequestOptions o) {
+    final parts = o.path.substring('/api/v1/me/children'.length).split('/').where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) return _json(children);
+    final sid = parts[0];
+    final progress = childProgress[sid];
+    if (progress == null || parts.length != 2) return _problem(404, 'Not found');
+    return switch (parts[1]) {
+      'progress' => _json({'studentId': sid, ...progress}),
+      'history' => _json({'entries': childHistory[sid] ?? <Object?>[]}),
+      'attendance' => _json(childAttendance[sid] ?? <Object?>[]),
+      _ => _problem(404, 'Not found'),
+    };
   }
 
   ResponseBody _institutions(RequestOptions o) {

@@ -19,6 +19,8 @@ class InstitutionsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final list = ref.watch(institutionsProvider);
+    final auth = ref.watch(authControllerProvider).value;
+    final hasChildren = auth is SignedIn && auth.me.childrenCount > 0;
 
     return Scaffold(
       appBar: AppBar(
@@ -49,13 +51,52 @@ class InstitutionsPage extends ConsumerWidget {
             ? Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
-                  child: Text(l.institutionsEmpty, key: const Key('institutionsEmpty'), textAlign: TextAlign.center),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(l.institutionsEmpty, key: const Key('institutionsEmpty'), textAlign: TextAlign.center),
+                      if (hasChildren) ...[
+                        const SizedBox(height: 16),
+                        FilledButton.icon(
+                          key: const Key('emptyMyChildren'),
+                          style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+                          onPressed: () => context.go('/children'),
+                          icon: const Icon(Icons.family_restroom),
+                          label: Text(l.childrenTitle),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               )
             : ListView(
                 padding: const EdgeInsets.only(bottom: 88),
-                children: [for (final i in items) _InstitutionTile(institution: i)],
+                children: [
+                  if (hasChildren) const _ChildrenCard(),
+                  for (final i in items) _InstitutionTile(institution: i),
+                ],
               ),
+      ),
+    );
+  }
+}
+
+/// The way to the user's children, for staff who are also parents.
+class _ChildrenCard extends StatelessWidget {
+  const _ChildrenCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return Card(
+      margin: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+      child: ListTile(
+        key: const Key('myChildren'),
+        minVerticalPadding: 12,
+        leading: const Icon(Icons.family_restroom),
+        title: Text(l.childrenTitle),
+        trailing: const Icon(Icons.chevron_left),
+        onTap: () => context.go('/children'),
       ),
     );
   }
