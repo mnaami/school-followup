@@ -18,18 +18,23 @@ import org.schoolfollowup.progress.domain.EntryKind;
 import org.schoolfollowup.progress.domain.StudentStateService;
 import org.schoolfollowup.quran.domain.Riwaya;
 import org.schoolfollowup.quran.infra.QuranReference;
+import org.schoolfollowup.roster.domain.Enrollment;
 import org.schoolfollowup.roster.domain.Student;
+import org.schoolfollowup.roster.infra.EnrollmentRepository;
 import org.schoolfollowup.roster.infra.StudentRepository;
 import org.schoolfollowup.sessions.infra.QuranEntryRepository;
 import org.schoolfollowup.tenancy.domain.Caller;
 import org.schoolfollowup.tenancy.domain.Institution;
+import org.schoolfollowup.tenancy.domain.Role;
 import org.schoolfollowup.tenancy.infra.InstitutionRepository;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * What a student already knew when joining: BASELINE entries (no session, no rating). A call replaces the whole set
- * and rebuilds the student's state in the same transaction.
+ * and rebuilds the student's state in the same transaction. Editable by an ADMIN, or by a teacher of the student's
+ * current class.
  */
 @Service
 public class BaselineService {
@@ -41,6 +46,8 @@ public class BaselineService {
     public record Result(UUID studentId, LocalDate date, List<Range> ranges) {}
 
     private final StudentRepository students;
+    private final EnrollmentRepository enrollments;
+    private final SessionService sessions;
     private final InstitutionRepository institutions;
     private final QuranEntryRepository entries;
     private final StudentStateService state;
@@ -48,10 +55,13 @@ public class BaselineService {
     private final EntityManager em;
     private final Clock clock;
 
-    public BaselineService(StudentRepository students, InstitutionRepository institutions,
+    public BaselineService(StudentRepository students, EnrollmentRepository enrollments, SessionService sessions,
+                           InstitutionRepository institutions,
                            QuranEntryRepository entries, StudentStateService state, QuranReference quran,
                            EntityManager em, Clock clock) {
         this.students = students;
+        this.enrollments = enrollments;
+        this.sessions = sessions;
         this.institutions = institutions;
         this.entries = entries;
         this.state = state;
@@ -67,6 +77,7 @@ public class BaselineService {
         institutions.lockForShare(iid).orElseThrow(() -> new NotFoundException("Institution not found"));
         Student student = students.findForUpdate(studentId, iid)
             .orElseThrow(() -> new NotFoundException("Student not found"));
+        requireCanEdit(caller, studentId);
         Institution inst = institutions.findById(iid).orElseThrow(() -> new NotFoundException("Institution not found"));
         if (!student.isActive()) {
             throw new BadRequestException("Student is inactive");
@@ -102,6 +113,19 @@ public class BaselineService {
         em.flush();
         state.rebuild(iid, List.of(studentId));
         return new Result(studentId, date, sorted);
+    }
+
+    /**
+     * ADMIN, or a teacher who may record in the student's current class ({@link SessionService#requireCanRecord}).
+     * A student without an open class is the admins' alone.
+     */
+    private void requireCanEdit(Caller caller, UUID studentId) {
+        if (caller.has(Role.ADMIN)) {
+            return;
+        }
+        UUID classId = enrollments.findByStudentIdAndEndDateIsNull(studentId).map(Enrollment::getClassId)
+            .orElseThrow(() -> new AccessDeniedException("Only an admin can edit the baseline of a student without a class"));
+        sessions.requireCanRecord(caller, classId);
     }
 
     private static LocalDate parseDate(String text, LocalDate today) {

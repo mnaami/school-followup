@@ -14,6 +14,8 @@ import org.schoolfollowup.support.Api;
 import org.schoolfollowup.support.TestTenants;
 import org.schoolfollowup.support.TestUsers;
 import org.schoolfollowup.support.TestUsers.TestUser;
+import org.schoolfollowup.tenancy.domain.Role;
+import org.schoolfollowup.tenancy.infra.MembershipRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
@@ -34,6 +36,9 @@ class BaselineIT {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    MembershipRepository memberships;
 
     Api api;
 
@@ -151,5 +156,45 @@ class BaselineIT {
         assertThat(r.statusCode()).isEqualTo(404);
         assertThat(api.post(b.url(), a.admin().accessToken(), body(null, 1, 10)).statusCode()).isEqualTo(404);
         assertThat(baselineRows(b.sid())).isZero();
+    }
+
+    private UUID classWithTeacher(Ctx c, TestUser teacher) throws Exception {
+        var k = api.post("/api/v1/institutions/" + c.iid() + "/classes", c.admin().accessToken(),
+            "{\"name\":\"Class " + UUID.randomUUID() + "\"}");
+        assertThat(k.statusCode()).as(k.body()).isEqualTo(201);
+        UUID cid = UUID.fromString(api.json(k).get("id").asText());
+        var t = api.put("/api/v1/institutions/" + c.iid() + "/classes/" + cid + "/teachers", c.admin().accessToken(),
+            "{\"userIds\":[\"" + teacher.id() + "\"]}");
+        assertThat(t.statusCode()).as(t.body()).isEqualTo(200);
+        return cid;
+    }
+
+    @Test
+    void onlyAdminsAndTheStudentsClassTeacherEditTheBaseline() throws Exception {
+        Ctx c = seed("bl-auth");
+        TestUser own = TestUsers.register(api, "bl-auth-own");
+        TestUser other = TestUsers.register(api, "bl-auth-other");
+        TestTenants.addMember(memberships, c.iid(), own, Role.TEACHER);
+        TestTenants.addMember(memberships, c.iid(), other, Role.TEACHER);
+        UUID ownClass = classWithTeacher(c, own);
+        classWithTeacher(c, other);
+
+        // No class yet: admins only.
+        var noClass = api.post(c.url(), own.accessToken(), body(null, 1, 10));
+        assertThat(noClass.statusCode()).as(noClass.body()).isEqualTo(403);
+        assertThat(baselineRows(c.sid())).isZero();
+
+        var move = api.post("/api/v1/institutions/" + c.iid() + "/students/" + c.sid() + "/move-class",
+            c.admin().accessToken(), "{\"classId\":\"" + ownClass + "\"}");
+        assertThat(move.statusCode()).as(move.body()).isEqualTo(200);
+
+        var mine = api.post(c.url(), own.accessToken(), body(null, 1, 10));
+        assertThat(mine.statusCode()).as(mine.body()).isEqualTo(200);
+        var foreign = api.post(c.url(), other.accessToken(), body(null));
+        assertThat(foreign.statusCode()).as(foreign.body()).isEqualTo(403);
+        assertThat(baselineRows(c.sid())).isEqualTo(1);
+        var admin = api.post(c.url(), c.admin().accessToken(), body(null, 20, 30));
+        assertThat(admin.statusCode()).as(admin.body()).isEqualTo(200);
+        assertThat(segmentsOf(c.sid())).containsExactly(new int[] {20, 30});
     }
 }

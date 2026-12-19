@@ -29,7 +29,10 @@ public class BaselineController {
         this.access = access;
     }
 
-    /** Replaces the student's whole baseline; an empty list clears it. */
+    /**
+     * Replaces the student's whole baseline; an empty list clears it. ADMIN, or a teacher of the student's current
+     * class (checked in the service).
+     */
     @PostMapping
     public BaselineResponse replace(@PathVariable UUID iid, @PathVariable UUID sid, @RequestBody BaselineRequest body) {
         Caller caller = access.teacher(iid);
