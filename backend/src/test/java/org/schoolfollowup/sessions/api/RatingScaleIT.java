@@ -2,9 +2,12 @@ package org.schoolfollowup.sessions.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.schoolfollowup.TestcontainersConfiguration;
+import org.schoolfollowup.sessions.domain.BuiltInSubjects;
 import org.schoolfollowup.support.Api;
 import org.schoolfollowup.support.TestTenants;
 import org.schoolfollowup.support.TestUsers;
@@ -145,6 +148,53 @@ class RatingScaleIT {
         assertThat(api.post(base(iid), teacher.accessToken(), level(9, "x")).statusCode()).isEqualTo(403);
         assertThat(api.put(base(iid) + "/" + id, teacher.accessToken(), level(5, "x")).statusCode()).isEqualTo(403);
         assertThat(api.delete(base(iid) + "/" + id, teacher.accessToken()).statusCode()).isEqualTo(403);
+    }
+
+    private String level(int rank, String label, boolean counts, boolean flags, String color) {
+        return "{\"rank\":" + rank + ",\"labelAr\":\"" + label + "\",\"countsAsMemorized\":" + counts
+            + ",\"flagsRevision\":" + flags + ",\"color\":\"" + color + "\"}";
+    }
+
+    @Test
+    void levelUsedByEntriesKeepsItsMeaning() throws Exception {
+        var api = new Api(port);
+        var admin = TestUsers.register(api, "rs-used");
+        UUID iid = TestTenants.institution(api, admin);
+        String t = admin.accessToken();
+        JsonNode scale = api.json(api.get(base(iid), t));
+        JsonNode used = scale.get(0); // rank 5, memorized, no revision flag
+        JsonNode unused = scale.get(1); // rank 4
+
+        var c = api.post("/api/v1/institutions/" + iid + "/classes", t, "{\"name\":\"C\"}");
+        String cid = api.json(c).get("id").asText();
+        var s = api.post("/api/v1/institutions/" + iid + "/students", t,
+            "{\"firstName\":\"A\",\"lastName\":\"B\",\"gender\":\"MALE\",\"classId\":\"" + cid + "\"}");
+        String sid = api.json(s).get("id").asText();
+        String today = LocalDate.now(ZoneId.of("Africa/Algiers")).toString();
+        var session = api.put("/api/v1/institutions/" + iid + "/sessions/" + UUID.randomUUID(), t,
+            "{\"classId\":\"" + cid + "\",\"subjectId\":\"" + BuiltInSubjects.QURAN_ID + "\",\"date\":\"" + today
+                + "\",\"students\":[{\"studentId\":\"" + sid + "\",\"attendance\":\"PRESENT\",\"entries\":[{\"id\":\""
+                + UUID.randomUUID() + "\",\"kind\":\"NEW\",\"fromIdx\":1,\"toIdx\":7,\"ratingLevelId\":\""
+                + used.get("id").asText() + "\"}]}]}");
+        assertThat(session.statusCode()).as(session.body()).isEqualTo(200);
+
+        String usedUrl = base(iid) + "/" + used.get("id").asText();
+        var semantic = api.put(usedUrl, t, level(5, "ممتاز", false, false, "#2E7D32"));
+        assertThat(semantic.statusCode()).as(semantic.body()).isEqualTo(400);
+        assertThat(semantic.body()).contains("archive it and create a new one");
+        var flag = api.put(usedUrl, t, level(5, "ممتاز", true, true, "#2E7D32"));
+        assertThat(flag.statusCode()).as(flag.body()).isEqualTo(400);
+        JsonNode after = api.json(api.get(base(iid), t)).get(0);
+        assertThat(after.get("countsAsMemorized").asBoolean()).isTrue();
+        assertThat(after.get("flagsRevision").asBoolean()).isFalse();
+
+        var label = api.put(usedUrl, t, level(5, "ممتاز جدا", true, false, "#000000"));
+        assertThat(label.statusCode()).as(label.body()).isEqualTo(200);
+        assertThat(api.json(label).get("labelAr").asText()).isEqualTo("ممتاز جدا");
+
+        var free = api.put(base(iid) + "/" + unused.get("id").asText(), t, level(4, "جيد", false, true, "#558B2F"));
+        assertThat(free.statusCode()).as(free.body()).isEqualTo(200);
+        assertThat(api.json(free).get("countsAsMemorized").asBoolean()).isFalse();
     }
 
     @Test

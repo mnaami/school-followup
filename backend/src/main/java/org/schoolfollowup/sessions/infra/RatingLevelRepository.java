@@ -22,6 +22,17 @@ public interface RatingLevelRepository extends JpaRepository<RatingLevel, UUID> 
     boolean activeRankTaken(@Param("iid") UUID institutionId, @Param("rank") int rank,
                             @Param("excludeId") UUID excludeId);
 
+    /**
+     * Locks the level row {@code FOR UPDATE}: that conflicts with the {@code FOR KEY SHARE} an entry insert takes on
+     * the level it references, so a concurrent session write cannot slip a new entry past the in-use check.
+     */
+    @Query(value = "select id from rating_scale_level where id = :id and institution_id = :iid for update",
+        nativeQuery = true)
+    Optional<UUID> lockForUpdate(@Param("id") UUID id, @Param("iid") UUID institutionId);
+
+    @Query(value = "select exists (select 1 from quran_entry where rating_level_id = :id)", nativeQuery = true)
+    boolean isUsedByEntries(@Param("id") UUID levelId);
+
     /** Archived levels included: old entries may still use them. */
     List<RatingLevel> findByInstitutionIdAndIdIn(UUID institutionId, Collection<UUID> ids);
 }

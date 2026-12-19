@@ -17,6 +17,7 @@ public class RatingScaleService {
     static final int MAX_LABEL = 100;
     private static final Pattern COLOR = Pattern.compile("^#[0-9A-Fa-f]{6}$");
     private static final String DUPLICATE_RANK = "Another active level already has this rank";
+    static final String LEVEL_IN_USE = "This level is used by recorded entries: archive it and create a new one";
 
     /** Raw, unvalidated level input. */
     public record Draft(Integer rank, String labelAr, Boolean countsAsMemorized, Boolean flagsRevision, String color) {}
@@ -47,10 +48,20 @@ public class RatingScaleService {
         return saveChecked(new RatingLevel(iid, d.rank(), d.labelAr(), d.countsAsMemorized(), d.flagsRevision(), d.color()));
     }
 
+    /**
+     * Rank, label and colour are always editable. What a level means ({@code countsAsMemorized},
+     * {@code flagsRevision}) is frozen once an entry uses it: the stored segments were derived with that meaning.
+     */
     @Transactional
     public RatingLevel update(UUID iid, UUID levelId, Draft draft) {
+        levels.lockForUpdate(levelId, iid).orElseThrow(() -> new NotFoundException("Rating level not found"));
         RatingLevel level = requireLevel(iid, levelId);
         Draft d = validate(draft);
+        boolean meaningChanges = level.isCountsAsMemorized() != d.countsAsMemorized()
+            || level.isFlagsRevision() != d.flagsRevision();
+        if (meaningChanges && levels.isUsedByEntries(levelId)) {
+            throw new BadRequestException(LEVEL_IN_USE);
+        }
         if (!level.isArchived() && levels.activeRankTaken(iid, d.rank(), levelId)) {
             throw new ConflictException(DUPLICATE_RANK);
         }
