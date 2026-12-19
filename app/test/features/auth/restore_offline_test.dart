@@ -89,4 +89,26 @@ void main() {
     await _settle(tester);
     expect(h.container.read(authControllerProvider).value, isA<SignedIn>());
   });
+
+  testWidgets('app resume reloads /me, so a parent linked meanwhile sees «أبنائي»', (tester) async {
+    final backend = FakeBackend();
+    final h = await startApp(
+      tester,
+      '/institutions',
+      refreshToken: 'r1',
+      backend: backend,
+      overrides: [connectivityChangesProvider.overrideWithValue(const Stream.empty())],
+    );
+    h.container.listen(authRetryProvider, (_, _) {});
+    expect(find.byKey(const Key('myChildren')), findsNothing);
+
+    // A staff member links this user to a child while the app is in the background.
+    backend.me = {...FakeBackend.meJson, 'childrenCount': 1};
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await _settle(tester);
+
+    expect(find.byKey(const Key('myChildren')), findsOneWidget);
+    expect(h.location, '/institutions', reason: 'a reload of the same user does not navigate');
+  });
 }
