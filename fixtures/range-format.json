@@ -5,7 +5,7 @@
     "fromIdx": 5219,
     "toIdx": 5249,
     "expected": "سورة الملك",
-    "note": "Al-Mulk whole (surah 67, 30 ayahs from idx 5219)"
+    "note": "Al-Mulk whole (surah 67, 31 ayahs from idx 5219)"
   },
   {
     "riwaya": "WARSH",
@@ -166,5 +166,85 @@
     "toIdx": 6236,
     "expected": "سورة الملك – سورة الناس",
     "note": "Hafs Al-Mulk (5242) to An-Nas end (6236)"
+  },
+  {
+    "riwaya": "WARSH",
+    "unit": "JUZ",
+    "fromIdx": 1,
+    "toIdx": 6214,
+    "expected": "الجزء 1–30",
+    "note": "Whole Quran at JUZ unit: juz 1 start (idx 1) to juz 30 end (6214), multi-juz range"
+  },
+  {
+    "riwaya": "WARSH",
+    "unit": "JUZ",
+    "fromIdx": 82,
+    "toIdx": 147,
+    "expected": "الحزب 2",
+    "note": "JUZ unit falls through to hizb: hizb 2 (82-147) is half of juz 1 (1-147)"
+  },
+  {
+    "riwaya": "WARSH",
+    "unit": "JUZ",
+    "fromIdx": 32,
+    "toIdx": 39,
+    "expected": "الحزب 1، الثمن 3",
+    "note": "JUZ unit falls through to thumn: thumn 3 of hizb 1 (32-39) is neither a juz nor a hizb"
+  },
+  {
+    "riwaya": "WARSH",
+    "unit": "SURAH",
+    "fromIdx": 207,
+    "toIdx": 292,
+    "expected": "البقرة 200–285",
+    "note": "Mid-surah to surah end: Al-Baqara 200 (8+199) to its last ayah 285 (idx 292); not a whole surah"
+  },
+  {
+    "riwaya": "WARSH",
+    "unit": "SMALL",
+    "fromIdx": 6214,
+    "toIdx": 6214,
+    "expected": "الناس 6",
+    "note": "Last ayah of the Warsh Quran (An-Nas 6, idx 6214)"
+  },
+  {
+    "riwaya": "HAFS",
+    "unit": "SMALL",
+    "fromIdx": 1,
+    "toIdx": 1,
+    "expected": "الفاتحة 1",
+    "note": "First ayah of the Hafs Quran"
+  },
+  {
+    "riwaya": "HAFS",
+    "unit": "SMALL",
+    "fromIdx": 6236,
+    "toIdx": 6236,
+    "expected": "الناس 6",
+    "note": "Last ayah of the Hafs Quran (An-Nas 6, idx 6236)"
+  },
+  {
+    "riwaya": "WARSH",
+    "unit": "SURAH",
+    "fromIdx": 292,
+    "toIdx": 292,
+    "expected": "البقرة 285",
+    "note": "Single-ayah span at the end of a surah: last ayah of Al-Baqara (idx 292), a whole-surah check must not fire"
+  },
+  {
+    "riwaya": "HAFS",
+    "unit": "SURAH",
+    "fromIdx": 293,
+    "toIdx": 293,
+    "expected": "البقرة 286",
+    "note": "Single-ayah span at the end of a Hafs surah: Al-Baqara 286 (idx 293)"
+  },
+  {
+    "riwaya": "HAFS",
+    "unit": "HIZB",
+    "fromIdx": 149,
+    "toIdx": 307,
+    "expected": "الحزب 3–5",
+    "note": "Hafs hizb range: hizbs 3..5 (149-307)"
   }
 ]
