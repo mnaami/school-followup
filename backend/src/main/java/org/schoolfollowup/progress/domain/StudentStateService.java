@@ -74,7 +74,6 @@ public class StudentStateService {
             return;
         }
         Institution inst = institutions.findById(iid).orElseThrow();
-        Riwaya fallback = Riwaya.parse(inst.getDefaultRiwaya()).orElse(Riwaya.WARSH);
         List<UUID> ids = locked.stream().map(Student::getId).toList();
 
         em.flush();
@@ -87,7 +86,7 @@ public class StudentStateService {
 
         segments.deleteForStudents(ids);
         for (Student s : locked) {
-            Riwaya riwaya = s.getRiwaya() == null ? fallback : Riwaya.parse(s.getRiwaya()).orElse(fallback);
+            Riwaya riwaya = EffectiveRiwaya.of(inst, s);
             List<EntryEvent> events = new ArrayList<>();
             for (QuranEntry e : byStudent.getOrDefault(s.getId(), List.of())) {
                 if (riwaya.name().equals(e.getRiwaya())) {

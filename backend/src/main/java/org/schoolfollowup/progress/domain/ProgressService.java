@@ -77,8 +77,7 @@ public class ProgressService {
     }
 
     public Riwaya effectiveRiwaya(Institution inst, Student s) {
-        Riwaya fallback = Riwaya.parse(inst.getDefaultRiwaya()).orElse(Riwaya.WARSH);
-        return Riwaya.parse(s.getRiwaya()).orElse(fallback);
+        return EffectiveRiwaya.of(inst, s);
     }
 
     /** The label of {@code range} in the student's tracking unit and effective riwaya. */
@@ -106,6 +105,9 @@ public class ProgressService {
             Riwaya riwaya = effectiveRiwaya(inst, s);
             List<SegmentState> segs = new ArrayList<>();
             for (StudentQuranSegment g : segsByStudent.getOrDefault(s.getId(), List.of())) {
+                if (!riwaya.name().equals(g.getRiwaya())) {
+                    continue;
+                }
                 segs.add(new SegmentState(g.getFromIdx(), g.getToIdx(), g.getMemorizedOn(), g.getLastRevisedOn(),
                     g.getLastRatingLevelId(), g.isLastFlagsRevision(), g.getLastEntryId()));
             }
