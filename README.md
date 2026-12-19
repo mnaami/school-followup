@@ -31,7 +31,7 @@ Integration tests (`*IT`) use Testcontainers, so Docker must be running. No loca
 
 ## Auth & local development
 
-- Mailpit UI (catches outgoing emails such as verification, password reset, invitations): http://localhost:8025
+- Outgoing emails (verification, password reset, invitations) land in Mailpit, see URLs above.
 - Environment variables:
   - `APP_JWT_SECRET`: signing secret for access tokens, at least 32 bytes (a dev default exists in `application.yml`; always set it in production)
   - `APP_GOOGLE_CLIENT_IDS`: comma-separated Google OAuth client IDs; empty means Google sign-in answers 400 "not configured"

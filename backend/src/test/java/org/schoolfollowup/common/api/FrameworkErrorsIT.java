@@ -77,7 +77,7 @@ class FrameworkErrorsIT {
         var api = new Api(port);
         var admin = TestUsers.register(api, "fw-uuid");
         var r = api.get("/api/v1/institutions/not-a-uuid/classes", admin.accessToken());
-        assertThat(r.statusCode()).as(r.body()).isBetween(400, 404);
+        assertThat(r.statusCode()).as(r.body()).isEqualTo(400);
         assertThat(r.headers().firstValue("Content-Type").orElse("")).contains("application/problem+json");
     }
 }

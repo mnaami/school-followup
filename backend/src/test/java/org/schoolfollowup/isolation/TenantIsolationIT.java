@@ -97,6 +97,8 @@ class TenantIsolationIT {
 
     Api api;
     TestUser adminA;
+    TestUser adminB;
+    String snapshotB;
     UUID iidA;
     UUID iidB;
     String cidB;
@@ -111,7 +113,7 @@ class TenantIsolationIT {
         iidA = TestTenants.institution(api, adminA);
         seedClassAndStudent(adminA, iidA);
 
-        TestUser adminB = TestUsers.register(api, "iso-b");
+        adminB = TestUsers.register(api, "iso-b");
         iidB = TestTenants.institution(api, adminB);
         String[] ids = seedClassAndStudent(adminB, iidB);
         cidB = ids[0];
@@ -122,6 +124,24 @@ class TenantIsolationIT {
             "{\"email\":\"iso-" + UUID.randomUUID() + "@example.com\",\"role\":\"TEACHER\"}");
         assertThat(inv.statusCode()).as(inv.body()).isEqualTo(201);
         invIdB = api.json(inv).get("id").asText();
+        snapshotB = snapshotOfB();
+    }
+
+    /** Everything seeded in B, read back as B's admin. A foreign write that changed any of it changes this string. */
+    private String snapshotOfB() throws Exception {
+        String base = "/api/v1/institutions/" + iidB;
+        StringBuilder sb = new StringBuilder();
+        for (String path : List.of("", "/members", "/invitations", "/classes", "/classes/" + cidB, "/students",
+            "/students/" + sidB, "/students/" + sidB + "/enrollments")) {
+            var r = api.get(base + path, adminB.accessToken());
+            assertThat(r.statusCode()).as("B's own %s: %s", path, r.body()).isEqualTo(200);
+            sb.append(path).append(" -> ").append(r.body()).append('\n');
+        }
+        return sb.toString();
+    }
+
+    private void assertBUnchanged(String what) throws Exception {
+        assertThat(snapshotOfB()).as("B's data after %s", what).isEqualTo(snapshotB);
     }
 
     private String[] seedClassAndStudent(TestUser admin, UUID iid) throws Exception {
@@ -162,6 +182,7 @@ class TenantIsolationIT {
         var r = call(row, iidB, adminA.accessToken());
         assertThat(r.statusCode()).as("%s with B's iid: %s", row, r.body()).isEqualTo(404);
         assertThat(r.headers().firstValue("Content-Type").orElse("")).contains("problem+json");
+        assertBUnchanged(row.toString());
     }
 
     @ParameterizedTest
@@ -169,6 +190,8 @@ class TenantIsolationIT {
     void otherInstitutionsResourceViaOwnInstitutionIsNotFound(Row row) throws Exception {
         var r = call(row, iidA, adminA.accessToken());
         assertThat(r.statusCode()).as("%s with A's iid, B's ids: %s", row, r.body()).isEqualTo(404);
+        assertThat(r.headers().firstValue("Content-Type").orElse("")).contains("problem+json");
+        assertBUnchanged(row + " via A");
     }
 
     @ParameterizedTest
@@ -177,14 +200,20 @@ class TenantIsolationIT {
         var r = call(row, iidB, null);
         assertThat(r.statusCode()).as("%s: %s", row, r.body()).isEqualTo(401);
         assertThat(r.headers().firstValue("Content-Type").orElse("")).contains("problem+json");
+        assertBUnchanged(row + " without token");
     }
 
     @Test
     void movingOwnStudentIntoOtherInstitutionsClassIsNotFound() throws Exception {
-        String sidA = seedClassAndStudent(adminA, iidA)[1];
+        String[] own = seedClassAndStudent(adminA, iidA);
+        String sidA = own[1];
+        String studentUrl = "/api/v1/institutions/" + iidA + "/students/" + sidA;
+        String before = api.get(studentUrl, adminA.accessToken()).body();
         var r = api.post("/api/v1/institutions/" + iidA + "/students/" + sidA + "/move-class", adminA.accessToken(),
             "{\"classId\":\"" + cidB + "\"}");
         assertThat(r.statusCode()).as(r.body()).isEqualTo(404);
+        assertThat(api.get(studentUrl, adminA.accessToken()).body()).as("A's student unchanged").isEqualTo(before);
+        assertBUnchanged("moving A's student into B's class");
     }
 
     /** A new tenant endpoint without a row in {@link #ROWS} fails here. */
@@ -199,8 +228,9 @@ class TenantIsolationIT {
                 if (!pattern.startsWith("/api/v1/institutions/{")) {
                     continue;
                 }
-                info.getMethodsCondition().getMethods()
-                    .forEach(m -> mapped.add(m.name() + " " + normalize(pattern)));
+                var methods = info.getMethodsCondition().getMethods();
+                assertThat(methods).as("%s must declare explicit HTTP methods", pattern).isNotEmpty();
+                methods.forEach(m -> mapped.add(m.name() + " " + normalize(pattern)));
             }
         }
         Set<String> tabled = new TreeSet<>();
