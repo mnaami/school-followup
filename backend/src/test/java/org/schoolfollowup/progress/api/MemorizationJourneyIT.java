@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
+import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -42,7 +42,8 @@ import tools.jackson.databind.json.JsonMapper;
 class MemorizationJourneyIT {
 
     private static final JsonMapper MAPPER = new JsonMapper();
-    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+    /** The server's today: the institution's timezone (the default, Africa/Algiers), not UTC. */
+    private static final LocalDate TODAY = LocalDate.now(ZoneId.of("Africa/Algiers"));
 
     @LocalServerPort
     int port;
