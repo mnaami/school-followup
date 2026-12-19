@@ -138,5 +138,19 @@
     }
   },
   "revokeConfirmYes": "نعم، ألغِ الدعوة",
-  "revokeConfirmNo": "تراجع"
+  "revokeConfirmNo": "تراجع",
+  "rangePickerTitle": "تحديد المقطع",
+  "rangeTabUnits": "بالوحدات",
+  "rangeTabCustom": "مخصّص",
+  "rangeStartLabel": "البداية",
+  "rangeEndLabel": "النهاية",
+  "rangeExtendStart": "تمديد البداية بوحدة",
+  "rangeShrinkStart": "تقليص البداية بوحدة",
+  "rangeExtendEnd": "تمديد النهاية بوحدة",
+  "rangeShrinkEnd": "تقليص النهاية بوحدة",
+  "rangeConfirm": "تأكيد",
+  "surahLabel": "السورة",
+  "ayahLabel": "الآية",
+  "ayahInvalid": "رقم الآية غير صحيح",
+  "quranLoadFailed": "تعذّر تحميل بيانات القرآن. تحقق من الاتصال ثم أعد المحاولة."
 }

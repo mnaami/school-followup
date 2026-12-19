@@ -346,4 +346,47 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get revokeConfirmNo => 'تراجع';
+
+  @override
+  String get rangePickerTitle => 'تحديد المقطع';
+
+  @override
+  String get rangeTabUnits => 'بالوحدات';
+
+  @override
+  String get rangeTabCustom => 'مخصّص';
+
+  @override
+  String get rangeStartLabel => 'البداية';
+
+  @override
+  String get rangeEndLabel => 'النهاية';
+
+  @override
+  String get rangeExtendStart => 'تمديد البداية بوحدة';
+
+  @override
+  String get rangeShrinkStart => 'تقليص البداية بوحدة';
+
+  @override
+  String get rangeExtendEnd => 'تمديد النهاية بوحدة';
+
+  @override
+  String get rangeShrinkEnd => 'تقليص النهاية بوحدة';
+
+  @override
+  String get rangeConfirm => 'تأكيد';
+
+  @override
+  String get surahLabel => 'السورة';
+
+  @override
+  String get ayahLabel => 'الآية';
+
+  @override
+  String get ayahInvalid => 'رقم الآية غير صحيح';
+
+  @override
+  String get quranLoadFailed =>
+      'تعذّر تحميل بيانات القرآن. تحقق من الاتصال ثم أعد المحاولة.';
 }

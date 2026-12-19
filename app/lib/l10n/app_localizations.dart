@@ -741,6 +741,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تراجع'**
   String get revokeConfirmNo;
+
+  /// No description provided for @rangePickerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديد المقطع'**
+  String get rangePickerTitle;
+
+  /// No description provided for @rangeTabUnits.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالوحدات'**
+  String get rangeTabUnits;
+
+  /// No description provided for @rangeTabCustom.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخصّص'**
+  String get rangeTabCustom;
+
+  /// No description provided for @rangeStartLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'البداية'**
+  String get rangeStartLabel;
+
+  /// No description provided for @rangeEndLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'النهاية'**
+  String get rangeEndLabel;
+
+  /// No description provided for @rangeExtendStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمديد البداية بوحدة'**
+  String get rangeExtendStart;
+
+  /// No description provided for @rangeShrinkStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقليص البداية بوحدة'**
+  String get rangeShrinkStart;
+
+  /// No description provided for @rangeExtendEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمديد النهاية بوحدة'**
+  String get rangeExtendEnd;
+
+  /// No description provided for @rangeShrinkEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقليص النهاية بوحدة'**
+  String get rangeShrinkEnd;
+
+  /// No description provided for @rangeConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد'**
+  String get rangeConfirm;
+
+  /// No description provided for @surahLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'السورة'**
+  String get surahLabel;
+
+  /// No description provided for @ayahLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآية'**
+  String get ayahLabel;
+
+  /// No description provided for @ayahInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الآية غير صحيح'**
+  String get ayahInvalid;
+
+  /// No description provided for @quranLoadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل بيانات القرآن. تحقق من الاتصال ثم أعد المحاولة.'**
+  String get quranLoadFailed;
 }
 
 class _AppLocalizationsDelegate
