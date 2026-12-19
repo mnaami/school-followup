@@ -30,8 +30,8 @@ public interface ParentInvitationRepository extends Repository<Invitation, UUID>
 
     /** Pending PARENT invitations that include the student, oldest first. */
     @Query("""
-        select i from Invitation i
-        where :sid member of i.studentIds
+        select i from Invitation i join i.students s
+        where key(s) = :sid
           and i.kind = org.schoolfollowup.tenancy.domain.InvitationKind.PARENT
           and i.acceptedAt is null and i.revokedAt is null and i.expiresAt > :now
         order by i.createdAt

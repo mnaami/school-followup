@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.schoolfollowup.parents.domain.ParentLinkService.LinkedParent;
+import org.schoolfollowup.parents.domain.ParentLinkService.PendingParent;
 import org.schoolfollowup.parents.domain.ParentLinkService.StudentParents;
 import org.schoolfollowup.parents.domain.ParentLinkStatus;
 import org.schoolfollowup.parents.domain.Relation;
@@ -27,8 +28,9 @@ public final class ParentLinkDtos {
     }
 
     public record PendingParentDto(UUID invitationId, String email, Relation relation, Instant expiresAt) {
-        static PendingParentDto from(Invitation i) {
-            return new PendingParentDto(i.getId(), i.getEmail(), Relation.valueOf(i.getRelation()), i.getExpiresAt());
+        static PendingParentDto from(PendingParent p) {
+            Invitation i = p.invitation();
+            return new PendingParentDto(i.getId(), i.getEmail(), p.relation(), i.getExpiresAt());
         }
     }
 

@@ -39,7 +39,10 @@ public class ParentLinkService {
 
     public record LinkedParent(ParentLink link, AppUser user) {}
 
-    public record StudentParents(List<LinkedParent> linked, List<Invitation> pending) {}
+    /** A pending PARENT invitation as seen from one of its students, with that student's relation. */
+    public record PendingParent(Invitation invitation, Relation relation) {}
+
+    public record StudentParents(List<LinkedParent> linked, List<PendingParent> pending) {}
 
     private final ParentLinkRepository links;
     private final ParentInvitationRepository invitations;
@@ -75,7 +78,10 @@ public class ParentLinkService {
         List<LinkedParent> linked = studentLinks.stream()
             .map(l -> new LinkedParent(l, byId.get(l.getParentUserId())))
             .toList();
-        return new StudentParents(linked, invitations.findPendingForStudent(studentId, clock.instant()));
+        List<PendingParent> pending = invitations.findPendingForStudent(studentId, clock.instant()).stream()
+            .map(i -> new PendingParent(i, Relation.valueOf(i.getStudents().get(studentId))))
+            .toList();
+        return new StudentParents(linked, pending);
     }
 
     /**
@@ -98,12 +104,10 @@ public class ParentLinkService {
         var verified = users.findByEmail(email).filter(AppUser::isEmailVerified);
         if (verified.isPresent()) {
             UUID parentId = verified.get().getId();
-            ParentLink link = links.findById(new ParentLinkId(parentId, studentId))
-                .orElseGet(() -> new ParentLink(parentId, studentId, institutionId, relation, addedBy, now));
-            link.changeRelation(relation);
-            links.save(link);
-            var content = emails.linked(institutionName, student.getFirstName());
-            mail.sendAfterCommit(email, content.subject(), content.body());
+            if (upsertLink(parentId, studentId, institutionId, relation, addedBy, now)) {
+                var content = emails.linked(institutionName, student.getFirstName());
+                mail.sendAfterCommit(email, content.subject(), content.body());
+            }
             return ParentLinkStatus.LINKED;
         }
 
@@ -112,18 +116,29 @@ public class ParentLinkService {
         Invitation invitation = invitations.lockPendingFor(institutionId, email, now).stream().findFirst()
             .orElse(null);
         if (invitation == null) {
-            invitation = Invitation.forParent(institutionId, email, relation.name(), TokenHasher.hash(token),
-                expiresAt, addedBy, now);
+            invitation = Invitation.forParent(institutionId, email, TokenHasher.hash(token), expiresAt, addedBy, now);
         } else {
-            invitation.renewForParent(relation.name(), TokenHasher.hash(token), expiresAt);
+            invitation.renewForParent(TokenHasher.hash(token), expiresAt);
         }
-        invitation.addStudent(studentId);
+        invitation.putStudent(studentId, relation.name());
         invitations.save(invitation);
         List<String> firstNames = students.findByInstitutionIdAndIdIn(institutionId, invitation.getStudentIds())
             .stream().sorted(Comparator.comparing(Student::getId)).map(Student::getFirstName).toList();
         var content = emails.invitation(institutionName, firstNames, token);
         mail.sendAfterCommit(email, content.subject(), content.body());
         return ParentLinkStatus.INVITED;
+    }
+
+    /** Creates the link, or changes the relation of an existing one; returns true when the link is new. */
+    private boolean upsertLink(UUID parentId, UUID studentId, UUID institutionId, Relation relation, UUID createdBy,
+                               Instant now) {
+        var existing = links.findById(new ParentLinkId(parentId, studentId));
+        if (existing.isPresent()) {
+            existing.get().changeRelation(relation);
+            return false;
+        }
+        links.save(new ParentLink(parentId, studentId, institutionId, relation, createdBy, now));
+        return true;
     }
 
     /** Removes the link and publishes {@link ParentUnlinked} in the same transaction. */

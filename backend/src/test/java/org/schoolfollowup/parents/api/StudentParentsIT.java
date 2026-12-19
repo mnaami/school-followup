@@ -7,6 +7,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.schoolfollowup.TestcontainersConfiguration;
 import org.schoolfollowup.parents.domain.ParentUnlinked;
@@ -61,6 +62,11 @@ class StudentParentsIT {
     Events events;
 
     private Api api;
+
+    @BeforeEach
+    void clearEvents() {
+        events.unlinked.clear();
+    }
 
     private record Tenant(TestUser admin, UUID iid) {}
 
@@ -143,6 +149,10 @@ class StudentParentsIT {
         JsonNode again = list(t, sid).get("linked");
         assertThat(again).hasSize(1);
         assertThat(again.get(0).get("relation").asText()).isEqualTo("GUARDIAN");
+        // Only a new link sends the notice: after the relation change, the next mail is the second child's notice.
+        add(t, student(t, "إدريس"), t.admin().accessToken(), parent.email(), "FATHER");
+        Mail next = awaitMail(parent.email(), mailsBefore + 2);
+        assertThat(next.body()).contains("إدريس").doesNotContain("يوسف");
     }
 
     @Test
@@ -203,10 +213,16 @@ class StudentParentsIT {
         UUID invitationId = jdbc.queryForObject("select id from invitation where email = ?", UUID.class, email);
         assertThat(jdbc.queryForObject("select count(*) from invitation_student where invitation_id = ?",
             Integer.class, invitationId)).isEqualTo(2);
-        assertThat(jdbc.queryForObject("select relation from invitation where id = ?", String.class, invitationId))
-            .isEqualTo("GUARDIAN");
-        assertThat(list(t, first).get("pending").get(0).get("invitationId").asText())
-            .isEqualTo(invitationId.toString());
+        // Each pending child keeps its own relation.
+        assertThat(jdbc.queryForObject("select relation from invitation_student where invitation_id = ?"
+            + " and student_id = ?::uuid", String.class, invitationId, first)).isEqualTo("FATHER");
+        assertThat(jdbc.queryForObject("select relation from invitation_student where invitation_id = ?"
+            + " and student_id = ?::uuid", String.class, invitationId, second)).isEqualTo("GUARDIAN");
+        JsonNode firstPending = list(t, first).get("pending");
+        assertThat(firstPending).hasSize(1);
+        assertThat(firstPending.get(0).get("invitationId").asText()).isEqualTo(invitationId.toString());
+        assertThat(firstPending.get(0).get("relation").asText()).isEqualTo("FATHER");
+        assertThat(list(t, second).get("pending").get(0).get("relation").asText()).isEqualTo("GUARDIAN");
 
         // Each add sends a fresh token; the latest mail names both children.
         Mail latest = awaitMail(email, 2);
@@ -246,7 +262,7 @@ class StudentParentsIT {
         var r = api.delete(parents(t, sid) + "/" + parent.id(), t.admin().accessToken());
         assertThat(r.statusCode()).as(r.body()).isEqualTo(204);
         assertThat(list(t, sid).get("linked")).isEmpty();
-        assertThat(events.unlinked).contains(new ParentUnlinked(parent.id(), UUID.fromString(sid)));
+        assertThat(events.unlinked).containsExactly(new ParentUnlinked(parent.id(), UUID.fromString(sid)));
 
         var again = api.delete(parents(t, sid) + "/" + parent.id(), t.admin().accessToken());
         assertThat(again.statusCode()).as(again.body()).isEqualTo(404);
