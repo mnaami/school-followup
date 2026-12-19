@@ -3,6 +3,9 @@ package org.schoolfollowup.parents.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -22,6 +25,8 @@ import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /** Pending PARENT invitations turn into links once the invited email is verified. */
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
@@ -44,6 +49,9 @@ class ClaimIT {
 
     @Autowired
     ParentLinkService service;
+
+    @Autowired
+    PlatformTransactionManager txManager;
 
     private Api api;
 
@@ -191,5 +199,55 @@ class ClaimIT {
         assertThat(links(userId)).isEqualTo(Map.of(sid, "MOTHER"));
         assertThat(accepted(email)).isEqualTo(1);
         assertThat(pending(email)).isZero();
+    }
+
+    @Test
+    void claimRacingAConcurrentLinkInsertDoesNotFail() throws Exception {
+        Tenant t = tenant("claim-race");
+        UUID sid = student(t, "بلال");
+        TestUser parent = TestUsers.register(api, "claim-race-p");
+        invite(t, sid, parent.email(), "MOTHER");
+
+        // Another transaction inserts the same link and holds it uncommitted: the claim does not see it yet, and its
+        // own insert waits on the primary key until that transaction commits.
+        CountDownLatch inserted = new CountDownLatch(1);
+        CountDownLatch release = new CountDownLatch(1);
+        CompletableFuture<Void> other = CompletableFuture.runAsync(() -> new TransactionTemplate(txManager)
+            .executeWithoutResult(status -> {
+                jdbc.update("insert into parent_student (parent_user_id, student_id, institution_id, relation,"
+                    + " created_by, created_at) values (?, ?, ?, 'FATHER', ?, now())", parent.id(), sid, t.iid(),
+                    t.admin().id());
+                inserted.countDown();
+                try {
+                    release.await(10, TimeUnit.SECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }));
+        assertThat(inserted.await(10, TimeUnit.SECONDS)).isTrue();
+
+        CompletableFuture<Void> claim = CompletableFuture.runAsync(() -> service.claimPending(parent.id(),
+            parent.email()));
+        awaitLockWait();
+        release.countDown();
+        other.get(10, TimeUnit.SECONDS);
+
+        claim.get(10, TimeUnit.SECONDS); // a duplicate-key failure would surface here
+        assertThat(links(parent.id())).as("the invitation's relation wins").isEqualTo(Map.of(sid, "MOTHER"));
+        assertThat(accepted(parent.email())).isEqualTo(1);
+    }
+
+    /** Waits until some backend is blocked on a lock (the claim's insert), at most 10 s. */
+    private void awaitLockWait() throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (System.nanoTime() < deadline) {
+            Integer waiting = jdbc.queryForObject(
+                "select count(*) from pg_stat_activity where wait_event_type = 'Lock'", Integer.class);
+            if (waiting != null && waiting > 0) {
+                return;
+            }
+            Thread.sleep(20);
+        }
+        throw new AssertionError("the claim never waited on the concurrent insert");
     }
 }

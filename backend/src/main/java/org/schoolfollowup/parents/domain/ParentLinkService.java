@@ -134,16 +134,18 @@ public class ParentLinkService implements ParentInvitationHandler, ChildrenCount
         return ParentLinkStatus.INVITED;
     }
 
-    /** Creates the link, or changes the relation of an existing one; returns true when the link is new. */
+    /**
+     * Creates the link, or changes the relation of an existing one; returns true when the link is new. One
+     * {@code insert … on conflict do nothing}: a link inserted concurrently (a staff add racing a sign-in claim) is
+     * waited for and then updated, never a duplicate-key failure.
+     */
     private boolean upsertLink(UUID parentId, UUID studentId, UUID institutionId, Relation relation, UUID createdBy,
                                Instant now) {
-        var existing = links.findById(new ParentLinkId(parentId, studentId));
-        if (existing.isPresent()) {
-            existing.get().changeRelation(relation);
-            return false;
+        if (links.insertIfAbsent(parentId, studentId, institutionId, relation.name(), createdBy, now) == 1) {
+            return true;
         }
-        links.save(new ParentLink(parentId, studentId, institutionId, relation, createdBy, now));
-        return true;
+        links.changeRelation(parentId, studentId, relation.name());
+        return false;
     }
 
     /** Removes the link and publishes {@link ParentUnlinked} in the same transaction. */

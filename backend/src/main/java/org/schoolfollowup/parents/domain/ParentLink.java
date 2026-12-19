@@ -49,10 +49,6 @@ public class ParentLink {
         this.createdAt = createdAt;
     }
 
-    public void changeRelation(Relation relation) {
-        this.relation = relation;
-    }
-
     public UUID getParentUserId() { return parentUserId; }
     public UUID getStudentId() { return studentId; }
     public UUID getInstitutionId() { return institutionId; }
