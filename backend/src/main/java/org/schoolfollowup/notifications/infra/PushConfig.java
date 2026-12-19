@@ -1,44 +1,44 @@
 package org.schoolfollowup.notifications.infra;
 
-import java.util.concurrent.RejectedExecutionHandler;
 import org.schoolfollowup.notifications.domain.PushSender;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 /**
- * Notifications and pushes run off the request thread on one small bounded executor. When it is full the work is
- * dropped and logged (never run on the caller: the session save must not slow down). FCM is on only when
- * {@code app.push.fcm.credentials-file} names a service-account file; otherwise pushes are only logged.
+ * Two small bounded executors, so slow pushes can never starve the creation of in-app notifications:
+ * {@code notificationExecutor} (creating rows after a session save, queue 2000) and {@code pushExecutor} (sending,
+ * queue 500). Neither ever runs work on the caller; a full queue throws, and the submitter logs ids and drops the
+ * work. Both are opt-in by name ({@code defaultCandidate = false}), so no unqualified injection lands on them.
+ * FCM is on only when {@code app.push.fcm.credentials-file} names a service-account file; otherwise pushes are
+ * only logged.
  */
 @Configuration
-@EnableAsync
 public class PushConfig {
 
-    private static final Logger log = LoggerFactory.getLogger(PushConfig.class);
+    @Bean(name = "notificationExecutor", defaultCandidate = false)
+    ThreadPoolTaskExecutor notificationExecutor() {
+        return executor("notif-", 2000);
+    }
 
-    @Bean("pushExecutor")
+    @Bean(name = "pushExecutor", defaultCandidate = false)
     ThreadPoolTaskExecutor pushExecutor() {
+        return executor("push-", 500);
+    }
+
+    private static ThreadPoolTaskExecutor executor(String prefix, int queue) {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setThreadNamePrefix("push-");
+        executor.setThreadNamePrefix(prefix);
         executor.setCorePoolSize(2);
         executor.setMaxPoolSize(2);
-        executor.setQueueCapacity(500);
-        executor.setRejectedExecutionHandler(dropAndLog());
+        executor.setQueueCapacity(queue);
+        // Default AbortPolicy: a full queue throws TaskRejectedException at the submitter, which logs the ids.
         executor.setWaitForTasksToCompleteOnShutdown(true);
         executor.setAwaitTerminationSeconds(10);
         return executor;
-    }
-
-    /** Nothing from the task is logged: it could carry a child's name. */
-    static RejectedExecutionHandler dropAndLog() {
-        return (task, pool) -> log.warn("Push queue full ({} waiting); work dropped", pool.getQueue().size());
     }
 
     @Bean

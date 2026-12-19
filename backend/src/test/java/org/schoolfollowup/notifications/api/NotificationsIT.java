@@ -54,6 +54,10 @@ class NotificationsIT {
     @Qualifier("pushExecutor")
     ThreadPoolTaskExecutor pushExecutor;
 
+    @Autowired
+    @Qualifier("notificationExecutor")
+    ThreadPoolTaskExecutor notificationExecutor;
+
     private Api api;
 
     private record School(TestUser admin, UUID iid, UUID cid, UUID top, UUID second) {
@@ -117,7 +121,7 @@ class NotificationsIT {
     private void save(School s, UUID sessionId, UUID subjectId, LocalDate date, Line... lines) throws Exception {
         var r = api.put(s.base() + "/sessions/" + sessionId, s.admin().accessToken(), body(s, subjectId, date, lines));
         assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
-        PushExecutorDrain.idle(pushExecutor);
+        PushExecutorDrain.idle(notificationExecutor, pushExecutor);
     }
 
     private static String body(School s, UUID subjectId, LocalDate date, Line... lines) throws Exception {
@@ -415,7 +419,7 @@ class NotificationsIT {
             body(s, BuiltInSubjects.LESSON_ID, today(s), Line.of(zaid, "PRESENT")));
 
         assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
-        PushExecutorDrain.idle(pushExecutor);
+        PushExecutorDrain.idle(notificationExecutor, pushExecutor);
         assertThat(api.get(s.base() + "/sessions/" + sessionId, s.admin().accessToken()).statusCode())
             .isEqualTo(200);
         assertThat(inbox(p).get("items")).isEmpty();

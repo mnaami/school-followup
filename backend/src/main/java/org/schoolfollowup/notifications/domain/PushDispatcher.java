@@ -4,19 +4,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 import org.schoolfollowup.notifications.infra.DeviceTokenRepository;
 import org.schoolfollowup.notifications.infra.NotificationRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.event.EventListener;
-import org.springframework.scheduling.annotation.Async;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
 /**
  * Turns freshly committed notifications into pushes. {@link NotificationCreated} is published outside any
- * transaction, so this is a plain event listener (a transactional one would never fire); {@code @Async} keeps it off
- * the thread that saved the session. A failure here is logged (ids only) and never reaches anyone.
+ * transaction, so this is a plain event listener (a transactional one would never fire); a bounded executor keeps it off
+ * the thread that saved the session (own bounded executor; a full queue drops and logs the ids). A failure here is logged (ids only) and never reaches anyone.
  */
 @Component
 public class PushDispatcher {
@@ -28,16 +29,27 @@ public class PushDispatcher {
     private final NotificationRepository notifications;
     private final DeviceTokenRepository tokens;
     private final PushSender sender;
+    private final Executor executor;
 
-    public PushDispatcher(NotificationRepository notifications, DeviceTokenRepository tokens, PushSender sender) {
+    public PushDispatcher(NotificationRepository notifications, DeviceTokenRepository tokens, PushSender sender,
+                          @Qualifier("pushExecutor") Executor executor) {
         this.notifications = notifications;
         this.tokens = tokens;
         this.sender = sender;
+        this.executor = executor;
     }
 
     @EventListener
-    @Async("pushExecutor")
     public void on(NotificationCreated event) {
+        try {
+            executor.execute(() -> dispatch(event));
+        } catch (RuntimeException e) {
+            log.warn("Push queue full: pushes for notifications {} dropped ({})", event.notificationIds(),
+                e.getClass().getSimpleName());
+        }
+    }
+
+    void dispatch(NotificationCreated event) {
         List<Notification> loaded;
         Set<UUID> usersWithDevices;
         try {

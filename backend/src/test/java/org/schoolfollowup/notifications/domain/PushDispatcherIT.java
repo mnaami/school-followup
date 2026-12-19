@@ -41,7 +41,12 @@ class PushDispatcherIT {
         @Bean
         @Primary
         PushSender recordingPushSender() {
-            return SENT::add;
+            return message -> {
+                if ("a".equals(message.title())) {
+                    throw new IllegalStateException("sender exploded");
+                }
+                SENT.add(message);
+            };
         }
     }
 
@@ -58,9 +63,13 @@ class PushDispatcherIT {
     @Qualifier("pushExecutor")
     ThreadPoolTaskExecutor executor;
 
+    @Autowired
+    @Qualifier("notificationExecutor")
+    ThreadPoolTaskExecutor notificationExecutor;
+
     @BeforeEach
     void clear() {
-        PushExecutorDrain.idle(executor);
+        PushExecutorDrain.idle(notificationExecutor, executor);
         SENT.clear();
     }
 
@@ -90,7 +99,7 @@ class PushDispatcherIT {
 
     private void publish(UUID... ids) {
         events.publishEvent(new NotificationCreated(List.of(ids)));
-        PushExecutorDrain.idle(executor);
+        PushExecutorDrain.idle(notificationExecutor, executor);
     }
 
     @Test
@@ -143,7 +152,7 @@ class PushDispatcherIT {
     }
 
     @Test
-    void oneFailingSenderCallDoesNotStopTheRest() throws Exception {
+    void aThrowingSenderDoesNotStopTheRest() throws Exception {
         Fixture f = fixture();
         token(f.parent().id(), "ANDROID");
         UUID a = notification(f.parent().id(), f.studentId(), "a", "b");
@@ -151,6 +160,7 @@ class PushDispatcherIT {
 
         publish(a, b);
 
-        assertThat(SENT).extracting(PushMessage::title).containsExactlyInAnyOrder("a", "c");
+        assertThat(SENT).as("\"a\" threw, \"c\" still went out").extracting(PushMessage::title)
+            .containsExactly("c");
     }
 }

@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.Executor;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
@@ -47,7 +48,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.scheduling.annotation.Async;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
@@ -87,12 +88,14 @@ public class NotificationService {
     private final ApplicationEventPublisher events;
     private final TransactionTemplate newTx;
     private final Clock clock;
+    private final Executor executor;
 
     public NotificationService(NotificationRepository notifications, DeviceTokenRepository tokens,
                                ParentLinkService parents, InstitutionRepository institutions,
                                StudentRepository students, SubjectRepository subjects, RatingLevelRepository levels,
                                QuranReference quran, NotificationText text, ApplicationEventPublisher events,
-                               PlatformTransactionManager txManager, Clock clock) {
+                               PlatformTransactionManager txManager, Clock clock,
+                               @Qualifier("notificationExecutor") Executor executor) {
         this.notifications = notifications;
         this.tokens = tokens;
         this.parents = parents;
@@ -106,15 +109,25 @@ public class NotificationService {
         this.newTx = new TransactionTemplate(txManager);
         this.newTx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
         this.clock = clock;
+        this.executor = executor;
     }
 
     /**
-     * After the session commits, on the push executor (the save never waits for this); publishes
-     * {@link NotificationCreated} once the new rows have committed. If the executor is full the work is dropped.
+     * After the session commits, hands the work to the notification executor (the save never waits for it). If that
+     * queue is full the work is dropped and the ids are logged.
      */
-    @Async("pushExecutor")
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void on(SessionSaved event) {
+        try {
+            executor.execute(() -> createAndAnnounce(event));
+        } catch (RuntimeException e) {
+            log.warn("Notification queue full: notifications for session {} of institution {} dropped ({})",
+                event.sessionId(), event.institutionId(), e.getClass().getSimpleName());
+        }
+    }
+
+    /** Publishes {@link NotificationCreated} once the new rows have committed. */
+    void createAndAnnounce(SessionSaved event) {
         List<UUID> created;
         try {
             created = newTx.execute(status -> create(event));
