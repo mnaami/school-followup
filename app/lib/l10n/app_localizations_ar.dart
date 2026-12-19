@@ -217,6 +217,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get switchInstitution => 'تبديل المؤسسة';
 
   @override
+  String get offlineTitle => 'لا يوجد اتصال';
+
+  @override
+  String get offlineBody =>
+      'لا يوجد اتصال — نعيد المحاولة تلقائيًا عند عودة الشبكة. ما سُجّل على هذا الجهاز محفوظ.';
+
+  @override
+  String get offlineRetry => 'إعادة المحاولة الآن';
+
+  @override
   String get institutionsEmpty =>
       'لا تنتمي إلى أي مؤسسة بعد. أنشئ مؤسسة جديدة أو اطلب دعوة من المشرف.';
 

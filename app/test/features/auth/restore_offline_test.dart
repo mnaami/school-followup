@@ -1,0 +1,92 @@
+import 'dart:async';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:school_followup/core/auth/auth_controller.dart';
+import 'package:school_followup/core/auth/auth_retry.dart';
+import 'package:school_followup/core/outbox/outbox_providers.dart';
+
+import '../../core/fake_backend.dart';
+import 'auth_harness.dart';
+
+Future<void> _settle(WidgetTester tester) async {
+  await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('offline start shows the retry page, not the login form', (tester) async {
+    final backend = FakeBackend()..refreshNetworkError = true;
+    final h = await startApp(tester, '/', refreshToken: 'r1', backend: backend);
+    expect(h.container.read(authControllerProvider).value, isA<Offline>());
+    expect(h.location, startsWith('/offline'));
+    expect(find.byKey(const Key('offlineRetry')), findsOneWidget);
+    expect(find.byKey(const Key('email')), findsNothing);
+  });
+
+  testWidgets('a server error at start is also treated as offline', (tester) async {
+    final backend = FakeBackend()..refreshStatus = 503;
+    final h = await startApp(tester, '/i/i1/classes', refreshToken: 'r1', backend: backend);
+    expect(h.location, startsWith('/offline'));
+  });
+
+  testWidgets('a rejected refresh token (401) still goes to login', (tester) async {
+    final backend = FakeBackend()..rejectRefresh = true;
+    final h = await startApp(tester, '/', refreshToken: 'r1', backend: backend);
+    expect(h.location, startsWith('/login'));
+    expect(find.byKey(const Key('offlineRetry')), findsNothing);
+  });
+
+  testWidgets('the retry button signs in once the network is back', (tester) async {
+    final backend = FakeBackend()..refreshNetworkError = true;
+    final h = await startApp(tester, '/i/i1/classes', refreshToken: 'r1', backend: backend);
+    backend.refreshNetworkError = false;
+    await tapAndWait(tester, find.byKey(const Key('offlineRetry')));
+    expect(h.container.read(authControllerProvider).value, isA<SignedIn>());
+    expect(h.location, '/i/i1/classes', reason: 'back where the user was');
+  });
+
+  testWidgets('connectivity regained and app resume re-run the restore on their own', (tester) async {
+    final connectivity = StreamController<List<ConnectivityResult>>();
+    addTearDown(connectivity.close);
+    final backend = FakeBackend()..refreshNetworkError = true;
+    final h = await startApp(
+      tester,
+      '/',
+      refreshToken: 'r1',
+      backend: backend,
+      overrides: [connectivityChangesProvider.overrideWithValue(connectivity.stream)],
+    );
+    h.container.listen(authRetryProvider, (_, _) {});
+    expect(h.container.read(authControllerProvider).value, isA<Offline>());
+
+    connectivity.add([ConnectivityResult.none]);
+    await _settle(tester);
+    expect(h.container.read(authControllerProvider).value, isA<Offline>(), reason: 'still offline');
+
+    backend.refreshNetworkError = false;
+    connectivity.add([ConnectivityResult.wifi]);
+    await _settle(tester);
+    expect(h.container.read(authControllerProvider).value, isA<SignedIn>());
+    expect(find.byKey(const Key('email')), findsNothing);
+    expect(h.location, '/institutions');
+  });
+
+  testWidgets('app resume re-runs the restore', (tester) async {
+    final backend = FakeBackend()..refreshNetworkError = true;
+    final h = await startApp(
+      tester,
+      '/',
+      refreshToken: 'r1',
+      backend: backend,
+      overrides: [connectivityChangesProvider.overrideWithValue(const Stream.empty())],
+    );
+    h.container.listen(authRetryProvider, (_, _) {});
+    backend.refreshNetworkError = false;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await _settle(tester);
+    expect(h.container.read(authControllerProvider).value, isA<SignedIn>());
+  });
+}

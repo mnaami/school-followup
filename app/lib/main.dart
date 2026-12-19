@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/auth/auth_controller.dart';
+import 'core/auth/auth_retry.dart';
 import 'core/outbox/outbox_providers.dart';
 
 Future<void> main() async {
@@ -16,6 +17,7 @@ Future<void> main() async {
   // listener (not a read) keeps its triggers active: Riverpod pauses the
   // subscriptions of providers nobody listens to.
   container.listen(outboxSyncProvider, (_, _) {});
+  container.listen(authRetryProvider, (_, _) {});
   runApp(
     UncontrolledProviderScope(
       container: container,

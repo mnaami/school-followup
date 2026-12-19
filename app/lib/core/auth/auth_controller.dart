@@ -21,6 +21,14 @@ class SignedOut extends AuthState {
   const SignedOut();
 }
 
+/// A refresh token is stored but the session could not be restored (no
+/// network, a server error, an unreadable keychain). The user stays signed in
+/// as far as the device is concerned: the app shows a retry page, never the
+/// login form, and restores on its own when the device comes back online.
+class Offline extends AuthState {
+  const Offline();
+}
+
 class SignedIn extends AuthState {
   const SignedIn(this.me);
   final MeDto me;
@@ -92,8 +100,15 @@ class AuthController extends _$AuthController {
 
   /// Reads the stored refresh token, refreshes, then loads `/me`.
   Future<void> restore() async {
+    if (state.isLoading) return;
     state = const AsyncLoading();
     state = AsyncData(await _restore());
+  }
+
+  /// Re-runs the restore when it failed for a reason that may pass (no network,
+  /// a server error): connectivity regained, app resumed.
+  Future<void> retryIfOffline() async {
+    if (state.value is Offline) await restore();
   }
 
   Future<AuthState> _restore() async {
@@ -102,10 +117,13 @@ class AuthController extends _$AuthController {
       if (await ref.read(tokenStoreProvider).read() == null) return const SignedOut();
       if (await session.refreshAccessToken() == null) return const SignedOut();
       return SignedIn(await _loadMe());
-    } on DioException {
-      // Offline at start-up: stay signed out, the stored token is kept.
+    } catch (e) {
+      // Network, 5xx, or an unreadable keychain: keep the stored token and
+      // let the user (or connectivity) retry. A rejected refresh token (4xx)
+      // returned null above and means signed out.
+      debugPrint('Auth: cannot restore the session now: $e');
       session.accessToken = null;
-      return const SignedOut();
+      return const Offline();
     }
   }
 

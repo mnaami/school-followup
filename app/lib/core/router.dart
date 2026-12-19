@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../features/auth/presentation/accept_invitation_page.dart';
 import '../features/auth/presentation/forgot_password_page.dart';
 import '../features/auth/presentation/login_page.dart';
+import '../features/auth/presentation/offline_page.dart';
 import '../features/auth/presentation/register_page.dart';
 import '../features/auth/presentation/reset_password_page.dart';
 import '../features/auth/presentation/verify_email_page.dart';
@@ -44,8 +45,16 @@ String? _redirect(Ref ref, GoRouterState state) {
 
   // Restoring the session: park on the splash, remembering where we were.
   if (auth.isLoading) {
-    if (path == '/') return null;
+    if (path == '/' || path == '/offline') return null;
     return '/?from=${Uri.encodeComponent(uri.toString())}';
+  }
+
+  // The session could not be restored (offline, server down): a retry page,
+  // never the login form.
+  if (auth.value is Offline) {
+    if (path == '/offline') return null;
+    final target = uri.toString();
+    return '/offline?from=${Uri.encodeComponent(target)}';
   }
 
   if (auth.value is! SignedIn) {
@@ -61,7 +70,7 @@ String? _redirect(Ref ref, GoRouterState state) {
     final iid = ref.read(currentInstitutionProvider);
     return iid == null ? '/institutions' : '/i/$iid/classes';
   }
-  if (path == '/login' || path == '/register' || path == '/forgot') {
+  if (path == '/login' || path == '/register' || path == '/forgot' || path == '/offline') {
     return _isSafeFrom(from) ? from : '/institutions';
   }
   return null;
@@ -92,6 +101,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/',
         builder: (context, state) => _Placeholder(AppLocalizations.of(context).appTitle, busy: true),
       ),
+      GoRoute(path: '/offline', builder: (context, state) => const OfflinePage()),
       GoRoute(path: '/login', builder: (context, state) => LoginPage(from: state.uri.queryParameters['from'])),
       GoRoute(path: '/register', builder: (context, state) => RegisterPage(from: state.uri.queryParameters['from'])),
       GoRoute(path: '/forgot', builder: (context, state) => const ForgotPasswordPage()),

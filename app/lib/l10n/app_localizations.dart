@@ -490,6 +490,24 @@ abstract class AppLocalizations {
   /// **'تبديل المؤسسة'**
   String get switchInstitution;
 
+  /// No description provided for @offlineTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال'**
+  String get offlineTitle;
+
+  /// No description provided for @offlineBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد اتصال — نعيد المحاولة تلقائيًا عند عودة الشبكة. ما سُجّل على هذا الجهاز محفوظ.'**
+  String get offlineBody;
+
+  /// No description provided for @offlineRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة الآن'**
+  String get offlineRetry;
+
   /// No description provided for @institutionsEmpty.
   ///
   /// In ar, this message translates to:

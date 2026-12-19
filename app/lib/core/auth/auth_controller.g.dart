@@ -33,7 +33,7 @@ final class AuthControllerProvider
   AuthController create() => AuthController();
 }
 
-String _$authControllerHash() => r'45a04e610f951dbef4ed5e8c927e001b484990a0';
+String _$authControllerHash() => r'1dff549dd7eb703e77b3a1c6410c1f910bc15940';
 
 abstract class _$AuthController extends $AsyncNotifier<AuthState> {
   FutureOr<AuthState> build();
@@ -100,7 +100,7 @@ final class CurrentInstitutionProvider
 }
 
 String _$currentInstitutionHash() =>
-    r'363b23deec4d1844e192f525762f55f548af8fa3';
+    r'638bbe4795bd169ce8cfda4fd9e9bc5df9fe3a68';
 
 /// The institution the user is working in (its id), persisted across runs and
 /// cleared on logout. It is stored with the id of the user who chose it and is
