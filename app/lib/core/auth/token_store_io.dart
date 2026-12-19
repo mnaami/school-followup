@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'token_store.dart';
@@ -28,8 +29,19 @@ class SecureTokenStore implements TokenStore {
   Future<void> clear() async {
     // The plugin's delete also queries iCloud-synchronizable items, which
     // fails with -34018 on an unsigned macOS build when nothing is stored.
-    // Skipping the call when the key is absent avoids that.
-    if (await _storage.read(key: _key) == null) return;
-    await _storage.delete(key: _key);
+    // Skip the call when the key is absent; if the read itself fails, still
+    // try to delete so a broken keychain read can't keep a token alive.
+    try {
+      if (await _storage.read(key: _key) == null) return;
+    } catch (_) {
+      // fall through to the delete
+    }
+    try {
+      await _storage.delete(key: _key);
+    } on PlatformException catch (e) {
+      final text = '${e.code} ${e.message} ${e.details}'.toLowerCase();
+      if (text.contains('-34018') || text.contains('-25300') || text.contains('not found')) return;
+      rethrow;
+    }
   }
 }

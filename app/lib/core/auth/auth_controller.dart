@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:api_client/api_client.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -166,7 +167,9 @@ class AuthController extends _$AuthController {
 
   void _onSessionExpired() {
     if (state.isLoading) return; // restore handles its own outcome
-    unawaited(_signOutLocally());
+    unawaited(_signOutLocally().catchError((Object e, StackTrace st) {
+      debugPrint('Local sign-out after session expiry failed: $e');
+    }));
   }
 
   Future<void> _signOutLocally() async {
