@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
-import java.util.regex.Pattern;
 import org.schoolfollowup.auth.domain.AppUser;
 import org.schoolfollowup.auth.domain.AuthService;
 import org.schoolfollowup.auth.domain.TokenHasher;
@@ -16,6 +15,7 @@ import org.schoolfollowup.auth.infra.AppUserRepository;
 import org.schoolfollowup.common.api.BadRequestException;
 import org.schoolfollowup.common.api.ConflictException;
 import org.schoolfollowup.common.api.NotFoundException;
+import org.schoolfollowup.common.domain.EmailFormat;
 import org.schoolfollowup.common.infra.MailDispatcher;
 import org.schoolfollowup.tenancy.infra.InstitutionRepository;
 import org.schoolfollowup.tenancy.infra.InvitationRepository;
@@ -28,8 +28,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class InvitationService {
 
     static final Duration VALIDITY = Duration.ofDays(7);
-    private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
-    private static final int MAX_EMAIL = 320;
     private static final String NOT_FOUND = "Invitation not found";
 
     public record Preview(String institutionName, Role role, String email) {}
@@ -139,7 +137,7 @@ public class InvitationService {
 
     private static String parseEmail(String raw) {
         String email = raw == null ? "" : AuthService.normalizeEmail(raw);
-        if (email.isEmpty() || email.length() > MAX_EMAIL || !EMAIL.matcher(email).matches()) {
+        if (!EmailFormat.isValid(email)) {
             throw new BadRequestException("email is not a valid address");
         }
         return email;

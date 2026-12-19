@@ -153,6 +153,28 @@ class InvitationIT {
     }
 
     @Test
+    void anyAddressThatCanRegisterCanBeInvited() throws Exception {
+        var api = new Api(port);
+        var admin = TestUsers.register(api, "fmt-admin");
+        UUID iid = TestTenants.institution(api, admin);
+        String suffix = UUID.randomUUID().toString();
+        for (String email : new String[] {"a+" + suffix + "@sub.example.co.uk", "o'brien-" + suffix + "@example.org",
+            "x_" + suffix + "@a.b"}) {
+            var registered = api.post("/api/v1/auth/register", null,
+                "{\"email\":\"" + email + "\",\"password\":\"password123\",\"displayName\":\"Fmt\"}");
+            assertThat(registered.statusCode()).as(email).isEqualTo(201);
+            assertThat(invitePost(api, admin, iid, "{\"email\":\"" + email + "\",\"role\":\"TEACHER\"}"))
+                .as(email).isEqualTo(201);
+        }
+        // one rule for both: a domain without a dot is rejected by register as well as by invite
+        var noDot = "nodot-" + suffix + "@localhost";
+        assertThat(api.post("/api/v1/auth/register", null,
+            "{\"email\":\"" + noDot + "\",\"password\":\"password123\",\"displayName\":\"Fmt\"}").statusCode())
+            .isEqualTo(400);
+        assertThat(invitePost(api, admin, iid, "{\"email\":\"" + noDot + "\",\"role\":\"TEACHER\"}")).isEqualTo(400);
+    }
+
+    @Test
     void inviteExistingActiveMemberWithRoleIs409() throws Exception {
         var api = new Api(port);
         var admin = TestUsers.register(api, "dup-admin");
