@@ -840,4 +840,115 @@ class AppLocalizationsAr extends AppLocalizations {
   String recordDroppedStudents(int count) {
     return 'تمت إزالة $count من التلاميذ الذين لم يعودوا في هذا القسم';
   }
+
+  @override
+  String get progressPercentLabel => 'نسبة الحفظ';
+
+  @override
+  String get progressTargetLabel => 'الهدف';
+
+  @override
+  String get progressReached => 'وصل إلى';
+
+  @override
+  String get progressNext => 'التالي';
+
+  @override
+  String get progressNothingYet => 'لا شيء بعد';
+
+  @override
+  String get hizbMapTitle => 'خريطة الأحزاب';
+
+  @override
+  String hizbCellLabel(int n) {
+    return 'الحزب $n';
+  }
+
+  @override
+  String hizbInfo(int n, String percent) {
+    return 'الحزب $n — نسبة الحفظ $percent';
+  }
+
+  @override
+  String get hizbNeedsRevisionNote => 'يحتاج مراجعة';
+
+  @override
+  String get legendMemorized => 'محفوظ';
+
+  @override
+  String get legendPartial => 'محفوظ جزئيًا';
+
+  @override
+  String get legendNone => 'غير محفوظ';
+
+  @override
+  String get legendRevision => 'يحتاج مراجعة';
+
+  @override
+  String get revisionTitle => 'للمراجعة';
+
+  @override
+  String get revisionEmpty => 'لا توجد مقاطع تحتاج مراجعة';
+
+  @override
+  String revisionSince(String date) {
+    return 'منذ $date';
+  }
+
+  @override
+  String get weakMarker => 'ضعيف';
+
+  @override
+  String get historyTitle => 'السجل';
+
+  @override
+  String get historyEmpty => 'لا يوجد سجل بعد';
+
+  @override
+  String get historyShowMore => 'عرض المزيد';
+
+  @override
+  String get kindNew => 'حفظ جديد';
+
+  @override
+  String get kindRevision => 'مراجعة';
+
+  @override
+  String get kindBaseline => 'نقطة البداية';
+
+  @override
+  String noteMistakes(String note) {
+    return 'الأخطاء: $note';
+  }
+
+  @override
+  String noteTeacher(String note) {
+    return 'ملاحظة: $note';
+  }
+
+  @override
+  String notePrivate(String note) {
+    return 'ملاحظة خاصة: $note';
+  }
+
+  @override
+  String get staffOnly => 'للمعلّمين فقط';
+
+  @override
+  String overviewStreakPresent(int n) {
+    return 'حضور متتالٍ: $n';
+  }
+
+  @override
+  String overviewStreakAbsent(int n) {
+    return 'غياب متتالٍ: $n';
+  }
+
+  @override
+  String overviewRevisionCount(int n) {
+    return 'مراجعة: $n';
+  }
+
+  @override
+  String get overviewNoResult => 'لا توجد نتيجة بعد';
 }

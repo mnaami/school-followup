@@ -416,5 +416,102 @@
         "type": "int"
       }
     }
-  }
+  },
+  "progressPercentLabel": "نسبة الحفظ",
+  "progressTargetLabel": "الهدف",
+  "progressReached": "وصل إلى",
+  "progressNext": "التالي",
+  "progressNothingYet": "لا شيء بعد",
+  "hizbMapTitle": "خريطة الأحزاب",
+  "hizbCellLabel": "الحزب {n}",
+  "@hizbCellLabel": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "hizbInfo": "الحزب {n} — نسبة الحفظ {percent}",
+  "@hizbInfo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "hizbNeedsRevisionNote": "يحتاج مراجعة",
+  "legendMemorized": "محفوظ",
+  "legendPartial": "محفوظ جزئيًا",
+  "legendNone": "غير محفوظ",
+  "legendRevision": "يحتاج مراجعة",
+  "revisionTitle": "للمراجعة",
+  "revisionEmpty": "لا توجد مقاطع تحتاج مراجعة",
+  "revisionSince": "منذ {date}",
+  "@revisionSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "weakMarker": "ضعيف",
+  "historyTitle": "السجل",
+  "historyEmpty": "لا يوجد سجل بعد",
+  "historyShowMore": "عرض المزيد",
+  "kindNew": "حفظ جديد",
+  "kindRevision": "مراجعة",
+  "kindBaseline": "نقطة البداية",
+  "noteMistakes": "الأخطاء: {note}",
+  "@noteMistakes": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "noteTeacher": "ملاحظة: {note}",
+  "@noteTeacher": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "notePrivate": "ملاحظة خاصة: {note}",
+  "@notePrivate": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "staffOnly": "للمعلّمين فقط",
+  "overviewStreakPresent": "حضور متتالٍ: {n}",
+  "@overviewStreakPresent": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewStreakAbsent": "غياب متتالٍ: {n}",
+  "@overviewStreakAbsent": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewRevisionCount": "مراجعة: {n}",
+  "@overviewRevisionCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewNoResult": "لا توجد نتيجة بعد"
 }

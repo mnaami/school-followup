@@ -160,6 +160,11 @@ class FakeBackend implements HttpClientAdapter {
   /// a GENERAL subject gets no suggestions, as on the server).
   final List<Map<String, Object?>> templateStudents = [];
 
+  /// Served by `GET /students/{sid}/progress`, `/history` and `GET /classes/{cid}/overview`.
+  Map<String, Object?>? progress;
+  Map<String, Object?> history = {'entries': <Object?>[], 'attendance': <Object?>[]};
+  List<Map<String, Object?>> overview = [];
+
   /// When true `GET /quran/{riwaya}/structure` answers 503.
   bool quranUnavailable = false;
 
@@ -331,6 +336,12 @@ class FakeBackend implements HttpClientAdapter {
       case ('GET', 3) when parts[1] == 'sessions':
         final session = savedSessions[parts[2]];
         return session == null ? _problem(404, 'Session not found') : _json(session);
+      case ('GET', 4) when parts[1] == 'students' && parts[3] == 'progress':
+        return progress == null ? _problem(404, 'Not found') : _json({'studentId': parts[2], ...progress!});
+      case ('GET', 4) when parts[1] == 'students' && parts[3] == 'history':
+        return _json(history);
+      case ('GET', 4) when parts[1] == 'classes' && parts[3] == 'overview':
+        return _json(overview);
       case (_, >= 2) when parts[1] == 'classes' || parts[1] == 'students':
         return _roster(o, parts, body);
       case ('GET', 2) when parts[1] == 'invitations':

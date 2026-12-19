@@ -1629,6 +1629,192 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تمت إزالة {count} من التلاميذ الذين لم يعودوا في هذا القسم'**
   String recordDroppedStudents(int count);
+
+  /// No description provided for @progressPercentLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسبة الحفظ'**
+  String get progressPercentLabel;
+
+  /// No description provided for @progressTargetLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدف'**
+  String get progressTargetLabel;
+
+  /// No description provided for @progressReached.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل إلى'**
+  String get progressReached;
+
+  /// No description provided for @progressNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get progressNext;
+
+  /// No description provided for @progressNothingYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شيء بعد'**
+  String get progressNothingYet;
+
+  /// No description provided for @hizbMapTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خريطة الأحزاب'**
+  String get hizbMapTitle;
+
+  /// No description provided for @hizbCellLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحزب {n}'**
+  String hizbCellLabel(int n);
+
+  /// No description provided for @hizbInfo.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحزب {n} — نسبة الحفظ {percent}'**
+  String hizbInfo(int n, String percent);
+
+  /// No description provided for @hizbNeedsRevisionNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج مراجعة'**
+  String get hizbNeedsRevisionNote;
+
+  /// No description provided for @legendMemorized.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفوظ'**
+  String get legendMemorized;
+
+  /// No description provided for @legendPartial.
+  ///
+  /// In ar, this message translates to:
+  /// **'محفوظ جزئيًا'**
+  String get legendPartial;
+
+  /// No description provided for @legendNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير محفوظ'**
+  String get legendNone;
+
+  /// No description provided for @legendRevision.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج مراجعة'**
+  String get legendRevision;
+
+  /// No description provided for @revisionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'للمراجعة'**
+  String get revisionTitle;
+
+  /// No description provided for @revisionEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مقاطع تحتاج مراجعة'**
+  String get revisionEmpty;
+
+  /// No description provided for @revisionSince.
+  ///
+  /// In ar, this message translates to:
+  /// **'منذ {date}'**
+  String revisionSince(String date);
+
+  /// No description provided for @weakMarker.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضعيف'**
+  String get weakMarker;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'السجل'**
+  String get historyTitle;
+
+  /// No description provided for @historyEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد سجل بعد'**
+  String get historyEmpty;
+
+  /// No description provided for @historyShowMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض المزيد'**
+  String get historyShowMore;
+
+  /// No description provided for @kindNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ جديد'**
+  String get kindNew;
+
+  /// No description provided for @kindRevision.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة'**
+  String get kindRevision;
+
+  /// No description provided for @kindBaseline.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقطة البداية'**
+  String get kindBaseline;
+
+  /// No description provided for @noteMistakes.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأخطاء: {note}'**
+  String noteMistakes(String note);
+
+  /// No description provided for @noteTeacher.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة: {note}'**
+  String noteTeacher(String note);
+
+  /// No description provided for @notePrivate.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة خاصة: {note}'**
+  String notePrivate(String note);
+
+  /// No description provided for @staffOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'للمعلّمين فقط'**
+  String get staffOnly;
+
+  /// No description provided for @overviewStreakPresent.
+  ///
+  /// In ar, this message translates to:
+  /// **'حضور متتالٍ: {n}'**
+  String overviewStreakPresent(int n);
+
+  /// No description provided for @overviewStreakAbsent.
+  ///
+  /// In ar, this message translates to:
+  /// **'غياب متتالٍ: {n}'**
+  String overviewStreakAbsent(int n);
+
+  /// No description provided for @overviewRevisionCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة: {n}'**
+  String overviewRevisionCount(int n);
+
+  /// No description provided for @overviewNoResult.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد نتيجة بعد'**
+  String get overviewNoResult;
 }
 
 class _AppLocalizationsDelegate

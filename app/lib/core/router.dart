@@ -13,6 +13,8 @@ import '../features/institutions/presentation/create_institution_page.dart';
 import '../features/institutions/presentation/institutions_page.dart';
 import '../features/institutions/presentation/members_page.dart';
 import '../features/institutions/presentation/settings_page.dart';
+import '../features/progress/presentation/class_overview_page.dart';
+import '../features/progress/presentation/student_progress_page.dart';
 import '../features/recording/presentation/record_session_page.dart';
 import '../features/roster/presentation/class_page.dart';
 import '../features/roster/presentation/classes_page.dart';
@@ -78,11 +80,6 @@ class _Placeholder extends StatelessWidget {
       );
 }
 
-GoRoute _route(String path, String Function(AppLocalizations) title) => GoRoute(
-      path: path,
-      builder: (context, state) => _Placeholder(title(AppLocalizations.of(context))),
-    );
-
 /// The app's router. Page bodies owned by later tasks are placeholders here.
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _RouterRefresh(ref);
@@ -132,8 +129,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             RecordSessionPage(iid: state.pathParameters['iid']!, cid: state.pathParameters['cid']!),
       ),
-      _route('/i/:iid/classes/:cid/overview', (l) => l.overviewTitle),
-      _route('/i/:iid/students/:sid', (l) => l.studentTitle),
+      GoRoute(
+        path: '/i/:iid/classes/:cid/overview',
+        builder: (context, state) =>
+            ClassOverviewPage(iid: state.pathParameters['iid']!, cid: state.pathParameters['cid']!),
+      ),
+      GoRoute(
+        path: '/i/:iid/students/:sid',
+        builder: (context, state) =>
+            StudentProgressPage(iid: state.pathParameters['iid']!, sid: state.pathParameters['sid']!),
+      ),
       GoRoute(path: '/i/:iid/members', builder: (context, state) => MembersPage(iid: state.pathParameters['iid']!)),
       GoRoute(path: '/i/:iid/settings', builder: (context, state) => SettingsPage(iid: state.pathParameters['iid']!)),
     ],

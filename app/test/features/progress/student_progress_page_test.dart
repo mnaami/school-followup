@@ -1,0 +1,237 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../core/fake_backend.dart';
+import '../auth/auth_harness.dart';
+
+const _orange = Color(0xFFEF6C00);
+
+Map<String, Object?> _progress({List<Map<String, Object?>>? needsRevision}) => {
+  'riwaya': 'WARSH',
+  'direction': 'BACKWARD',
+  'trackingUnit': 'SURAH',
+  'percent': 0.0188,
+  'targetPercent': 0.5,
+  'reached': {'fromIdx': 10, 'toIdx': 20, 'label': 'سورة الناس'},
+  'nextNew': {'fromIdx': 21, 'toIdx': 30, 'label': 'سورة الفلق'},
+  'needsRevision':
+      needsRevision ??
+      [
+        {
+          'fromIdx': 1,
+          'toIdx': 5,
+          'label': 'سورة الإخلاص',
+          'since': '2026-11-01',
+          'weak': true,
+        },
+        {
+          'fromIdx': 6,
+          'toIdx': 9,
+          'label': 'سورة المسد',
+          'since': '2026-10-01',
+          'weak': false,
+        },
+      ],
+  'hizbs': [
+    for (var n = 1; n <= 60; n++)
+      {
+        'number': n,
+        'memorizedFraction': n == 1 || n == 4 ? 1.0 : (n == 2 ? 0.5 : 0.0),
+        'needsRevision': n == 4 || n == 3,
+      },
+  ],
+  'memorized': <Object?>[],
+};
+
+Future<FakeBackend> _open(
+  WidgetTester tester, {
+  Map<String, Object?>? progress,
+  Map<String, Object?>? history,
+}) async {
+  tester.view.devicePixelRatio = 1;
+  tester.view.physicalSize = const Size(400, 3200);
+  addTearDown(tester.view.reset);
+  final backend = FakeBackend()
+    ..progress = progress ?? _progress()
+    ..history = history ?? {'entries': <Object?>[], 'attendance': <Object?>[]};
+  await startApp(
+    tester,
+    '/i/i1/students/s1',
+    backend: backend,
+    refreshToken: 'r1',
+  );
+  return backend;
+}
+
+BoxDecoration _deco(WidgetTester tester, int n) =>
+    tester.widget<Container>(find.byKey(Key('hizb-$n'))).decoration!
+        as BoxDecoration;
+
+void main() {
+  testWidgets('showsPercentWithOneDecimal', (tester) async {
+    await _open(tester);
+    expect(find.text('يوسف بن علي'), findsOneWidget);
+    expect(find.text('1.9٪'), findsOneWidget);
+    expect(find.text('50.0٪'), findsOneWidget);
+    expect(find.text('سورة الناس'), findsOneWidget);
+    expect(find.text('سورة الفلق'), findsOneWidget);
+  });
+
+  testWidgets('targetPercent is hidden when absent', (tester) async {
+    await _open(tester, progress: {..._progress(), 'targetPercent': null});
+    expect(find.byKey(const Key('targetBar')), findsNothing);
+    expect(find.byKey(const Key('percentBar')), findsOneWidget);
+  });
+
+  testWidgets('hizbMapHas60CellsColouredByStatus', (tester) async {
+    await _open(tester);
+    for (var n = 1; n <= 60; n++) {
+      expect(find.byKey(Key('hizb-$n')), findsOneWidget, reason: 'hizb $n');
+    }
+    final scheme = Theme.of(
+      tester.element(find.byKey(const Key('hizb-1'))),
+    ).colorScheme;
+    final full = _deco(tester, 1);
+    final partial = _deco(tester, 2);
+    final none = _deco(tester, 5);
+    expect(full.color, scheme.primary);
+    expect(partial.color, isNot(scheme.primary));
+    expect(partial.color, isNot(none.color));
+    expect(none.border, isNull);
+    // needs revision: orange 2dp outline on top of the fill colour
+    final revFull = _deco(tester, 4);
+    expect(revFull.color, scheme.primary);
+    expect((revFull.border! as Border).top.color, _orange);
+    expect((revFull.border! as Border).top.width, 2);
+    expect((_deco(tester, 3).border! as Border).top.color, _orange);
+    // hizb 1 is at the start (right in RTL)
+    expect(
+      tester.getTopRight(find.byKey(const Key('hizb-1'))).dx,
+      greaterThan(tester.getTopRight(find.byKey(const Key('hizb-2'))).dx),
+    );
+    expect(
+      tester.getSize(find.byKey(const Key('hizb-1'))).shortestSide,
+      greaterThanOrEqualTo(40),
+    );
+    // tap → info
+    await tester.tap(find.byKey(const Key('hizb-2')));
+    await tester.pumpAndSettle();
+    expect(find.text('الحزب 2 — نسبة الحفظ 50.0٪'), findsOneWidget);
+  });
+
+  testWidgets('revisionListWeakFirst', (tester) async {
+    await _open(tester);
+    final weak = tester.getTopLeft(find.text('سورة الإخلاص')).dy;
+    final other = tester.getTopLeft(find.text('سورة المسد')).dy;
+    expect(weak, lessThan(other));
+    expect(find.text('ضعيف'), findsOneWidget);
+    expect(find.text('منذ 2026-11-01'), findsOneWidget);
+  });
+
+  testWidgets(
+    'history merges entries and attendance, newest first, private note is staff-only',
+    (tester) async {
+      await _open(
+        tester,
+        history: {
+          'entries': [
+            {
+              'id': 'e1',
+              'kind': 'NEW',
+              'fromIdx': 1,
+              'toIdx': 2,
+              'label': 'سورة الناس',
+              'date': '2026-12-10',
+              'ratingLevelId': 'L1',
+              'ratingLabel': 'ممتاز',
+              'mistakesNote': 'خطأ في الآية',
+              'privateNote': 'سرّي',
+            },
+            {
+              'id': 'e2',
+              'kind': 'BASELINE',
+              'fromIdx': 3,
+              'toIdx': 4,
+              'label': 'سورة الفلق',
+              'date': '2026-11-01',
+            },
+          ],
+          'attendance': [
+            {
+              'sessionId': 'x',
+              'date': '2026-12-15',
+              'classId': 'c1',
+              'subjectId': 's',
+              'attendance': 'ABSENT',
+              'teacherNote': 'مريض',
+            },
+          ],
+        },
+      );
+      expect(find.text('حفظ جديد'), findsOneWidget);
+      expect(find.text('نقطة البداية'), findsOneWidget);
+      expect(find.text('غائب'), findsOneWidget);
+      expect(find.text('ممتاز'), findsOneWidget);
+      expect(find.byKey(const Key('staffOnly-e1')), findsOneWidget);
+      expect(find.byIcon(Icons.lock_outline), findsOneWidget);
+      expect(find.text('ملاحظة خاصة: سرّي'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('غائب')).dy,
+        lessThan(tester.getTopLeft(find.text('حفظ جديد')).dy),
+      );
+      expect(
+        tester.getTopLeft(find.text('حفظ جديد')).dy,
+        lessThan(tester.getTopLeft(find.text('نقطة البداية')).dy),
+      );
+    },
+  );
+
+  testWidgets('history shows 100 items then more on demand', (tester) async {
+    await _open(
+      tester,
+      history: {
+        'entries': [
+          for (var i = 0; i < 130; i++)
+            {
+              'id': 'e$i',
+              'kind': 'REVISION',
+              'fromIdx': 1,
+              'toIdx': 2,
+              'label': 'ق$i',
+              'date': '2026-01-01',
+            },
+        ],
+        'attendance': <Object?>[],
+      },
+    );
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('historyMore')),
+      500,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.byKey(const Key('historyItem-e99')), findsOneWidget);
+    expect(find.byKey(const Key('historyItem-e100')), findsNothing);
+    await tester.tap(find.byKey(const Key('historyMore')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('historyItem-e129')), findsOneWidget);
+    expect(find.byKey(const Key('historyMore')), findsNothing);
+  });
+
+  testWidgets('a failed load shows retry', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(400, 3200);
+    addTearDown(tester.view.reset);
+    final backend = FakeBackend(); // no progress → 404
+    await startApp(
+      tester,
+      '/i/i1/students/s1',
+      backend: backend,
+      refreshToken: 'r1',
+    );
+    expect(find.byKey(const Key('loadError')), findsOneWidget);
+    backend.progress = _progress();
+    await tester.tap(find.byKey(const Key('retry')));
+    await tester.pumpAndSettle();
+    expect(find.text('1.9٪'), findsOneWidget);
+  });
+}
