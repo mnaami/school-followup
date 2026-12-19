@@ -97,6 +97,11 @@ Class | Method | HTTP request | Description
 [*InvitationsApi*](doc/InvitationsApi.md) | [**revokeInvitation**](doc/InvitationsApi.md#revokeinvitation) | **DELETE** /api/v1/institutions/{iid}/invitations/{id} | 
 [*MembersApi*](doc/MembersApi.md) | [**listMembers**](doc/MembersApi.md#listmembers) | **GET** /api/v1/institutions/{iid}/members | 
 [*MembersApi*](doc/MembersApi.md) | [**updateMember**](doc/MembersApi.md#updatemember) | **PUT** /api/v1/institutions/{iid}/members/{membershipId} | 
+[*NotificationsApi*](doc/NotificationsApi.md) | [**listMyNotifications**](doc/NotificationsApi.md#listmynotifications) | **GET** /api/v1/me/notifications | 
+[*NotificationsApi*](doc/NotificationsApi.md) | [**markAllNotificationsRead**](doc/NotificationsApi.md#markallnotificationsread) | **POST** /api/v1/me/notifications/read-all | 
+[*NotificationsApi*](doc/NotificationsApi.md) | [**markNotificationRead**](doc/NotificationsApi.md#marknotificationread) | **POST** /api/v1/me/notifications/{id}/read | 
+[*NotificationsApi*](doc/NotificationsApi.md) | [**registerDeviceToken**](doc/NotificationsApi.md#registerdevicetoken) | **PUT** /api/v1/me/device-tokens | 
+[*NotificationsApi*](doc/NotificationsApi.md) | [**removeDeviceToken**](doc/NotificationsApi.md#removedevicetoken) | **DELETE** /api/v1/me/device-tokens | 
 [*ParentsApi*](doc/ParentsApi.md) | [**addStudentParent**](doc/ParentsApi.md#addstudentparent) | **POST** /api/v1/institutions/{iid}/students/{sid}/parents | 
 [*ParentsApi*](doc/ParentsApi.md) | [**listStudentParents**](doc/ParentsApi.md#liststudentparents) | **GET** /api/v1/institutions/{iid}/students/{sid}/parents | 
 [*ParentsApi*](doc/ParentsApi.md) | [**removePendingParent**](doc/ParentsApi.md#removependingparent) | **DELETE** /api/v1/institutions/{iid}/students/{sid}/parent-invitations/{invitationId} | 
@@ -137,6 +142,7 @@ Class | Method | HTTP request | Description
  - [ChildSummaryDto](doc/ChildSummaryDto.md)
  - [ClassRequest](doc/ClassRequest.md)
  - [ClassResponse](doc/ClassResponse.md)
+ - [DeviceTokenRequest](doc/DeviceTokenRequest.md)
  - [EnrollmentResponse](doc/EnrollmentResponse.md)
  - [EntryDto](doc/EntryDto.md)
  - [EntryLine](doc/EntryLine.md)
@@ -159,6 +165,8 @@ Class | Method | HTTP request | Description
  - [MemberResponse](doc/MemberResponse.md)
  - [MemberUpdateRequest](doc/MemberUpdateRequest.md)
  - [MoveRequest](doc/MoveRequest.md)
+ - [NotificationDto](doc/NotificationDto.md)
+ - [NotificationsPage](doc/NotificationsPage.md)
  - [OverviewEntry](doc/OverviewEntry.md)
  - [ParentAttendanceDto](doc/ParentAttendanceDto.md)
  - [ParentEntryDto](doc/ParentEntryDto.md)

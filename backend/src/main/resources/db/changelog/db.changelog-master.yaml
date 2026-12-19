@@ -21,3 +21,5 @@ databaseChangeLog:
       file: db/changelog/changes/010-parents.sql
   - include:
       file: db/changelog/changes/011-parent-invitation-relation.sql
+  - include:
+      file: db/changelog/changes/012-notifications.sql

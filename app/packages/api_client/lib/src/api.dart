@@ -15,6 +15,7 @@ import 'package:api_client/src/api/classes_api.dart';
 import 'package:api_client/src/api/institutions_api.dart';
 import 'package:api_client/src/api/invitations_api.dart';
 import 'package:api_client/src/api/members_api.dart';
+import 'package:api_client/src/api/notifications_api.dart';
 import 'package:api_client/src/api/parents_api.dart';
 import 'package:api_client/src/api/progress_api.dart';
 import 'package:api_client/src/api/quran_api.dart';
@@ -111,6 +112,12 @@ class ApiClient {
   /// by doing that all interceptors will not be executed
   MembersApi getMembersApi() {
     return MembersApi(dio, serializers);
+  }
+
+  /// Get NotificationsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  NotificationsApi getNotificationsApi() {
+    return NotificationsApi(dio, serializers);
   }
 
   /// Get ParentsApi instance, base route and serializer can be overridden by a given but be careful,

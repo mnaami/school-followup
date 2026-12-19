@@ -23,6 +23,7 @@ import 'package:api_client/src/model/baseline_response.dart';
 import 'package:api_client/src/model/child_summary_dto.dart';
 import 'package:api_client/src/model/class_request.dart';
 import 'package:api_client/src/model/class_response.dart';
+import 'package:api_client/src/model/device_token_request.dart';
 import 'package:api_client/src/model/enrollment_response.dart';
 import 'package:api_client/src/model/entry_dto.dart';
 import 'package:api_client/src/model/entry_line.dart';
@@ -45,6 +46,8 @@ import 'package:api_client/src/model/me_dto.dart';
 import 'package:api_client/src/model/member_response.dart';
 import 'package:api_client/src/model/member_update_request.dart';
 import 'package:api_client/src/model/move_request.dart';
+import 'package:api_client/src/model/notification_dto.dart';
+import 'package:api_client/src/model/notifications_page.dart';
 import 'package:api_client/src/model/overview_entry.dart';
 import 'package:api_client/src/model/parent_attendance_dto.dart';
 import 'package:api_client/src/model/parent_entry_dto.dart';
@@ -94,6 +97,7 @@ part 'serializers.g.dart';
   ChildSummaryDto,
   ClassRequest,
   ClassResponse,
+  DeviceTokenRequest,
   EnrollmentResponse,
   EntryDto,
   EntryLine,
@@ -116,6 +120,8 @@ part 'serializers.g.dart';
   MemberResponse,
   MemberUpdateRequest,
   MoveRequest,
+  NotificationDto,
+  NotificationsPage,
   OverviewEntry,
   ParentAttendanceDto,
   ParentEntryDto,

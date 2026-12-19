@@ -2,6 +2,7 @@ package org.schoolfollowup.parents.domain;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -235,6 +236,16 @@ public class ParentLinkService implements ParentInvitationHandler, ChildrenCount
     @Transactional(readOnly = true)
     public List<UUID> parentsOf(UUID studentId) {
         return links.findParentIds(studentId);
+    }
+
+    /** {@link #parentsOf(UUID)} for many students in one query; students without parents are absent. */
+    @Transactional(readOnly = true)
+    public Map<UUID, List<UUID>> parentsOf(Collection<UUID> studentIds) {
+        if (studentIds.isEmpty()) {
+            return Map.of();
+        }
+        return links.findByStudentIdInOrderByCreatedAtAsc(studentIds).stream().collect(Collectors.groupingBy(
+            ParentLink::getStudentId, Collectors.mapping(ParentLink::getParentUserId, Collectors.toList())));
     }
 
     private static String parseEmail(String raw) {

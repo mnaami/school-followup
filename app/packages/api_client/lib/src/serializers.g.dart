@@ -22,6 +22,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ChildSummaryDtoRiwayaEnum.serializer)
       ..add(ClassRequest.serializer)
       ..add(ClassResponse.serializer)
+      ..add(DeviceTokenRequest.serializer)
+      ..add(DeviceTokenRequestPlatformEnum.serializer)
       ..add(EnrollmentResponse.serializer)
       ..add(EntryDto.serializer)
       ..add(EntryDtoKindEnum.serializer)
@@ -60,6 +62,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(MemberUpdateRequest.serializer)
       ..add(MemberUpdateRequestStatusEnum.serializer)
       ..add(MoveRequest.serializer)
+      ..add(NotificationDto.serializer)
+      ..add(NotificationDtoTypeEnum.serializer)
+      ..add(NotificationsPage.serializer)
       ..add(OverviewEntry.serializer)
       ..add(OverviewEntryRiwayaEnum.serializer)
       ..add(ParentAttendanceDto.serializer)
@@ -146,6 +151,9 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(PendingParentDto)]),
           () => ListBuilder<PendingParentDto>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(NotificationDto)]),
+          () => ListBuilder<NotificationDto>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(ParentEntryDto)]),
           () => ListBuilder<ParentEntryDto>())
