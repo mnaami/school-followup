@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/auth/auth_controller.dart';
+import 'package:school_followup/features/institutions/data/institutions_repository.dart';
 
 import '../../core/fake_backend.dart';
 import 'auth_harness.dart';
@@ -36,6 +37,20 @@ void main() {
     expect(h.backend.callsTo('/api/v1/invitations/tok/accept'), hasLength(1));
     expect(h.container.read(currentInstitutionProvider), 'i9');
     expect(h.location, '/i/i9/classes');
+  });
+
+  testWidgets('accepting refreshes the cached institution list', (tester) async {
+    final h = await startApp(tester, '/invitations/tok', refreshToken: 'r1');
+    await tester.runAsync(() async {
+      final keepAlive = h.container.listen(institutionsProvider, (_, _) {});
+      addTearDown(keepAlive.close);
+      await h.container.read(institutionsProvider.future);
+    });
+    expect(h.backend.callsTo('/api/v1/institutions'), hasLength(1));
+
+    await tapAndWait(tester, find.byKey(const Key('accept')));
+
+    expect(h.backend.callsTo('/api/v1/institutions'), hasLength(2), reason: 'the new membership must show up');
   });
 
   testWidgets('a mismatched email (403) explains why', (tester) async {

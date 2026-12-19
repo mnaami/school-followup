@@ -8,6 +8,7 @@ import '../../../core/api.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/ui/problem_mapper.dart';
 import '../../../core/ui/submit_button.dart';
+import '../../institutions/data/institutions_repository.dart' show institutionsProvider;
 import '../../../l10n/app_localizations.dart';
 import 'auth_scaffold.dart';
 import 'login_page.dart' show withFrom;
@@ -42,6 +43,8 @@ class _AcceptInvitationPageState extends ConsumerState<AcceptInvitationPage> {
     try {
       final res = await ref.read(apiClientProvider).getInvitationsApi().acceptInvitation(token: widget.token);
       final iid = res.data!.institutionId;
+      // The new membership must appear in the cached list (and the roles).
+      ref.invalidate(institutionsProvider);
       await ref.read(currentInstitutionProvider.notifier).select(iid);
       if (mounted) context.go('/i/$iid/classes');
     } catch (e) {
