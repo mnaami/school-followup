@@ -2,6 +2,7 @@ import 'package:api_client/api_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/time/institution_today.dart';
 import '../../../core/ui/submit_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/auth_scaffold.dart' show FormErrorText;
@@ -35,19 +36,24 @@ class MoveClassSheet extends ConsumerStatefulWidget {
 
 class _MoveClassSheetState extends ConsumerState<MoveClassSheet> {
   String? _target;
-  DateTime _date = DateUtils.dateOnly(DateTime.now());
+  DateTime? _picked;
+
+  /// The chosen date, defaulting to today in the institution's time zone.
+  DateTime? get _date =>
+      _picked ?? ref.read(institutionTodayProvider(widget.iid)).value;
   bool _busy = false;
   String? _error;
 
   Future<void> _pickDate() async {
-    final today = DateUtils.dateOnly(DateTime.now());
+    final today = await ref.read(institutionTodayProvider(widget.iid).future);
+    if (!mounted) return;
     final picked = await showDatePicker(
       context: context,
-      initialDate: _date.isAfter(today) ? today : _date,
+      initialDate: _date == null || _date!.isAfter(today) ? today : _date!,
       firstDate: DateTime(2000),
       lastDate: today, // a move can never be dated in the future
     );
-    if (picked != null) setState(() => _date = picked);
+    if (picked != null) setState(() => _picked = picked);
   }
 
   Future<void> _move() async {
@@ -59,7 +65,12 @@ class _MoveClassSheetState extends ConsumerState<MoveClassSheet> {
     try {
       await ref
           .read(rosterRepositoryProvider)
-          .moveStudent(widget.iid, widget.student.id, _target!, isoDate(_date));
+          .moveStudent(
+            widget.iid,
+            widget.student.id,
+            _target!,
+            isoDate(_date!),
+          );
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
       if (!mounted) return;
@@ -73,6 +84,9 @@ class _MoveClassSheetState extends ConsumerState<MoveClassSheet> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final classes = ref.watch(classesProvider(widget.iid));
+    ref.watch(
+      institutionTodayProvider(widget.iid),
+    ); // rebuild once today is known
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
@@ -134,7 +148,7 @@ class _MoveClassSheetState extends ConsumerState<MoveClassSheet> {
               key: const Key('moveDate'),
               leading: const Icon(Icons.event),
               title: Text(l.moveDateLabel),
-              subtitle: Text(isoDate(_date)),
+              subtitle: _date == null ? null : Text(isoDate(_date!)),
               onTap: _pickDate,
             ),
             const SizedBox(height: 8),
@@ -143,7 +157,7 @@ class _MoveClassSheetState extends ConsumerState<MoveClassSheet> {
               key: const Key('moveConfirm'),
               label: l.moveConfirm,
               loading: _busy,
-              onPressed: _target == null ? null : _move,
+              onPressed: _target == null || _date == null ? null : _move,
             ),
           ],
         ),

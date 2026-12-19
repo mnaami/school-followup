@@ -7,6 +7,7 @@ import '../../../core/quran/quran_repository.dart';
 import '../../../core/quran/quran_structure.dart';
 import '../../../core/quran/range_formatter.dart';
 import '../../../core/quran/range_picker.dart';
+import '../../../core/time/institution_today.dart';
 import '../../../core/ui/submit_button.dart';
 import '../../../core/ui/validators.dart';
 import '../../../l10n/app_localizations.dart';
@@ -160,7 +161,8 @@ class _StudentFormState extends ConsumerState<_StudentForm> {
   }
 
   Future<void> _pickBirth() async {
-    final today = DateUtils.dateOnly(DateTime.now());
+    final today = await ref.read(institutionTodayProvider(widget.iid).future);
+    if (!mounted) return;
     final picked = await showDatePicker(
       context: context,
       initialDate: _birth ?? DateTime(today.year - 10),

@@ -301,9 +301,23 @@ class _TeachersDialogState extends ConsumerState<_TeachersDialog> {
       _error = null;
     });
     try {
+      // Drop teachers that are no longer selectable (disabled / not a teacher).
+      final selectable = ref
+          .read(membersProvider(widget.iid))
+          .value
+          ?.where(
+            (m) =>
+                m.status == MemberResponseStatusEnum.ACTIVE &&
+                m.roles.contains(Role.TEACHER),
+          )
+          .map((m) => m.userId)
+          .toSet();
+      final ids = selectable == null
+          ? _selected
+          : _selected.intersection(selectable);
       await ref
           .read(rosterRepositoryProvider)
-          .setTeachers(widget.iid, widget.cls.id, _selected);
+          .setTeachers(widget.iid, widget.cls.id, ids);
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
       if (!mounted) return;

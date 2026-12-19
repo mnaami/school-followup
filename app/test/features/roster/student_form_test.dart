@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sembast/sembast_memory.dart';
 import 'package:school_followup/core/storage/local_db.dart';
+import 'package:school_followup/core/time/institution_today.dart';
 
 import '../../core/fake_backend.dart';
 import '../auth/auth_harness.dart';
@@ -92,18 +93,23 @@ void main() {
       '/i/i1/classes/c1',
       backend: backend,
       refreshToken: 'r1',
+      // 23:30 UTC is already the next day in Africa/Algiers (UTC+1).
+      overrides: [
+        clockProvider.overrideWithValue(
+          () => DateTime.utc(2026, 12, 19, 23, 30),
+        ),
+      ],
     );
     await _open(tester, 's1', 'move');
 
-    // The picker itself offers no day after today.
+    // The picker offers no day after the institution's today.
     await tester.tap(find.byKey(const Key('moveDate')));
     await tester.pumpAndSettle();
-    final today = DateUtils.dateOnly(DateTime.now());
     expect(
       tester
           .widget<CalendarDatePicker>(find.byType(CalendarDatePicker))
           .lastDate,
-      today,
+      DateTime(2026, 12, 20), // Algiers is already on the 20th
     );
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
@@ -215,5 +221,84 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  group('baseline clearing', () {
+    Future<Harness> openBaseline(WidgetTester tester) async {
+      final h = await startApp(tester, '/i/i1/classes/c1', refreshToken: 'r1');
+      await _open(tester, 's1', 'baseline');
+      return h;
+    }
+
+    int baselineCalls(Harness h) =>
+        h.backend.calls.where((c) => c.path.endsWith('/s1/baseline')).length;
+
+    testWidgets('an untouched sheet cannot be saved', (tester) async {
+      final h = await openBaseline(tester);
+      final save = tester.widget<FilledButton>(
+        find.descendant(
+          of: find.byKey(const Key('baselineSave')),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      expect(save.onPressed, isNull);
+      expect(baselineCalls(h), 0);
+    });
+
+    testWidgets('clearing asks for confirmation then sends an empty replace', (
+      tester,
+    ) async {
+      final h = await openBaseline(tester);
+      await tester.tap(find.byKey(const Key('baselineClear')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'سيتم حذف نقطة البداية المسجلة لهذا الطالب ولا يمكن التراجع عن ذلك.',
+        ),
+        findsOneWidget,
+      );
+      await tapAndWait(tester, find.byKey(const Key('clearYes')));
+
+      final posts = h.backend.calls
+          .where((c) => c.path.endsWith('/s1/baseline'))
+          .toList();
+      expect(posts, hasLength(1));
+      expect((posts.single.body as Map)['ranges'], isEmpty);
+    });
+
+    testWidgets('cancelling the confirmation sends nothing', (tester) async {
+      final h = await openBaseline(tester);
+      await tester.tap(find.byKey(const Key('baselineClear')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('clearNo')));
+      await tester.pumpAndSettle();
+      expect(baselineCalls(h), 0);
+    });
+  });
+
+  testWidgets('changing the riwaya clears the target range', (tester) async {
+    final db = await databaseFactoryMemory.openDatabase('target-clear');
+    await startApp(
+      tester,
+      '/i/i1/classes/c1/students/new',
+      refreshToken: 'r1',
+      overrides: [localDbProvider.overrideWithValue(Future.value(db))],
+    );
+    await tester.ensureVisible(find.byKey(const Key('targetPick')));
+    await tester.tap(find.byKey(const Key('targetPick')));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 300)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('range-confirm')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('targetClear')), findsOneWidget);
+
+    await tester.ensureVisible(find.byKey(const Key('riwaya')));
+    await tester.tap(find.byKey(const Key('riwaya')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفص').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('targetClear')), findsNothing);
   });
 }

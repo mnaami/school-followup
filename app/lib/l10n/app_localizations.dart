@@ -1239,6 +1239,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حذف المقطع'**
   String get removeRange;
+
+  /// No description provided for @clearBaseline.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح نقطة البداية'**
+  String get clearBaseline;
+
+  /// No description provided for @clearBaselineTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح نقطة البداية؟'**
+  String get clearBaselineTitle;
+
+  /// No description provided for @clearBaselineBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيتم حذف نقطة البداية المسجلة لهذا الطالب ولا يمكن التراجع عن ذلك.'**
+  String get clearBaselineBody;
+
+  /// No description provided for @clearBaselineYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، امسح'**
+  String get clearBaselineYes;
 }
 
 class _AppLocalizationsDelegate

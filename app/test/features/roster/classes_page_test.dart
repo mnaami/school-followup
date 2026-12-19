@@ -40,6 +40,44 @@ void main() {
     expect(find.byKey(const Key('record-c1')), findsOneWidget);
   });
 
+  testWidgets('only active TEACHER members are offered as teachers', (
+    tester,
+  ) async {
+    final backend = FakeBackend();
+    backend.members.addAll([
+      {
+        'membershipId': 'm3',
+        'userId': 'u3',
+        'displayName': 'موقوف',
+        'email': 'x@e.com',
+        'roles': ['TEACHER'],
+        'status': 'DISABLED',
+      },
+      {
+        'membershipId': 'm4',
+        'userId': 'u4',
+        'displayName': 'مشرف فقط',
+        'email': 'y@e.com',
+        'roles': ['ADMIN'],
+        'status': 'ACTIVE',
+      },
+    ]);
+    await startApp(
+      tester,
+      '/i/i1/classes',
+      backend: backend,
+      refreshToken: 'r1',
+    );
+    await tester.tap(find.byKey(const Key('classMenu-c2')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('teachers-c2')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('teacher-u2')), findsOneWidget);
+    expect(find.byKey(const Key('teacher-u3')), findsNothing);
+    expect(find.byKey(const Key('teacher-u4')), findsNothing);
+  });
+
   testWidgets('archiveWithStudentsShowsServerMessage', (tester) async {
     final backend = FakeBackend()
       ..forcedProblems['DELETE /api/v1/institutions/i1/classes/c1'] = (

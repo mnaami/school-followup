@@ -6,6 +6,7 @@ import '../../../core/quran/quran_repository.dart';
 import '../../../core/quran/quran_structure.dart';
 import '../../../core/quran/range_formatter.dart';
 import '../../../core/quran/range_picker.dart';
+import '../../../core/time/institution_today.dart';
 import '../../../core/ui/submit_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/auth_scaffold.dart' show FormErrorText;
@@ -57,7 +58,11 @@ class BaselineSheet extends ConsumerStatefulWidget {
 class _BaselineSheetState extends ConsumerState<BaselineSheet> {
   final List<(int, int)> _ranges = [];
   QuranStructure? _q;
-  DateTime _date = DateUtils.dateOnly(DateTime.now());
+  DateTime? _picked;
+
+  /// The chosen date, defaulting to today in the institution's time zone.
+  DateTime? get _date =>
+      _picked ?? ref.read(institutionTodayProvider(widget.iid)).value;
   bool _busy = false;
   String? _error;
 
@@ -92,18 +97,47 @@ class _BaselineSheetState extends ConsumerState<BaselineSheet> {
   }
 
   Future<void> _pickDate() async {
-    final today = DateUtils.dateOnly(DateTime.now());
+    final today = await ref.read(institutionTodayProvider(widget.iid).future);
+    if (!mounted) return;
     final picked = await showDatePicker(
       context: context,
-      initialDate: _date,
+      initialDate: _date == null || _date!.isAfter(today) ? today : _date!,
       firstDate: DateTime(2000),
       lastDate: today,
     );
-    if (picked != null) setState(() => _date = picked);
+    if (picked != null) setState(() => _picked = picked);
   }
 
-  Future<void> _save() async {
+  Future<void> _save() => _submit(_ranges);
+
+  Future<void> _clear() async {
     final l = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l.clearBaselineTitle),
+        content: Text(l.clearBaselineBody),
+        actions: [
+          TextButton(
+            key: const Key('clearNo'),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.cancel),
+          ),
+          FilledButton(
+            key: const Key('clearYes'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.clearBaselineYes),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) await _submit(const []);
+  }
+
+  Future<void> _submit(List<(int, int)> ranges) async {
+    final l = AppLocalizations.of(context);
+    final date = _date;
+    if (date == null) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -114,8 +148,8 @@ class _BaselineSheetState extends ConsumerState<BaselineSheet> {
           .replaceBaseline(
             widget.iid,
             widget.student.id,
-            _ranges,
-            isoDate(_date),
+            ranges,
+            isoDate(date),
           );
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
@@ -135,6 +169,9 @@ class _BaselineSheetState extends ConsumerState<BaselineSheet> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    ref.watch(
+      institutionTodayProvider(widget.iid),
+    ); // rebuild once today is known
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
@@ -192,7 +229,7 @@ class _BaselineSheetState extends ConsumerState<BaselineSheet> {
               key: const Key('baselineDate'),
               leading: const Icon(Icons.event),
               title: Text(l.baselineDateLabel),
-              subtitle: Text(isoDate(_date)),
+              subtitle: _date == null ? null : Text(isoDate(_date!)),
               onTap: _pickDate,
             ),
             const SizedBox(height: 8),
@@ -201,7 +238,16 @@ class _BaselineSheetState extends ConsumerState<BaselineSheet> {
               key: const Key('baselineSave'),
               label: l.save,
               loading: _busy,
-              onPressed: _save,
+              onPressed: _ranges.isEmpty || _date == null ? null : _save,
+            ),
+            TextButton(
+              key: const Key('baselineClear'),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                foregroundColor: Theme.of(context).colorScheme.error,
+              ),
+              onPressed: _busy || _date == null ? null : _clear,
+              child: Text(l.clearBaseline),
             ),
           ],
         ),

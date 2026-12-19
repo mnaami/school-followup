@@ -609,4 +609,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get removeRange => 'حذف المقطع';
+
+  @override
+  String get clearBaseline => 'مسح نقطة البداية';
+
+  @override
+  String get clearBaselineTitle => 'مسح نقطة البداية؟';
+
+  @override
+  String get clearBaselineBody =>
+      'سيتم حذف نقطة البداية المسجلة لهذا الطالب ولا يمكن التراجع عن ذلك.';
+
+  @override
+  String get clearBaselineYes => 'نعم، امسح';
 }

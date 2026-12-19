@@ -53,6 +53,7 @@ dependencies:
     path: packages/api_client
   cupertino_icons: ^1.0.9
   path: ^1.9.1
+  timezone: ^0.10.1
 
 dev_dependencies:
   flutter_test:

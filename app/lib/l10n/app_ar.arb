@@ -249,5 +249,9 @@
   "baselineAddRange": "إضافة مقطع",
   "baselineDateLabel": "تاريخ نقطة البداية",
   "baselineEmpty": "لم تُضف أي مقاطع بعد",
-  "removeRange": "حذف المقطع"
+  "removeRange": "حذف المقطع",
+  "clearBaseline": "مسح نقطة البداية",
+  "clearBaselineTitle": "مسح نقطة البداية؟",
+  "clearBaselineBody": "سيتم حذف نقطة البداية المسجلة لهذا الطالب ولا يمكن التراجع عن ذلك.",
+  "clearBaselineYes": "نعم، امسح"
 }
