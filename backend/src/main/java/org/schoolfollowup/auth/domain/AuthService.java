@@ -186,10 +186,14 @@ public class AuthService {
         }
     }
 
+    /** Only the signed-in owner of the token may verify; anyone else gets the generic invalid-link error. */
     @Transactional
-    public void verifyEmail(String rawToken) {
-        UserToken token = useToken(rawToken, UserToken.Purpose.VERIFY_EMAIL);
-        users.findById(token.getUserId()).ifPresent(u -> u.setEmailVerified(true));
+    public void verifyEmail(UUID callerId, String rawToken) {
+        userTokens.findByTokenHash(TokenHasher.hash(rawToken))
+            .filter(t -> t.getPurpose() == UserToken.Purpose.VERIFY_EMAIL && t.getUserId().equals(callerId))
+            .orElseThrow(() -> new BadRequestException(INVALID_LINK));
+        useToken(rawToken, UserToken.Purpose.VERIFY_EMAIL);
+        users.findById(callerId).ifPresent(u -> u.setEmailVerified(true));
     }
 
     /** Always silent about whether the email exists. */

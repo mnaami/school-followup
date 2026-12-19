@@ -167,6 +167,6 @@ class GoogleSignInIT {
     /** Verifies the user's email through the real link flow, reading the token from the captured mail. */
     private void verifyEmail(Api api, TestUsers.TestUser user) throws Exception {
         String token = CapturingMailer.extractToken(mailer.awaitTo(user.email(), Duration.ofSeconds(10)).orElseThrow().body());
-        assertThat(api.post("/api/v1/auth/email/verify", null, "{\"token\":\"" + token + "\"}").statusCode()).isEqualTo(204);
+        assertThat(api.post("/api/v1/auth/email/verify", user.accessToken(), "{\"token\":\"" + token + "\"}").statusCode()).isEqualTo(204);
     }
 }

@@ -75,9 +75,36 @@ class EmailFlowsIT {
         var user = TestUsers.register(api, "verify");
         String token = CapturingMailer.extractToken(mailer.awaitTo(user.email(), WAIT).orElseThrow().body());
 
-        assertThat(api.post("/api/v1/auth/email/verify", null, json("token", token)).statusCode()).isEqualTo(204);
+        assertThat(api.post("/api/v1/auth/email/verify", user.accessToken(), json("token", token)).statusCode()).isEqualTo(204);
         assertThat(api.json(api.get("/api/v1/me", user.accessToken())).get("emailVerified").asBoolean()).isTrue();
-        assertThat(api.post("/api/v1/auth/email/verify", null, json("token", token)).statusCode()).isEqualTo(400);
+        assertThat(api.post("/api/v1/auth/email/verify", user.accessToken(), json("token", token)).statusCode()).isEqualTo(400);
+    }
+
+    @Test
+    void verifyWithoutSignInIs401() throws Exception {
+        var api = new Api(port);
+        var user = TestUsers.register(api, "verify-anon");
+        String token = CapturingMailer.extractToken(mailer.awaitTo(user.email(), WAIT).orElseThrow().body());
+
+        assertThat(api.post("/api/v1/auth/email/verify", null, json("token", token)).statusCode()).isEqualTo(401);
+        assertThat(api.json(api.get("/api/v1/me", user.accessToken())).get("emailVerified").asBoolean()).isFalse();
+    }
+
+    @Test
+    void verifyWithAnotherUsersTokenIs400AndLeavesTokenUsable() throws Exception {
+        var api = new Api(port);
+        var victim = TestUsers.register(api, "verify-victim");
+        var attacker = TestUsers.register(api, "verify-attacker");
+        String token = CapturingMailer.extractToken(mailer.awaitTo(victim.email(), WAIT).orElseThrow().body());
+
+        var wrong = api.post("/api/v1/auth/email/verify", attacker.accessToken(), json("token", token));
+        assertThat(wrong.statusCode()).isEqualTo(400);
+        assertThat(api.json(wrong).get("detail").asText()).isEqualTo("Invalid or expired link");
+        assertThat(api.json(api.get("/api/v1/me", victim.accessToken())).get("emailVerified").asBoolean()).isFalse();
+        assertThat(api.json(api.get("/api/v1/me", attacker.accessToken())).get("emailVerified").asBoolean()).isFalse();
+
+        assertThat(api.post("/api/v1/auth/email/verify", victim.accessToken(), json("token", token)).statusCode()).isEqualTo(204);
+        assertThat(api.json(api.get("/api/v1/me", victim.accessToken())).get("emailVerified").asBoolean()).isTrue();
     }
 
     @Test
@@ -91,7 +118,7 @@ class EmailFlowsIT {
         assertThat(mailer.awaitCount(user.email(), before + 1, WAIT)).hasSize(before + 1);
 
         String token = CapturingMailer.extractToken(mailer.lastTo(user.email()).orElseThrow().body());
-        api.post("/api/v1/auth/email/verify", null, json("token", token));
+        api.post("/api/v1/auth/email/verify", user.accessToken(), json("token", token));
         assertThat(api.post("/api/v1/auth/email/verify/request", user.accessToken(), null).statusCode()).isEqualTo(202);
         Thread.sleep(500);
         assertThat(mailer.allTo(user.email())).hasSize(before + 1);

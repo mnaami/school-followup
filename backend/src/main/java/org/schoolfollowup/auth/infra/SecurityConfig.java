@@ -48,7 +48,7 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
-                .requestMatchers("/api/v1/auth/email/verify/request").authenticated()
+                .requestMatchers("/api/v1/auth/email/verify", "/api/v1/auth/email/verify/request").authenticated()
                 .requestMatchers("/api/v1/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/quran/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/invitations/*").permitAll()

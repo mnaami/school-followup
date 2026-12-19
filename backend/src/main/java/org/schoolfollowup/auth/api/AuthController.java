@@ -65,7 +65,7 @@ public class AuthController {
     @PostMapping("/email/verify")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void verifyEmail(@Valid @RequestBody TokenRequest request) {
-        auth.verifyEmail(request.token());
+        auth.verifyEmail(currentUser.id(), request.token());
     }
 
     @PostMapping("/password/forgot")
