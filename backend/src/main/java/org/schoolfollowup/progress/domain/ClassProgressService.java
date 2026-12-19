@@ -6,6 +6,7 @@ import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -129,7 +130,7 @@ public class ClassProgressService {
         Map<UUID, QuranEntry> last = entries.findLastResults(ids).stream()
             .collect(Collectors.toMap(QuranEntry::getStudentId, Function.identity(), (a, b) -> a));
         Map<UUID, RatingLevel> levelById = last.values().isEmpty() ? Map.of()
-            : levels.findByInstitutionIdAndIdIn(iid, last.values().stream().map(QuranEntry::getRatingLevelId).distinct().toList())
+            : levels.findByInstitutionIdAndIdIn(iid, last.values().stream().map(QuranEntry::getRatingLevelId).filter(Objects::nonNull).distinct().toList())
                 .stream().collect(Collectors.toMap(RatingLevel::getId, Function.identity()));
 
         List<Session> recent = sessions.newestOfClass(iid, classId, PageRequest.of(0, STREAK_SESSIONS));

@@ -414,6 +414,7 @@ class ClassProgressIT {
         assertThat(template(ctx, large, BuiltInSubjects.QURAN_ID, null).get("students")).hasSize(40);
         long ms = (System.nanoTime() - t0) / 1_000_000;
         System.out.println("QUERY-COUNT template(40 students) took " + ms + " ms");
+        assertThat(ms).as("template for 40 students, ms (generous regression bound)").isLessThan(2000);
         assertThat(overview(ctx, large)).hasSize(40);
     }
 
