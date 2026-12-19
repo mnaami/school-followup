@@ -1263,6 +1263,114 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'نعم، امسح'**
   String get clearBaselineYes;
+
+  /// No description provided for @outboxBadgeTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصص بانتظار الإرسال'**
+  String get outboxBadgeTooltip;
+
+  /// No description provided for @outboxBadgeFailedTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إرسال بعض الحصص'**
+  String get outboxBadgeFailedTooltip;
+
+  /// No description provided for @outboxSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحصص غير المرسلة'**
+  String get outboxSheetTitle;
+
+  /// No description provided for @outboxPendingSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار الإرسال'**
+  String get outboxPendingSection;
+
+  /// No description provided for @outboxFailedSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إرسالها'**
+  String get outboxFailedSection;
+
+  /// No description provided for @outboxSending.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ الإرسال…'**
+  String get outboxSending;
+
+  /// No description provided for @outboxWaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُرسل تلقائيًا عند توفّر الاتصال'**
+  String get outboxWaiting;
+
+  /// No description provided for @outboxEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الحصص أُرسلت.'**
+  String get outboxEmpty;
+
+  /// No description provided for @outboxUntitled.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصة محفوظة في {time}'**
+  String outboxUntitled(String time);
+
+  /// No description provided for @outboxDiscard.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get outboxDiscard;
+
+  /// No description provided for @outboxDiscardTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الحصة غير المرسلة؟'**
+  String get outboxDiscardTitle;
+
+  /// No description provided for @outboxDiscardBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تصل هذه الحصة إلى الخادم، وسيضيع ما سُجّل فيها نهائيًا.'**
+  String get outboxDiscardBody;
+
+  /// No description provided for @outboxDiscardYes.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعم، احذف'**
+  String get outboxDiscardYes;
+
+  /// No description provided for @outboxErrorGone.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المسؤول هذه الحصة من الخادم، فلم تُحفظ التعديلات.'**
+  String get outboxErrorGone;
+
+  /// No description provided for @outboxErrorInvalid.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض الخادم بيانات هذه الحصة لأنها غير صالحة.'**
+  String get outboxErrorInvalid;
+
+  /// No description provided for @outboxErrorForbidden.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليست لديك صلاحية تسجيل هذه الحصة.'**
+  String get outboxErrorForbidden;
+
+  /// No description provided for @outboxErrorNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يعد القسم أو أحد الطلاب موجودًا على الخادم.'**
+  String get outboxErrorNotFound;
+
+  /// No description provided for @outboxErrorConflict.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتعارض هذه الحصة مع بيانات محفوظة على الخادم.'**
+  String get outboxErrorConflict;
 }
 
 class _AppLocalizationsDelegate

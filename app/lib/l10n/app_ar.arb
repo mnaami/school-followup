@@ -253,5 +253,30 @@
   "clearBaseline": "مسح نقطة البداية",
   "clearBaselineTitle": "مسح نقطة البداية؟",
   "clearBaselineBody": "سيتم حذف نقطة البداية المسجلة لهذا الطالب ولا يمكن التراجع عن ذلك.",
-  "clearBaselineYes": "نعم، امسح"
+  "clearBaselineYes": "نعم، امسح",
+  "outboxBadgeTooltip": "حصص بانتظار الإرسال",
+  "outboxBadgeFailedTooltip": "تعذّر إرسال بعض الحصص",
+  "outboxSheetTitle": "الحصص غير المرسلة",
+  "outboxPendingSection": "بانتظار الإرسال",
+  "outboxFailedSection": "تعذّر إرسالها",
+  "outboxSending": "جارٍ الإرسال…",
+  "outboxWaiting": "ستُرسل تلقائيًا عند توفّر الاتصال",
+  "outboxEmpty": "كل الحصص أُرسلت.",
+  "outboxUntitled": "حصة محفوظة في {time}",
+  "@outboxUntitled": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outboxDiscard": "حذف",
+  "outboxDiscardTitle": "حذف الحصة غير المرسلة؟",
+  "outboxDiscardBody": "لم تصل هذه الحصة إلى الخادم، وسيضيع ما سُجّل فيها نهائيًا.",
+  "outboxDiscardYes": "نعم، احذف",
+  "outboxErrorGone": "حذف المسؤول هذه الحصة من الخادم، فلم تُحفظ التعديلات.",
+  "outboxErrorInvalid": "رفض الخادم بيانات هذه الحصة لأنها غير صالحة.",
+  "outboxErrorForbidden": "ليست لديك صلاحية تسجيل هذه الحصة.",
+  "outboxErrorNotFound": "لم يعد القسم أو أحد الطلاب موجودًا على الخادم.",
+  "outboxErrorConflict": "تتعارض هذه الحصة مع بيانات محفوظة على الخادم."
 }

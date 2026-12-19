@@ -10,6 +10,7 @@ const localDbName = 'school_followup.db';
 
 final localDbProvider = Provider<Future<Database>>((ref) {
   final db = openPlatformDb(localDbName);
-  ref.onDispose(() => db.then((d) => d.close()));
+  // An open that failed has nothing to close (and must not surface again here).
+  ref.onDispose(() => db.then((d) => d.close(), onError: (_) {}));
   return db;
 });

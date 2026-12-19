@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/outbox/outbox_badge.dart';
 import '../../../core/ui/submit_button.dart';
 import '../../../core/ui/validators.dart';
 import '../../../l10n/app_localizations.dart';
@@ -24,7 +25,10 @@ class ClassesPage extends ConsumerWidget {
         ref.watch(rolesForProvider(iid)).value?.contains(Role.ADMIN) ?? false;
     final list = ref.watch(classesProvider(iid));
     return Scaffold(
-      appBar: AppBar(title: Text(l.classesTitle)),
+      appBar: AppBar(
+        title: Text(l.classesTitle),
+        actions: const [OutboxBadge()],
+      ),
       floatingActionButton: isAdmin
           ? FloatingActionButton.extended(
               key: const Key('newClass'),

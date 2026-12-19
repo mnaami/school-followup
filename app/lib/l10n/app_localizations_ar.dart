@@ -622,4 +622,65 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get clearBaselineYes => 'نعم، امسح';
+
+  @override
+  String get outboxBadgeTooltip => 'حصص بانتظار الإرسال';
+
+  @override
+  String get outboxBadgeFailedTooltip => 'تعذّر إرسال بعض الحصص';
+
+  @override
+  String get outboxSheetTitle => 'الحصص غير المرسلة';
+
+  @override
+  String get outboxPendingSection => 'بانتظار الإرسال';
+
+  @override
+  String get outboxFailedSection => 'تعذّر إرسالها';
+
+  @override
+  String get outboxSending => 'جارٍ الإرسال…';
+
+  @override
+  String get outboxWaiting => 'ستُرسل تلقائيًا عند توفّر الاتصال';
+
+  @override
+  String get outboxEmpty => 'كل الحصص أُرسلت.';
+
+  @override
+  String outboxUntitled(String time) {
+    return 'حصة محفوظة في $time';
+  }
+
+  @override
+  String get outboxDiscard => 'حذف';
+
+  @override
+  String get outboxDiscardTitle => 'حذف الحصة غير المرسلة؟';
+
+  @override
+  String get outboxDiscardBody =>
+      'لم تصل هذه الحصة إلى الخادم، وسيضيع ما سُجّل فيها نهائيًا.';
+
+  @override
+  String get outboxDiscardYes => 'نعم، احذف';
+
+  @override
+  String get outboxErrorGone =>
+      'حذف المسؤول هذه الحصة من الخادم، فلم تُحفظ التعديلات.';
+
+  @override
+  String get outboxErrorInvalid =>
+      'رفض الخادم بيانات هذه الحصة لأنها غير صالحة.';
+
+  @override
+  String get outboxErrorForbidden => 'ليست لديك صلاحية تسجيل هذه الحصة.';
+
+  @override
+  String get outboxErrorNotFound =>
+      'لم يعد القسم أو أحد الطلاب موجودًا على الخادم.';
+
+  @override
+  String get outboxErrorConflict =>
+      'تتعارض هذه الحصة مع بيانات محفوظة على الخادم.';
 }
