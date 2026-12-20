@@ -22,6 +22,9 @@ Map<String, Object?> _row(
   'attendanceStreak': streak,
   'absentStreak': absent,
   'needsRevisionCount': revs,
+  'presentLast30': 0,
+  'absentLast30': 0,
+  'followUp': null,
 };
 
 Future<(FakeBackend, Harness)> _open(WidgetTester tester) async {

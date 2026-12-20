@@ -8,6 +8,7 @@ import org.schoolfollowup.progress.api.ProgressDtos.LabeledRange;
 import org.jspecify.annotations.Nullable;
 import io.swagger.v3.oas.annotations.media.Schema;
 import org.schoolfollowup.progress.domain.EntryKind;
+import org.schoolfollowup.progress.domain.FollowUpReason;
 
 public final class ClassProgressDtos {
 
@@ -27,5 +28,6 @@ public final class ClassProgressDtos {
     public record OverviewEntry(UUID studentId, String firstName, String lastName,
                                 @Schema(allowableValues = {"WARSH", "HAFS"}) String riwaya, BigDecimal percent,
                                 @Nullable Reached reached, @Nullable LastResultDto lastResult, int attendanceStreak, int absentStreak,
-                                int needsRevisionCount) {}
+                                int needsRevisionCount, int presentLast30, int absentLast30,
+                                @Nullable FollowUpReason followUp) {}
 }

@@ -123,4 +123,14 @@ public interface SessionStudentRepository extends JpaRepository<SessionStudent, 
     List<StudentTally> tallyByStudent(@Param("iid") UUID institutionId,
                                       @Param("studentIds") Collection<UUID> studentIds,
                                       @Param("from") LocalDate from, @Param("to") LocalDate to);
+
+    /** Per-student tallies over the sessions of one class only, same rules as {@link #tallyByStudent}. */
+    @Query("select r.studentId as studentId,"
+        + " count(*) filter (where r.attendance in (org.schoolfollowup.sessions.domain.Attendance.PRESENT,"
+        + " org.schoolfollowup.sessions.domain.Attendance.LATE)) as present,"
+        + " count(*) filter (where r.attendance = org.schoolfollowup.sessions.domain.Attendance.ABSENT) as absent"
+        + " from SessionStudent r, Session s where r.sessionId = s.id and s.institutionId = :iid"
+        + " and s.classId = :classId and s.date >= :from and s.date <= :to group by r.studentId")
+    List<StudentTally> tallyByStudentInClass(@Param("iid") UUID institutionId, @Param("classId") UUID classId,
+                                             @Param("from") LocalDate from, @Param("to") LocalDate to);
 }

@@ -927,6 +927,10 @@
       },
       "OverviewEntry" : {
         "properties" : {
+          "absentLast30" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "absentStreak" : {
             "format" : "int32",
             "type" : "integer"
@@ -937,6 +941,10 @@
           },
           "firstName" : {
             "type" : "string"
+          },
+          "followUp" : {
+            "enum" : [ "ABSENT_TWICE", "WEAK_REVISION", "NO_NEW_MEMORIZATION" ],
+            "type" : [ "null", "string" ]
           },
           "lastName" : {
             "type" : "string"
@@ -951,6 +959,10 @@
           "percent" : {
             "type" : "number"
           },
+          "presentLast30" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "reached" : {
             "$ref" : "#/components/schemas/Reached"
           },
@@ -963,7 +975,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "absentStreak", "attendanceStreak", "firstName", "lastName", "needsRevisionCount", "percent", "riwaya", "studentId" ],
+        "required" : [ "absentLast30", "absentStreak", "attendanceStreak", "firstName", "lastName", "needsRevisionCount", "percent", "presentLast30", "riwaya", "studentId" ],
         "type" : "object"
       },
       "ParentAttendanceDto" : {
