@@ -26,6 +26,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
@@ -38,7 +39,7 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class TenantIsolationIT {
 
-    /** One tenant endpoint. Placeholders: {iid} {cid} {sid} {mid} {invId} {subId} {lvlId} {sesId}; bodies are valid for the endpoint. */
+    /** One tenant endpoint. Placeholders: {iid} {cid} {sid} {mid} {invId} {subId} {lvlId} {sesId} {puid} {pinvId}; bodies are valid for the endpoint. */
     record Row(String method, String path, String body) {
         @Override
         public String toString() {
@@ -61,6 +62,7 @@ class TenantIsolationIT {
         + "\"date\":\"2025-01-01\",\"students\":[]}";
     static final String BASELINE = "{\"ranges\":[{\"fromIdx\":1,\"toIdx\":10}]}";
     static final String MEMBER = "{\"roles\":[\"TEACHER\"],\"status\":\"ACTIVE\"}";
+    static final String PARENT = "{\"email\":\"probe-parent@example.com\",\"relation\":\"FATHER\"}";
 
     static final List<Row> ROWS = List.of(
         new Row("GET", "/api/v1/institutions/{iid}", null),
@@ -83,6 +85,10 @@ class TenantIsolationIT {
         new Row("DELETE", "/api/v1/institutions/{iid}/students/{sid}", null),
         new Row("POST", "/api/v1/institutions/{iid}/students/{sid}/move-class", "{\"classId\":\"{cid}\"}"),
         new Row("GET", "/api/v1/institutions/{iid}/students/{sid}/enrollments", null),
+        new Row("GET", "/api/v1/institutions/{iid}/students/{sid}/parents", null),
+        new Row("POST", "/api/v1/institutions/{iid}/students/{sid}/parents", PARENT),
+        new Row("DELETE", "/api/v1/institutions/{iid}/students/{sid}/parents/{puid}", null),
+        new Row("DELETE", "/api/v1/institutions/{iid}/students/{sid}/parent-invitations/{pinvId}", null),
         new Row("POST", "/api/v1/institutions/{iid}/students/{sid}/baseline", BASELINE),
         new Row("GET", "/api/v1/institutions/{iid}/students/{sid}/progress", null),
         new Row("GET", "/api/v1/institutions/{iid}/students/{sid}/history", null),
@@ -116,6 +122,9 @@ class TenantIsolationIT {
     MembershipRepository memberships;
 
     @Autowired
+    JdbcTemplate jdbc;
+
+    @Autowired
     @Qualifier("requestMappingHandlerMapping")
     RequestMappingHandlerMapping handlerMapping;
 
@@ -132,6 +141,8 @@ class TenantIsolationIT {
     String subIdB;
     String lvlIdB;
     String sesIdB;
+    String puidB;
+    String pinvIdB;
 
     @BeforeAll
     void seed() throws Exception {
@@ -161,6 +172,15 @@ class TenantIsolationIT {
         var ses = api.put("/api/v1/institutions/" + iidB + "/sessions/" + sesIdB, adminB.accessToken(),
             SESSION.replace("{cid}", cidB));
         assertThat(ses.statusCode()).as(ses.body()).isEqualTo(200);
+        TestUser parentB = TestUsers.register(api, "iso-bp");
+        jdbc.update("update app_user set email_verified = true where id = ?", parentB.id());
+        puidB = parentB.id().toString();
+        String parents = "/api/v1/institutions/" + iidB + "/students/" + sidB + "/parents";
+        for (String email : List.of(parentB.email(), "iso-bpi-" + UUID.randomUUID() + "@example.com")) {
+            var p = api.post(parents, adminB.accessToken(), "{\"email\":\"" + email + "\",\"relation\":\"MOTHER\"}");
+            assertThat(p.statusCode()).as(p.body()).isEqualTo(200);
+        }
+        pinvIdB = api.json(api.get(parents, adminB.accessToken())).get("pending").get(0).get("invitationId").asText();
         snapshotB = snapshotOfB();
     }
 
@@ -169,7 +189,7 @@ class TenantIsolationIT {
         String base = "/api/v1/institutions/" + iidB;
         StringBuilder sb = new StringBuilder();
         for (String path : List.of("", "/members", "/invitations", "/classes", "/classes/" + cidB, "/students",
-            "/students/" + sidB, "/students/" + sidB + "/enrollments",
+            "/students/" + sidB, "/students/" + sidB + "/enrollments", "/students/" + sidB + "/parents",
             "/students/" + sidB + "/progress", "/students/" + sidB + "/history",
             "/classes/" + cidB + "/session-template?subject=00000000-0000-7000-8000-000000000001",
             "/classes/" + cidB + "/overview", "/subjects", "/rating-scale",
@@ -205,7 +225,9 @@ class TenantIsolationIT {
             .replace("{invId}", invIdB)
             .replace("{subId}", subIdB)
             .replace("{lvlId}", lvlIdB)
-            .replace("{sesId}", sesIdB);
+            .replace("{sesId}", sesIdB)
+            .replace("{puid}", puidB)
+            .replace("{pinvId}", pinvIdB);
     }
 
     private HttpResponse<String> call(Row row, UUID iid, String token) throws Exception {

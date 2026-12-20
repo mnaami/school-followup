@@ -9,6 +9,10 @@ import org.schoolfollowup.auth.infra.AppUserRepository;
 import org.schoolfollowup.auth.infra.JwtService;
 import org.schoolfollowup.common.domain.UuidV7;
 import org.schoolfollowup.support.Api;
+import org.schoolfollowup.support.TestParents;
+import org.schoolfollowup.support.TestTenants;
+import org.schoolfollowup.support.TestUsers;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
@@ -16,6 +20,8 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 
 import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
 @Import(TestcontainersConfiguration.class)
@@ -30,6 +36,9 @@ class MeControllerIT {
     @Autowired
     JwtService jwt;
 
+    @Autowired
+    JdbcTemplate jdbc;
+
     @Test
     void meWithToken() throws Exception {
         var user = users.save(new AppUser("me-" + UuidV7.next() + "@example.com", "Ali", Instant.now()));
@@ -42,6 +51,27 @@ class MeControllerIT {
         assertThat(json.get("displayName").asText()).isEqualTo("Ali");
         assertThat(json.get("emailVerified").asBoolean()).isFalse();
         assertThat(json.get("platformAdmin").asBoolean()).isFalse();
+        assertThat(json.get("childrenCount").asInt()).isZero();
+    }
+
+    @Test
+    void childrenCountCountsActiveLinks() throws Exception {
+        var api = new Api(port);
+        var admin = TestUsers.register(api, "me-kids-admin");
+        UUID iid = TestTenants.institution(api, admin);
+        UUID first = TestParents.student(api, admin, iid, "Zaid");
+        UUID second = TestParents.student(api, admin, iid, "Amina");
+        UUID inactive = TestParents.student(api, admin, iid, "Nuh");
+        var parent = TestUsers.register(api, "me-kids-parent");
+        jdbc.update("update app_user set email_verified = true where id = ?", parent.id());
+        for (UUID sid : List.of(first, second, inactive)) {
+            TestParents.add(api, admin.accessToken(), iid, sid, parent.email(), "FATHER");
+        }
+        assertThat(api.delete("/api/v1/institutions/" + iid + "/students/" + inactive, admin.accessToken())
+            .statusCode()).isEqualTo(204);
+
+        assertThat(api.json(api.get("/api/v1/me", parent.accessToken())).get("childrenCount").asInt()).isEqualTo(2);
+        assertThat(api.json(api.get("/api/v1/me", admin.accessToken())).get("childrenCount").asInt()).isZero();
     }
 
     @Test

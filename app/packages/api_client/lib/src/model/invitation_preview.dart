@@ -14,6 +14,7 @@ part 'invitation_preview.g.dart';
 /// Properties:
 /// * [email] 
 /// * [institutionName] 
+/// * [kind] 
 /// * [role] 
 @BuiltValue()
 abstract class InvitationPreview implements Built<InvitationPreview, InvitationPreviewBuilder> {
@@ -23,8 +24,12 @@ abstract class InvitationPreview implements Built<InvitationPreview, InvitationP
   @BuiltValueField(wireName: r'institutionName')
   String get institutionName;
 
+  @BuiltValueField(wireName: r'kind')
+  InvitationPreviewKindEnum get kind;
+  // enum kindEnum {  STAFF,  PARENT,  };
+
   @BuiltValueField(wireName: r'role')
-  InvitationPreviewRoleEnum get role;
+  InvitationPreviewRoleEnum? get role;
   // enum roleEnum {  ADMIN,  TEACHER,  };
 
   InvitationPreview._();
@@ -60,11 +65,18 @@ class _$InvitationPreviewSerializer implements PrimitiveSerializer<InvitationPre
       object.institutionName,
       specifiedType: const FullType(String),
     );
-    yield r'role';
+    yield r'kind';
     yield serializers.serialize(
-      object.role,
-      specifiedType: const FullType(InvitationPreviewRoleEnum),
+      object.kind,
+      specifiedType: const FullType(InvitationPreviewKindEnum),
     );
+    if (object.role != null) {
+      yield r'role';
+      yield serializers.serialize(
+        object.role,
+        specifiedType: const FullType.nullable(InvitationPreviewRoleEnum),
+      );
+    }
   }
 
   @override
@@ -102,11 +114,19 @@ class _$InvitationPreviewSerializer implements PrimitiveSerializer<InvitationPre
           ) as String;
           result.institutionName = valueDes;
           break;
+        case r'kind':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(InvitationPreviewKindEnum),
+          ) as InvitationPreviewKindEnum;
+          result.kind = valueDes;
+          break;
         case r'role':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType(InvitationPreviewRoleEnum),
-          ) as InvitationPreviewRoleEnum;
+            specifiedType: const FullType.nullable(InvitationPreviewRoleEnum),
+          ) as InvitationPreviewRoleEnum?;
+          if (valueDes == null) continue;
           result.role = valueDes;
           break;
         default:
@@ -136,6 +156,21 @@ class _$InvitationPreviewSerializer implements PrimitiveSerializer<InvitationPre
     );
     return result.build();
   }
+}
+
+class InvitationPreviewKindEnum extends EnumClass {
+
+  @BuiltValueEnumConst(wireName: r'STAFF')
+  static const InvitationPreviewKindEnum STAFF = _$invitationPreviewKindEnum_STAFF;
+  @BuiltValueEnumConst(wireName: r'PARENT')
+  static const InvitationPreviewKindEnum PARENT = _$invitationPreviewKindEnum_PARENT;
+
+  static Serializer<InvitationPreviewKindEnum> get serializer => _$invitationPreviewKindEnumSerializer;
+
+  const InvitationPreviewKindEnum._(String name): super(name);
+
+  static BuiltSet<InvitationPreviewKindEnum> get values => _$invitationPreviewKindEnumValues;
+  static InvitationPreviewKindEnum valueOf(String name) => _$invitationPreviewKindEnumValueOf(name);
 }
 
 class InvitationPreviewRoleEnum extends EnumClass {

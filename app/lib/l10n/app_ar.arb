@@ -564,5 +564,60 @@
       }
     }
   },
-  "overviewNoResult": "لا توجد نتيجة بعد"
+  "overviewNoResult": "لا توجد نتيجة بعد",
+  "parentsTitle": "أولياء الأمور",
+  "parentsEmpty": "لا يوجد أولياء أمور مرتبطون",
+  "parentAddTitle": "إضافة ولي أمر",
+  "parentAddSubmit": "إضافة",
+  "parentPending": "دعوة بانتظار القبول",
+  "parentExpires": "تنتهي في {date}",
+  "@parentExpires": {"placeholders": {"date": {"type": "String"}}},
+  "parentLinked": "تم ربط ولي الأمر",
+  "parentInvited": "أُرسلت دعوة إلى {email}",
+  "@parentInvited": {"placeholders": {"email": {"type": "String"}}},
+  "parentRemoveTitle": "إزالة ولي الأمر",
+  "parentRemoveBody": "إزالة {name}؟ لن يرى بيانات الطالب بعد الآن",
+  "@parentRemoveBody": {"placeholders": {"name": {"type": "String"}}},
+  "parentRemoveYes": "إزالة",
+  "relationLabel": "صلة القرابة",
+  "relationRequired": "اختر صلة القرابة",
+  "relationFather": "أب",
+  "relationMother": "أم",
+  "relationGuardian": "ولي",
+  "childrenTitle": "أبنائي",
+  "childrenEmpty": "لا يوجد أبناء مرتبطون بحسابك بعد",
+  "myInstitutions": "مؤسساتي",
+  "childPlace": "{institution} · {className}",
+  "@childPlace": {
+    "placeholders": {
+      "institution": {"type": "String"},
+      "className": {"type": "String"}
+    }
+  },
+  "childReachedLine": "وصل إلى: {reached}",
+  "@childReachedLine": {
+    "placeholders": {
+      "reached": {"type": "String"}
+    }
+  },
+  "childUnlinked": "لم يعد بإمكانك عرض هذا الطالب",
+  "backToChildren": "العودة إلى أبنائي",
+  "invitationParentFor": "دعوة لمتابعة أبنائك في {institution}",
+  "@invitationParentFor": {
+    "placeholders": {
+      "institution": {"type": "String"}
+    }
+  },
+  "notificationsTitle": "الإشعارات",
+  "notificationsMarkAllRead": "تحديد الكل كمقروء",
+  "notificationsEmpty": "لا توجد إشعارات",
+  "notificationsBadgeCapped": "99+",
+  "notificationsBellLabel": "الإشعارات، {n} غير مقروءة",
+  "@notificationsBellLabel": {
+    "placeholders": {
+      "n": {"type": "int"}
+    }
+  },
+  "dateToday": "اليوم",
+  "dateYesterday": "أمس"
 }

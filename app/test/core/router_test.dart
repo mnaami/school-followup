@@ -9,17 +9,23 @@ import 'package:school_followup/core/auth/token_store.dart';
 import 'package:school_followup/core/storage/local_db.dart';
 import 'package:sembast/sembast_memory.dart' show databaseFactoryMemory;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:school_followup/core/retry_policy.dart';
 
 import 'fake_backend.dart';
 
 var _dbCount = 0;
 
-Future<ProviderContainer> _container({String? refreshToken, Map<String, Object> prefs = const {}}) async {
+Future<ProviderContainer> _container({
+  String? refreshToken,
+  Map<String, Object> prefs = const {},
+  FakeBackend? backend,
+}) async {
   SharedPreferences.setMockInitialValues(prefs);
   final container = ProviderContainer(
+    retry: appRetry,
     overrides: [
       tokenStoreProvider.overrideWithValue(MemoryTokenStore(refreshToken)),
-      httpClientAdapterProvider.overrideWithValue(FakeBackend()),
+      httpClientAdapterProvider.overrideWithValue(backend ?? FakeBackend()),
       sharedPreferencesProvider.overrideWithValue(await SharedPreferences.getInstance()),
       // The recording page reads the outbox and the Quran cache: in memory here.
       localDbProvider.overrideWithValue(databaseFactoryMemory.openDatabase('router-${_dbCount++}')),
@@ -136,5 +142,64 @@ void main() {
       expect(_loc(router), path);
       expect(find.byType(Scaffold), findsWidgets);
     }
+  });
+
+  group('parents', () {
+    FakeBackend parent({bool institutions = false}) {
+      final b = FakeBackend()..me = {...FakeBackend.meJson, 'childrenCount': 1};
+      if (!institutions) b.institutions.clear();
+      return b;
+    }
+
+    testWidgets('parentOnlyUserLandsOnChildren', (tester) async {
+      final container = await _container(refreshToken: 'r1', backend: parent());
+      final router = await _start(tester, container, '/');
+      expect(_loc(router), '/children');
+    });
+
+    testWidgets('a parent who signs in lands on /children', (tester) async {
+      final container = await _container(backend: parent());
+      final router = await _start(tester, container, '/login');
+      await tester.runAsync(() => container.read(authControllerProvider.notifier).login('a@b.c', 'x'));
+      await tester.pumpAndSettle();
+      expect(_loc(router), '/children');
+    });
+
+    testWidgets('a stored institution still wins over the children', (tester) async {
+      final container = await _container(
+        refreshToken: 'r1',
+        backend: parent(institutions: true),
+        prefs: {'current_institution_id': 'i1', 'current_institution_user': 'u1'},
+      );
+      final router = await _start(tester, container, '/');
+      expect(_loc(router), '/i/i1/classes');
+    });
+
+    testWidgets('children routes need only sign-in', (tester) async {
+      final signedOut = await _container(backend: parent());
+      final router = await _start(tester, signedOut, '/children/s1');
+      expect(_loc(router), '/login?from=${Uri.encodeComponent('/children/s1')}');
+
+      await tester.pumpWidget(const SizedBox());
+      final container = await _container(refreshToken: 'r1', backend: parent());
+      final signedIn = await _start(tester, container, '/children/s1');
+      expect(_loc(signedIn), '/children/s1');
+      signedIn.go('/children');
+      await tester.pumpAndSettle();
+      expect(_loc(signedIn), '/children');
+    });
+
+    testWidgets('a child opened with go has a back arrow to the children list', (tester) async {
+      final backend = parent()..childProgress['s1'] = {};
+      final container = await _container(refreshToken: 'r1', backend: backend);
+      final router = await _start(tester, container, '/children');
+      router.go('/children/s1');
+      await tester.pumpAndSettle();
+      expect(_loc(router), '/children/s1');
+      expect(find.byType(BackButton), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(_loc(router), '/children');
+    });
   });
 }

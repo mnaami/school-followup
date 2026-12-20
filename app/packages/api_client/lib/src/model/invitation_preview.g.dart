@@ -6,6 +6,28 @@ part of 'invitation_preview.dart';
 // BuiltValueGenerator
 // **************************************************************************
 
+const InvitationPreviewKindEnum _$invitationPreviewKindEnum_STAFF =
+    const InvitationPreviewKindEnum._('STAFF');
+const InvitationPreviewKindEnum _$invitationPreviewKindEnum_PARENT =
+    const InvitationPreviewKindEnum._('PARENT');
+
+InvitationPreviewKindEnum _$invitationPreviewKindEnumValueOf(String name) {
+  switch (name) {
+    case 'STAFF':
+      return _$invitationPreviewKindEnum_STAFF;
+    case 'PARENT':
+      return _$invitationPreviewKindEnum_PARENT;
+    default:
+      throw ArgumentError(name);
+  }
+}
+
+final BuiltSet<InvitationPreviewKindEnum> _$invitationPreviewKindEnumValues =
+    BuiltSet<InvitationPreviewKindEnum>(const <InvitationPreviewKindEnum>[
+  _$invitationPreviewKindEnum_STAFF,
+  _$invitationPreviewKindEnum_PARENT,
+]);
+
 const InvitationPreviewRoleEnum _$invitationPreviewRoleEnum_ADMIN =
     const InvitationPreviewRoleEnum._('ADMIN');
 const InvitationPreviewRoleEnum _$invitationPreviewRoleEnum_TEACHER =
@@ -28,8 +50,39 @@ final BuiltSet<InvitationPreviewRoleEnum> _$invitationPreviewRoleEnumValues =
   _$invitationPreviewRoleEnum_TEACHER,
 ]);
 
+Serializer<InvitationPreviewKindEnum> _$invitationPreviewKindEnumSerializer =
+    _$InvitationPreviewKindEnumSerializer();
 Serializer<InvitationPreviewRoleEnum> _$invitationPreviewRoleEnumSerializer =
     _$InvitationPreviewRoleEnumSerializer();
+
+class _$InvitationPreviewKindEnumSerializer
+    implements PrimitiveSerializer<InvitationPreviewKindEnum> {
+  static const Map<String, Object> _toWire = const <String, Object>{
+    'STAFF': 'STAFF',
+    'PARENT': 'PARENT',
+  };
+  static const Map<Object, String> _fromWire = const <Object, String>{
+    'STAFF': 'STAFF',
+    'PARENT': 'PARENT',
+  };
+
+  @override
+  final Iterable<Type> types = const <Type>[InvitationPreviewKindEnum];
+  @override
+  final String wireName = 'InvitationPreviewKindEnum';
+
+  @override
+  Object serialize(Serializers serializers, InvitationPreviewKindEnum object,
+          {FullType specifiedType = FullType.unspecified}) =>
+      _toWire[object.name] ?? object.name;
+
+  @override
+  InvitationPreviewKindEnum deserialize(
+          Serializers serializers, Object serialized,
+          {FullType specifiedType = FullType.unspecified}) =>
+      InvitationPreviewKindEnum.valueOf(
+          _fromWire[serialized] ?? (serialized is String ? serialized : ''));
+}
 
 class _$InvitationPreviewRoleEnumSerializer
     implements PrimitiveSerializer<InvitationPreviewRoleEnum> {
@@ -66,14 +119,19 @@ class _$InvitationPreview extends InvitationPreview {
   @override
   final String institutionName;
   @override
-  final InvitationPreviewRoleEnum role;
+  final InvitationPreviewKindEnum kind;
+  @override
+  final InvitationPreviewRoleEnum? role;
 
   factory _$InvitationPreview(
           [void Function(InvitationPreviewBuilder)? updates]) =>
       (InvitationPreviewBuilder()..update(updates))._build();
 
   _$InvitationPreview._(
-      {required this.email, required this.institutionName, required this.role})
+      {required this.email,
+      required this.institutionName,
+      required this.kind,
+      this.role})
       : super._();
   @override
   InvitationPreview rebuild(void Function(InvitationPreviewBuilder) updates) =>
@@ -89,6 +147,7 @@ class _$InvitationPreview extends InvitationPreview {
     return other is InvitationPreview &&
         email == other.email &&
         institutionName == other.institutionName &&
+        kind == other.kind &&
         role == other.role;
   }
 
@@ -97,6 +156,7 @@ class _$InvitationPreview extends InvitationPreview {
     var _$hash = 0;
     _$hash = $jc(_$hash, email.hashCode);
     _$hash = $jc(_$hash, institutionName.hashCode);
+    _$hash = $jc(_$hash, kind.hashCode);
     _$hash = $jc(_$hash, role.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -107,6 +167,7 @@ class _$InvitationPreview extends InvitationPreview {
     return (newBuiltValueToStringHelper(r'InvitationPreview')
           ..add('email', email)
           ..add('institutionName', institutionName)
+          ..add('kind', kind)
           ..add('role', role))
         .toString();
   }
@@ -125,6 +186,10 @@ class InvitationPreviewBuilder
   set institutionName(String? institutionName) =>
       _$this._institutionName = institutionName;
 
+  InvitationPreviewKindEnum? _kind;
+  InvitationPreviewKindEnum? get kind => _$this._kind;
+  set kind(InvitationPreviewKindEnum? kind) => _$this._kind = kind;
+
   InvitationPreviewRoleEnum? _role;
   InvitationPreviewRoleEnum? get role => _$this._role;
   set role(InvitationPreviewRoleEnum? role) => _$this._role = role;
@@ -138,6 +203,7 @@ class InvitationPreviewBuilder
     if ($v != null) {
       _email = $v.email;
       _institutionName = $v.institutionName;
+      _kind = $v.kind;
       _role = $v.role;
       _$v = null;
     }
@@ -164,8 +230,9 @@ class InvitationPreviewBuilder
               email, r'InvitationPreview', 'email'),
           institutionName: BuiltValueNullFieldError.checkNotNull(
               institutionName, r'InvitationPreview', 'institutionName'),
-          role: BuiltValueNullFieldError.checkNotNull(
-              role, r'InvitationPreview', 'role'),
+          kind: BuiltValueNullFieldError.checkNotNull(
+              kind, r'InvitationPreview', 'kind'),
+          role: role,
         );
     replace(_$result);
     return _$result;

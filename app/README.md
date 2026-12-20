@@ -34,13 +34,34 @@ Debug builds: `flutter build apk --debug`, `flutter build macos --debug`, `flutt
 The Android build needs a JDK that Gradle 8.12 accepts (17 or 21). If Flutter picks Android Studio's JDK 25,
 point it at a 21 with `flutter config --jdk-dir <path>`.
 
+## Parents
+
+- **Staff**: on a student's page, «أولياء الأمور» lists linked parents and pending invitations. «إضافة ولي أمر»
+  takes an email and a relation; the result says whether the parent was linked (verified account) or invited
+  (an email with an invitation link).
+- **Parents**: accept the invitation link (`/invitations/{token}`, registering or signing in first), or simply verify
+  the invited email or sign in with Google with it: pending invitations are claimed then. The app reloads `/me`
+  afterwards and on every resume, so `childrenCount` (the «أبنائي» card and the bell) follows new links.
+  A parent without an institution lands on «أبنائي» (`/children`); a child opens the read-only dashboard
+  (`/children/{sid}`); a child no longer linked shows «لم يعد بإمكانك عرض هذا الطالب».
+- **Notifications**: the bell (app bar of «أبنائي» and the institutions page, for parents or anyone with unread
+  items) shows the unread count and opens the inbox (`/notifications`), which pages older items and marks items read.
+- **Push**: not registered by the app yet. The backend's FCM sender switches on with `app.push.fcm.credentials-file`;
+  app-side registration (Firebase config files, `PUT /me/device-tokens`) arrives in Milestone 6.
+- **Known issue**: email links use the backend's `APP_PUBLIC_URL` with path URLs (`/invitations/…`), but the web app
+  uses hash routes (`/#/invitations/…`); insert `#` after the host by hand until Milestone 6 fixes it.
+
+Failing loads are retried automatically only for connection errors, timeouts and 5xx (twice, within a second,
+`lib/core/retry_policy.dart`); a 4xx shows its error at once with a retry button.
+
 ## Tests
 
 ```bash
 flutter analyze && flutter test
 ```
 
-The API is faked in tests, so no backend is needed.
+The API is faked in tests, so no backend is needed. Test containers and scopes use the app's retry policy
+(`retry: appRetry`), so a test sees what a user sees.
 
 ## Generated code
 

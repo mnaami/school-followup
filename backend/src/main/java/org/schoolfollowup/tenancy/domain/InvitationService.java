@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.schoolfollowup.auth.domain.AppUser;
 import org.schoolfollowup.auth.domain.AuthService;
+import org.schoolfollowup.auth.domain.ParentClaimable;
 import org.schoolfollowup.auth.domain.TokenHasher;
 import org.schoolfollowup.auth.infra.AppUserRepository;
 import org.schoolfollowup.common.api.BadRequestException;
@@ -20,6 +21,7 @@ import org.schoolfollowup.common.infra.MailDispatcher;
 import org.schoolfollowup.tenancy.infra.InstitutionRepository;
 import org.schoolfollowup.tenancy.infra.InvitationRepository;
 import org.schoolfollowup.tenancy.infra.MembershipRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,10 +29,14 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class InvitationService {
 
-    static final Duration VALIDITY = Duration.ofDays(7);
+    /** How long an emailed invitation link (staff or parent) stays usable. */
+    public static final Duration VALIDITY = Duration.ofDays(7);
     private static final String NOT_FOUND = "Invitation not found";
 
-    public record Preview(String institutionName, Role role, String email) {}
+    /** {@code role} is null for a PARENT invitation. */
+    public record Preview(InvitationAudience kind, Role role, String institutionName, String email) {}
+
+    public record Accepted(InvitationAudience kind, UUID institutionId) {}
 
     private final InvitationRepository invitations;
     private final InstitutionRepository institutions;
@@ -38,17 +44,22 @@ public class InvitationService {
     private final AppUserRepository users;
     private final MailDispatcher mail;
     private final InvitationEmails emails;
+    private final ParentInvitationHandler parentInvitations;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public InvitationService(InvitationRepository invitations, InstitutionRepository institutions,
                              MembershipRepository memberships, AppUserRepository users, MailDispatcher mail,
-                             InvitationEmails emails, Clock clock) {
+                             InvitationEmails emails, ParentInvitationHandler parentInvitations,
+                             ApplicationEventPublisher events, Clock clock) {
         this.invitations = invitations;
         this.institutions = institutions;
         this.memberships = memberships;
         this.users = users;
         this.mail = mail;
         this.emails = emails;
+        this.parentInvitations = parentInvitations;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -90,18 +101,54 @@ public class InvitationService {
 
     @Transactional(readOnly = true)
     public Preview preview(String token) {
-        Invitation invitation = pendingByToken(token);
+        Invitation invitation = invitations.findPendingByTokenHash(TokenHasher.hash(token), clock.instant())
+            .orElseThrow(() -> new NotFoundException(NOT_FOUND));
         String name = institutions.findById(invitation.getInstitutionId()).orElseThrow().getName();
-        return new Preview(name, invitation.getRole(), invitation.getEmail());
+        return new Preview(InvitationAudience.of(invitation.getKind()), invitation.getRole(), name,
+            invitation.getEmail());
     }
 
-    /** Accepts the invitation for the caller and returns the institution ID. */
+    /**
+     * Accepts the invitation for the caller, who must own its email. A staff invitation grants its role; a PARENT
+     * one links the caller to its students and never creates a membership. Either way the email is now verified,
+     * so any other pending parent invitations for it are claimed too.
+     */
     @Transactional
-    public UUID accept(String token, UUID callerId) {
-        Invitation invitation = pendingByToken(token);
+    public Accepted accept(String token, UUID callerId) {
+        String hash = TokenHasher.hash(token);
+        Instant now = clock.instant();
+        InvitationKind kind = invitations.findPendingKind(hash, now).orElseThrow(() -> new NotFoundException(NOT_FOUND));
         AppUser user = users.findById(callerId).orElseThrow();
+        Invitation invitation;
+        if (kind == InvitationKind.PARENT) {
+            invitation = invitations.lockPendingParent(hash, now).orElseThrow(() -> new NotFoundException(NOT_FOUND));
+            requireAddressedTo(invitation, user);
+            parentInvitations.acceptByToken(invitation, callerId);
+        } else {
+            invitation = invitations.findPendingByTokenHash(hash, now)
+                .orElseThrow(() -> new NotFoundException(NOT_FOUND));
+            requireAddressedTo(invitation, user);
+            acceptStaff(invitation, callerId);
+        }
+        if (!user.isEmailVerified()) {
+            user.setEmailVerified(true);
+            users.save(user);
+        }
+        events.publishEvent(new ParentClaimable(callerId, invitation.getEmail()));
+        return new Accepted(InvitationAudience.of(kind), invitation.getInstitutionId());
+    }
+
+    private static void requireAddressedTo(Invitation invitation, AppUser user) {
         if (user.getEmail() == null || !AuthService.normalizeEmail(user.getEmail()).equals(invitation.getEmail())) {
             throw new AccessDeniedException("This invitation was sent to another email address");
+        }
+    }
+
+    private void acceptStaff(Invitation invitation, UUID callerId) {
+        Role role = invitation.getRole();
+        if (role == null) {
+            // Only staff kinds reach here; never create a membership without a role.
+            throw new NotFoundException(NOT_FOUND);
         }
         UUID institutionId = invitation.getInstitutionId();
         // Same lock as InstitutionService.updateMember: a concurrent disable cannot interleave with this accept.
@@ -117,22 +164,12 @@ public class InvitationService {
             if (m.getStatus() == MembershipStatus.ACTIVE) {
                 roles.addAll(m.getRoles());
             }
-            roles.add(invitation.getRole());
+            roles.add(role);
             m.change(roles, MembershipStatus.ACTIVE);
             memberships.save(m);
         } else {
-            memberships.save(new Membership(institutionId, callerId, Set.of(invitation.getRole())));
+            memberships.save(new Membership(institutionId, callerId, Set.of(role)));
         }
-        if (!user.isEmailVerified()) {
-            user.setEmailVerified(true);
-            users.save(user);
-        }
-        return institutionId;
-    }
-
-    private Invitation pendingByToken(String token) {
-        return invitations.findPendingByTokenHash(TokenHasher.hash(token), clock.instant())
-            .orElseThrow(() -> new NotFoundException(NOT_FOUND));
     }
 
     private static String parseEmail(String raw) {

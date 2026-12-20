@@ -169,6 +169,22 @@ class AuthController extends _$AuthController {
     await _signOutLocally();
   }
 
+  /// Reloads `/me` for the signed-in user, e.g. after accepting an invitation
+  /// or verifying the email, which may have linked children
+  /// (`childrenCount`). Best effort: a failure keeps the current state. The
+  /// state is only replaced when the same user is still signed in.
+  Future<void> refreshMe() async {
+    final before = state.value;
+    if (before is! SignedIn) return;
+    try {
+      final me = await _loadMe();
+      final now = state.value;
+      if (now is SignedIn && now.me.id == me.id) state = AsyncData(SignedIn(me));
+    } catch (e) {
+      debugPrint('Auth: cannot reload /me: $e');
+    }
+  }
+
   Future<void> _accept(TokenPair pair) async {
     final session = ref.read(sessionProvider);
     await ref.read(tokenStoreProvider).write(pair.refreshToken);

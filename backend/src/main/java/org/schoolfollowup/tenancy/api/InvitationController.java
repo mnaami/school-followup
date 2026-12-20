@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.UUID;
 import org.schoolfollowup.auth.api.CurrentUser;
-import org.schoolfollowup.tenancy.api.TenancyDtos.AcceptResponse;
+import org.schoolfollowup.tenancy.api.TenancyDtos.AcceptInvitationResult;
 import org.schoolfollowup.tenancy.api.TenancyDtos.InvitationPreview;
 import org.schoolfollowup.tenancy.api.TenancyDtos.InvitationResponse;
 import org.schoolfollowup.tenancy.api.TenancyDtos.InviteRequest;
@@ -65,7 +65,7 @@ public class InvitationController {
 
     @Operation(operationId = "acceptInvitation")
     @PostMapping("/api/v1/invitations/{token}/accept")
-    public AcceptResponse accept(@PathVariable String token) {
-        return new AcceptResponse(service.accept(token, currentUser.id()));
+    public AcceptInvitationResult accept(@PathVariable String token) {
+        return AcceptInvitationResult.from(service.accept(token, currentUser.id()));
     }
 }

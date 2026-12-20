@@ -1,14 +1,42 @@
 {
   "components" : {
     "schemas" : {
-      "AcceptResponse" : {
+      "AcceptInvitationResult" : {
         "properties" : {
           "institutionId" : {
             "format" : "uuid",
             "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "STAFF", "PARENT" ],
+            "type" : "string"
           }
         },
-        "required" : [ "institutionId" ],
+        "required" : [ "institutionId", "kind" ],
+        "type" : "object"
+      },
+      "AddParentRequest" : {
+        "properties" : {
+          "email" : {
+            "minLength" : 1,
+            "type" : "string"
+          },
+          "relation" : {
+            "enum" : [ "FATHER", "MOTHER", "GUARDIAN" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "relation" ],
+        "type" : "object"
+      },
+      "AddParentResult" : {
+        "properties" : {
+          "status" : {
+            "enum" : [ "LINKED", "INVITED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "status" ],
         "type" : "object"
       },
       "AttendanceDto" : {
@@ -78,6 +106,47 @@
         "required" : [ "date", "ranges", "studentId" ],
         "type" : "object"
       },
+      "ChildSummaryDto" : {
+        "properties" : {
+          "className" : {
+            "type" : [ "null", "string" ]
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "institutionId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "institutionName" : {
+            "type" : "string"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "percent" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "reached" : {
+            "$ref" : "#/components/schemas/LabeledRange"
+          },
+          "relation" : {
+            "enum" : [ "FATHER", "MOTHER", "GUARDIAN" ],
+            "type" : "string"
+          },
+          "riwaya" : {
+            "enum" : [ "WARSH", "HAFS" ],
+            "type" : "string"
+          },
+          "studentId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "firstName", "institutionId", "institutionName", "lastName", "percent", "relation", "riwaya", "studentId" ],
+        "type" : "object"
+      },
       "ClassRequest" : {
         "properties" : {
           "name" : {
@@ -118,6 +187,32 @@
           }
         },
         "required" : [ "archived", "id", "name", "studentCount", "teacherIds" ],
+        "type" : "object"
+      },
+      "DeviceTokenRemoveRequest" : {
+        "properties" : {
+          "token" : {
+            "maxLength" : 2048,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "token" ],
+        "type" : "object"
+      },
+      "DeviceTokenRequest" : {
+        "properties" : {
+          "platform" : {
+            "enum" : [ "ANDROID", "WEB", "MACOS" ],
+            "type" : "string"
+          },
+          "token" : {
+            "maxLength" : 2048,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "platform", "token" ],
         "type" : "object"
       },
       "EnrollmentResponse" : {
@@ -404,12 +499,16 @@
           "institutionName" : {
             "type" : "string"
           },
+          "kind" : {
+            "enum" : [ "STAFF", "PARENT" ],
+            "type" : "string"
+          },
           "role" : {
             "enum" : [ "ADMIN", "TEACHER" ],
-            "type" : "string"
+            "type" : [ "null", "string" ]
           }
         },
-        "required" : [ "email", "institutionName", "role" ],
+        "required" : [ "email", "institutionName", "kind" ],
         "type" : "object"
       },
       "InvitationResponse" : {
@@ -480,6 +579,26 @@
         "required" : [ "date", "kind" ],
         "type" : "object"
       },
+      "LinkedParentDto" : {
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "relation" : {
+            "enum" : [ "FATHER", "MOTHER", "GUARDIAN" ],
+            "type" : "string"
+          },
+          "userId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "displayName", "email", "relation", "userId" ],
+        "type" : "object"
+      },
       "LoginRequest" : {
         "properties" : {
           "email" : {
@@ -496,6 +615,10 @@
       },
       "MeDto" : {
         "properties" : {
+          "childrenCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "displayName" : {
             "type" : "string"
           },
@@ -513,7 +636,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "displayName", "email", "emailVerified", "id", "platformAdmin" ],
+        "required" : [ "childrenCount", "displayName", "email", "emailVerified", "id", "platformAdmin" ],
         "type" : "object"
       },
       "MemberResponse" : {
@@ -574,6 +697,58 @@
         "required" : [ "classId" ],
         "type" : "object"
       },
+      "NotificationDto" : {
+        "properties" : {
+          "body" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "readAt" : {
+            "format" : "date-time",
+            "type" : [ "null", "string" ]
+          },
+          "sessionId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "studentId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "SESSION_RECORDED", "ABSENT" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "body", "createdAt", "id", "sessionId", "studentId", "title", "type" ],
+        "type" : "object"
+      },
+      "NotificationsPage" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/NotificationDto"
+            },
+            "type" : "array"
+          },
+          "unreadCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "unreadCount" ],
+        "type" : "object"
+      },
       "OverviewEntry" : {
         "properties" : {
           "absentStreak" : {
@@ -613,6 +788,106 @@
           }
         },
         "required" : [ "absentStreak", "attendanceStreak", "firstName", "lastName", "needsRevisionCount", "percent", "riwaya", "studentId" ],
+        "type" : "object"
+      },
+      "ParentAttendanceDto" : {
+        "properties" : {
+          "attendance" : {
+            "enum" : [ "PRESENT", "ABSENT", "LATE", "EXCUSED" ],
+            "type" : "string"
+          },
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "sessionId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "subjectName" : {
+            "type" : "string"
+          },
+          "teacherNote" : {
+            "type" : [ "null", "string" ]
+          }
+        },
+        "required" : [ "attendance", "date", "sessionId", "subjectName" ],
+        "type" : "object"
+      },
+      "ParentEntryDto" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "fromIdx" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "kind" : {
+            "enum" : [ "NEW", "REVISION", "BASELINE" ],
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "mistakesNote" : {
+            "type" : [ "null", "string" ]
+          },
+          "ratingLabel" : {
+            "type" : [ "null", "string" ]
+          },
+          "ratingLevelId" : {
+            "format" : "uuid",
+            "type" : [ "null", "string" ]
+          },
+          "sessionId" : {
+            "format" : "uuid",
+            "type" : [ "null", "string" ]
+          },
+          "toIdx" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "date", "fromIdx", "id", "kind", "label", "toIdx" ],
+        "type" : "object"
+      },
+      "ParentHistoryResponse" : {
+        "properties" : {
+          "entries" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ParentEntryDto"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "entries" ],
+        "type" : "object"
+      },
+      "PendingParentDto" : {
+        "properties" : {
+          "email" : {
+            "type" : "string"
+          },
+          "expiresAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "invitationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "relation" : {
+            "enum" : [ "FATHER", "MOTHER", "GUARDIAN" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "email", "expiresAt", "invitationId", "relation" ],
         "type" : "object"
       },
       "Problem" : {
@@ -1051,6 +1326,24 @@
           }
         },
         "required" : [ "attendance", "studentId" ],
+        "type" : "object"
+      },
+      "StudentParentsResponse" : {
+        "properties" : {
+          "linked" : {
+            "items" : {
+              "$ref" : "#/components/schemas/LinkedParentDto"
+            },
+            "type" : "array"
+          },
+          "pending" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PendingParentDto"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "linked", "pending" ],
         "type" : "object"
       },
       "StudentRequest" : {
@@ -4559,6 +4852,346 @@
         "tags" : [ "students" ]
       }
     },
+    "/api/v1/institutions/{iid}/students/{sid}/parent-invitations/{invitationId}" : {
+      "delete" : {
+        "operationId" : "removePendingParent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "iid",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "sid",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "invitationId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed for this role"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not found"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Conflict"
+          }
+        },
+        "tags" : [ "parents" ]
+      }
+    },
+    "/api/v1/institutions/{iid}/students/{sid}/parents" : {
+      "get" : {
+        "operationId" : "listStudentParents",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "iid",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "sid",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudentParentsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed for this role"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not found"
+          }
+        },
+        "tags" : [ "parents" ]
+      },
+      "post" : {
+        "operationId" : "addStudentParent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "iid",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "sid",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AddParentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AddParentResult"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed for this role"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not found"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Conflict"
+          }
+        },
+        "tags" : [ "parents" ]
+      }
+    },
+    "/api/v1/institutions/{iid}/students/{sid}/parents/{parentUserId}" : {
+      "delete" : {
+        "operationId" : "removeStudentParent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "iid",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "sid",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "parentUserId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed for this role"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not found"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Conflict"
+          }
+        },
+        "tags" : [ "parents" ]
+      }
+    },
     "/api/v1/institutions/{iid}/students/{sid}/progress" : {
       "get" : {
         "operationId" : "getStudentProgress",
@@ -5023,7 +5656,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/AcceptResponse"
+                  "$ref" : "#/components/schemas/AcceptInvitationResult"
                 }
               }
             },
@@ -5109,6 +5742,508 @@
           }
         },
         "tags" : [ "auth" ]
+      }
+    },
+    "/api/v1/me/children" : {
+      "get" : {
+        "operationId" : "listMyChildren",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ChildSummaryDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          }
+        },
+        "tags" : [ "children" ]
+      }
+    },
+    "/api/v1/me/children/{sid}/attendance" : {
+      "get" : {
+        "operationId" : "getChildAttendance",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sid",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ParentAttendanceDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not found"
+          }
+        },
+        "tags" : [ "children" ]
+      }
+    },
+    "/api/v1/me/children/{sid}/history" : {
+      "get" : {
+        "operationId" : "getChildHistory",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sid",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParentHistoryResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not found"
+          }
+        },
+        "tags" : [ "children" ]
+      }
+    },
+    "/api/v1/me/children/{sid}/progress" : {
+      "get" : {
+        "operationId" : "getChildProgress",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sid",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProgressResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not found"
+          }
+        },
+        "tags" : [ "children" ]
+      }
+    },
+    "/api/v1/me/device-tokens" : {
+      "put" : {
+        "operationId" : "registerDeviceToken",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeviceTokenRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Conflict"
+          }
+        },
+        "tags" : [ "notifications" ]
+      }
+    },
+    "/api/v1/me/device-tokens/remove" : {
+      "post" : {
+        "operationId" : "removeDeviceToken",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeviceTokenRemoveRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Conflict"
+          }
+        },
+        "tags" : [ "notifications" ]
+      }
+    },
+    "/api/v1/me/notifications" : {
+      "get" : {
+        "operationId" : "listMyNotifications",
+        "parameters" : [ {
+          "description" : "Only notifications created strictly before this ISO date-time (a createdAt)",
+          "in" : "query",
+          "name" : "before",
+          "required" : false,
+          "schema" : {
+            "type" : [ "string", "null" ]
+          }
+        }, {
+          "description" : "1..50, default 30",
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NotificationsPage"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          }
+        },
+        "tags" : [ "notifications" ]
+      }
+    },
+    "/api/v1/me/notifications/read-all" : {
+      "post" : {
+        "operationId" : "markAllNotificationsRead",
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Conflict"
+          }
+        },
+        "tags" : [ "notifications" ]
+      }
+    },
+    "/api/v1/me/notifications/{id}/read" : {
+      "post" : {
+        "operationId" : "markNotificationRead",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not found"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Conflict"
+          }
+        },
+        "tags" : [ "notifications" ]
       }
     },
     "/api/v1/quran/{riwaya}/structure" : {

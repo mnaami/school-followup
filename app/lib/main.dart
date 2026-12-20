@@ -6,11 +6,13 @@ import 'app.dart';
 import 'core/auth/auth_controller.dart';
 import 'core/auth/auth_retry.dart';
 import 'core/outbox/outbox_providers.dart';
+import 'core/retry_policy.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
   final container = ProviderContainer(
+    retry: appRetry,
     overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
   );
   // The outbox sends queued session saves for the app's whole lifetime. A

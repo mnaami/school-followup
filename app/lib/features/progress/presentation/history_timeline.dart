@@ -8,6 +8,118 @@ import 'rating_pill.dart';
 
 const historyPageSize = 100;
 
+enum TimelineKind { newPart, revision, baseline }
+
+enum TimelineAttendanceStatus { present, absent, late, excused }
+
+/// One recited part, from the staff or the parent API. [privateNote] is
+/// always null for parents (their DTO has no such field).
+class TimelineEntry {
+  const TimelineEntry({
+    required this.id,
+    required this.date,
+    required this.kind,
+    required this.label,
+    this.ratingLabel,
+    this.ratingLevelId,
+    this.mistakesNote,
+    this.privateNote,
+  });
+
+  factory TimelineEntry.fromStaff(EntryDto e) => TimelineEntry(
+    id: e.id,
+    date: e.date,
+    kind: switch (e.kind) {
+      EntryDtoKindEnum.NEW => TimelineKind.newPart,
+      EntryDtoKindEnum.REVISION => TimelineKind.revision,
+      _ => TimelineKind.baseline,
+    },
+    label: e.label,
+    ratingLabel: e.ratingLabel,
+    ratingLevelId: e.ratingLevelId,
+    mistakesNote: e.mistakesNote,
+    privateNote: e.privateNote,
+  );
+
+  factory TimelineEntry.fromParent(ParentEntryDto e) => TimelineEntry(
+    id: e.id,
+    date: e.date,
+    kind: switch (e.kind) {
+      ParentEntryDtoKindEnum.NEW => TimelineKind.newPart,
+      ParentEntryDtoKindEnum.REVISION => TimelineKind.revision,
+      _ => TimelineKind.baseline,
+    },
+    label: e.label,
+    ratingLabel: e.ratingLabel,
+    ratingLevelId: e.ratingLevelId,
+    mistakesNote: e.mistakesNote,
+  );
+
+  final String id;
+  final Date date;
+  final TimelineKind kind;
+  final String label;
+  final String? ratingLabel;
+  final String? ratingLevelId;
+  final String? mistakesNote;
+  final String? privateNote;
+}
+
+/// One session's attendance, from the staff or the parent API.
+class TimelineAttendance {
+  const TimelineAttendance({
+    required this.sessionId,
+    required this.date,
+    required this.status,
+    this.teacherNote,
+    this.privateNote,
+  });
+
+  factory TimelineAttendance.fromStaff(AttendanceDto a) => TimelineAttendance(
+    sessionId: a.sessionId,
+    date: a.date,
+    status: switch (a.attendance) {
+      AttendanceDtoAttendanceEnum.PRESENT => TimelineAttendanceStatus.present,
+      AttendanceDtoAttendanceEnum.ABSENT => TimelineAttendanceStatus.absent,
+      AttendanceDtoAttendanceEnum.LATE => TimelineAttendanceStatus.late,
+      _ => TimelineAttendanceStatus.excused,
+    },
+    teacherNote: a.teacherNote,
+    privateNote: a.privateNote,
+  );
+
+  factory TimelineAttendance.fromParent(ParentAttendanceDto a) => TimelineAttendance(
+    sessionId: a.sessionId,
+    date: a.date,
+    status: switch (a.attendance) {
+      ParentAttendanceDtoAttendanceEnum.PRESENT => TimelineAttendanceStatus.present,
+      ParentAttendanceDtoAttendanceEnum.ABSENT => TimelineAttendanceStatus.absent,
+      ParentAttendanceDtoAttendanceEnum.LATE => TimelineAttendanceStatus.late,
+      _ => TimelineAttendanceStatus.excused,
+    },
+    teacherNote: a.teacherNote,
+  );
+
+  final String sessionId;
+  final Date date;
+  final TimelineAttendanceStatus status;
+  final String? teacherNote;
+  final String? privateNote;
+}
+
+/// A student's entries and attendance, ready for [HistoryTimeline].
+class TimelineHistory {
+  const TimelineHistory({required this.entries, required this.attendance});
+
+  factory TimelineHistory.fromStaff(HistoryResponse h) => TimelineHistory(
+    entries: [for (final e in h.entries) TimelineEntry.fromStaff(e)],
+    attendance: [for (final a in h.attendance) TimelineAttendance.fromStaff(a)],
+  );
+
+  final List<TimelineEntry> entries;
+  final List<TimelineAttendance> attendance;
+}
+
 sealed class _Item {
   _Item(this.date);
   final Date date;
@@ -15,26 +127,29 @@ sealed class _Item {
 
 class _EntryItem extends _Item {
   _EntryItem(this.entry) : super(entry.date);
-  final EntryDto entry;
+  final TimelineEntry entry;
 }
 
 class _AttendanceItem extends _Item {
   _AttendanceItem(this.att) : super(att.date);
-  final AttendanceDto att;
+  final TimelineAttendance att;
 }
 
 String _day(Date d) => isoDate(d.toDateTime());
 
 /// Entries and attendance merged by date, newest first, 100 at a time.
+/// Staff-only private notes are shown only when [showPrivateNotes] is set.
 class HistoryTimeline extends StatefulWidget {
   const HistoryTimeline({
     super.key,
     required this.history,
     required this.levels,
+    this.showPrivateNotes = false,
   });
 
-  final HistoryResponse history;
+  final TimelineHistory history;
   final List<RatingLevelResponse> levels;
+  final bool showPrivateNotes;
 
   @override
   State<HistoryTimeline> createState() => _HistoryTimelineState();
@@ -88,8 +203,12 @@ class _HistoryTimelineState extends State<HistoryTimeline> {
         _EntryItem(:final entry) => _EntryTile(
           entry: entry,
           levels: widget.levels,
+          showPrivateNotes: widget.showPrivateNotes,
         ),
-        _AttendanceItem(:final att) => _AttendanceTile(att: att),
+        _AttendanceItem(:final att) => _AttendanceTile(
+          att: att,
+          showPrivateNotes: widget.showPrivateNotes,
+        ),
       });
     }
     return Column(
@@ -116,19 +235,24 @@ class _HistoryTimelineState extends State<HistoryTimeline> {
 }
 
 class _EntryTile extends StatelessWidget {
-  const _EntryTile({required this.entry, required this.levels});
+  const _EntryTile({
+    required this.entry,
+    required this.levels,
+    required this.showPrivateNotes,
+  });
 
-  final EntryDto entry;
+  final TimelineEntry entry;
   final List<RatingLevelResponse> levels;
+  final bool showPrivateNotes;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final kind = switch (entry.kind) {
-      EntryDtoKindEnum.NEW => l.kindNew,
-      EntryDtoKindEnum.REVISION => l.kindRevision,
-      _ => l.kindBaseline,
+      TimelineKind.newPart => l.kindNew,
+      TimelineKind.revision => l.kindRevision,
+      TimelineKind.baseline => l.kindBaseline,
     };
     final rating = entry.ratingLabel;
     return Card(
@@ -163,7 +287,9 @@ class _EntryTile extends StatelessWidget {
                 l.noteMistakes(entry.mistakesNote!),
                 style: theme.textTheme.bodySmall,
               ),
-            if (entry.privateNote != null && entry.privateNote!.isNotEmpty)
+            if (showPrivateNotes &&
+                entry.privateNote != null &&
+                entry.privateNote!.isNotEmpty)
               _PrivateNote(id: entry.id, note: entry.privateNote!),
           ],
         ),
@@ -204,31 +330,36 @@ class _PrivateNote extends StatelessWidget {
 }
 
 class _AttendanceTile extends StatelessWidget {
-  const _AttendanceTile({required this.att});
+  const _AttendanceTile({required this.att, required this.showPrivateNotes});
 
-  final AttendanceDto att;
+  final TimelineAttendance att;
+  final bool showPrivateNotes;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final (text, icon, color) = switch (att.attendance) {
-      AttendanceDtoAttendanceEnum.PRESENT => (
+    final (text, icon, color) = switch (att.status) {
+      TimelineAttendanceStatus.present => (
         l.attendancePresent,
         Icons.check_circle_outline,
         theme.colorScheme.primary,
       ),
-      AttendanceDtoAttendanceEnum.ABSENT => (
+      TimelineAttendanceStatus.absent => (
         l.attendanceAbsent,
         Icons.cancel_outlined,
         theme.colorScheme.error,
       ),
-      AttendanceDtoAttendanceEnum.LATE => (
+      TimelineAttendanceStatus.late => (
         l.attendanceLate,
         Icons.schedule,
         warningStrongColor,
       ),
-      _ => (l.attendanceExcused, Icons.info_outline, theme.colorScheme.outline),
+      TimelineAttendanceStatus.excused => (
+        l.attendanceExcused,
+        Icons.info_outline,
+        theme.colorScheme.outline,
+      ),
     };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
@@ -250,7 +381,9 @@ class _AttendanceTile extends StatelessWidget {
               l.noteTeacher(att.teacherNote!),
               style: theme.textTheme.bodySmall,
             ),
-          if (att.privateNote != null && att.privateNote!.isNotEmpty)
+          if (showPrivateNotes &&
+              att.privateNote != null &&
+              att.privateNote!.isNotEmpty)
             _PrivateNote(id: att.sessionId, note: att.privateNote!),
         ],
       ),

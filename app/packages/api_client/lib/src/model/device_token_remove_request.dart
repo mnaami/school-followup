@@ -6,43 +6,43 @@
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
-part 'accept_response.g.dart';
+part 'device_token_remove_request.g.dart';
 
-/// AcceptResponse
+/// DeviceTokenRemoveRequest
 ///
 /// Properties:
-/// * [institutionId] 
+/// * [token] 
 @BuiltValue()
-abstract class AcceptResponse implements Built<AcceptResponse, AcceptResponseBuilder> {
-  @BuiltValueField(wireName: r'institutionId')
-  String get institutionId;
+abstract class DeviceTokenRemoveRequest implements Built<DeviceTokenRemoveRequest, DeviceTokenRemoveRequestBuilder> {
+  @BuiltValueField(wireName: r'token')
+  String get token;
 
-  AcceptResponse._();
+  DeviceTokenRemoveRequest._();
 
-  factory AcceptResponse([void updates(AcceptResponseBuilder b)]) = _$AcceptResponse;
+  factory DeviceTokenRemoveRequest([void updates(DeviceTokenRemoveRequestBuilder b)]) = _$DeviceTokenRemoveRequest;
 
   @BuiltValueHook(initializeBuilder: true)
-  static void _defaults(AcceptResponseBuilder b) => b;
+  static void _defaults(DeviceTokenRemoveRequestBuilder b) => b;
 
   @BuiltValueSerializer(custom: true)
-  static Serializer<AcceptResponse> get serializer => _$AcceptResponseSerializer();
+  static Serializer<DeviceTokenRemoveRequest> get serializer => _$DeviceTokenRemoveRequestSerializer();
 }
 
-class _$AcceptResponseSerializer implements PrimitiveSerializer<AcceptResponse> {
+class _$DeviceTokenRemoveRequestSerializer implements PrimitiveSerializer<DeviceTokenRemoveRequest> {
   @override
-  final Iterable<Type> types = const [AcceptResponse, _$AcceptResponse];
+  final Iterable<Type> types = const [DeviceTokenRemoveRequest, _$DeviceTokenRemoveRequest];
 
   @override
-  final String wireName = r'AcceptResponse';
+  final String wireName = r'DeviceTokenRemoveRequest';
 
   Iterable<Object?> _serializeProperties(
     Serializers serializers,
-    AcceptResponse object, {
+    DeviceTokenRemoveRequest object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
-    yield r'institutionId';
+    yield r'token';
     yield serializers.serialize(
-      object.institutionId,
+      object.token,
       specifiedType: const FullType(String),
     );
   }
@@ -50,7 +50,7 @@ class _$AcceptResponseSerializer implements PrimitiveSerializer<AcceptResponse> 
   @override
   Object serialize(
     Serializers serializers,
-    AcceptResponse object, {
+    DeviceTokenRemoveRequest object, {
     FullType specifiedType = FullType.unspecified,
   }) {
     return _serializeProperties(serializers, object, specifiedType: specifiedType).toList();
@@ -61,19 +61,19 @@ class _$AcceptResponseSerializer implements PrimitiveSerializer<AcceptResponse> 
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
     required List<Object?> serializedList,
-    required AcceptResponseBuilder result,
+    required DeviceTokenRemoveRequestBuilder result,
     required List<Object?> unhandled,
   }) {
     for (var i = 0; i < serializedList.length; i += 2) {
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
-        case r'institutionId':
+        case r'token':
           final valueDes = serializers.deserialize(
             value,
             specifiedType: const FullType(String),
           ) as String;
-          result.institutionId = valueDes;
+          result.token = valueDes;
           break;
         default:
           unhandled.add(key);
@@ -84,12 +84,12 @@ class _$AcceptResponseSerializer implements PrimitiveSerializer<AcceptResponse> 
   }
 
   @override
-  AcceptResponse deserialize(
+  DeviceTokenRemoveRequest deserialize(
     Serializers serializers,
     Object serialized, {
     FullType specifiedType = FullType.unspecified,
   }) {
-    final result = AcceptResponseBuilder();
+    final result = DeviceTokenRemoveRequestBuilder();
     final serializedList = (serialized as Iterable<Object?>).toList();
     final unhandled = <Object?>[];
     _deserializeProperties(

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:school_followup/app.dart';
 import 'package:school_followup/l10n/app_localizations.dart';
+import 'package:school_followup/core/retry_policy.dart';
 
 void main() {
   testWidgets('app renders right-to-left with the Arabic title and UI font', (tester) async {
@@ -31,6 +32,7 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
+        retry: appRetry,
         overrides: [routerProvider.overrideWithValue(router)],
         child: const SchoolFollowupApp(),
       ),

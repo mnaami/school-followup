@@ -6,6 +6,7 @@ import java.util.Set;
 import java.util.UUID;
 import org.schoolfollowup.tenancy.domain.Institution;
 import org.schoolfollowup.tenancy.domain.Invitation;
+import org.schoolfollowup.tenancy.domain.InvitationAudience;
 import org.schoolfollowup.tenancy.domain.InvitationService;
 import org.schoolfollowup.tenancy.domain.InstitutionService.MemberView;
 import org.schoolfollowup.tenancy.domain.Role;
@@ -62,11 +63,17 @@ public final class TenancyDtos {
         }
     }
 
-    public record InvitationPreview(String institutionName, Role role, String email) {
+    /** {@code role} is set for STAFF and null for PARENT. */
+    public record InvitationPreview(InvitationAudience kind, @Nullable Role role, String institutionName,
+                                    String email) {
         static InvitationPreview from(InvitationService.Preview p) {
-            return new InvitationPreview(p.institutionName(), p.role(), p.email());
+            return new InvitationPreview(p.kind(), p.role(), p.institutionName(), p.email());
         }
     }
 
-    public record AcceptResponse(UUID institutionId) {}
+    public record AcceptInvitationResult(InvitationAudience kind, UUID institutionId) {
+        static AcceptInvitationResult from(InvitationService.Accepted a) {
+            return new AcceptInvitationResult(a.kind(), a.institutionId());
+        }
+    }
 }

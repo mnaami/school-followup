@@ -9,7 +9,7 @@ import 'package:built_value/serializer.dart';
 import 'package:dio/dio.dart';
 
 import 'package:api_client/src/api_util.dart';
-import 'package:api_client/src/model/accept_response.dart';
+import 'package:api_client/src/model/accept_invitation_result.dart';
 import 'package:api_client/src/model/invitation_preview.dart';
 import 'package:api_client/src/model/invitation_response.dart';
 import 'package:api_client/src/model/invite_request.dart';
@@ -37,9 +37,9 @@ class InvitationsApi {
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [AcceptResponse] as data
+  /// Returns a [Future] containing a [Response] with a [AcceptInvitationResult] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<AcceptResponse>> acceptInvitation({ 
+  Future<Response<AcceptInvitationResult>> acceptInvitation({ 
     required String token,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -75,14 +75,14 @@ class InvitationsApi {
       onReceiveProgress: onReceiveProgress,
     );
 
-    AcceptResponse? _responseData;
+    AcceptInvitationResult? _responseData;
 
     try {
       final rawResponse = _response.data;
       _responseData = rawResponse == null ? null : _serializers.deserialize(
         rawResponse,
-        specifiedType: const FullType(AcceptResponse),
-      ) as AcceptResponse;
+        specifiedType: const FullType(AcceptInvitationResult),
+      ) as AcceptInvitationResult;
 
     } catch (error, stackTrace) {
       throw DioException(
@@ -94,7 +94,7 @@ class InvitationsApi {
       );
     }
 
-    return Response<AcceptResponse>(
+    return Response<AcceptInvitationResult>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

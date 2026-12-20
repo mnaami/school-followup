@@ -34,6 +34,7 @@ import org.schoolfollowup.sessions.infra.SessionStudentRepository;
 import org.schoolfollowup.tenancy.domain.Caller;
 import org.schoolfollowup.tenancy.domain.Role;
 import org.schoolfollowup.tenancy.infra.InstitutionRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.AccessDeniedException;
@@ -78,12 +79,13 @@ public class SessionService {
     private final InstitutionRepository institutions;
     private final JdbcTemplate jdbc;
     private final EntityManager em;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     public SessionService(SessionRepository sessions, SessionStudentRepository roster, QuranEntryRepository entries,
                           StudentRepository students, SessionCommandValidator validator, StudentStateService state,
                           ClassService classService, InstitutionRepository institutions, JdbcTemplate jdbc,
-                          EntityManager em, Clock clock) {
+                          EntityManager em, ApplicationEventPublisher events, Clock clock) {
         this.sessions = sessions;
         this.roster = roster;
         this.entries = entries;
@@ -94,6 +96,7 @@ public class SessionService {
         this.institutions = institutions;
         this.jdbc = jdbc;
         this.em = em;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -176,6 +179,7 @@ public class SessionService {
         }
         state.rebuild(iid, affected);
         em.clear();
+        events.publishEvent(saved(iid, sessionId, checked));
         return load(iid, sessionId);
     }
 
@@ -211,6 +215,15 @@ public class SessionService {
         jdbc.update("insert into deleted_session (id, institution_id, deleted_at) values (?, ?, ?) "
             + "on conflict (id) do nothing", sessionId, iid, Timestamp.from(clock.instant()));
         state.rebuild(iid, affected);
+        events.publishEvent(new SessionDeleted(iid, sessionId));
+    }
+
+    private static SessionSaved saved(UUID iid, UUID sessionId, Checked checked) {
+        return new SessionSaved(iid, sessionId, checked.subjectId(), checked.date(), checked.students().stream()
+            .map(s -> new SessionSaved.StudentOutcome(s.studentId(), s.attendance(), s.entries().stream()
+                .map(e -> new SessionSaved.EntryOutcome(e.kind(), e.fromIdx(), e.toIdx(), e.ratingLevelId()))
+                .toList()))
+            .toList());
     }
 
     /** A retried PUT from an offline outbox must not resurrect a session this institution deleted. */
@@ -240,8 +253,7 @@ public class SessionService {
 
     /** Serialises concurrent writes of one session id (retries from the outbox) until the transaction ends. */
     private void lock(UUID sessionId) {
-        long key = sessionId.getMostSignificantBits() ^ sessionId.getLeastSignificantBits();
-        jdbc.queryForObject("select 1 from pg_advisory_xact_lock(?)", Integer.class, key);
+        jdbc.queryForObject("select 1 from pg_advisory_xact_lock(?)", Integer.class, SessionLock.key(sessionId));
     }
 
     /** Students by (last name, first name); entries by (recordedAt, id). */

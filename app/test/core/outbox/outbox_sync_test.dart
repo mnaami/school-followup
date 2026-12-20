@@ -10,6 +10,7 @@ import 'package:school_followup/core/outbox/outbox_providers.dart';
 import 'package:school_followup/core/outbox/outbox_store.dart';
 import 'package:school_followup/core/storage/local_db.dart';
 import 'package:sembast/sembast_memory.dart';
+import 'package:school_followup/core/retry_policy.dart';
 
 import 'outbox_fakes.dart';
 
@@ -49,7 +50,7 @@ void main() {
       final store = OutboxStore(Future.value(db));
       await store.put(_item('s1'));
 
-      final container = ProviderContainer(overrides: [
+      final container = ProviderContainer(retry: appRetry, overrides: [
         localDbProvider.overrideWithValue(Future.value(db)),
         dioProvider.overrideWithValue(fakeDio(api)),
         connectivityChangesProvider.overrideWithValue(connectivity.stream),
@@ -90,7 +91,7 @@ void main() {
       final store = OutboxStore(Future.value(db));
       await store.put(_item('s1').copyWith(status: OutboxStatus.sending));
 
-      final container = ProviderContainer(overrides: [
+      final container = ProviderContainer(retry: appRetry, overrides: [
         localDbProvider.overrideWithValue(Future.value(db)),
         dioProvider.overrideWithValue(fakeDio(api)),
         connectivityChangesProvider.overrideWithValue(const Stream.empty()),

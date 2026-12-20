@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/api.dart';
+import '../../../core/auth/auth_controller.dart';
 import '../../../l10n/app_localizations.dart';
 import 'auth_scaffold.dart';
 
@@ -40,6 +41,9 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
     } catch (_) {
       result = _Status.failed;
     }
+    // A verified email may have claimed pending parent links: reload `me`
+    // (its `childrenCount`). Best effort, never fails the page.
+    if (result == _Status.done) await ref.read(authControllerProvider.notifier).refreshMe();
     if (mounted) setState(() => _status = result);
   }
 

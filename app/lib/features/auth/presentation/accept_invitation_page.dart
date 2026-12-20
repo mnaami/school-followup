@@ -8,6 +8,7 @@ import '../../../core/api.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/ui/problem_mapper.dart';
 import '../../../core/ui/submit_button.dart';
+import '../../children/data/children_repository.dart' show myChildrenProvider;
 import '../../institutions/data/institutions_repository.dart' show institutionsProvider;
 import '../../../l10n/app_localizations.dart';
 import 'auth_scaffold.dart';
@@ -42,6 +43,14 @@ class _AcceptInvitationPageState extends ConsumerState<AcceptInvitationPage> {
     });
     try {
       final res = await ref.read(apiClientProvider).getInvitationsApi().acceptInvitation(token: widget.token);
+      if (res.data!.kind == AcceptInvitationResultKindEnum.PARENT) {
+        // A parent link: no membership, no institution to select. The new
+        // child must show up in `me.childrenCount` and in the children list.
+        ref.invalidate(myChildrenProvider);
+        await ref.read(authControllerProvider.notifier).refreshMe();
+        if (mounted) context.go('/children');
+        return;
+      }
       final iid = res.data!.institutionId;
       // The new membership must appear in the cached list (and the roles).
       ref.invalidate(institutionsProvider);
@@ -83,9 +92,14 @@ class _AcceptInvitationPageState extends ConsumerState<AcceptInvitationPage> {
           data: (p) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(l.invitationFor(p.institutionName), style: Theme.of(context).textTheme.titleLarge),
+              if (p.kind == InvitationPreviewKindEnum.PARENT)
+                Text(l.invitationParentFor(p.institutionName), style: Theme.of(context).textTheme.titleLarge)
+              else ...[
+                Text(l.invitationFor(p.institutionName), style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 8),
+                Text(l.invitationRoleLine(p.role == InvitationPreviewRoleEnum.ADMIN ? l.roleAdmin : l.roleTeacher)),
+              ],
               const SizedBox(height: 8),
-              Text(l.invitationRoleLine(p.role == InvitationPreviewRoleEnum.ADMIN ? l.roleAdmin : l.roleTeacher)),
               Text(l.invitationEmailLine(p.email)),
               const SizedBox(height: 24),
               FormErrorText(_error),

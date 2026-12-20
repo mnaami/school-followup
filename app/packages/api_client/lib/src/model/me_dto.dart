@@ -11,6 +11,7 @@ part 'me_dto.g.dart';
 /// MeDto
 ///
 /// Properties:
+/// * [childrenCount] 
 /// * [displayName] 
 /// * [email] 
 /// * [emailVerified] 
@@ -18,6 +19,9 @@ part 'me_dto.g.dart';
 /// * [platformAdmin] 
 @BuiltValue()
 abstract class MeDto implements Built<MeDto, MeDtoBuilder> {
+  @BuiltValueField(wireName: r'childrenCount')
+  int get childrenCount;
+
   @BuiltValueField(wireName: r'displayName')
   String get displayName;
 
@@ -56,6 +60,11 @@ class _$MeDtoSerializer implements PrimitiveSerializer<MeDto> {
     MeDto object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
+    yield r'childrenCount';
+    yield serializers.serialize(
+      object.childrenCount,
+      specifiedType: const FullType(int),
+    );
     yield r'displayName';
     yield serializers.serialize(
       object.displayName,
@@ -104,6 +113,13 @@ class _$MeDtoSerializer implements PrimitiveSerializer<MeDto> {
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
+        case r'childrenCount':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.childrenCount = valueDes;
+          break;
         case r'displayName':
           final valueDes = serializers.deserialize(
             value,

@@ -74,6 +74,10 @@ Class | Method | HTTP request | Description
 [*AuthApi*](doc/AuthApi.md) | [**requestEmailVerification**](doc/AuthApi.md#requestemailverification) | **POST** /api/v1/auth/email/verify/request | 
 [*AuthApi*](doc/AuthApi.md) | [**resetPassword**](doc/AuthApi.md#resetpassword) | **POST** /api/v1/auth/password/reset | 
 [*AuthApi*](doc/AuthApi.md) | [**verifyEmail**](doc/AuthApi.md#verifyemail) | **POST** /api/v1/auth/email/verify | 
+[*ChildrenApi*](doc/ChildrenApi.md) | [**getChildAttendance**](doc/ChildrenApi.md#getchildattendance) | **GET** /api/v1/me/children/{sid}/attendance | 
+[*ChildrenApi*](doc/ChildrenApi.md) | [**getChildHistory**](doc/ChildrenApi.md#getchildhistory) | **GET** /api/v1/me/children/{sid}/history | 
+[*ChildrenApi*](doc/ChildrenApi.md) | [**getChildProgress**](doc/ChildrenApi.md#getchildprogress) | **GET** /api/v1/me/children/{sid}/progress | 
+[*ChildrenApi*](doc/ChildrenApi.md) | [**listMyChildren**](doc/ChildrenApi.md#listmychildren) | **GET** /api/v1/me/children | 
 [*ClassesApi*](doc/ClassesApi.md) | [**archiveClass**](doc/ClassesApi.md#archiveclass) | **DELETE** /api/v1/institutions/{iid}/classes/{cid} | 
 [*ClassesApi*](doc/ClassesApi.md) | [**createClass**](doc/ClassesApi.md#createclass) | **POST** /api/v1/institutions/{iid}/classes | 
 [*ClassesApi*](doc/ClassesApi.md) | [**getClass**](doc/ClassesApi.md#getclass) | **GET** /api/v1/institutions/{iid}/classes/{cid} | 
@@ -93,6 +97,15 @@ Class | Method | HTTP request | Description
 [*InvitationsApi*](doc/InvitationsApi.md) | [**revokeInvitation**](doc/InvitationsApi.md#revokeinvitation) | **DELETE** /api/v1/institutions/{iid}/invitations/{id} | 
 [*MembersApi*](doc/MembersApi.md) | [**listMembers**](doc/MembersApi.md#listmembers) | **GET** /api/v1/institutions/{iid}/members | 
 [*MembersApi*](doc/MembersApi.md) | [**updateMember**](doc/MembersApi.md#updatemember) | **PUT** /api/v1/institutions/{iid}/members/{membershipId} | 
+[*NotificationsApi*](doc/NotificationsApi.md) | [**listMyNotifications**](doc/NotificationsApi.md#listmynotifications) | **GET** /api/v1/me/notifications | 
+[*NotificationsApi*](doc/NotificationsApi.md) | [**markAllNotificationsRead**](doc/NotificationsApi.md#markallnotificationsread) | **POST** /api/v1/me/notifications/read-all | 
+[*NotificationsApi*](doc/NotificationsApi.md) | [**markNotificationRead**](doc/NotificationsApi.md#marknotificationread) | **POST** /api/v1/me/notifications/{id}/read | 
+[*NotificationsApi*](doc/NotificationsApi.md) | [**registerDeviceToken**](doc/NotificationsApi.md#registerdevicetoken) | **PUT** /api/v1/me/device-tokens | 
+[*NotificationsApi*](doc/NotificationsApi.md) | [**removeDeviceToken**](doc/NotificationsApi.md#removedevicetoken) | **POST** /api/v1/me/device-tokens/remove | 
+[*ParentsApi*](doc/ParentsApi.md) | [**addStudentParent**](doc/ParentsApi.md#addstudentparent) | **POST** /api/v1/institutions/{iid}/students/{sid}/parents | 
+[*ParentsApi*](doc/ParentsApi.md) | [**listStudentParents**](doc/ParentsApi.md#liststudentparents) | **GET** /api/v1/institutions/{iid}/students/{sid}/parents | 
+[*ParentsApi*](doc/ParentsApi.md) | [**removePendingParent**](doc/ParentsApi.md#removependingparent) | **DELETE** /api/v1/institutions/{iid}/students/{sid}/parent-invitations/{invitationId} | 
+[*ParentsApi*](doc/ParentsApi.md) | [**removeStudentParent**](doc/ParentsApi.md#removestudentparent) | **DELETE** /api/v1/institutions/{iid}/students/{sid}/parents/{parentUserId} | 
 [*ProgressApi*](doc/ProgressApi.md) | [**getStudentHistory**](doc/ProgressApi.md#getstudenthistory) | **GET** /api/v1/institutions/{iid}/students/{sid}/history | 
 [*ProgressApi*](doc/ProgressApi.md) | [**getStudentProgress**](doc/ProgressApi.md#getstudentprogress) | **GET** /api/v1/institutions/{iid}/students/{sid}/progress | 
 [*QuranApi*](doc/QuranApi.md) | [**getQuranStructure**](doc/QuranApi.md#getquranstructure) | **GET** /api/v1/quran/{riwaya}/structure | Quran structure (surahs and division starts) for a riwaya
@@ -120,12 +133,17 @@ Class | Method | HTTP request | Description
 
 ## Documentation For Models
 
- - [AcceptResponse](doc/AcceptResponse.md)
+ - [AcceptInvitationResult](doc/AcceptInvitationResult.md)
+ - [AddParentRequest](doc/AddParentRequest.md)
+ - [AddParentResult](doc/AddParentResult.md)
  - [AttendanceDto](doc/AttendanceDto.md)
  - [BaselineRequest](doc/BaselineRequest.md)
  - [BaselineResponse](doc/BaselineResponse.md)
+ - [ChildSummaryDto](doc/ChildSummaryDto.md)
  - [ClassRequest](doc/ClassRequest.md)
  - [ClassResponse](doc/ClassResponse.md)
+ - [DeviceTokenRemoveRequest](doc/DeviceTokenRemoveRequest.md)
+ - [DeviceTokenRequest](doc/DeviceTokenRequest.md)
  - [EnrollmentResponse](doc/EnrollmentResponse.md)
  - [EntryDto](doc/EntryDto.md)
  - [EntryLine](doc/EntryLine.md)
@@ -142,12 +160,19 @@ Class | Method | HTTP request | Description
  - [InviteRequest](doc/InviteRequest.md)
  - [LabeledRange](doc/LabeledRange.md)
  - [LastResultDto](doc/LastResultDto.md)
+ - [LinkedParentDto](doc/LinkedParentDto.md)
  - [LoginRequest](doc/LoginRequest.md)
  - [MeDto](doc/MeDto.md)
  - [MemberResponse](doc/MemberResponse.md)
  - [MemberUpdateRequest](doc/MemberUpdateRequest.md)
  - [MoveRequest](doc/MoveRequest.md)
+ - [NotificationDto](doc/NotificationDto.md)
+ - [NotificationsPage](doc/NotificationsPage.md)
  - [OverviewEntry](doc/OverviewEntry.md)
+ - [ParentAttendanceDto](doc/ParentAttendanceDto.md)
+ - [ParentEntryDto](doc/ParentEntryDto.md)
+ - [ParentHistoryResponse](doc/ParentHistoryResponse.md)
+ - [PendingParentDto](doc/PendingParentDto.md)
  - [Problem](doc/Problem.md)
  - [ProgressResponse](doc/ProgressResponse.md)
  - [QuranStructureDto](doc/QuranStructureDto.md)
@@ -166,6 +191,7 @@ Class | Method | HTTP request | Description
  - [SessionStudentResponse](doc/SessionStudentResponse.md)
  - [SessionSummaryResponse](doc/SessionSummaryResponse.md)
  - [StudentLine](doc/StudentLine.md)
+ - [StudentParentsResponse](doc/StudentParentsResponse.md)
  - [StudentRequest](doc/StudentRequest.md)
  - [StudentResponse](doc/StudentResponse.md)
  - [SubjectCreateRequest](doc/SubjectCreateRequest.md)

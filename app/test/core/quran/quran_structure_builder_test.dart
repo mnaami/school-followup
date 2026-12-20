@@ -12,6 +12,7 @@ import 'package:school_followup/core/quran/quran_structure_builder.dart';
 import 'package:school_followup/core/storage/local_db.dart';
 import 'package:school_followup/l10n/app_localizations.dart';
 import 'package:sembast/sembast_memory.dart';
+import 'package:school_followup/core/retry_policy.dart';
 
 import 'structure_fixtures.dart';
 
@@ -31,6 +32,7 @@ class _Net implements HttpClientAdapter {
 }
 
 Widget _app(_Net net, Future<Database> db) => ProviderScope(
+  retry: appRetry,
   overrides: [
     httpClientAdapterProvider.overrideWithValue(net),
     localDbProvider.overrideWithValue(db),

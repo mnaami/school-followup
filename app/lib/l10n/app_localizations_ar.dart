@@ -994,4 +994,111 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get overviewNoResult => 'لا توجد نتيجة بعد';
+
+  @override
+  String get parentsTitle => 'أولياء الأمور';
+
+  @override
+  String get parentsEmpty => 'لا يوجد أولياء أمور مرتبطون';
+
+  @override
+  String get parentAddTitle => 'إضافة ولي أمر';
+
+  @override
+  String get parentAddSubmit => 'إضافة';
+
+  @override
+  String get parentPending => 'دعوة بانتظار القبول';
+
+  @override
+  String parentExpires(String date) {
+    return 'تنتهي في $date';
+  }
+
+  @override
+  String get parentLinked => 'تم ربط ولي الأمر';
+
+  @override
+  String parentInvited(String email) {
+    return 'أُرسلت دعوة إلى $email';
+  }
+
+  @override
+  String get parentRemoveTitle => 'إزالة ولي الأمر';
+
+  @override
+  String parentRemoveBody(String name) {
+    return 'إزالة $name؟ لن يرى بيانات الطالب بعد الآن';
+  }
+
+  @override
+  String get parentRemoveYes => 'إزالة';
+
+  @override
+  String get relationLabel => 'صلة القرابة';
+
+  @override
+  String get relationRequired => 'اختر صلة القرابة';
+
+  @override
+  String get relationFather => 'أب';
+
+  @override
+  String get relationMother => 'أم';
+
+  @override
+  String get relationGuardian => 'ولي';
+
+  @override
+  String get childrenTitle => 'أبنائي';
+
+  @override
+  String get childrenEmpty => 'لا يوجد أبناء مرتبطون بحسابك بعد';
+
+  @override
+  String get myInstitutions => 'مؤسساتي';
+
+  @override
+  String childPlace(String institution, String className) {
+    return '$institution · $className';
+  }
+
+  @override
+  String childReachedLine(String reached) {
+    return 'وصل إلى: $reached';
+  }
+
+  @override
+  String get childUnlinked => 'لم يعد بإمكانك عرض هذا الطالب';
+
+  @override
+  String get backToChildren => 'العودة إلى أبنائي';
+
+  @override
+  String invitationParentFor(String institution) {
+    return 'دعوة لمتابعة أبنائك في $institution';
+  }
+
+  @override
+  String get notificationsTitle => 'الإشعارات';
+
+  @override
+  String get notificationsMarkAllRead => 'تحديد الكل كمقروء';
+
+  @override
+  String get notificationsEmpty => 'لا توجد إشعارات';
+
+  @override
+  String get notificationsBadgeCapped => '99+';
+
+  @override
+  String notificationsBellLabel(int n) {
+    return 'الإشعارات، $n غير مقروءة';
+  }
+
+  @override
+  String get dateToday => 'اليوم';
+
+  @override
+  String get dateYesterday => 'أمس';
 }

@@ -61,6 +61,32 @@ class FakeBackend implements HttpClientAdapter {
   /// The invitation previewed and accepted by the fake.
   String invitationInstitutionId = 'i9';
 
+  /// `STAFF` or `PARENT`: the kind of invitation previewed and accepted.
+  String invitationKind = 'STAFF';
+
+  /// Served by `GET /me` (replace it to sign in as another user).
+  Map<String, Object?> me = Map.of(meJson);
+
+  /// The signed-in parent's children, served by `GET /me/children`. A child's
+  /// progress, history and attendance are served from [childProgress],
+  /// [childHistory] and [childAttendance]; an id missing from [childProgress]
+  /// answers 404 (unlinked or unknown), as on the server.
+  List<Map<String, Object?>> children = [];
+  final Map<String, Map<String, Object?>> childProgress = {};
+  final Map<String, List<Map<String, Object?>>> childHistory = {};
+  final Map<String, List<Map<String, Object?>>> childAttendance = {};
+
+  /// The signed-in user's notifications, newest first, as `GET /me/notifications`
+  /// items. The page size honours `limit`, `before` pages by `createdAt`, and
+  /// `unreadCount` counts every row without `readAt`.
+  List<Map<String, Object?>> notifications = [];
+
+  /// Pages after the first (`before` set) wait on this gate, if set.
+  Completer<void>? notificationsPageGate;
+
+  /// The query of each `GET /me/notifications` request, in order.
+  final List<Map<String, dynamic>> notificationQueries = [];
+
   /// Status `/auth/refresh` answers instead of rotating (e.g. 503), if set.
   int? refreshStatus;
 
@@ -160,6 +186,13 @@ class FakeBackend implements HttpClientAdapter {
   /// a GENERAL subject gets no suggestions, as on the server).
   final List<Map<String, Object?>> templateStudents = [];
 
+  /// Parents of every student: linked and pending rows served by
+  /// `GET /students/{sid}/parents`. POSTing an email in [verifiedParentEmails]
+  /// links it at once; any other email becomes a pending invitation.
+  final List<Map<String, Object?>> linkedParents = [];
+  final List<Map<String, Object?>> pendingParents = [];
+  final Set<String> verifiedParentEmails = {};
+
   /// Served by `GET /students/{sid}/progress`, `/history` and `GET /classes/{cid}/overview`.
   Map<String, Object?>? progress;
   Map<String, Object?> history = {'entries': <Object?>[], 'attendance': <Object?>[]};
@@ -199,6 +232,7 @@ class FakeBackend implements HttpClientAdapter {
     'displayName': 'معلم',
     'emailVerified': true,
     'platformAdmin': false,
+    'childrenCount': 0,
   };
 
   ResponseBody _json(Object body, [int status = 200]) => ResponseBody.fromString(
@@ -271,10 +305,15 @@ class FakeBackend implements HttpClientAdapter {
         if (p.endsWith('/accept')) {
           if (auth != 'Bearer $validAccess') return _json({'status': 401}, 401);
           if (invitationAcceptStatus != null) return _problem(invitationAcceptStatus!, 'Invitation problem');
-          return _json({'institutionId': invitationInstitutionId});
+          return _json({'kind': invitationKind, 'institutionId': invitationInstitutionId});
         }
         if (invitationPreviewStatus != null) return _problem(invitationPreviewStatus!, 'Invitation problem');
-        return _json({'email': 'new@example.com', 'institutionName': 'مسجد النور', 'role': 'TEACHER'});
+        return _json({
+          'kind': invitationKind,
+          'email': 'new@example.com',
+          'institutionName': 'مسجد النور',
+          'role': invitationKind == 'PARENT' ? null : 'TEACHER',
+        });
       case '/api/v1/data/slow':
         await slowGate?.future;
         if (auth != 'Bearer $validAccess') return _json({'status': 401}, 401);
@@ -288,9 +327,55 @@ class FakeBackend implements HttpClientAdapter {
           final r = options.path.toLowerCase().contains('/hafs/') ? 'hafs' : 'warsh';
           return _json(jsonDecode(File('test/fixtures/$r-structure.json').readAsStringSync()) as Object);
         }
-        if (options.path == '/api/v1/me') return _json(meJson);
+        if (options.path.startsWith('/api/v1/me/children')) return _children(options);
+        if (options.path.startsWith('/api/v1/me/notifications')) return _notifications(options);
+        if (options.path == '/api/v1/me') return _json(me);
         return _json({'ok': true});
     }
+  }
+
+  Future<ResponseBody> _notifications(RequestOptions o) async {
+    final parts = o.path.substring('/api/v1/me/notifications'.length).split('/').where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) {
+      notificationQueries.add(Map.of(o.queryParameters));
+      final before = o.queryParameters['before'] as String?;
+      if (before != null && before.isNotEmpty) await notificationsPageGate?.future;
+      final limit = int.tryParse('${o.queryParameters['limit'] ?? 30}') ?? 30;
+      // The generated client sends an unset `before` as an empty value.
+      final older = before == null || before.isEmpty
+          ? notifications
+          : notifications.where((n) => DateTime.parse(n['createdAt']! as String).isBefore(DateTime.parse(before)));
+      return _json({
+        'items': older.take(limit).toList(),
+        'unreadCount': notifications.where((n) => n['readAt'] == null).length,
+      });
+    }
+    final now = DateTime.now().toUtc().toIso8601String();
+    if (parts.length == 1 && parts[0] == 'read-all') {
+      notifications = [for (final n in notifications) {...n, 'readAt': n['readAt'] ?? now}];
+      return ResponseBody.fromString('', 204);
+    }
+    if (parts.length == 2 && parts[1] == 'read') {
+      final i = notifications.indexWhere((n) => n['id'] == parts[0]);
+      if (i < 0) return _problem(404, 'Not found');
+      notifications[i] = {...notifications[i], 'readAt': notifications[i]['readAt'] ?? now};
+      return ResponseBody.fromString('', 204);
+    }
+    return _problem(404, 'Not found');
+  }
+
+  ResponseBody _children(RequestOptions o) {
+    final parts = o.path.substring('/api/v1/me/children'.length).split('/').where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) return _json(children);
+    final sid = parts[0];
+    final progress = childProgress[sid];
+    if (progress == null || parts.length != 2) return _problem(404, 'Not found');
+    return switch (parts[1]) {
+      'progress' => _json({'studentId': sid, ...progress}),
+      'history' => _json({'entries': childHistory[sid] ?? <Object?>[]}),
+      'attendance' => _json(childAttendance[sid] ?? <Object?>[]),
+      _ => _problem(404, 'Not found'),
+    };
   }
 
   ResponseBody _institutions(RequestOptions o) {
@@ -336,6 +421,41 @@ class FakeBackend implements HttpClientAdapter {
       case ('GET', 3) when parts[1] == 'sessions':
         final session = savedSessions[parts[2]];
         return session == null ? _problem(404, 'Session not found') : _json(session);
+      case ('GET', 4) when parts[1] == 'students' && parts[3] == 'parents':
+        return _json({'linked': linkedParents, 'pending': pendingParents});
+      case ('POST', 4) when parts[1] == 'students' && parts[3] == 'parents':
+        final email = body['email'] as String?;
+        if (email == null || !email.contains('@') || body['relation'] == null) {
+          return _json({
+            'type': 'about:blank',
+            'title': 'Bad Request',
+            'status': 400,
+            'detail': 'Invalid request',
+            'errors': {'email': 'invalid'},
+          }, 400);
+        }
+        if (verifiedParentEmails.contains(email)) {
+          linkedParents.add({
+            'userId': 'p${linkedParents.length + 1}',
+            'displayName': 'ولي $email',
+            'email': email,
+            'relation': body['relation'],
+          });
+          return _json({'status': 'LINKED'});
+        }
+        pendingParents.add({
+          'invitationId': 'pi${pendingParents.length + 1}',
+          'email': email,
+          'relation': body['relation'],
+          'expiresAt': '2027-01-01T00:00:00.000Z',
+        });
+        return _json({'status': 'INVITED'});
+      case ('DELETE', 5) when parts[1] == 'students' && parts[3] == 'parents':
+        linkedParents.removeWhere((p) => p['userId'] == parts[4]);
+        return ResponseBody.fromString('', 204);
+      case ('DELETE', 5) when parts[1] == 'students' && parts[3] == 'parent-invitations':
+        pendingParents.removeWhere((p) => p['invitationId'] == parts[4]);
+        return ResponseBody.fromString('', 204);
       case ('GET', 4) when parts[1] == 'students' && parts[3] == 'progress':
         return progress == null ? _problem(404, 'Not found') : _json({'studentId': parts[2], ...progress!});
       case ('GET', 4) when parts[1] == 'students' && parts[3] == 'history':

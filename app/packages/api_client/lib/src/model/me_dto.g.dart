@@ -8,6 +8,8 @@ part of 'me_dto.dart';
 
 class _$MeDto extends MeDto {
   @override
+  final int childrenCount;
+  @override
   final String displayName;
   @override
   final String email;
@@ -22,7 +24,8 @@ class _$MeDto extends MeDto {
       (MeDtoBuilder()..update(updates))._build();
 
   _$MeDto._(
-      {required this.displayName,
+      {required this.childrenCount,
+      required this.displayName,
       required this.email,
       required this.emailVerified,
       required this.id,
@@ -39,6 +42,7 @@ class _$MeDto extends MeDto {
   bool operator ==(Object other) {
     if (identical(other, this)) return true;
     return other is MeDto &&
+        childrenCount == other.childrenCount &&
         displayName == other.displayName &&
         email == other.email &&
         emailVerified == other.emailVerified &&
@@ -49,6 +53,7 @@ class _$MeDto extends MeDto {
   @override
   int get hashCode {
     var _$hash = 0;
+    _$hash = $jc(_$hash, childrenCount.hashCode);
     _$hash = $jc(_$hash, displayName.hashCode);
     _$hash = $jc(_$hash, email.hashCode);
     _$hash = $jc(_$hash, emailVerified.hashCode);
@@ -61,6 +66,7 @@ class _$MeDto extends MeDto {
   @override
   String toString() {
     return (newBuiltValueToStringHelper(r'MeDto')
+          ..add('childrenCount', childrenCount)
           ..add('displayName', displayName)
           ..add('email', email)
           ..add('emailVerified', emailVerified)
@@ -72,6 +78,11 @@ class _$MeDto extends MeDto {
 
 class MeDtoBuilder implements Builder<MeDto, MeDtoBuilder> {
   _$MeDto? _$v;
+
+  int? _childrenCount;
+  int? get childrenCount => _$this._childrenCount;
+  set childrenCount(int? childrenCount) =>
+      _$this._childrenCount = childrenCount;
 
   String? _displayName;
   String? get displayName => _$this._displayName;
@@ -102,6 +113,7 @@ class MeDtoBuilder implements Builder<MeDto, MeDtoBuilder> {
   MeDtoBuilder get _$this {
     final $v = _$v;
     if ($v != null) {
+      _childrenCount = $v.childrenCount;
       _displayName = $v.displayName;
       _email = $v.email;
       _emailVerified = $v.emailVerified;
@@ -128,6 +140,8 @@ class MeDtoBuilder implements Builder<MeDto, MeDtoBuilder> {
   _$MeDto _build() {
     final _$result = _$v ??
         _$MeDto._(
+          childrenCount: BuiltValueNullFieldError.checkNotNull(
+              childrenCount, r'MeDto', 'childrenCount'),
           displayName: BuiltValueNullFieldError.checkNotNull(
               displayName, r'MeDto', 'displayName'),
           email:

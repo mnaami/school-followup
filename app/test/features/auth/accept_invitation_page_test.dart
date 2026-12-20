@@ -70,4 +70,48 @@ void main() {
     expect(find.text('الدعوة غير صالحة أو منتهية'), findsOneWidget);
     expect(find.byKey(const Key('signIn')), findsNothing);
   });
+
+  testWidgets('a parent invitation names the children, not a role', (tester) async {
+    final backend = FakeBackend()..invitationKind = 'PARENT';
+    await startApp(tester, '/invitations/tok', backend: backend);
+
+    expect(find.text('دعوة لمتابعة أبنائك في مسجد النور'), findsOneWidget);
+    expect(find.textContaining('الدور'), findsNothing);
+    expect(find.textContaining('معلّم'), findsNothing);
+  });
+
+  testWidgets('parentInvitationAcceptGoesToChildren', (tester) async {
+    final backend = FakeBackend()
+      ..invitationKind = 'PARENT'
+      ..invitationInstitutionId = 'i1';
+    final h = await startApp(tester, '/invitations/tok', backend: backend, refreshToken: 'r1');
+    final meCalls = backend.callsTo('/api/v1/me').length;
+    // The accept links the child on the server.
+    backend
+      ..me = {...FakeBackend.meJson, 'childrenCount': 1}
+      ..children = [
+        {
+          'studentId': 's1',
+          'firstName': 'يوسف',
+          'lastName': 'بن علي',
+          'institutionId': 'i1',
+          'institutionName': 'مسجد النور',
+          'className': null,
+          'riwaya': 'WARSH',
+          'relation': 'FATHER',
+          'percent': 0.1,
+          'reached': null,
+        },
+      ];
+
+    await tapAndWait(tester, find.byKey(const Key('accept')));
+
+    expect(backend.callsTo('/api/v1/invitations/tok/accept'), hasLength(1));
+    expect(backend.callsTo('/api/v1/me').length, greaterThan(meCalls), reason: 'me is reloaded');
+    final auth = h.container.read(authControllerProvider).value;
+    expect((auth! as SignedIn).me.childrenCount, 1);
+    expect(h.container.read(currentInstitutionProvider), isNull, reason: 'a parent link selects no institution');
+    expect(h.location, '/children');
+    expect(find.text('يوسف بن علي'), findsOneWidget);
+  });
 }

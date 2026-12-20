@@ -10,10 +10,14 @@ import '../features/auth/presentation/offline_page.dart';
 import '../features/auth/presentation/register_page.dart';
 import '../features/auth/presentation/reset_password_page.dart';
 import '../features/auth/presentation/verify_email_page.dart';
+import '../features/children/presentation/child_page.dart';
+import '../features/children/presentation/children_page.dart';
 import '../features/institutions/presentation/create_institution_page.dart';
 import '../features/institutions/presentation/institutions_page.dart';
 import '../features/institutions/presentation/members_page.dart';
 import '../features/institutions/presentation/settings_page.dart';
+import '../features/notifications/presentation/notifications_page.dart';
+import '../features/parents/presentation/student_parents_page.dart';
 import '../features/progress/presentation/class_overview_page.dart';
 import '../features/progress/presentation/student_progress_page.dart';
 import '../features/recording/presentation/record_session_page.dart';
@@ -65,13 +69,17 @@ String? _redirect(Ref ref, GoRouterState state) {
         : '/login';
   }
 
+  final me = (auth.value! as SignedIn).me;
+  // With no institution chosen, a parent starts on their children.
+  final noInstitutionHome = me.childrenCount > 0 ? '/children' : '/institutions';
   if (path == '/') {
     if (_isSafeFrom(from)) return from;
     final iid = ref.read(currentInstitutionProvider);
-    return iid == null ? '/institutions' : '/i/$iid/classes';
+    return iid == null ? noInstitutionHome : '/i/$iid/classes';
   }
   if (path == '/login' || path == '/register' || path == '/forgot' || path == '/offline') {
-    return _isSafeFrom(from) ? from : '/institutions';
+    if (_isSafeFrom(from)) return from;
+    return ref.read(currentInstitutionProvider) == null ? noInstitutionHome : '/institutions';
   }
   return null;
 }
@@ -117,6 +125,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/invitations/:token',
         builder: (context, state) => AcceptInvitationPage(token: state.pathParameters['token']!),
       ),
+      GoRoute(
+        path: '/children',
+        builder: (context, state) => const ChildrenPage(),
+        // Nested, so a child opened with `go` (e.g. from a notification) still
+        // has the children list under it for the back button.
+        routes: [
+          GoRoute(path: ':sid', builder: (context, state) => ChildPage(sid: state.pathParameters['sid']!)),
+        ],
+      ),
+      GoRoute(path: '/notifications', builder: (context, state) => const NotificationsPage()),
       GoRoute(path: '/institutions', builder: (context, state) => const InstitutionsPage()),
       GoRoute(path: '/institutions/new', builder: (context, state) => const CreateInstitutionPage()),
       GoRoute(path: '/i/:iid/classes', builder: (context, state) => ClassesPage(iid: state.pathParameters['iid']!)),
@@ -148,6 +166,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/i/:iid/students/:sid',
         builder: (context, state) =>
             StudentProgressPage(iid: state.pathParameters['iid']!, sid: state.pathParameters['sid']!),
+      ),
+      GoRoute(
+        path: '/i/:iid/students/:sid/parents',
+        builder: (context, state) =>
+            StudentParentsPage(iid: state.pathParameters['iid']!, sid: state.pathParameters['sid']!),
       ),
       GoRoute(path: '/i/:iid/members', builder: (context, state) => MembersPage(iid: state.pathParameters['iid']!)),
       GoRoute(path: '/i/:iid/settings', builder: (context, state) => SettingsPage(iid: state.pathParameters['iid']!)),
