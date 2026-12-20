@@ -1,0 +1,119 @@
+# School Follow-up (schoolfollowup) — second application on the shared stack (MT1/MT7).
+#
+# Fragment, never run alone. It joins the `flowise` project and its default network, where
+# the shared `postgres` and `caddy` services live:
+#
+#   cd /opt/flowise && docker compose \
+#     -f compose.prod.yaml -f compose.exporters.yaml -f /opt/app/schoolfollowup/compose.yaml \
+#     --env-file .env --env-file /opt/app/schoolfollowup/.env up -d schoolfollowup
+#
+# Every School Follow-up file on the server lives under /opt/app/schoolfollowup/ (this file
+# as compose.yaml, its .env, web/, caddy/, secrets/); nothing of it lives in /opt/flowise.
+# The fragment is passed by ABSOLUTE path and its variables come from the second
+# --env-file. The project directory stays /opt/flowise (the first -f), so the project is
+# still `flowise`. Use the full file set for EVERY command against the project, flowise's
+# included: a command without this fragment sees the schoolfollowup container as an orphan
+# (`--remove-orphans` would delete it) and would recreate Caddy without the mounts below.
+# Needs Compose v2.17+ for repeated --env-file.
+#
+# Public traffic arrives only through Caddy's hifz.verathic.com block (API on 8080, actuator
+# health/info on 8082), which lives in /opt/app/schoolfollowup/caddy/schoolfollowup.caddy
+# and is pulled in by the main Caddyfile's `import /etc/caddy/apps/schoolfollowup/*.caddy`.
+# Source and image: github.com/mnaami/school-followup (backend/).
+# Runbook entry: flowise-api docs/DEPLOY.md, "schoolfollowup".
+
+services:
+  # Extra read-only mounts on the SHARED Caddy, added here so compose.prod.yaml carries no
+  # School Follow-up change. Compose merges `volumes` by target path, so these are appended
+  # to Caddy's own mounts from compose.prod.yaml. Short syntax on purpose: a missing host
+  # directory is created empty (Caddy still starts and flowise stays up; the import glob
+  # simply matches nothing) instead of failing Caddy's recreation and taking the shared
+  # edge down. The runbook creates both directories, owned by `deploy`, beforehand.
+  # Directories, not files: a file replaced on the host (new inode) is seen after a Caddy
+  # restart, which a single-file bind mount would not do.
+  caddy:
+    volumes:
+      # The Flutter web build, rsynced in as `deploy`.
+      - /opt/app/schoolfollowup/web:/srv/apps/schoolfollowup/web:ro
+      # schoolfollowup.caddy: the (proxy_headers_cf) snippet and the hifz.verathic.com block.
+      - /opt/app/schoolfollowup/caddy:/etc/caddy/apps/schoolfollowup:ro
+
+
+  schoolfollowup:
+    # Immutable SHA tag, deployed independently of flowise (MT7). Never `:latest`.
+    image: ghcr.io/mnaami/schoolfollowup-api:${SCHOOLFOLLOWUP_IMAGE_TAG:?SCHOOLFOLLOWUP_IMAGE_TAG is required}
+    restart: unless-stopped
+    labels:
+      # Tenant label read by promtail (MTC-1). Explicit, never inferred from the service name.
+      app: schoolfollowup
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      # Own database and LOGIN-only role (MT1). Created per flowise-api docs/DEPLOY.md; the role has no
+      # CONNECT on the flowise database and flowise none on this one.
+      # logServerErrorDetail=false: pgjdbc leaves the server's DETAIL (row values, e.g.
+      # "Key (email)=(…) already exists") out of exception messages, so a constraint violation
+      # cannot carry a user's email into the logs and Loki. The app also silences Hibernate's
+      # SQL error logger in prod; this is the second layer.
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/schoolfollowup?logServerErrorDetail=false
+      SPRING_DATASOURCE_USERNAME: schoolfollowup
+      SPRING_DATASOURCE_PASSWORD: ${SCHOOLFOLLOWUP_DB_PASSWORD:?SCHOOLFOLLOWUP_DB_PASSWORD is required}
+      # >= 32 bytes; the app refuses to start in prod on a short or dev secret.
+      APP_JWT_SECRET: ${SCHOOLFOLLOWUP_JWT_SECRET:?SCHOOLFOLLOWUP_JWT_SECRET is required}
+      APP_PUBLIC_URL: https://hifz.verathic.com
+      APP_MAIL_FROM: noreply@verathic.com
+      SPRING_MAIL_HOST: smtp-relay.brevo.com
+      SPRING_MAIL_PORT: "587"
+      SPRING_MAIL_USERNAME: ${BREVO_SMTP_LOGIN:?BREVO_SMTP_LOGIN is required}
+      SPRING_MAIL_PASSWORD: ${BREVO_SMTP_KEY:?BREVO_SMTP_KEY is required}
+      # OAuth client ids are public identifiers, not secrets (web client, Android client).
+      APP_GOOGLE_CLIENT_IDS: 638017147184-tsv9dv94mv9ojssvbklk3pp2g577d7hk.apps.googleusercontent.com,638017147184-mgfnj605752fha4ui4nh81d449c5d1ce.apps.googleusercontent.com
+      FIREBASE_CREDENTIALS_FILE: /run/secrets/schoolfollowup-firebase-sa.json
+      # The SAME credential flowise uses: Prometheus's `api` job has one basic_auth for every
+      # management port (username literal `prometheus`, password_file on the monitoring host).
+      APP_METRICS_USER: ${METRICS_USER:-prometheus}
+      APP_METRICS_PASSWORD: ${METRICS_PASSWORD:?METRICS_PASSWORD is required}
+    volumes:
+      # Firebase service-account JSON, read-only. Long form so a missing file FAILS `up`
+      # instead of Docker silently creating an empty directory at the host path. The
+      # container runs as uid 10001, so the host file must be readable by it — see
+      # flowise-api docs/DEPLOY.md (chown 10001:10001, mode 0400). Per-app secrets live under
+      # /opt/app/<app>/secrets/, outside the compose project directory.
+      - type: bind
+        source: /opt/app/schoolfollowup/secrets/schoolfollowup-firebase-sa.json
+        target: /run/secrets/schoolfollowup-firebase-sa.json
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      postgres:
+        # Liquibase migrates at startup and must not race an unready database.
+        condition: service_healthy
+    # API port: compose network only, reached by Caddy. Never published.
+    expose:
+      - "8080"
+    ports:
+      # Management port (actuator incl. /actuator/prometheus behind basic auth), on the
+      # WireGuard address ONLY — distinct from flowise's 8081. The interface prefix is
+      # load-bearing: Docker bypasses UFW, so a bare "8082:8082" (or an empty
+      # FLOWISE_TUNNEL_IP) would bind 0.0.0.0. Defaults to loopback like compose.prod.yaml.
+      - "${FLOWISE_TUNNEL_IP:-127.0.0.1}:8082:8082"
+    healthcheck:
+      # 8082: actuator lives on the management port. The image (eclipse-temurin:25-jre) has
+      # neither curl nor wget, so this speaks HTTP over bash's /dev/tcp and requires the
+      # health body to say UP — a bare TCP connect would pass on a half-started app.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/8082 &&
+          printf 'GET /actuator/health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"status":"UP"' <&3
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      # JVM boot plus the full Liquibase changelog on a first run.
+      start_period: 60s
+    # MT2/MTC-7: 2 GiB postgres + 2 × 1.5 GiB apps + 256 MiB caddy ≈ 5.25 GiB of 7.8 GiB.
+    # The image sets -XX:MaxRAMPercentage=70, so the heap is sized from this limit.
+    mem_limit: 1536m
