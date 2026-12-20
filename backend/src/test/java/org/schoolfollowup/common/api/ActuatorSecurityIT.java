@@ -1,0 +1,89 @@
+package org.schoolfollowup.common.api;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import org.junit.jupiter.api.Test;
+import org.schoolfollowup.TestcontainersConfiguration;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.web.server.LocalManagementPort;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
+
+/**
+ * The management port serves health/info publicly and Prometheus metrics behind basic auth; the metrics
+ * credential must not open the application API, and the main port serves no metrics.
+ */
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = {
+    "management.server.port=0",
+    "management.endpoints.web.exposure.include=health,info,prometheus",
+    // @SpringBootTest turns metric exporters off by default; this test needs the real Prometheus registry.
+    "management.prometheus.metrics.export.enabled=true",
+    "app.metrics.username=prometheus",
+    "app.metrics.password=test-scrape-password"})
+@Import(TestcontainersConfiguration.class)
+class ActuatorSecurityIT {
+
+    private static final String GOOD = basic("prometheus", "test-scrape-password");
+
+    @LocalServerPort
+    int port;
+
+    @LocalManagementPort
+    int managementPort;
+
+    private static String basic(String user, String password) {
+        return "Basic " + Base64.getEncoder().encodeToString((user + ":" + password).getBytes(StandardCharsets.UTF_8));
+    }
+
+    private HttpResponse<String> get(int onPort, String path, String authorization) throws Exception {
+        var builder = HttpRequest.newBuilder(URI.create("http://localhost:" + onPort + path));
+        if (authorization != null) {
+            builder.header("Authorization", authorization);
+        }
+        return HttpClient.newHttpClient().send(builder.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    @Test
+    void prometheusNeedsBasicAuth() throws Exception {
+        assertThat(get(managementPort, "/actuator/prometheus", null).statusCode()).isEqualTo(401);
+        assertThat(get(managementPort, "/actuator/prometheus", basic("prometheus", "wrong")).statusCode())
+            .isEqualTo(401);
+        assertThat(get(managementPort, "/actuator/prometheus", GOOD).statusCode()).isEqualTo(200);
+    }
+
+    @Test
+    void healthIsPublic() throws Exception {
+        var r = get(managementPort, "/actuator/health", null);
+        assertThat(r.statusCode()).isEqualTo(200);
+        assertThat(r.body()).contains("\"status\":\"UP\"");
+    }
+
+    @Test
+    void metricsCarryAppTag() throws Exception {
+        assertThat(get(managementPort, "/actuator/prometheus", GOOD).body()).contains("app=\"schoolfollowup\"");
+    }
+
+    @Test
+    void noPrometheusOnMainPort() throws Exception {
+        assertThat(get(port, "/actuator/prometheus", GOOD).statusCode()).isEqualTo(404);
+        assertThat(get(port, "/actuator/prometheus", null).statusCode()).isIn(401, 404);
+    }
+
+    @Test
+    void metricsCredentialDoesNotOpenTheApi() throws Exception {
+        assertThat(get(port, "/api/v1/institutions", GOOD).statusCode()).isEqualTo(401);
+        assertThat(get(managementPort, "/api/v1/institutions", GOOD).statusCode()).isIn(401, 403, 404);
+    }
+
+    @Test
+    void otherActuatorEndpointsAreDenied() throws Exception {
+        assertThat(get(managementPort, "/actuator/env", GOOD).statusCode()).isIn(401, 403, 404);
+    }
+}

@@ -24,7 +24,22 @@ logging:
     format:
       console: ecs
 
+management:
+  # Separate port: Caddy proxies only /actuator/health and /actuator/info to it; Prometheus scrapes it over WireGuard.
+  server:
+    port: 8082
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  metrics:
+    tags:
+      app: schoolfollowup
+
 app:
+  metrics:
+    username: ${APP_METRICS_USER:}
+    password: ${APP_METRICS_PASSWORD:}
   jwt:
     secret: ${APP_JWT_SECRET:}
   public-url: ${APP_PUBLIC_URL:}

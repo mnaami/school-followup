@@ -35,6 +35,8 @@ public class ProductionGuard implements BeanFactoryPostProcessor, EnvironmentAwa
         requireSet("spring.mail.host", "SPRING_MAIL_HOST");
         requireSet("spring.mail.username", "SPRING_MAIL_USERNAME");
         requireSet("spring.mail.password", "SPRING_MAIL_PASSWORD");
+        requireSet("app.metrics.username", "APP_METRICS_USER");
+        requireSet("app.metrics.password", "APP_METRICS_PASSWORD");
     }
 
     private void requireSet(String property, String variable) {

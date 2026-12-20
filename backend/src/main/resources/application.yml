@@ -33,6 +33,9 @@ springdoc:
     path: /swagger-ui
 
 management:
+  metrics:
+    tags:
+      app: schoolfollowup
   health:
     mail:
       enabled: false
@@ -42,6 +45,10 @@ management:
         include: health
 
 app:
+  metrics:
+    # Basic-auth credential for /actuator/prometheus. Blank = nobody can scrape (prod requires both).
+    username: ${APP_METRICS_USER:}
+    password: ${APP_METRICS_PASSWORD:}
   jwt:
     secret: ${APP_JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
   public-url: ${APP_PUBLIC_URL:http://localhost:8080}

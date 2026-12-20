@@ -22,7 +22,8 @@ class ProductionGuardTest {
     private static String[] config(String... overrides) {
         List<String> all = new ArrayList<>(List.of("app.jwt.secret=" + GOOD_SECRET,
             "app.public-url=https://hifz.verathic.com", "app.mail.from=no-reply@hifz.verathic.com",
-            "spring.mail.host=smtp.example.com", "spring.mail.username=user", "spring.mail.password=pw"));
+            "spring.mail.host=smtp.example.com", "spring.mail.username=user", "spring.mail.password=pw",
+            "app.metrics.username=prometheus", "app.metrics.password=scrape-pw"));
         for (String o : overrides) {
             String key = o.substring(0, o.indexOf('='));
             all.removeIf(e -> e.startsWith(key + "="));
@@ -34,6 +35,12 @@ class ProductionGuardTest {
     private void rejects(String message, String... overrides) {
         prod.withPropertyValues(config(overrides)).run(ctx -> assertThat(ctx).hasFailed().getFailure()
             .isInstanceOf(IllegalStateException.class).hasMessageContaining(message));
+    }
+
+    @Test
+    void blankMetricsCredentialsRejected() {
+        rejects("APP_METRICS_USER", "app.metrics.username=");
+        rejects("APP_METRICS_PASSWORD", "app.metrics.password=");
     }
 
     @Test
