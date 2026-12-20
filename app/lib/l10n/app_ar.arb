@@ -4,6 +4,10 @@
   "@appTitle": {
     "description": "Application name shown in the title bar and task switcher"
   },
+  "appTagline": "لحلقات تحفيظ القرآن",
+  "@appTagline": {
+    "description": "Tagline under the app name in the brand lockup"
+  },
   "loading": "جارٍ التحميل…",
   "retry": "إعادة المحاولة",
   "cancel": "إلغاء",

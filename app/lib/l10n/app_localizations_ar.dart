@@ -12,6 +12,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appTitle => 'متابعة الحفظ';
 
   @override
+  String get appTagline => 'لحلقات تحفيظ القرآن';
+
+  @override
   String get loading => 'جارٍ التحميل…';
 
   @override

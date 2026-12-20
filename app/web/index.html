@@ -29,10 +29,24 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
+  <meta name="theme-color" content="#0D9488">
+
   <title>متابعة الحفظ</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; background: #0D9488; }
+    #splash {
+      position: fixed; inset: 0; z-index: 10; background: #0D9488; color: #FFFFFF;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px; font-family: sans-serif; font-size: 20px; font-weight: 600;
+    }
+  </style>
 </head>
 <body>
+  <div id="splash" dir="rtl">
+    <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 120 120"><path d="M22 104 V58 C22 36 40 22 60 10 C80 22 98 36 98 58 V104 Z" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round"/><rect x="36" y="80" width="12" height="18" rx="3" fill="#CCFBF1"/><rect x="54" y="66" width="12" height="32" rx="3" fill="#99F6E4"/><rect x="72" y="50" width="12" height="48" rx="3" fill="#FFFFFF"/><circle cx="60" cy="34" r="5.5" fill="#FCD34D"/></svg>
+    <div>متابعة الحفظ</div>
+  </div>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

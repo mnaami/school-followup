@@ -100,6 +100,12 @@ abstract class AppLocalizations {
   /// **'متابعة الحفظ'**
   String get appTitle;
 
+  /// Tagline under the app name in the brand lockup
+  ///
+  /// In ar, this message translates to:
+  /// **'لحلقات تحفيظ القرآن'**
+  String get appTagline;
+
   /// No description provided for @loading.
   ///
   /// In ar, this message translates to:
