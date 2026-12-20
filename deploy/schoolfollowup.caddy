@@ -1,0 +1,122 @@
+# School Follow-up's Caddy config: imported by the shared Caddy's main Caddyfile through
+# `import /etc/caddy/apps/schoolfollowup/*.caddy`.
+#
+#   repo:       school-followup, deploy/schoolfollowup.caddy
+#   host:       /opt/app/schoolfollowup/caddy/schoolfollowup.caddy
+#   container:  /etc/caddy/apps/schoolfollowup/schoolfollowup.caddy  (directory mount, read-only,
+#               declared in deploy/compose.yaml)
+#
+# It relies on the main Caddyfile's global `servers { trusted_proxies … client_ip_headers
+# CF-Connecting-IP }` block — Caddy accepts those options only in the global block, so they
+# cannot live here. Without them {client_ip} below would be the Cloudflare edge address.
+# Validate any edit inside the running container before restarting Caddy (flowise-api docs/DEPLOY.md).
+
+# Variant of the main Caddyfile's (proxy_headers) for a site behind Cloudflare's proxy
+# (orange cloud). Same contract — the header is OVERWRITTEN, never appended (no
+# `+X-Forwarded-For`): the app trusts the FIRST X-Forwarded-For entry, so an appending form
+# would let a client put a forged address first and walk past the per-IP login throttle —
+# but the value is {client_ip}: the user's address taken from
+# CF-Connecting-IP when, and only when, the peer is a Cloudflare edge (see `servers` in the
+# global block). {remote_host} here would be a Cloudflare edge address, putting every user
+# behind one edge into a single rate-limit bucket.
+(proxy_headers_cf) {
+	header_up X-Forwarded-For {client_ip}
+	header_up X-Real-IP {client_ip}
+	# Pinned to the Host Caddy actually served: here the peer IS a trusted proxy, so Caddy
+	# would otherwise pass a client-supplied X-Forwarded-Host through Cloudflare to the app,
+	# whose framework forward-headers strategy builds URLs from it. `caddy validate` warns
+	# "Unnecessary header_up X-Forwarded-Host" — expected: the directive is kept (it is in
+	# the adapted JSON) and matters only for trusted peers.
+	header_up X-Forwarded-Host {hostport}
+}
+
+# --- schoolfollowup (hifz.verathic.com) --------------------------------------------------
+# Deliberately NOT `import app_site`: hifz.verathic.com is a proxied (orange-cloud) Cloudflare
+# record, and app_site's (proxy_headers) would hand the API a Cloudflare edge address as the
+# client IP. This block keeps app_site's two guarantees by hand — the two-path actuator
+# allowlist and an OVERWRITTEN X-Forwarded-For — using (proxy_headers_cf) instead.
+#
+# TLS: no `tls` directive, the same as quranhub.verathic.com on the server. Caddy obtains the
+# Let's Encrypt certificate itself; behind the orange cloud only the HTTP-01 challenge can
+# reach it (Cloudflare terminates TLS, so TLS-ALPN-01 cannot). Cloudflare's SSL mode for the
+# zone must be Full (strict). Issuance is verified at go-live, not assumed (flowise-api docs/DEPLOY.md).
+#
+# Besides the API, this site serves the Flutter web build, rsynced to
+# /opt/app/schoolfollowup/web on the host (mounted read-only at /srv/apps/schoolfollowup/web
+# by deploy/compose.yaml).
+hifz.verathic.com {
+	# ACTUATOR ALLOWLIST — same rule as app_site: health and info only, from the management
+	# port; anything else under /actuator is 404 here and never proxied.
+	handle /actuator/health {
+		reverse_proxy schoolfollowup:8082 {
+			import proxy_headers_cf
+		}
+	}
+
+	handle /actuator/info {
+		reverse_proxy schoolfollowup:8082 {
+			import proxy_headers_cf
+		}
+	}
+
+	handle /actuator/* {
+		respond 404
+	}
+
+	handle /api/* {
+		reverse_proxy schoolfollowup:8080 {
+			import proxy_headers_cf
+		}
+	}
+
+	# Android App Links / iOS association files. Served as-is: no SPA fallback (a missing
+	# file must be a 404, never index.html with a 200), no redirect, and assetlinks.json as
+	# application/json — Android's verifier rejects anything else and then opens invitation
+	# links in the browser instead of the app.
+	handle /.well-known/* {
+		root * /srv/apps/schoolfollowup/web
+		header Cache-Control "no-cache"
+		header /.well-known/assetlinks.json Content-Type "application/json"
+		file_server
+	}
+
+	# The Flutter web app. `route` keeps the written order, so the no-cache matcher sees the
+	# path AFTER try_files: a deep link such as /invitations/<token> is rewritten to
+	# /index.html and gets no-cache too. Without `route`, Caddy's default order runs `header`
+	# before `try_files` and every deep link would serve a cacheable index.html.
+	#
+	# no-cache = always revalidate (ETag makes that a cheap 304), so a deploy is picked up on
+	# the next load. Besides the entry points named in the spec, the Flutter bootstrap files
+	# are listed because their names are NOT content-hashed: Cloudflare caches .js by default
+	# and would otherwise serve a stale main.dart.js against a fresh index.html after a deploy.
+	handle {
+		root * /srv/apps/schoolfollowup/web
+		route {
+			try_files {path} /index.html
+			@nocache path / /index.html /flutter_service_worker.js /firebase-messaging-sw.js /flutter_bootstrap.js /flutter.js /main.dart.js /version.json /manifest.json
+			header @nocache Cache-Control "no-cache"
+			file_server
+		}
+	}
+
+	encode gzip
+
+	# Access log WITHOUT secrets. Invitation tokens travel in the path
+	# (/invitations/<token>, /api/v1/invitations/<token>[/accept]) and reset/verify tokens in
+	# the query (?token=); the Referer of an API call from such a page repeats them. Promtail
+	# ships this log to Loki, so they are redacted here, before it leaves Caddy.
+	# (Authorization and Cookie headers are already redacted by Caddy's default.)
+	log {
+		output stderr
+		format filter {
+			wrap json
+			fields {
+				request>uri multi_regexp {
+					regexp "(invitations/)[^/?#]+" "${1}REDACTED"
+					regexp "([?&]token=)[^&#]*" "${1}REDACTED"
+				}
+				request>headers>Referer delete
+			}
+		}
+	}
+}
