@@ -65,6 +65,18 @@ class ActuatorSecurityIT {
         assertThat(r.body()).contains("\"status\":\"UP\"");
     }
 
+    /**
+     * The deploy check compares {@code build.commit} with the image tag. Its value comes from GIT_COMMIT at build
+     * time ("unknown" locally, the short sha in CI), so only its presence is asserted here; the value is checked
+     * on the generated build-info.properties and by the deploy itself.
+     */
+    @Test
+    void infoReportsTheCommit() throws Exception {
+        var r = get(managementPort, "/actuator/info", null);
+        assertThat(r.statusCode()).isEqualTo(200);
+        assertThat(r.body()).containsPattern("\"build\":\\{[^}]*\"commit\":\"[^\"]+\"");
+    }
+
     @Test
     void metricsCarryAppTag() throws Exception {
         assertThat(get(managementPort, "/actuator/prometheus", GOOD).body()).contains("app=\"schoolfollowup\"");

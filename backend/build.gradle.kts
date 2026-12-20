@@ -13,6 +13,17 @@ java {
 	}
 }
 
+springBoot {
+	// META-INF/build-info.properties, served by /actuator/info. The deploy compares build.commit with the image
+	// tag (sha-<7>), so CI passes the same short sha as GIT_COMMIT. No build time: the output stays reproducible.
+	buildInfo {
+		excludes.set(setOf("time"))
+		properties {
+			additional.set(mapOf("commit" to providers.environmentVariable("GIT_COMMIT").getOrElse("unknown")))
+		}
+	}
+}
+
 repositories {
 	mavenCentral()
 }

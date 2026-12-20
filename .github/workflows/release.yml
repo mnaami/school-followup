@@ -33,6 +33,8 @@ jobs:
       - name: Image tags
         id: tags
         run: |
+          # One short sha for the tag and build.commit: the deploy check compares the two.
+          echo "commit=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           {
             echo "list<<EOF"
             echo "${IMAGE}:sha-${GITHUB_SHA::7}"
@@ -46,6 +48,8 @@ jobs:
           file: backend/Dockerfile
           push: true
           tags: ${{ steps.tags.outputs.list }}
+          build-args: |
+            GIT_COMMIT=${{ steps.tags.outputs.commit }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
