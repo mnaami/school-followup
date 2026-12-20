@@ -20,6 +20,12 @@ logging:
   level:
     root: INFO
     org.springframework.web: INFO
+    # Hibernate logs pgjdbc's message at ERROR, which carries row values ("Key (email)=(…) already exists", batch
+    # entries with every column) for any constraint violation, e.g. a double-tapped register. The exception still
+    # reaches the code and becomes a clean problem response. Hibernate 7 logs it under org.hibernate.orm.jdbc.error;
+    # older versions used the SqlExceptionHelper class name. The platform also sets logServerErrorDetail=false.
+    org.hibernate.orm.jdbc.error: "OFF"
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: "OFF"
   structured:
     format:
       console: ecs
