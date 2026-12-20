@@ -15,13 +15,14 @@ void main() {
     expect(find.text('أبنائي'), findsOneWidget);
     expect(find.text('يوسف بن علي'), findsOneWidget);
     expect(find.text('مريم حداد'), findsOneWidget);
-    expect(find.text('مسجد النور · القسم الأول'), findsOneWidget);
-    expect(find.text('مدرسة الأمل'), findsOneWidget);
-    expect(find.text('ورش'), findsNWidgets(2));
-    expect(find.text('25.0٪'), findsOneWidget);
-    expect(find.text('50.0٪'), findsOneWidget);
-    expect(find.text('وصل إلى: سورة الملك'), findsOneWidget);
-    expect(find.text('وصل إلى: لا شيء بعد'), findsOneWidget);
+    // The parent home card: «{class} · {riwaya}» (the institution without a
+    // class), and the progress as hizbs of 60 instead of a percent and the
+    // reached surah.
+    expect(find.text('القسم الأول · ورش'), findsOneWidget);
+    expect(find.textContaining('مدرسة الأمل'), findsOneWidget);
+    expect(find.textContaining('ورش'), findsNWidgets(2));
+    expect(find.text('15 من 60 حزبًا'), findsOneWidget);
+    expect(find.text('30 من 60 حزبًا'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('child-s1')));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
