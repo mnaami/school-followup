@@ -1,9 +1,11 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/ui/app_logo.dart';
 import '../../../core/ui/states.dart';
+import '../../institutions/data/institutions_repository.dart' show institutionsProvider;
 import '../../institutions/presentation/admin_gate.dart' show LoadError;
 import '../data/home_repository.dart';
 import '../domain/home_kind.dart';
@@ -11,6 +13,19 @@ import 'admin_home.dart';
 import 'parent_home.dart';
 import 'record_session_fab.dart';
 import 'teacher_home.dart';
+
+bool _isNotFound(Object? e) => e is DioException && e.response?.statusCode == 404;
+
+/// Forgets the stored institution [iid] after this frame (its membership was
+/// revoked or disabled); the router then sends the user to the picker, or a
+/// pure parent to the parent home.
+void _forget(BuildContext context, WidgetRef ref, String iid) {
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!context.mounted || ref.read(currentInstitutionProvider) != iid) return;
+    ref.invalidate(institutionsProvider);
+    ref.read(currentInstitutionProvider.notifier).clear();
+  });
+}
 
 /// `/`: the splash while the session restores, then the home of the user's
 /// role in the chosen institution (the parent home without one).
@@ -28,6 +43,8 @@ class HomePage extends ConsumerWidget {
         body: LoadError(error: e, onRetry: () => ref.invalidate(homeKindProvider)),
       ),
       data: (k) {
+        // A stored institution with no roles in it is no longer a membership.
+        if (k == HomeKind.parent && iid != null) _forget(context, ref, iid);
         if (k == HomeKind.parent || iid == null) {
           final home = ref.watch(parentHomeProvider);
           return Scaffold(
@@ -44,12 +61,16 @@ class HomePage extends ConsumerWidget {
         // Watched per institution: a switch shows the new one loading, never
         // the previous institution's data.
         final home = ref.watch(staffHomeProvider(iid));
+        // The stored institution is gone (membership revoked or disabled).
+        if (_isNotFound(home.error)) _forget(context, ref, iid);
         return Scaffold(
           body: SafeArea(
             bottom: false,
             child: home.when(
               loading: () => const SkeletonList(),
-              error: (e, _) => LoadError(error: e, onRetry: () => ref.invalidate(staffHomeProvider(iid))),
+              error: (e, _) => _isNotFound(e)
+                  ? const SkeletonList()
+                  : LoadError(error: e, onRetry: () => ref.invalidate(staffHomeProvider(iid))),
               data: (h) => k == HomeKind.admin && h.admin != null
                   ? AdminHomeView(iid: iid, admin: h.admin!, institutionName: h.institutionName, today: h.today)
                   : TeacherHomeView(iid: iid, home: h),

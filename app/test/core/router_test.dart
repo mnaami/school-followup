@@ -18,10 +18,13 @@ import 'package:school_followup/features/home/presentation/follow_up_page.dart';
 import 'package:school_followup/features/home/presentation/my_children_card.dart';
 import 'package:school_followup/features/home/presentation/parent_home.dart';
 import 'package:school_followup/features/home/presentation/teacher_home.dart';
+import 'package:school_followup/features/children/presentation/child_page.dart';
 import 'package:school_followup/features/roster/presentation/class_page.dart';
+import 'package:school_followup/features/roster/presentation/classes_page.dart';
 
 import '../features/children/children_fixtures.dart';
 import '../features/home/home_fixtures.dart';
+import '../features/notifications/notifications_fixtures.dart';
 import 'fake_backend.dart';
 
 var _dbCount = 0;
@@ -396,6 +399,98 @@ void main() {
       await _settle(tester);
       expect(_loc(router), '/i/i1/classes');
       expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('backFromANotificationReturnsToTheNotificationsTab', (tester) async {
+      final backend = notifiedParent([notificationJson('n0', createdAt: DateTime.utc(2026, 12, 19, 8))]);
+      final container = await _container(refreshToken: 'r1', backend: backend);
+      final router = await _start(tester, container, '/');
+      await _settle(tester);
+
+      await tester.tap(find.byKey(const Key('tab-notifications')));
+      await _settle(tester);
+      await tester.tap(find.byKey(const Key('notification-n0')));
+      await _settle(tester);
+      expect(find.byType(ChildPage), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+
+      await tester.tap(find.byType(BackButton));
+      await _settle(tester);
+      expect(_loc(router), '/notifications');
+      expect(find.byType(ChildPage), findsNothing);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('aDetailPageReachedByFromGoesHomeOnBack', (tester) async {
+      final container = await _container(backend: staffBackend(), prefs: _chosenI1);
+      final target = '/i/i1/classes/c1';
+      final router = await _start(tester, container, '/login?from=${Uri.encodeComponent(target)}');
+      await tester.runAsync(() => container.read(authControllerProvider.notifier).login('a@b.c', 'x'));
+      await _settle(tester);
+      expect(_loc(router), target);
+      expect(router.canPop(), isFalse, reason: 'nothing under the deep-linked page');
+
+      await tester.tap(find.byType(BackButton));
+      await _settle(tester);
+      expect(_loc(router), '/');
+      expect(find.byType(TeacherHomeView), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('switchingInstitutionDropsThePreviousBranches', (tester) async {
+      // An admin of i1 and a teacher of i2.
+      final backend = FakeBackend();
+      final container = await _container(refreshToken: 'r1', backend: backend, prefs: _chosenI1);
+      final router = await _start(tester, container, '/');
+      await _settle(tester);
+      await tester.tap(find.byKey(const Key('tab-classes')));
+      await _settle(tester);
+      expect(_loc(router), '/i/i1/classes');
+
+      await tester.tap(find.byKey(const Key('tab-more')));
+      await _settle(tester);
+      await tester.tap(find.byKey(const Key('moreInstitutions')));
+      await _settle(tester);
+      await tester.tap(find.text('مدرسة الأمل'));
+      await _settle(tester);
+      expect(_loc(router), '/');
+      expect(container.read(currentInstitutionProvider), 'i2');
+      expect(
+        find.byWidgetPredicate((w) => w is ClassesPage && w.iid == 'i1', skipOffstage: false),
+        findsNothing,
+        reason: 'the previous institution\'s classes tab is not kept offstage',
+      );
+
+      backend.calls.clear();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await _settle(tester);
+      await tester.tap(find.byKey(const Key('tab-classes')));
+      await _settle(tester);
+      expect(_loc(router), '/i/i2/classes');
+      expect(backend.calls.where((c) => c.path.startsWith('/api/v1/institutions/i1')), isEmpty);
+    });
+
+    testWidgets('aRevokedStoredInstitutionIsForgotten', (tester) async {
+      // Still listed (a stale list) but the server no longer knows the member: 404.
+      final backend = staffBackend()
+        ..forcedProblems['GET /api/v1/institutions/i1/home'] = (status: 404, detail: 'Not found');
+      final container = await _container(refreshToken: 'r1', backend: backend, prefs: _chosenI1);
+      final router = await _start(tester, container, '/');
+      await _settle(tester);
+      expect(container.read(currentInstitutionProvider), isNull);
+      expect(_loc(router), '/institutions');
+      expect(find.byKey(const Key('loadError')), findsNothing);
+
+      // A pure parent whose stored institution is no longer a membership: the parent home.
+      await tester.pumpWidget(const SizedBox());
+      final parent = parentBackend([childJson('s1', 'يوسف', 'بن علي')]);
+      final parentContainer = await _container(refreshToken: 'r1', backend: parent, prefs: _chosenI1);
+      final parentRouter = await _start(tester, parentContainer, '/');
+      await _settle(tester);
+      expect(parentContainer.read(currentInstitutionProvider), isNull);
+      expect(_loc(parentRouter), '/');
+      expect(find.byType(ParentHomeView), findsOneWidget);
     });
   });
 }

@@ -84,3 +84,45 @@ class _AppShellState extends ConsumerState<AppShell> {
     return NavigationDestination(key: Key('tab-${t.name}'), icon: icon, label: tabLabel(t, l));
   }
 }
+
+/// The tabs' navigators in an [IndexedStack], like
+/// `StatefulShellRoute.indexedStack`, except that the classes and members
+/// branches of a previous institution are dropped: after a switch they are
+/// not kept offstage, still watching the old institution's providers. A tab
+/// tap `go`es to the chosen institution's location, so they are rebuilt then.
+class ShellBranchStack extends ConsumerStatefulWidget {
+  const ShellBranchStack({super.key, required this.currentIndex, required this.children});
+
+  final int currentIndex;
+  final List<Widget> children;
+
+  @override
+  ConsumerState<ShellBranchStack> createState() => _ShellBranchStackState();
+}
+
+class _ShellBranchStackState extends ConsumerState<ShellBranchStack> {
+  static final _perInstitution = {ShellTab.classes.index, ShellTab.members.index};
+
+  /// The institution each per-institution branch was last shown for.
+  final Map<int, String?> _shownFor = {};
+
+  @override
+  Widget build(BuildContext context) {
+    final iid = ref.watch(currentInstitutionProvider);
+    final current = widget.currentIndex;
+    if (_perInstitution.contains(current)) _shownFor[current] = iid;
+    return IndexedStack(
+      index: current,
+      children: [
+        for (final (i, child) in widget.children.indexed)
+          if (i == current || !_perInstitution.contains(i) || _shownFor[i] == iid)
+            Offstage(
+              offstage: i != current,
+              child: TickerMode(enabled: i == current, child: child),
+            )
+          else
+            const SizedBox.shrink(),
+      ],
+    );
+  }
+}
