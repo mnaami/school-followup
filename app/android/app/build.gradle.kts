@@ -69,3 +69,21 @@ android {
 flutter {
     source = "../.."
 }
+
+// google-services.json is generated and git-ignored (it holds the Firebase API key): run
+// `tools/prepare-firebase.sh dev` (debug/profile) or `prod` (release) first. The plugin reads
+// src/<buildType>/google-services.json; fail early with that instruction when it is missing.
+tasks.configureEach {
+    val match = Regex("process(Debug|Profile|Release)GoogleServices").matchEntire(name) ?: return@configureEach
+    val buildType = match.groupValues[1].lowercase()
+    val env = if (buildType == "release") "prod" else "dev"
+    val json = file("src/$buildType/google-services.json")
+    doFirst {
+        if (!json.exists()) {
+            throw GradleException(
+                "android/app/src/$buildType/google-services.json is missing. Run `tools/prepare-firebase.sh $env` " +
+                    "from the repo root first (see app/README.md).",
+            )
+        }
+    }
+}

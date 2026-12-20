@@ -20,7 +20,7 @@
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyDtj3F0vCJ_Ki4nkWApDcQ5kGHNcfva8fw"
+          "current_key": "__FIREBASE_ANDROID_API_KEY__"
         }
       ],
       "services": {
