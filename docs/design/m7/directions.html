@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>School Follow-up — visual directions</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'IBM Plex Sans Arabic',sans-serif;background:#eef0f2;color:#1d2125;padding:28px 24px 60px}
+  .intro{max-width:1300px;margin:0 auto 22px;direction:ltr;font-family:-apple-system,system-ui,sans-serif}
+  .intro h1{font-size:22px;margin-bottom:6px}
+  .intro p{color:#555;font-size:14px;line-height:1.5}
+  .dir{max-width:1300px;margin:0 auto 34px;background:#fff;border-radius:18px;padding:22px;border:3px solid transparent;cursor:pointer;transition:.15s;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .dir:hover{border-color:#cfd6dc}
+  .dir.selected{border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.15)}
+  .dir-head{direction:ltr;font-family:-apple-system,system-ui,sans-serif;display:flex;gap:14px;align-items:baseline;margin-bottom:16px}
+  .dir-head .letter{background:#1d2125;color:#fff;border-radius:8px;padding:2px 10px;font-weight:700}
+  .dir-head h2{font-size:19px}
+  .dir-head span{color:#666;font-size:13.5px}
+  .phones{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
+  .phone{width:300px;height:610px;border-radius:34px;overflow:hidden;direction:rtl;position:relative;border:8px solid #15181b;box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;flex-direction:column}
+  .status{height:26px;font-size:11px;display:flex;justify-content:space-between;padding:6px 18px 0;direction:ltr;font-family:system-ui}
+  .scroll{flex:1;overflow:hidden}
+  .tabbar{height:58px;display:flex;justify-content:space-around;align-items:center;font-size:10.5px}
+  .tabbar div{text-align:center}
+  .tabbar i{display:block;font-style:normal;font-size:18px;margin-bottom:2px}
+  .bar{height:7px;border-radius:9px;overflow:hidden}
+  .bar>b{display:block;height:100%;border-radius:9px}
+
+  /* ---------- A: Mosque heritage ---------- */
+  .A{background:#f6f1e7;color:#203027}
+  .A .status{background:#0f3d2e;color:#e8dcc0}
+  .A .hero{background:#0f3d2e;color:#f3ead6;padding:14px 18px 26px;position:relative;
+     background-image:radial-gradient(circle at 20px 20px,rgba(212,175,95,.18) 2px,transparent 2.5px),radial-gradient(circle at 0 0,rgba(212,175,95,.12) 2px,transparent 2.5px);background-size:40px 40px}
+  .A .hero small{color:#d4af5f;font-size:12px}
+  .A .hero h3{font-family:'Amiri',serif;font-size:25px;font-weight:700;margin:2px 0 10px}
+  .A .stats{display:flex;gap:8px}
+  .A .stat{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(212,175,95,.35);border-radius:12px;padding:8px;text-align:center}
+  .A .stat b{display:block;font-size:19px;color:#f3d48a}
+  .A .stat span{font-size:10.5px;opacity:.85}
+  .A .sec{padding:0 14px}
+  .A .sec h4{font-family:'Amiri',serif;font-size:18px;margin:14px 2px 8px;color:#0f3d2e}
+  .A .card{background:#fffdf8;border:1px solid #e6dcc6;border-radius:14px;padding:11px 12px;margin-bottom:9px;display:flex;align-items:center;gap:10px}
+  .A .ic{width:38px;height:38px;border-radius:10px;background:#0f3d2e;color:#d4af5f;display:flex;align-items:center;justify-content:center;font-family:'Amiri';font-size:18px}
+  .A .card .t{flex:1}
+  .A .card .t b{font-size:13.5px;display:block}
+  .A .card .t span{font-size:11px;color:#7a7461}
+  .A .go{background:#d4af5f;color:#0f3d2e;border-radius:9px;padding:5px 10px;font-size:11px;font-weight:600}
+  .A .tabbar{background:#fffdf8;border-top:1px solid #e6dcc6;color:#8b8470}
+  .A .tabbar .on{color:#0f3d2e;font-weight:700}
+  .A .prof{background:#0f3d2e;color:#f3ead6;padding:12px 18px 18px;text-align:center}
+  .A .ring{width:120px;height:120px;border-radius:50%;margin:8px auto 6px;background:conic-gradient(#d4af5f 0 62%,rgba(255,255,255,.12) 62% 100%);display:flex;align-items:center;justify-content:center}
+  .A .ring div{width:98px;height:98px;border-radius:50%;background:#0f3d2e;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .A .ring b{font-size:24px;color:#f3d48a}
+  .A .ring span{font-size:10px}
+  .A .surah{font-family:'Amiri',serif;font-size:17px}
+  .A .bar{background:#ece3cf}.A .bar b{background:#0f3d2e}
+  .A .chip{display:inline-block;font-size:10.5px;border-radius:20px;padding:2px 9px;background:#e9f1ea;color:#1f6b43;margin-inline-start:4px}
+
+  /* ---------- B: Modern clean ---------- */
+  .B{background:#f7f8fa;color:#111827;font-family:'Tajawal',sans-serif}
+  .B .status{background:#f7f8fa;color:#111}
+  .B .top{padding:6px 18px 10px;display:flex;justify-content:space-between;align-items:center}
+  .B .top h3{font-size:22px;font-weight:800}
+  .B .top small{color:#6b7280;font-size:12px;display:block}
+  .B .av{width:38px;height:38px;border-radius:50%;background:#0d9488;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .B .kpis{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 14px}
+  .B .kpi{background:#fff;border-radius:16px;padding:12px;box-shadow:0 1px 3px rgba(16,24,40,.06)}
+  .B .kpi span{font-size:11.5px;color:#6b7280}
+  .B .kpi b{display:block;font-size:24px;font-weight:800;margin-top:2px}
+  .B .kpi.hi{background:#0d9488;color:#fff}.B .kpi.hi span{color:#ccfbf1}
+  .B h4{font-size:15px;font-weight:700;margin:16px 18px 8px;display:flex;justify-content:space-between}
+  .B h4 a{font-size:12px;color:#0d9488;font-weight:500}
+  .B .row{background:#fff;margin:0 14px 8px;border-radius:14px;padding:11px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+  .B .row .t{flex:1}.B .row b{font-size:14px;display:block}.B .row span{font-size:11.5px;color:#6b7280}
+  .B .pill{font-size:11px;border-radius:20px;padding:3px 10px;font-weight:700}
+  .B .p1{background:#ccfbf1;color:#0f766e}.B .p2{background:#fef3c7;color:#92400e}
+  .B .fab{position:absolute;bottom:72px;left:18px;background:#0d9488;color:#fff;border-radius:16px;padding:11px 16px;font-weight:700;font-size:13px;box-shadow:0 6px 16px rgba(13,148,136,.35)}
+  .B .tabbar{background:#fff;color:#9ca3af;border-top:1px solid #eef0f3}.B .tabbar .on{color:#0d9488;font-weight:700}
+  .B .bar{background:#e5e7eb}.B .bar b{background:#0d9488}
+  .B .big{font-size:40px;font-weight:800;line-height:1}
+  .B .seg{display:flex;gap:3px;margin-top:10px}.B .seg i{flex:1;height:22px;border-radius:5px;background:#e5e7eb}.B .seg i.d{background:#0d9488}.B .seg i.r{background:#5eead4}
+
+  /* ---------- C: Warm & encouraging ---------- */
+  .C{background:#fff8f0;color:#3b2a1f;font-family:'Tajawal',sans-serif}
+  .C .status{background:#fff8f0;color:#3b2a1f}
+  .C .greet{padding:4px 18px 8px}
+  .C .greet h3{font-size:21px;font-weight:800}
+  .C .greet span{font-size:12.5px;color:#9a7b62}
+  .C .banner{margin:4px 14px 10px;border-radius:22px;padding:14px;background:linear-gradient(135deg,#ff8a5b,#f6b042);color:#fff;display:flex;align-items:center;gap:12px}
+  .C .banner .em{font-size:34px}
+  .C .banner b{font-size:15px;display:block}.C .banner span{font-size:11.5px;opacity:.95}
+  .C h4{font-size:15px;font-weight:800;margin:10px 18px 8px}
+  .C .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 14px}
+  .C .tile{border-radius:20px;padding:12px;min-height:96px}
+  .C .tile b{display:block;font-size:14px;margin-top:6px}.C .tile span{font-size:11px;opacity:.8}
+  .C .t1{background:#e7f6ee}.C .t2{background:#e9efff}.C .t3{background:#fff0d9}.C .t4{background:#fde8ef}
+  .C .tile .em{font-size:22px}
+  .C .tabbar{background:#fff;color:#b39a85;border-radius:22px 22px 0 0;box-shadow:0 -2px 10px rgba(0,0,0,.05)}.C .tabbar .on{color:#ff7a45;font-weight:800}
+  .C .kid{text-align:center;padding:6px 16px 10px}
+  .C .face{width:66px;height:66px;border-radius:50%;background:#ffd9c2;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:32px}
+  .C .stars{color:#f6b042;font-size:16px;letter-spacing:2px}
+  .C .goal{margin:6px 14px;background:#fff;border-radius:20px;padding:12px;box-shadow:0 2px 8px rgba(160,100,60,.08)}
+  .C .bar{background:#f3e6da;height:10px}.C .bar b{background:linear-gradient(90deg,#ff8a5b,#f6b042)}
+  .C .badge{display:inline-flex;align-items:center;gap:4px;background:#fff;border-radius:14px;padding:6px 9px;font-size:11px;margin:3px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+
+  .notes{direction:ltr;font-family:-apple-system,system-ui,sans-serif;display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px;font-size:13px;line-height:1.5}
+  .notes div{background:#f7f8f9;border-radius:10px;padding:10px 14px}
+  .notes h5{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#666;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Three visual directions for School Follow-up</h1>
+  <p>Each direction shows the same two screens: a <b>teacher's home</b> (today and their classes) and a <b>student's progress</b> (the screen teachers and parents look at most). The content is the same; only the look and the tone change. Click the direction that feels closest. You can also mix them, e.g. "A's colours with B's layout".</p>
+</div>
+
+<!-- ======================= A ======================= -->
+<div class="dir" data-choice="a" onclick="toggleSelect(this)">
+  <div class="dir-head"><span class="letter">A</span><h2>Mosque heritage</h2><span>Deep green and gold, Amiri headings, a subtle geometric pattern. Calm and respectful; it feels like it belongs in the masjid.</span></div>
+  <div class="phones">
+    <div class="phone A">
+      <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+      <div class="scroll">
+        <div class="hero">
+          <small>السلام عليكم، الأستاذ يوسف</small>
+          <h3>حلقات اليوم</h3>
+          <div class="stats">
+            <div class="stat"><b>3</b><span>حلقات</span></div>
+            <div class="stat"><b>42</b><span>طالبًا</span></div>
+            <div class="stat"><b>18</b><span>حصة مسجّلة</span></div>
+          </div>
+        </div>
+        <div class="sec">
+          <h4>حلقاتي</h4>
+          <div class="card"><div class="ic">ع</div><div class="t"><b>حلقة عمر بن الخطاب</b><span>14 طالبًا · بعد العصر</span></div><div class="go">تسجيل</div></div>
+          <div class="card"><div class="ic">ب</div><div class="t"><b>حلقة البراعم</b><span>16 طالبًا · بعد المغرب</span></div><div class="go">تسجيل</div></div>
+          <div class="card"><div class="ic">ن</div><div class="t"><b>حلقة النور (كبار)</b><span>12 طالبًا · السبت</span></div><div class="go">تسجيل</div></div>
+          <h4>تحتاج متابعة</h4>
+          <div class="card"><div class="t"><b>أنس بن مالك</b><span>غائب حصتين متتاليتين</span></div><span class="chip" style="background:#fbeee6;color:#a24b1f">تنبيه</span></div>
+        </div>
+      </div>
+      <div class="tabbar"><div class="on"><i>🕌</i>الرئيسية</div><div><i>👥</i>الحلقات</div><div><i>🔔</i>الإشعارات</div><div><i>⚙</i>الإعدادات</div></div>
+    </div>
+
+    <div class="phone A">
+      <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+      <div class="scroll">
+        <div class="prof">
+          <small style="color:#d4af5f;font-size:12px">رواية ورش</small>
+          <h3 style="font-family:Amiri;font-size:22px">محمد الأمين</h3>
+          <div class="ring"><div><b>37</b><span>حزبًا من 60</span></div></div>
+          <small style="font-size:11.5px">آخر حفظ: سورة يس · قبل يومين</small>
+        </div>
+        <div class="sec">
+          <h4>آخر الحصص</h4>
+          <div class="card"><div class="t"><b class="surah">سورة يس ١ – ٢٧</b><span>حفظ جديد · الثلاثاء</span></div><span class="chip">ممتاز</span></div>
+          <div class="card"><div class="t"><b class="surah">سورة فاطر</b><span>مراجعة · الأحد</span></div><span class="chip" style="background:#fff4dc;color:#8a6110">جيد</span></div>
+          <h4>الأحزاب</h4>
+          <div style="background:#fffdf8;border:1px solid #e6dcc6;border-radius:14px;padding:11px 12px">
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span>محفوظ</span><b>62%</b></div>
+            <div class="bar"><b style="width:62%"></b></div>
+          </div>
+        </div>
+      </div>
+      <div class="tabbar"><div class="on"><i>🕌</i>الرئيسية</div><div><i>👥</i>الحلقات</div><div><i>🔔</i>الإشعارات</div><div><i>⚙</i>الإعدادات</div></div>
+    </div>
+  </div>
+  <div class="notes"><div><h5>Feels like</h5>Traditional, dignified, made for a Quran school. Gold accents for achievement.</div><div><h5>Watch out</h5>Heavier visually; the dark header needs care for readability in bright sunlight.</div></div>
+</div>
+
+<!-- ======================= B ======================= -->
+<div class="dir" data-choice="b" onclick="toggleSelect(this)">
+  <div class="dir-head"><span class="letter">B</span><h2>Modern clean</h2><span>White space, one teal accent, big numbers, dashboard cards. Feels like a modern productivity app; fastest to scan in class.</span></div>
+  <div class="phones">
+    <div class="phone B">
+      <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+      <div class="scroll">
+        <div class="top"><div><small>الثلاثاء 22 ديسمبر</small><h3>مرحبًا، يوسف</h3></div><div class="av">ي</div></div>
+        <div class="kpis">
+          <div class="kpi hi"><span>حصص اليوم</span><b>3</b></div>
+          <div class="kpi"><span>الحضور هذا الأسبوع</span><b>91%</b></div>
+          <div class="kpi"><span>أحزاب محفوظة (الشهر)</span><b>24</b></div>
+          <div class="kpi"><span>طلاب يحتاجون متابعة</span><b style="color:#b45309">2</b></div>
+        </div>
+        <h4>حلقاتي <a>عرض الكل</a></h4>
+        <div class="row"><div class="t"><b>حلقة عمر بن الخطاب</b><span>14 طالبًا · بعد العصر</span></div><span class="pill p1">لم تُسجَّل</span></div>
+        <div class="row"><div class="t"><b>حلقة البراعم</b><span>16 طالبًا · بعد المغرب</span></div><span class="pill p2">بعد ساعتين</span></div>
+        <div class="row"><div class="t"><b>حلقة النور (كبار)</b><span>12 طالبًا · السبت</span></div><span class="pill" style="background:#f3f4f6;color:#4b5563">السبت</span></div>
+      </div>
+      <div class="fab">+ تسجيل حصة</div>
+      <div class="tabbar"><div class="on"><i>◉</i>الرئيسية</div><div><i>▦</i>الحلقات</div><div><i>◔</i>التقدّم</div><div><i>☰</i>المزيد</div></div>
+    </div>
+
+    <div class="phone B">
+      <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+      <div class="scroll">
+        <div class="top"><div><small>حلقة عمر بن الخطاب · ورش</small><h3>محمد الأمين</h3></div><div class="av" style="background:#e0f2f1;color:#0f766e">م</div></div>
+        <div class="kpi" style="margin:0 14px">
+          <span>الحفظ الكلي</span>
+          <div style="display:flex;align-items:baseline;gap:6px;margin-top:4px"><span class="big">37</span><span style="color:#6b7280">/ 60 حزبًا</span></div>
+          <div class="seg"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="r"></i><i></i><i></i><i></i></div>
+          <div style="display:flex;gap:12px;font-size:11px;color:#6b7280;margin-top:6px"><span>■ محفوظ</span><span style="color:#14b8a6">■ قيد المراجعة</span></div>
+        </div>
+        <div class="kpis" style="margin-top:9px">
+          <div class="kpi"><span>آخر حصة</span><b style="font-size:16px">قبل يومين</b></div>
+          <div class="kpi"><span>معدّل التقييم</span><b style="font-size:16px">ممتاز</b></div>
+        </div>
+        <h4>آخر الحصص</h4>
+        <div class="row"><div class="t"><b>يس ١–٢٧</b><span>حفظ جديد · الثلاثاء</span></div><span class="pill p1">ممتاز</span></div>
+        <div class="row"><div class="t"><b>فاطر</b><span>مراجعة · الأحد</span></div><span class="pill p2">جيد</span></div>
+      </div>
+      <div class="tabbar"><div><i>◉</i>الرئيسية</div><div class="on"><i>▦</i>الحلقات</div><div><i>◔</i>التقدّم</div><div><i>☰</i>المزيد</div></div>
+    </div>
+  </div>
+  <div class="notes"><div><h5>Feels like</h5>Professional and efficient. Numbers first; the teacher sees what to do now.</div><div><h5>Watch out</h5>Less "Quran school" character; it could be any school app unless we add a small touch (logo, calligraphy) to the brand.</div></div>
+</div>
+
+<!-- ======================= C ======================= -->
+<div class="dir" data-choice="c" onclick="toggleSelect(this)">
+  <div class="dir-head"><span class="letter">C</span><h2>Warm & encouraging</h2><span>Soft cream, rounded tiles, warm gradient, stars and badges. Motivating for children and friendly for parents.</span></div>
+  <div class="phones">
+    <div class="phone C">
+      <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+      <div class="scroll">
+        <div class="greet"><span>صباح الخير 🌤</span><h3>الأستاذ يوسف</h3></div>
+        <div class="banner"><div class="em">📖</div><div><b>3 حلقات بانتظارك اليوم</b><span>ابدأ بحلقة عمر بن الخطاب بعد العصر</span></div></div>
+        <h4>حلقاتي</h4>
+        <div class="grid">
+          <div class="tile t1"><div class="em">🌱</div><b>البراعم</b><span>16 طالبًا</span></div>
+          <div class="tile t2"><div class="em">⭐</div><b>عمر بن الخطاب</b><span>14 طالبًا</span></div>
+          <div class="tile t3"><div class="em">🌙</div><b>النور (كبار)</b><span>12 طالبًا</span></div>
+          <div class="tile t4"><div class="em">➕</div><b>حلقة جديدة</b><span>إضافة</span></div>
+        </div>
+        <h4>إنجازات هذا الأسبوع</h4>
+        <div style="padding:0 12px"><span class="badge">🏅 أنس أتمّ جزء عمّ</span><span class="badge">🔥 5 حصص متتالية</span></div>
+      </div>
+      <div class="tabbar"><div class="on"><i>🏠</i>الرئيسية</div><div><i>👥</i>الحلقات</div><div><i>🔔</i>الإشعارات</div><div><i>👤</i>حسابي</div></div>
+    </div>
+
+    <div class="phone C">
+      <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+      <div class="scroll">
+        <div class="kid"><div class="face">🧒</div><h3 style="font-size:19px;font-weight:800">محمد الأمين</h3><div class="stars">★★★★☆</div><span style="font-size:11.5px;color:#9a7b62">رواية ورش · حلقة عمر بن الخطاب</span></div>
+        <div class="goal">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px"><b>نحو الختمة</b><b style="color:#ff7a45">37 / 60 حزبًا</b></div>
+          <div class="bar"><b style="width:62%"></b></div>
+          <div style="font-size:11px;color:#9a7b62;margin-top:6px">بقي 23 حزبًا — أحسنت، استمر! 🌟</div>
+        </div>
+        <div class="goal">
+          <b style="font-size:13px">آخر الحصص</b>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-top:8px"><span>📗 يس ١–٢٧</span><span style="color:#2f9e63;font-weight:700">ممتاز</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-top:6px"><span>🔁 مراجعة فاطر</span><span style="color:#c98a12;font-weight:700">جيد</span></div>
+        </div>
+        <div style="padding:2px 12px"><span class="badge">🏅 جزء عمّ</span><span class="badge">🏅 جزء تبارك</span><span class="badge">🎯 حضور كامل</span></div>
+      </div>
+      <div class="tabbar"><div><i>🏠</i>الرئيسية</div><div class="on"><i>👥</i>الحلقات</div><div><i>🔔</i>الإشعارات</div><div><i>👤</i>حسابي</div></div>
+    </div>
+  </div>
+  <div class="notes"><div><h5>Feels like</h5>Friendly and motivating; parents and children enjoy opening it. Achievements are celebrated.</div><div><h5>Watch out</h5>Playful tone may feel too light for adult classes or mosque admins; needs restraint on emoji.</div></div>
+</div>
+</body>
+</html>
