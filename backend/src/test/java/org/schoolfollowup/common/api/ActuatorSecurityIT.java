@@ -77,9 +77,11 @@ class ActuatorSecurityIT {
         assertThat(r.body()).containsPattern("\"build\":\\{[^}]*\"commit\":\"[^\"]+\"");
     }
 
+    /** Prometheus adds the app label from its scrape target; one from the app would come out as exported_app. */
     @Test
-    void metricsCarryAppTag() throws Exception {
-        assertThat(get(managementPort, "/actuator/prometheus", GOOD).body()).contains("app=\"schoolfollowup\"");
+    void metricsCarryNoAppTag() throws Exception {
+        String body = get(managementPort, "/actuator/prometheus", GOOD).body();
+        assertThat(body).contains("jvm_memory_used_bytes").doesNotContain("app=\"");
     }
 
     @Test

@@ -33,9 +33,6 @@ springdoc:
     path: /swagger-ui
 
 management:
-  metrics:
-    tags:
-      app: schoolfollowup
   health:
     mail:
       enabled: false
