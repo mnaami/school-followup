@@ -14,7 +14,7 @@ public class SmtpMailer implements Mailer {
     private final JavaMailSender sender;
     private final String from;
 
-    public SmtpMailer(JavaMailSender sender, @Value("${app.mail.from:no-reply@school-followup.local}") String from) {
+    public SmtpMailer(JavaMailSender sender, @Value("${app.mail.from}") String from) {
         this.sender = sender;
         this.from = from;
     }

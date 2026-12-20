@@ -122,6 +122,10 @@ class LogHygieneTest {
         jdbc.update("update app_user set email_verified = true where id = ?", parent.id());
         assertThat(TestParents.add(api, token, iid, sid, parent.email(), "FATHER")).isEqualTo("LINKED");
 
+        var dev = api.put("/api/v1/me/device-tokens", parent.accessToken(),
+            "{\"platform\":\"ANDROID\",\"token\":\"fcm:" + UUID.randomUUID() + "/" + "x".repeat(150) + "\"}");
+        assertThat(dev.statusCode()).as(dev.body()).isIn(200, 204);
+
         String tz = jdbc.queryForObject("select timezone from institution where id = ?", String.class, iid);
         var put = api.put("/api/v1/institutions/" + iid + "/sessions/" + UUID.randomUUID(), token,
             "{\"classId\":\"" + cid + "\",\"subjectId\":\"" + BuiltInSubjects.QURAN_ID + "\",\"date\":\""
@@ -135,6 +139,9 @@ class LogHygieneTest {
         Thread.sleep(300);
 
         String out = everything();
+        assertThat(logs.list).as("the flow must log something, or this test proves nothing").isNotEmpty();
+        assertThat(out).as("a known id-only line is captured").contains("Push (not sent, FCM is off) for user "
+            + parent.id());
         assertThat(out).doesNotContain(adminEmail, inviteEmail, parent.email(), NAME, STUDENT, NOTE);
     }
 

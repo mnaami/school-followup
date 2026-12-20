@@ -2,6 +2,7 @@ package org.schoolfollowup.common.api;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSourceResolvable;
@@ -102,7 +103,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     /** Anything unhandled (including a stray IllegalArgumentException) is a server bug: no message leak. */
     @ExceptionHandler(Exception.class)
     public ProblemDetail unexpected(Exception e) {
-        log.error("Unhandled exception", e);
-        return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected server error");
+        // Never the message or stack trace: they can carry emails, names or notes (e.g. a unique-key violation).
+        String correlationId = UUID.randomUUID().toString();
+        log.error("Unhandled exception {} (correlationId={})", e.getClass().getName(), correlationId);
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected server error");
+        problem.setProperty("correlationId", correlationId);
+        return problem;
     }
 }

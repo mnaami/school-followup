@@ -1,5 +1,7 @@
 package org.schoolfollowup.common.infra;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
@@ -29,6 +31,16 @@ public class ProductionGuard implements BeanFactoryPostProcessor, EnvironmentAwa
     @Override
     public void postProcessBeanFactory(ConfigurableListableBeanFactory beanFactory) throws BeansException {
         validate(environment.getProperty("app.jwt.secret", ""), environment.getProperty("app.public-url", ""));
+        requireSet("app.mail.from", "APP_MAIL_FROM");
+        requireSet("spring.mail.host", "SPRING_MAIL_HOST");
+        requireSet("spring.mail.username", "SPRING_MAIL_USERNAME");
+        requireSet("spring.mail.password", "SPRING_MAIL_PASSWORD");
+    }
+
+    private void requireSet(String property, String variable) {
+        if (environment.getProperty(property, "").isBlank()) {
+            throw new IllegalStateException("Refusing to start in prod: " + property + " (" + variable + ") is not set");
+        }
     }
 
     static void validate(String jwtSecret, String publicUrl) {
@@ -40,9 +52,18 @@ public class ProductionGuard implements BeanFactoryPostProcessor, EnvironmentAwa
             throw new IllegalStateException(
                 "Refusing to start in prod: app.jwt.secret (APP_JWT_SECRET) must be at least 32 bytes");
         }
-        if (!publicUrl.strip().toLowerCase().startsWith("https://")) {
+        if (!isHttpsWithHost(publicUrl)) {
             throw new IllegalStateException(
-                "Refusing to start in prod: app.public-url (APP_PUBLIC_URL) must be set and start with https://");
+                "Refusing to start in prod: app.public-url (APP_PUBLIC_URL) must be set to an https:// URL with a host");
+        }
+    }
+
+    private static boolean isHttpsWithHost(String url) {
+        try {
+            URI uri = new URI(url);
+            return "https".equalsIgnoreCase(uri.getScheme()) && uri.getHost() != null && !uri.getHost().isEmpty();
+        } catch (URISyntaxException e) {
+            return false;
         }
     }
 }
