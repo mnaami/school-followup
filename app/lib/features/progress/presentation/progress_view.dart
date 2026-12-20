@@ -86,11 +86,13 @@ class ProgressView extends StatelessWidget {
             const SizedBox(height: AppSpace.lg),
             _Labelled(
               l.progressReached,
-              p.reached?.label ?? l.progressNothingYet,
+              p.reached?.label,
+              fallback: l.progressNothingYet,
             ),
             _Labelled(
               l.progressNext,
-              p.nextNew?.label ?? l.progressNothingYet,
+              p.nextNew?.label,
+              fallback: l.progressNothingYet,
             ),
             const SizedBox(height: AppSpace.xl),
             HizbMap(hizbs: p.hizbs.toList()),
@@ -104,7 +106,7 @@ class ProgressView extends StatelessWidget {
                 child: Center(child: CircularProgressIndicator()),
               ),
               error: (e, _) => SizedBox(
-                height: _historyErrorHeight,
+                height: AppSize.errorBlock,
                 child: LoadError(error: e, onRetry: onRetryHistory),
               ),
               data: (h) => HistoryTimeline(
@@ -119,9 +121,6 @@ class ProgressView extends StatelessWidget {
     );
   }
 }
-
-/// Room for the history's error and retry button.
-const _historyErrorHeight = 160.0;
 
 class _Header extends StatelessWidget {
   const _Header({required this.name, required this.riwaya});
@@ -171,12 +170,16 @@ class PercentBar extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: AppType.bodyMedium.copyWith(color: AppColors.textSecondary),
+                  style: AppType.bodyMedium.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ),
               Text(
                 formatPercent(value, l),
-                style: AppType.labelLarge.copyWith(color: AppColors.textPrimary),
+                style: AppType.labelLarge.copyWith(
+                  color: AppColors.textPrimary,
+                ),
               ),
             ],
           ),
@@ -191,11 +194,14 @@ class PercentBar extends StatelessWidget {
   }
 }
 
+/// «title: range»; the range in the Quran font, [fallback] in the UI font
+/// when there is none.
 class _Labelled extends StatelessWidget {
-  const _Labelled(this.title, this.value);
+  const _Labelled(this.title, this.range, {required this.fallback});
 
   final String title;
-  final String value;
+  final String? range;
+  final String fallback;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -208,10 +214,12 @@ class _Labelled extends StatelessWidget {
           style: AppType.labelLarge.copyWith(color: AppColors.textSecondary),
         ),
         Expanded(
-          child: Text(
-            value,
-            style: quranTextStyle(context).merge(AppType.quranLabel),
-          ),
+          child: range == null
+              ? Text(fallback)
+              : Text(
+                  range!,
+                  style: quranTextStyle(context).merge(AppType.quranLabel),
+                ),
         ),
       ],
     ),

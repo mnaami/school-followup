@@ -141,7 +141,9 @@ class _OverviewRow extends StatelessWidget {
                       const SizedBox(width: AppSpace.sm),
                       StatusPill(
                         key: Key('revisionBadge-${entry.studentId}'),
-                        label: l.overviewRevisionCount(entry.needsRevisionCount),
+                        label: l.overviewRevisionCount(
+                          entry.needsRevisionCount,
+                        ),
                         tone: PillTone.warn,
                       ),
                     ],

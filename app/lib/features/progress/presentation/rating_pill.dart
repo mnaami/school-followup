@@ -29,7 +29,9 @@ class RatingPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final known = level == null ? null : levelColor(level!.color, AppColors.surfaceMuted);
+    final known = level == null
+        ? null
+        : levelColor(level!.color, AppColors.surfaceMuted);
     final fill = known ?? AppColors.surfaceMuted;
     final fg = known == null
         ? AppColors.textSecondary

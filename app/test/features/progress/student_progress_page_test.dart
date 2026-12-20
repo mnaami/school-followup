@@ -278,14 +278,22 @@ void main() {
 
   testWidgets('mapLegendColorsFromTokens', (tester) async {
     await _open(tester);
-    Color? swatch(String key) =>
-        (tester.widget<Container>(find.byKey(Key(key))).decoration! as BoxDecoration).color;
+    BoxDecoration swatch(String key) =>
+        tester.widget<Container>(find.byKey(Key(key))).decoration!
+            as BoxDecoration;
+    // The legend is drawn like the cells it explains.
     expect(find.text('محفوظ'), findsOneWidget);
+    expect(find.text('محفوظ جزئيًا'), findsOneWidget);
     expect(find.text('يحتاج مراجعة'), findsOneWidget);
     expect(find.text('لم يُحفظ'), findsOneWidget);
-    expect(swatch('legend-memorized'), AppColors.ok);
-    expect(swatch('legend-revision'), AppColors.warnStrong);
-    expect(swatch('legend-none'), AppColors.surfaceMuted);
+    expect(swatch('legend-memorized').color, _deco(tester, 1).color);
+    expect(swatch('legend-partial').color, _deco(tester, 2).color);
+    expect(swatch('legend-none').color, AppColors.surfaceMuted);
+    expect(swatch('legend-none').color, _deco(tester, 5).color);
+    final revision = swatch('legend-revision');
+    expect(revision.color, AppColors.surfaceMuted);
+    expect((revision.border! as Border).top.color, AppColors.warnStrong);
+    expect((revision.border! as Border).top.width, 2);
   });
 
   testWidgets('surahLabelsUseQuranFont', (tester) async {
@@ -308,9 +316,15 @@ void main() {
       },
     );
     expect(find.text('آخر الحصص'), findsOneWidget);
-    expect(tester.widget<Text>(find.text('سورة يس')).style?.fontFamily, 'AmiriQuran');
-    final pill = find.ancestor(of: find.text('ممتاز'), matching: find.byType(DecoratedBox)).first;
-    final shape = (tester.widget<DecoratedBox>(pill).decoration as ShapeDecoration).shape;
+    expect(
+      tester.widget<Text>(find.text('سورة يس')).style?.fontFamily,
+      'AmiriQuran',
+    );
+    final pill = find
+        .ancestor(of: find.text('ممتاز'), matching: find.byType(DecoratedBox))
+        .first;
+    final shape =
+        (tester.widget<DecoratedBox>(pill).decoration as ShapeDecoration).shape;
     expect(shape, isA<StadiumBorder>(), reason: 'StatusPill-shaped');
   });
 }

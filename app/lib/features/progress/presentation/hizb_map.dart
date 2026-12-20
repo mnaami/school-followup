@@ -7,7 +7,7 @@ import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// 60 hizb cells, hizb 1 at the start (right in RTL), coloured by status,
-/// with a legend (محفوظ / يحتاج مراجعة / لم يُحفظ).
+/// with a legend drawn like the cells.
 class HizbMap extends StatelessWidget {
   const HizbMap({super.key, required this.hizbs});
 
@@ -45,17 +45,24 @@ class HizbMap extends StatelessWidget {
           children: [
             _Legend(
               swatchKey: const Key('legend-memorized'),
-              color: AppColors.ok,
+              color: hizbFill(scheme, 1),
               label: l.legendMemorized,
             ),
             _Legend(
+              swatchKey: const Key('legend-partial'),
+              color: hizbFill(scheme, 0.5),
+              label: l.legendPartial,
+            ),
+            _Legend(
               swatchKey: const Key('legend-revision'),
-              color: AppColors.warnStrong,
+              color: hizbFill(scheme, 0),
               label: l.legendRevision,
+              border: AppColors.warnStrong,
+              borderWidth: _revisionBorder,
             ),
             _Legend(
               swatchKey: const Key('legend-none'),
-              color: AppColors.surfaceMuted,
+              color: hizbFill(scheme, 0),
               label: l.legendNone,
               border: AppColors.border,
             ),
@@ -65,6 +72,9 @@ class HizbMap extends StatelessWidget {
     );
   }
 }
+
+/// The outline of a hizb that needs revision (cells and legend alike).
+const _revisionBorder = 2.0;
 
 /// Neutral when nothing is memorized, solid primary when all, in between a
 /// primary whose opacity follows the fraction.
@@ -92,7 +102,11 @@ class _HizbCell extends StatelessWidget {
         : AppColors.textPrimary;
     final percent = formatPercent(hizb.memorizedFraction, l);
     final label = hizb.needsRevision
-        ? l.hizbCellSemanticsRevision(l.hizbCellLabel(hizb.number), percent, l.hizbNeedsRevisionNote)
+        ? l.hizbCellSemanticsRevision(
+            l.hizbCellLabel(hizb.number),
+            percent,
+            l.hizbNeedsRevisionNote,
+          )
         : l.hizbCellSemantics(l.hizbCellLabel(hizb.number), percent);
     return Semantics(
       button: true,
@@ -109,7 +123,10 @@ class _HizbCell extends StatelessWidget {
                 color: fill,
                 borderRadius: AppRadius.tileAll,
                 border: hizb.needsRevision
-                    ? Border.all(color: AppColors.warnStrong, width: 2)
+                    ? Border.all(
+                        color: AppColors.warnStrong,
+                        width: _revisionBorder,
+                      )
                     : null,
               ),
               child: Text(
@@ -144,9 +161,14 @@ class _HizbCell extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                l.hizbInfo(hizb.number, formatPercent(hizb.memorizedFraction, l)),
+                l.hizbInfo(
+                  hizb.number,
+                  formatPercent(hizb.memorizedFraction, l),
+                ),
                 key: const Key('hizbInfo'),
-                style: AppType.titleMedium.copyWith(color: AppColors.textPrimary),
+                style: AppType.titleMedium.copyWith(
+                  color: AppColors.textPrimary,
+                ),
               ),
               if (hizb.needsRevision) Text(l.hizbNeedsRevisionNote),
             ],
@@ -163,12 +185,14 @@ class _Legend extends StatelessWidget {
     required this.color,
     required this.label,
     this.border,
+    this.borderWidth = 1,
   });
 
   final Key swatchKey;
   final Color color;
   final String label;
   final Color? border;
+  final double borderWidth;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -181,11 +205,16 @@ class _Legend extends StatelessWidget {
         decoration: BoxDecoration(
           color: color,
           borderRadius: AppRadius.swatchAll,
-          border: border == null ? null : Border.all(color: border!),
+          border: border == null
+              ? null
+              : Border.all(color: border!, width: borderWidth),
         ),
       ),
       const SizedBox(width: AppSpace.xs),
-      Text(label, style: AppType.bodySmall.copyWith(color: AppColors.textSecondary)),
+      Text(
+        label,
+        style: AppType.bodySmall.copyWith(color: AppColors.textSecondary),
+      ),
     ],
   );
 }

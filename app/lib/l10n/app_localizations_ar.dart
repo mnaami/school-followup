@@ -925,6 +925,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get legendMemorized => 'محفوظ';
 
   @override
+  String get legendPartial => 'محفوظ جزئيًا';
+
+  @override
   String get legendNone => 'لم يُحفظ';
 
   @override

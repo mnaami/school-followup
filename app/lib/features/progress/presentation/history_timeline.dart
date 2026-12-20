@@ -89,17 +89,21 @@ class TimelineAttendance {
     privateNote: a.privateNote,
   );
 
-  factory TimelineAttendance.fromParent(ParentAttendanceDto a) => TimelineAttendance(
-    sessionId: a.sessionId,
-    date: a.date,
-    status: switch (a.attendance) {
-      ParentAttendanceDtoAttendanceEnum.PRESENT => TimelineAttendanceStatus.present,
-      ParentAttendanceDtoAttendanceEnum.ABSENT => TimelineAttendanceStatus.absent,
-      ParentAttendanceDtoAttendanceEnum.LATE => TimelineAttendanceStatus.late,
-      _ => TimelineAttendanceStatus.excused,
-    },
-    teacherNote: a.teacherNote,
-  );
+  factory TimelineAttendance.fromParent(ParentAttendanceDto a) =>
+      TimelineAttendance(
+        sessionId: a.sessionId,
+        date: a.date,
+        status: switch (a.attendance) {
+          ParentAttendanceDtoAttendanceEnum.PRESENT =>
+            TimelineAttendanceStatus.present,
+          ParentAttendanceDtoAttendanceEnum.ABSENT =>
+            TimelineAttendanceStatus.absent,
+          ParentAttendanceDtoAttendanceEnum.LATE =>
+            TimelineAttendanceStatus.late,
+          _ => TimelineAttendanceStatus.excused,
+        },
+        teacherNote: a.teacherNote,
+      );
 
   final String sessionId;
   final Date date;
@@ -189,7 +193,10 @@ class _HistoryTimelineState extends State<HistoryTimeline> {
         lastDay = day;
         children.add(
           Padding(
-            padding: const EdgeInsets.only(top: AppSpace.md, bottom: AppSpace.xs),
+            padding: const EdgeInsets.only(
+              top: AppSpace.md,
+              bottom: AppSpace.xs,
+            ),
             child: Text(
               day,
               style: AppType.labelLarge.copyWith(color: AppColors.primary),
@@ -261,7 +268,10 @@ class _EntryTile extends StatelessWidget {
           ),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.sm),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.md,
+            vertical: AppSpace.sm,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -271,8 +281,18 @@ class _EntryTile extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(entry.label, style: quranTextStyle(context).merge(AppType.quranLabel)),
-                        Text(kind, style: AppType.bodySmall.copyWith(color: AppColors.textSecondary)),
+                        Text(
+                          entry.label,
+                          style: quranTextStyle(
+                            context,
+                          ).merge(AppType.quranLabel),
+                        ),
+                        Text(
+                          kind,
+                          style: AppType.bodySmall.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -280,14 +300,25 @@ class _EntryTile extends StatelessWidget {
                     const SizedBox(width: AppSpace.sm),
                     RatingPill(
                       label: rating,
-                      level: findLevel(levels, id: entry.ratingLevelId, label: rating),
+                      level: findLevel(
+                        levels,
+                        id: entry.ratingLevelId,
+                        label: rating,
+                      ),
                     ),
                   ],
                 ],
               ),
               if (entry.mistakesNote != null && entry.mistakesNote!.isNotEmpty)
-                Text(l.noteMistakes(entry.mistakesNote!), style: AppType.bodySmall.copyWith(color: AppColors.textSecondary)),
-              if (showPrivateNotes && entry.privateNote != null && entry.privateNote!.isNotEmpty)
+                Text(
+                  l.noteMistakes(entry.mistakesNote!),
+                  style: AppType.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              if (showPrivateNotes &&
+                  entry.privateNote != null &&
+                  entry.privateNote!.isNotEmpty)
                 _PrivateNote(id: entry.id, note: entry.privateNote!),
             ],
           ),
@@ -320,7 +351,10 @@ class _PrivateNote extends StatelessWidget {
         ),
         const SizedBox(width: AppSpace.xs),
         Expanded(
-          child: Text(l.notePrivate(note), style: AppType.bodySmall.copyWith(color: AppColors.textSecondary)),
+          child: Text(
+            l.notePrivate(note),
+            style: AppType.bodySmall.copyWith(color: AppColors.textSecondary),
+          ),
         ),
       ],
     );
@@ -367,10 +401,7 @@ class _AttendanceTile extends StatelessWidget {
             children: [
               Icon(icon, size: AppSize.iconSm, color: color),
               const SizedBox(width: AppSpace.xs),
-              Text(
-                text,
-                style: AppType.labelLarge.copyWith(color: color),
-              ),
+              Text(text, style: AppType.labelLarge.copyWith(color: color)),
             ],
           ),
           if (att.teacherNote != null && att.teacherNote!.isNotEmpty)
