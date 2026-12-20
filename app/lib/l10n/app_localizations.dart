@@ -2558,6 +2558,108 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المزيد'**
   String get moreTitle;
+
+  /// No description provided for @saveWithCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الحصة · {done} من {total}'**
+  String saveWithCount(int done, int total);
+
+  /// No description provided for @recordSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'{className} · {day}'**
+  String recordSubtitle(String className, String day);
+
+  /// No description provided for @recordSuggested.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقترح: {label}'**
+  String recordSuggested(String label);
+
+  /// No description provided for @recordFilterAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل {n}'**
+  String recordFilterAll(int n);
+
+  /// No description provided for @recordFilterPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُسجَّل {n}'**
+  String recordFilterPending(int n);
+
+  /// No description provided for @recordFilterAbsent.
+  ///
+  /// In ar, this message translates to:
+  /// **'غائبون {n}'**
+  String recordFilterAbsent(int n);
+
+  /// No description provided for @recordFilterEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أحد في هذا التصنيف'**
+  String get recordFilterEmpty;
+
+  /// No description provided for @progressTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحفظ الكلي'**
+  String get progressTotal;
+
+  /// No description provided for @recentSessions.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر الحصص'**
+  String get recentSessions;
+
+  /// No description provided for @classAverageMemorized.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط الحفظ'**
+  String get classAverageMemorized;
+
+  /// No description provided for @classAttendance30.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحضور (30 يومًا)'**
+  String get classAttendance30;
+
+  /// No description provided for @hizbCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} حزبًا'**
+  String hizbCount(String count);
+
+  /// No description provided for @classTabStudents.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلاب'**
+  String get classTabStudents;
+
+  /// No description provided for @classTabSessions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحصص'**
+  String get classTabSessions;
+
+  /// No description provided for @classSessionLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{date} · {subject}'**
+  String classSessionLine(String date, String subject);
+
+  /// No description provided for @classSessionPresent.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} حاضر'**
+  String classSessionPresent(int n);
+
+  /// No description provided for @classSessionsEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا حصص في آخر 30 يومًا'**
+  String get classSessionsEmpty;
 }
 
 class _AppLocalizationsDelegate

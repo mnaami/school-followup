@@ -204,6 +204,11 @@ class StudentDraft {
 
   bool get canAddRevision => revisions.length < maxRevisions;
 
+  /// Nothing left to record: absent or excused, a non-Quran subject, or at
+  /// least one rated entry.
+  bool isDone({required bool quran}) =>
+      attendance.collapsed || !quran || [?newEntry, ...revisions, ...extraEntries].any((e) => e.rated);
+
   StudentDraft copyWith({
     Attendance? attendance,
     String? teacherNote,
@@ -315,6 +320,9 @@ class SessionDraft {
   /// that date. Not sent (the server would refuse the whole session); the
   /// page says how many were removed.
   final List<Map<String, Object?>> droppedLines;
+
+  /// How many students are done (see [StudentDraft.isDone]).
+  int get doneCount => order.where((id) => students[id]!.isDone(quran: quran)).length;
 
   SessionDraft _with({String? sessionId, String? note, bool setNote = false, Map<String, StudentDraft>? students,
           List<Map<String, Object?>>? droppedLines}) =>

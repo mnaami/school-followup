@@ -1376,4 +1376,73 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreTitle => 'المزيد';
+
+  @override
+  String saveWithCount(int done, int total) {
+    return 'حفظ الحصة · $done من $total';
+  }
+
+  @override
+  String recordSubtitle(String className, String day) {
+    return '$className · $day';
+  }
+
+  @override
+  String recordSuggested(String label) {
+    return 'مقترح: $label';
+  }
+
+  @override
+  String recordFilterAll(int n) {
+    return 'الكل $n';
+  }
+
+  @override
+  String recordFilterPending(int n) {
+    return 'لم يُسجَّل $n';
+  }
+
+  @override
+  String recordFilterAbsent(int n) {
+    return 'غائبون $n';
+  }
+
+  @override
+  String get recordFilterEmpty => 'لا أحد في هذا التصنيف';
+
+  @override
+  String get progressTotal => 'الحفظ الكلي';
+
+  @override
+  String get recentSessions => 'آخر الحصص';
+
+  @override
+  String get classAverageMemorized => 'متوسط الحفظ';
+
+  @override
+  String get classAttendance30 => 'الحضور (30 يومًا)';
+
+  @override
+  String hizbCount(String count) {
+    return '$count حزبًا';
+  }
+
+  @override
+  String get classTabStudents => 'الطلاب';
+
+  @override
+  String get classTabSessions => 'الحصص';
+
+  @override
+  String classSessionLine(String date, String subject) {
+    return '$date · $subject';
+  }
+
+  @override
+  String classSessionPresent(int n) {
+    return '$n حاضر';
+  }
+
+  @override
+  String get classSessionsEmpty => 'لا حصص في آخر 30 يومًا';
 }
