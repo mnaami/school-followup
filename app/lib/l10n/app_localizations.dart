@@ -1768,16 +1768,10 @@ abstract class AppLocalizations {
   /// **'محفوظ'**
   String get legendMemorized;
 
-  /// No description provided for @legendPartial.
-  ///
-  /// In ar, this message translates to:
-  /// **'محفوظ جزئيًا'**
-  String get legendPartial;
-
   /// No description provided for @legendNone.
   ///
   /// In ar, this message translates to:
-  /// **'غير محفوظ'**
+  /// **'لم يُحفظ'**
   String get legendNone;
 
   /// No description provided for @legendRevision.

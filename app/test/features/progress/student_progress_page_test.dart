@@ -269,4 +269,48 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('1.9٪'), findsOneWidget);
   });
+
+  testWidgets('bigHizbNumber', (tester) async {
+    await _open(tester, progress: {..._progress(), 'percent': 0.6167});
+    expect(find.text('الحفظ الكلي'), findsOneWidget);
+    expect(find.text('37 من 60 حزبًا'), findsOneWidget);
+  });
+
+  testWidgets('mapLegendColorsFromTokens', (tester) async {
+    await _open(tester);
+    Color? swatch(String key) =>
+        (tester.widget<Container>(find.byKey(Key(key))).decoration! as BoxDecoration).color;
+    expect(find.text('محفوظ'), findsOneWidget);
+    expect(find.text('يحتاج مراجعة'), findsOneWidget);
+    expect(find.text('لم يُحفظ'), findsOneWidget);
+    expect(swatch('legend-memorized'), AppColors.ok);
+    expect(swatch('legend-revision'), AppColors.warnStrong);
+    expect(swatch('legend-none'), AppColors.surfaceMuted);
+  });
+
+  testWidgets('surahLabelsUseQuranFont', (tester) async {
+    await _open(
+      tester,
+      history: {
+        'entries': [
+          {
+            'id': 'e1',
+            'kind': 'NEW',
+            'fromIdx': 1,
+            'toIdx': 2,
+            'label': 'سورة يس',
+            'date': '2026-12-10',
+            'ratingLevelId': 'L1',
+            'ratingLabel': 'ممتاز',
+          },
+        ],
+        'attendance': <Object?>[],
+      },
+    );
+    expect(find.text('آخر الحصص'), findsOneWidget);
+    expect(tester.widget<Text>(find.text('سورة يس')).style?.fontFamily, 'AmiriQuran');
+    final pill = find.ancestor(of: find.text('ممتاز'), matching: find.byType(DecoratedBox)).first;
+    final shape = (tester.widget<DecoratedBox>(pill).decoration as ShapeDecoration).shape;
+    expect(shape, isA<StadiumBorder>(), reason: 'StatusPill-shaped');
+  });
 }

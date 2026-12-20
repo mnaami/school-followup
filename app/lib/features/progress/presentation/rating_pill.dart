@@ -1,6 +1,7 @@
 import 'package:api_client/api_client.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/tokens.dart';
 import '../../recording/presentation/rating_chips.dart' show levelColor;
 
 /// The level matching [id] or, failing that, [label].
@@ -18,7 +19,8 @@ RatingLevelResponse? findLevel(
   return null;
 }
 
-/// A rating label as a chip: coloured when the level is known, neutral otherwise.
+/// A rating label shaped like a `StatusPill`, filled in the level's colour
+/// when the level is known, muted otherwise.
 class RatingPill extends StatelessWidget {
   const RatingPill({super.key, required this.label, this.level});
 
@@ -27,27 +29,21 @@ class RatingPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final color = level == null
-        ? scheme.outline
-        : levelColor(level!.color, scheme.outline);
-    final fill = level == null ? scheme.surfaceContainerHighest : color;
-    final on = ThemeData.estimateBrightnessForColor(fill) == Brightness.dark
-        ? Colors.white
-        : Colors.black;
+    final known = level == null ? null : levelColor(level!.color, AppColors.surfaceMuted);
+    final fill = known ?? AppColors.surfaceMuted;
+    final fg = known == null
+        ? AppColors.textSecondary
+        : ThemeData.estimateBrightnessForColor(fill) == Brightness.dark
+        ? AppColors.surface
+        : AppColors.textPrimary;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: fill,
-        borderRadius: BorderRadius.circular(12),
-      ),
+      decoration: ShapeDecoration(color: fill, shape: const StadiumBorder()),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-        child: Text(
-          label,
-          style: Theme.of(context).textTheme.labelMedium?.copyWith(
-            color: level == null ? scheme.onSurface : on,
-          ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.md,
+          vertical: AppSpace.xs,
         ),
+        child: Text(label, style: AppType.labelMedium.copyWith(color: fg)),
       ),
     );
   }

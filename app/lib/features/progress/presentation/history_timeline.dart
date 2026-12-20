@@ -1,6 +1,7 @@
 import 'package:api_client/api_client.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/theme.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../roster/data/roster_repository.dart' show isoDate;
@@ -175,7 +176,6 @@ class _HistoryTimelineState extends State<HistoryTimeline> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final all = _merged();
     if (all.isEmpty) {
       return Text(l.historyEmpty, key: const Key('historyEmpty'));
@@ -189,12 +189,10 @@ class _HistoryTimelineState extends State<HistoryTimeline> {
         lastDay = day;
         children.add(
           Padding(
-            padding: const EdgeInsets.only(top: 12, bottom: 4),
+            padding: const EdgeInsets.only(top: AppSpace.md, bottom: AppSpace.xs),
             child: Text(
               day,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: theme.colorScheme.primary,
-              ),
+              style: AppType.labelLarge.copyWith(color: AppColors.primary),
             ),
           ),
         );
@@ -217,13 +215,10 @@ class _HistoryTimelineState extends State<HistoryTimeline> {
         ...children,
         if (all.length > shown.length)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: AppSpace.sm),
             child: Center(
               child: OutlinedButton(
                 key: const Key('historyMore'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                ),
                 onPressed: () => setState(() => _shown += historyPageSize),
                 child: Text(l.historyShowMore),
               ),
@@ -248,50 +243,54 @@ class _EntryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final kind = switch (entry.kind) {
       TimelineKind.newPart => l.kindNew,
       TimelineKind.revision => l.kindRevision,
       TimelineKind.baseline => l.kindBaseline,
     };
     final rating = entry.ratingLabel;
-    return Card(
-      key: Key('historyItem-${entry.id}'),
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(kind, style: theme.textTheme.labelLarge),
-                if (rating != null)
-                  RatingPill(
-                    label: rating,
-                    level: findLevel(
-                      levels,
-                      id: entry.ratingLevelId,
-                      label: rating,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
+      child: DecoratedBox(
+        key: Key('historyItem-${entry.id}'),
+        decoration: const ShapeDecoration(
+          color: AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: AppRadius.rowAll,
+            side: BorderSide(color: AppColors.border),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.sm),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(entry.label, style: quranTextStyle(context).merge(AppType.quranLabel)),
+                        Text(kind, style: AppType.bodySmall.copyWith(color: AppColors.textSecondary)),
+                      ],
                     ),
                   ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(entry.label),
-            if (entry.mistakesNote != null && entry.mistakesNote!.isNotEmpty)
-              Text(
-                l.noteMistakes(entry.mistakesNote!),
-                style: theme.textTheme.bodySmall,
+                  if (rating != null) ...[
+                    const SizedBox(width: AppSpace.sm),
+                    RatingPill(
+                      label: rating,
+                      level: findLevel(levels, id: entry.ratingLevelId, label: rating),
+                    ),
+                  ],
+                ],
               ),
-            if (showPrivateNotes &&
-                entry.privateNote != null &&
-                entry.privateNote!.isNotEmpty)
-              _PrivateNote(id: entry.id, note: entry.privateNote!),
-          ],
+              if (entry.mistakesNote != null && entry.mistakesNote!.isNotEmpty)
+                Text(l.noteMistakes(entry.mistakesNote!), style: AppType.bodySmall.copyWith(color: AppColors.textSecondary)),
+              if (showPrivateNotes && entry.privateNote != null && entry.privateNote!.isNotEmpty)
+                _PrivateNote(id: entry.id, note: entry.privateNote!),
+            ],
+          ),
         ),
       ),
     );
@@ -307,7 +306,6 @@ class _PrivateNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return Row(
       key: Key('staffOnly-$id'),
       children: [
@@ -315,14 +313,14 @@ class _PrivateNote extends StatelessWidget {
           message: l.staffOnly,
           child: Icon(
             Icons.lock_outline,
-            size: 16,
-            color: theme.colorScheme.tertiary,
+            size: AppSize.iconSm,
+            color: AppColors.warnStrong,
             semanticLabel: l.staffOnly,
           ),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: AppSpace.xs),
         Expanded(
-          child: Text(l.notePrivate(note), style: theme.textTheme.bodySmall),
+          child: Text(l.notePrivate(note), style: AppType.bodySmall.copyWith(color: AppColors.textSecondary)),
         ),
       ],
     );
@@ -338,17 +336,16 @@ class _AttendanceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final (text, icon, color) = switch (att.status) {
       TimelineAttendanceStatus.present => (
         l.attendancePresent,
         Icons.check_circle_outline,
-        theme.colorScheme.primary,
+        AppColors.ok,
       ),
       TimelineAttendanceStatus.absent => (
         l.attendanceAbsent,
         Icons.cancel_outlined,
-        theme.colorScheme.error,
+        AppColors.bad,
       ),
       TimelineAttendanceStatus.late => (
         l.attendanceLate,
@@ -358,28 +355,28 @@ class _AttendanceTile extends StatelessWidget {
       TimelineAttendanceStatus.excused => (
         l.attendanceExcused,
         Icons.info_outline,
-        theme.colorScheme.outline,
+        AppColors.textSecondary,
       ),
     };
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+      padding: const EdgeInsets.all(AppSpace.xs),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, size: 18, color: color),
-              const SizedBox(width: 6),
+              Icon(icon, size: AppSize.iconSm, color: color),
+              const SizedBox(width: AppSpace.xs),
               Text(
                 text,
-                style: theme.textTheme.labelLarge?.copyWith(color: color),
+                style: AppType.labelLarge.copyWith(color: color),
               ),
             ],
           ),
           if (att.teacherNote != null && att.teacherNote!.isNotEmpty)
             Text(
               l.noteTeacher(att.teacherNote!),
-              style: theme.textTheme.bodySmall,
+              style: AppType.bodySmall.copyWith(color: AppColors.textSecondary),
             ),
           if (showPrivateNotes &&
               att.privateNote != null &&
