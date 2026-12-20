@@ -99,6 +99,9 @@ abstract final class AppSize {
 
   /// A color square in a chart legend.
   static const swatch = 16.0;
+
+  /// Room for an inline error with its retry button inside a scrolling page.
+  static const errorBlock = 160.0;
 }
 
 /// Text styles without a color: the theme colors them. Weights: w400/w600.

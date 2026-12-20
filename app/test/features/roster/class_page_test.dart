@@ -30,7 +30,13 @@ Map<String, Object?> _entry(
   'followUp': followUp,
 };
 
-Map<String, Object?> _session(String id, String date, {int present = 0, String? subjectId, String classId = 'c1'}) => {
+Map<String, Object?> _session(
+  String id,
+  String date, {
+  int present = 0,
+  String? subjectId,
+  String classId = 'c1',
+}) => {
   'id': id,
   'classId': classId,
   'subjectId': subjectId ?? FakeBackend.quranSubjectId,
@@ -42,7 +48,11 @@ Map<String, Object?> _session(String id, String date, {int present = 0, String? 
   'note': null,
 };
 
-Future<Harness> _open(WidgetTester tester, FakeBackend backend, {String iid = 'i1'}) async {
+Future<Harness> _open(
+  WidgetTester tester,
+  FakeBackend backend, {
+  String iid = 'i1',
+}) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(400, 1200);
   addTearDown(tester.view.reset);
@@ -51,7 +61,9 @@ Future<Harness> _open(WidgetTester tester, FakeBackend backend, {String iid = 'i
     '/i/$iid/classes/c1',
     backend: backend,
     refreshToken: 'r1',
-    overrides: [clockProvider.overrideWithValue(() => DateTime.utc(2026, 12, 20, 9))],
+    overrides: [
+      clockProvider.overrideWithValue(() => DateTime.utc(2026, 12, 20, 9)),
+    ],
   );
 }
 
@@ -72,8 +84,20 @@ void main() {
       tester.getTopLeft(find.byKey(const Key('student-s2'))).dy,
       lessThan(tester.getTopLeft(find.byKey(const Key('student-s1'))).dy),
     );
-    expect(find.descendant(of: find.byKey(const Key('student-s2')), matching: find.text('36')), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('student-s1')), matching: find.text('24')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('student-s2')),
+        matching: find.text('36'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('student-s1')),
+        matching: find.text('24'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('nullAttendanceShowsDash', (tester) async {
@@ -93,11 +117,20 @@ void main() {
         _entry('s2', 'مريم', 'حداد', percent: 0.2),
       ];
     await _open(tester, backend);
-    final pill = find.descendant(of: find.byKey(const Key('student-s1')), matching: find.byType(StatusPill));
+    final pill = find.descendant(
+      of: find.byKey(const Key('student-s1')),
+      matching: find.byType(StatusPill),
+    );
     expect(pill, findsOneWidget);
     expect(tester.widget<StatusPill>(pill).label, 'متابعة');
     expect(tester.widget<StatusPill>(pill).tone, PillTone.warn);
-    expect(find.descendant(of: find.byKey(const Key('student-s2')), matching: find.byType(StatusPill)), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('student-s2')),
+        matching: find.byType(StatusPill),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('sessionsTabListsLast30Days', (tester) async {
@@ -105,14 +138,23 @@ void main() {
       ..sessionSummaries.addAll([
         _session('old', '2026-11-20', present: 5), // 30 days ago: outside
         _session('a', '2026-12-01', present: 3),
-        _session('b', '2026-12-19', present: 2, subjectId: FakeBackend.lessonSubjectId),
+        _session(
+          'b',
+          '2026-12-19',
+          present: 2,
+          subjectId: FakeBackend.lessonSubjectId,
+        ),
         _session('other', '2026-12-18', present: 9, classId: 'c2'),
       ]);
     await _open(tester, backend);
     await tester.tap(find.byKey(const Key('classTab-sessions')));
     await tester.pumpAndSettle();
 
-    expect(backend.sessionListQueries.last, {'classId': 'c1', 'from': '2026-11-21', 'to': '2026-12-20'});
+    expect(backend.sessionListQueries.last, {
+      'classId': 'c1',
+      'from': '2026-11-21',
+      'to': '2026-12-20',
+    });
     expect(find.byKey(const Key('session-old')), findsNothing);
     expect(find.byKey(const Key('session-other')), findsNothing);
     expect(find.byKey(const Key('session-a')), findsOneWidget);
@@ -122,13 +164,37 @@ void main() {
       lessThan(tester.getTopLeft(find.byKey(const Key('session-a'))).dy),
       reason: 'newest first',
     );
-    expect(find.descendant(of: find.byKey(const Key('session-b')), matching: find.text('أمس · درس')), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('session-b')), matching: find.text('2 حاضر')), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('session-a')), matching: find.text('2026-12-01 · تحفيظ')), findsOneWidget);
-    expect(find.byKey(const Key('student-s1')), findsNothing, reason: 'students tab hidden');
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('session-b')),
+        matching: find.text('أمس · درس'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('session-b')),
+        matching: find.text('2 حاضر'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('session-a')),
+        matching: find.text('2026-12-01 · تحفيظ'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const Key('student-s1')),
+      findsNothing,
+      reason: 'students tab hidden',
+    );
   });
 
-  testWidgets('the roster keys still work and record opens the record page', (tester) async {
+  testWidgets('the roster keys still work and record opens the record page', (
+    tester,
+  ) async {
     final h = await _open(tester, FakeBackend());
     expect(find.byKey(const Key('newStudent')), findsOneWidget);
     expect(find.byKey(const Key('student-s1')), findsOneWidget);

@@ -57,11 +57,13 @@ class _ClassPageState extends ConsumerState<ClassPage> {
         ?.name;
     final roles = ref.watch(rolesForProvider(iid)).value ?? const <Role>{};
     // The same people the classes page offers «تسجيل حصة» to: staff.
-    final mayRecord = roles.contains(Role.ADMIN) || roles.contains(Role.TEACHER);
+    final mayRecord =
+        roles.contains(Role.ADMIN) || roles.contains(Role.TEACHER);
     final students = ref.watch(classStudentsProvider(iid, cid));
     // Progress only ranks and decorates the roster: without it the roster stays.
     final entries =
-        ref.watch(classOverviewProvider(iid, cid)).value ?? const <OverviewEntry>[];
+        ref.watch(classOverviewProvider(iid, cid)).value ??
+        const <OverviewEntry>[];
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
@@ -236,7 +238,7 @@ class _Sessions extends ConsumerWidget {
         child: Center(child: CircularProgressIndicator()),
       ),
       error: (e, _) => SizedBox(
-        height: _sessionsErrorHeight,
+        height: AppSize.errorBlock,
         child: LoadError(
           error: e,
           onRetry: () => ref.invalidate(classSessionsProvider(iid, cid)),
@@ -282,9 +284,6 @@ class _Sessions extends ConsumerWidget {
     );
   }
 }
-
-/// Room for the sessions' error and retry button.
-const _sessionsErrorHeight = 160.0;
 
 class _StudentTile extends ConsumerWidget {
   const _StudentTile({

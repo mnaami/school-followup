@@ -27,7 +27,7 @@ class SelectChip extends StatelessWidget {
       selectedColor: AppColors.primary,
       side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
       labelStyle: AppType.labelLarge.copyWith(
-        color: selected ? Colors.white : AppColors.textPrimary,
+        color: selected ? AppColors.surface : AppColors.textPrimary,
       ),
       onSelected: (_) => onSelected(),
     );

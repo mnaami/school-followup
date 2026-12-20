@@ -315,7 +315,7 @@ class _MistakesSheetState extends State<_MistakesSheet> {
           const SizedBox(height: AppSpace.lg),
           FilledButton(
             key: const Key('mistakesSave'),
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(AppSize.minTouch)),
             onPressed: () => Navigator.of(context).pop(_controller.text),
             child: Text(l.save),
           ),
@@ -501,7 +501,7 @@ class _NotesSheetState extends State<_NotesSheet> {
           const SizedBox(height: AppSpace.lg),
           FilledButton(
             key: const Key('notesSave'),
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(AppSize.minTouch)),
             onPressed: () => Navigator.of(context).pop((_teacher.text, _private.text)),
             child: Text(l.save),
           ),

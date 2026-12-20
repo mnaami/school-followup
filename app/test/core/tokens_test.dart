@@ -55,6 +55,7 @@ void main() {
 
   test('progressSizeTokens', () {
     expect(AppSize.swatch, 16);
+    expect(AppSize.errorBlock, 160);
     expect(AppRadius.tile, 8);
     expect(AppRadius.swatch, 4);
   });
