@@ -788,4 +788,35 @@ void main() {
     await _save(tester);
     expect(_line(await r.body(tester), 't2')['attendance'], 'ABSENT');
   });
+  testWidgets('pendingFilterKeepsARowMidEntry', (tester) async {
+    await _open(tester);
+    await _tap(tester, 'filter-pending');
+    await _tap(tester, 'rate-new-t1-L1'); // t1 is now done…
+    expect(
+      find.byKey(const Key('student-t1')),
+      findsOneWidget,
+      reason: '…but stays while the filter is on',
+    );
+    expect(
+      find.text('لم يُسجَّل 2'),
+      findsOneWidget,
+      reason: 'the count is live',
+    );
+    await _tap(tester, 'addRevision-t1');
+    await _tap(tester, 'rate-rev-t1-0-L2');
+    expect(
+      tester
+          .widget<RatingChip>(find.byKey(const Key('rate-rev-t1-0-L2')))
+          .selected,
+      isTrue,
+    );
+
+    await _save(tester);
+    expect(
+      find.byKey(const Key('student-t1')),
+      findsNothing,
+      reason: 'saving takes the filter again',
+    );
+    expect(find.byKey(const Key('student-t2')), findsOneWidget);
+  });
 }

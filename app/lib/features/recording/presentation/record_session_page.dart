@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -312,20 +311,6 @@ class _SessionNoteDialogState extends State<_SessionNoteDialog> {
 /// Height of the subject and date row under the app bar.
 const _filtersHeight = AppSize.minTouch + 2 * AppSpace.xs;
 
-/// The ids [filter] keeps, compared by content so the list rebuilds only when
-/// the visible rows change.
-class _Visible {
-  _Visible(this.ids);
-
-  final List<String> ids;
-
-  @override
-  bool operator ==(Object other) => other is _Visible && listEquals(other.ids, ids);
-
-  @override
-  int get hashCode => Object.hashAll(ids);
-}
-
 bool _keeps(RecordFilter filter, StudentDraft st, bool quran) => switch (filter) {
       RecordFilter.all => true,
       RecordFilter.pending => !st.isDone(quran: quran),
@@ -344,6 +329,28 @@ class _RecordBody extends ConsumerStatefulWidget {
 
 class _RecordBodyState extends ConsumerState<_RecordBody> {
   RecordFilter _filter = RecordFilter.all;
+
+  /// The rows a filter kept when it was chosen. Frozen so a student does not
+  /// vanish mid-entry (rating NEW must leave the revision reachable); taken
+  /// again when the filter changes, after a save, or for another session.
+  /// Null with [RecordFilter.all].
+  List<String>? _frozen;
+
+  List<String>? _take(RecordFilter f) {
+    if (f == RecordFilter.all) return null;
+    final d = ref.read(recordSessionProvider(iid, cid)).value?.draft;
+    if (d == null) return const [];
+    return [for (final id in d.order) if (_keeps(f, d.students[id]!, d.quran)) id];
+  }
+
+  void _choose(RecordFilter f) => setState(() {
+        _filter = f;
+        _frozen = _take(f);
+      });
+
+  void _retake() {
+    if (_filter != RecordFilter.all) setState(() => _frozen = _take(_filter));
+  }
 
   String get iid => widget.iid;
   String get cid => widget.cid;
@@ -378,14 +385,13 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
       final d = s.draft;
       return (s.loading, s.error, d?.quran ?? true, s.levels, s.existing.isNotEmpty, d?.droppedLines.length ?? 0);
     }));
-    final filter = _filter;
-    final visible = ref.watch(provider.select((a) {
-      final d = a.value!.draft;
-      if (d == null) return _Visible(const []);
-      return _Visible(filter == RecordFilter.all
-          ? d.order
-          : [for (final id in d.order) if (_keeps(filter, d.students[id]!, d.quran)) id]);
-    }));
+    ref.listen(provider.select((a) => a.value?.saving ?? false), (was, now) {
+      if (was == true && !now) _retake();
+    });
+    ref.listen(provider.select((a) => (a.value?.draft?.sessionId, a.value?.draft?.order)), (was, now) {
+      if (was != now) _retake();
+    });
+    final order = ref.watch(provider.select((a) => a.value!.draft?.order)) ?? const <String>[];
     if (loading) return const Center(child: CircularProgressIndicator());
     if (error != null) {
       return Center(
@@ -407,8 +413,8 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
         ),
       );
     }
-    final ids = visible.ids;
-    final empty = ref.watch(provider.select((a) => a.value!.draft?.order.isEmpty ?? true));
+    final ids = _frozen ?? order;
+    final empty = order.isEmpty;
     return Column(
       children: [
         if (hasExisting)
@@ -453,7 +459,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
             iid: iid,
             cid: cid,
             filter: _filter,
-            onChanged: (f) => setState(() => _filter = f),
+            onChanged: _choose,
           ),
         Expanded(
           child: empty
