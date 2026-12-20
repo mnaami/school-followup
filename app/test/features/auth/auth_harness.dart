@@ -24,8 +24,13 @@ class Harness {
 
   String get location => router.routeInformationProvider.value.uri.toString();
 
-  /// The top-most route, including pages added with `push`.
-  String get topLocation => router.routerDelegate.currentConfiguration.uri.toString();
+  /// The top-most route, including pages added with `push` (which the
+  /// router's own uri does not reflect).
+  String get topLocation {
+    final config = router.routerDelegate.currentConfiguration;
+    final last = config.last;
+    return (last is ImperativeRouteMatch ? last.matches.uri : config.uri).toString();
+  }
 }
 
 /// Boots the app on [location] against a [FakeBackend], restore finished.

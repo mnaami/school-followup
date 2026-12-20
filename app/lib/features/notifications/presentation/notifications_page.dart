@@ -134,8 +134,8 @@ class _NotificationTile extends ConsumerWidget {
       key: Key('notification-${item.id}'),
       onTap: () {
         ref.read(notificationsProvider.notifier).markRead(item.id);
-        // `go`, so the child page sits on the children list (its back target).
-        context.go('/children/${item.studentId}');
+        // Pushed, so back returns to the notifications tab.
+        context.push('/children/${item.studentId}');
       },
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),

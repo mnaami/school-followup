@@ -281,14 +281,14 @@ void main() {
     port.opened.add({'notificationId': 'n1', 'studentId': 's1'});
     await _settle(tester);
 
-    expect(h.location, '/children/s1');
+    expect(h.topLocation, '/children/s1');
   });
 
   testWidgets('a notification that launched the app opens the child', (tester) async {
     final port = FakePushPort()..initial = {'notificationId': 'n1', 'studentId': 's1'};
     final h = await _start(tester, port, location: '/children', backend: _parent());
 
-    expect(h.location, '/children/s1');
+    expect(h.topLocation, '/children/s1');
   });
 
   testWidgets('a tap with a malformed student id goes nowhere unexpected', (tester) async {

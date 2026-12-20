@@ -86,7 +86,7 @@ void main() {
 
     expect(h.backend.callsTo('/api/v1/me/notifications/n1/read'), hasLength(1));
     expect(h.backend.notifications.single['readAt'], isNotNull);
-    expect(h.location, '/children/s1');
+    expect(h.topLocation, '/children/s1');
     expect(find.byKey(const Key('percentBar')), findsOneWidget);
   });
 
@@ -295,7 +295,7 @@ void main() {
       overrides: fixedClock,
     );
     await tapAndWait(tester, find.byKey(const Key('notification-n2')));
-    expect(h.location, '/children/s2');
+    expect(h.topLocation, '/children/s2');
     expect(backend.callsTo('/api/v1/me/children/s2/progress'), isNotEmpty);
     expect(backend.callsTo('/api/v1/me/children/s1/progress'), isEmpty);
   });

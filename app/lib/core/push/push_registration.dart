@@ -217,7 +217,10 @@ class PushRegistration {
     final sid = data['studentId'];
     final router = _ref.read(routerProvider);
     if (sid is String && _studentId.hasMatch(sid)) {
-      router.go('/children/$sid');
+      // Home first, so back from the child returns to the home tab.
+      router
+        ..go('/')
+        ..push('/children/$sid');
     } else {
       router.go('/notifications');
     }
