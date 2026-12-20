@@ -1,7 +1,7 @@
 import 'package:api_client/api_client.dart';
 import 'package:flutter/material.dart';
 
-import '../../../core/ui/warning_colors.dart';
+import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../roster/data/roster_repository.dart' show isoDate;
 import 'rating_pill.dart';
@@ -353,7 +353,7 @@ class _AttendanceTile extends StatelessWidget {
       TimelineAttendanceStatus.late => (
         l.attendanceLate,
         Icons.schedule,
-        warningStrongColor,
+        AppColors.warn,
       ),
       TimelineAttendanceStatus.excused => (
         l.attendanceExcused,

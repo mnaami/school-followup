@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/ui/format_percent.dart';
 import '../../../core/ui/riwaya_badge.dart';
-import '../../../core/ui/warning_colors.dart';
+import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../institutions/presentation/admin_gate.dart' show LoadError;
 import '../../roster/data/roster_repository.dart' show classesProvider, isoDate;
@@ -132,7 +132,7 @@ class _OverviewRow extends StatelessWidget {
                         label: Text(
                           l.overviewRevisionCount(entry.needsRevisionCount),
                         ),
-                        backgroundColor: warningStrongColor,
+                        backgroundColor: AppColors.warn,
                         textColor: Colors.white,
                       ),
                     ],
@@ -185,7 +185,7 @@ class _OverviewRow extends StatelessWidget {
                       streakText,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: warn
-                            ? warningStrongColor
+                            ? AppColors.warn
                             : theme.colorScheme.onSurfaceVariant,
                         fontWeight: warn ? FontWeight.w600 : null,
                       ),

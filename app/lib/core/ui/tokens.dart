@@ -1,0 +1,128 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+/// Colors of the design system. Body text on its background is >= 4.5:1.
+abstract final class AppColors {
+  /// Brand teal: logo, splash, icon background, progress fills. White on it is
+  /// only 3.7:1, so never put small text on it.
+  static const accent = Color(0xFF0D9488);
+
+  /// Buttons, links, the selected tab, the highlighted KPI (white on it 5.5:1).
+  static const primary = Color(0xFF0F766E);
+  static const primarySoft = Color(0xFFCCFBF1);
+  static const onPrimarySoft = Color(0xFF115E59);
+
+  static const gold = Color(0xFFF59E0B);
+  static const goldOnTeal = Color(0xFFFCD34D);
+
+  static const background = Color(0xFFF8FAFC);
+  static const surface = Color(0xFFFFFFFF);
+  static const surfaceMuted = Color(0xFFF1F5F9);
+
+  static const border = Color(0xFFE2E8F0);
+  static const borderStrong = Color(0xFFCBD5E1);
+
+  static const textPrimary = Color(0xFF0F172A);
+  static const textSecondary = Color(0xFF475569);
+
+  /// On `surface` only.
+  static const textMuted = Color(0xFF64748B);
+
+  static const ok = Color(0xFF166534);
+  static const okSoft = Color(0xFFDCFCE7);
+
+  static const warn = Color(0xFF92400E);
+  static const warnSoft = Color(0xFFFEF3C7);
+
+  /// Icons and bars, not small text.
+  static const warnStrong = Color(0xFFB45309);
+
+  static const bad = Color(0xFFB91C1C);
+  static const badSoft = Color(0xFFFEE2E2);
+}
+
+abstract final class AppSpace {
+  static const xs = 4.0;
+  static const sm = 8.0;
+  static const md = 12.0;
+  static const lg = 16.0;
+  static const xl = 24.0;
+  static const xxl = 32.0;
+}
+
+abstract final class AppRadius {
+  static const card = 16.0;
+  static const row = 14.0;
+  static const input = 12.0;
+  static const pill = 999.0;
+
+  static const cardAll = BorderRadius.all(Radius.circular(card));
+  static const rowAll = BorderRadius.all(Radius.circular(row));
+  static const inputAll = BorderRadius.all(Radius.circular(input));
+  static const pillAll = BorderRadius.all(Radius.circular(pill));
+}
+
+abstract final class AppElevation {
+  /// Cards use a 1 px border instead of a shadow.
+  static const flat = 0.0;
+
+  /// FAB, sticky action bar.
+  static const raised = 2.0;
+
+  /// Dialogs, sheets.
+  static const overlay = 6.0;
+}
+
+abstract final class AppSize {
+  static const minTouch = 48.0;
+  static const avatar = 40.0;
+  static const progressBar = 8.0;
+  static const bottomBar = 72.0;
+}
+
+/// Text styles without a color: the theme colors them. Weights: w400/w600.
+abstract final class AppType {
+  static const kpiValue = TextStyle(
+    fontSize: 28,
+    fontWeight: FontWeight.w600,
+    height: 1.1,
+  );
+  static const titleLarge = TextStyle(
+    fontSize: 20,
+    fontWeight: FontWeight.w600,
+  );
+  static const titleMedium = TextStyle(
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+  );
+  static const bodyLarge = TextStyle(fontSize: 16, fontWeight: FontWeight.w400);
+  static const bodyMedium = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+  );
+  static const bodySmall = TextStyle(fontSize: 13, fontWeight: FontWeight.w400);
+  static const labelLarge = TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+  );
+  static const labelMedium = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w600,
+  );
+}
+
+/// WCAG contrast ratio between two colors. Used by the contrast test only.
+double contrastRatio(Color a, Color b) {
+  final la = _luminance(a);
+  final lb = _luminance(b);
+  final hi = math.max(la, lb);
+  final lo = math.min(la, lb);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+double _luminance(Color c) {
+  double ch(double v) =>
+      v <= 0.03928 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+  return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
+}

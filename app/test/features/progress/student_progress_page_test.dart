@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:school_followup/core/ui/tokens.dart';
+
 import '../../core/fake_backend.dart';
 import '../auth/auth_harness.dart';
 
-const _orange = Color(0xFFEF6C00);
+const _orange = AppColors.warnStrong;
 
 Map<String, Object?> _progress({List<Map<String, Object?>>? needsRevision}) => {
   'riwaya': 'WARSH',

@@ -2,7 +2,7 @@ import 'package:api_client/api_client.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/ui/format_percent.dart';
-import '../../../core/ui/warning_colors.dart';
+import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// 60 hizb cells, hizb 1 at the start (right in RTL), coloured by status.
@@ -51,7 +51,7 @@ class HizbMap extends StatelessWidget {
             _Legend(
               color: Colors.transparent,
               label: l.legendRevision,
-              border: warningColor,
+              border: AppColors.warnStrong,
               width: 2,
             ),
           ],
@@ -104,7 +104,7 @@ class _HizbCell extends StatelessWidget {
                 color: fill,
                 borderRadius: BorderRadius.circular(8),
                 border: hizb.needsRevision
-                    ? Border.all(color: warningColor, width: 2)
+                    ? Border.all(color: AppColors.warnStrong, width: 2)
                     : null,
               ),
               child: Text(
