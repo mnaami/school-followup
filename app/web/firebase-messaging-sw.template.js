@@ -1,7 +1,10 @@
 // Firebase Cloud Messaging service worker, registered by the Firebase JS SDK
 // when the app asks for a push token (scope /firebase-cloud-messaging-push-scope).
 // The compat SDK version must match the one firebase_core_web loads
-// (supportedFirebaseJsSdkVersion); the config is the web app's, public by design.
+// (supportedFirebaseJsSdkVersion).
+//
+// TEMPLATE: tools/prepare-firebase.sh <dev|prod> writes firebase-messaging-sw.js
+// (git-ignored) from this file with the build's web API key. Never put a key here.
 
 // Registered before the SDK is loaded so it runs first and replaces the SDK's
 // own click handling: a click focuses an open tab of the app (which then shows
@@ -35,7 +38,7 @@ importScripts('https://www.gstatic.com/firebasejs/13.1.0/firebase-app-compat.js'
 importScripts('https://www.gstatic.com/firebasejs/13.1.0/firebase-messaging-compat.js');
 
 firebase.initializeApp({
-  apiKey: 'AIzaSyDqRD0d1odAKZtp2A_N6ahcIGbzx6bYSsY',
+  apiKey: '__FIREBASE_WEB_API_KEY__',
   authDomain: 'school-followup-518310.firebaseapp.com',
   projectId: 'school-followup-518310',
   storageBucket: 'school-followup-518310.firebasestorage.app',

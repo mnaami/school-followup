@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:638017147184:android:3af220b2d0e7e72ece78f5",
+        "mobilesdk_app_id": "1:638017147184:android:ea312a4ba1311b3ece78f5",
         "android_client_info": {
-          "package_name": "org.schoolfollowup.school_followup"
+          "package_name": "com.verathic.schoolfollowup"
         }
       },
       "oauth_client": [
@@ -20,7 +20,7 @@
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyDtj3F0vCJ_Ki4nkWApDcQ5kGHNcfva8fw"
+          "current_key": "__FIREBASE_ANDROID_API_KEY__"
         }
       ],
       "services": {

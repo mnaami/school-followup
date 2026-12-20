@@ -18,7 +18,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "org.schoolfollowup.school_followup"
+    namespace = "com.verathic.schoolfollowup"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -33,7 +33,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "org.schoolfollowup.school_followup"
+        applicationId = "com.verathic.schoolfollowup"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -68,4 +68,22 @@ android {
 
 flutter {
     source = "../.."
+}
+
+// google-services.json is generated and git-ignored (it holds the Firebase API key): run
+// `tools/prepare-firebase.sh dev` (debug/profile) or `prod` (release) first. The plugin reads
+// src/<buildType>/google-services.json; fail early with that instruction when it is missing.
+tasks.configureEach {
+    val match = Regex("process(Debug|Profile|Release)GoogleServices").matchEntire(name) ?: return@configureEach
+    val buildType = match.groupValues[1].lowercase()
+    val env = if (buildType == "release") "prod" else "dev"
+    val json = file("src/$buildType/google-services.json")
+    doFirst {
+        if (!json.exists()) {
+            throw GradleException(
+                "android/app/src/$buildType/google-services.json is missing. Run `tools/prepare-firebase.sh $env` " +
+                    "from the repo root first (see app/README.md).",
+            )
+        }
+    }
 }

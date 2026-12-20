@@ -20,7 +20,7 @@ import 'core/fake_backend.dart';
 
 var _dbCount = 0;
 const _host = 'hifz.verathic.com';
-const _package = 'org.schoolfollowup.school_followup';
+const _package = 'com.verathic.schoolfollowup';
 const _uploadKeySha256 =
     'C8:A5:F3:73:97:67:DA:62:CC:57:EC:3D:4A:74:20:BC:0C:D9:6C:6D:E7:57:7F:E4:36:35:F2:3C:FF:2B:25:9D';
 

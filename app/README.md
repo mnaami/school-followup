@@ -13,6 +13,56 @@ docker compose up -d --build
 
 Check `http://localhost:8080/actuator/health`. The backend's CORS default allows `localhost` on any port.
 
+## Firebase keys (push) — first step
+
+The Firebase API keys are **not in git**. Each build gets them from a git-ignored env file: **DEV** for
+debug/profile/local web runs, **PROD** for release builds. Without a key the app runs normally with push disabled
+(tests never need one).
+
+| File | Committed | What |
+| --- | --- | --- |
+| `env/firebase.dev.json.example`, `env/firebase.prod.json.example` | yes | format, empty values |
+| `env/firebase.dev.json`, `env/firebase.prod.json` | **no** | `FIREBASE_WEB_API_KEY`, `FIREBASE_ANDROID_API_KEY` |
+| `web/firebase-messaging-sw.template.js`, `android/app/google-services.template.json` | yes | placeholders |
+| `web/firebase-messaging-sw.js`, `android/app/src/{debug,profile,release}/google-services.json` | **no** | generated |
+
+One-time setup (the canonical copies live outside the repo, in `~/.secrets/schoolfollowup/`):
+
+```bash
+# from the repo root; symlinks (or cp) the real files into app/env/
+ln -s ~/.secrets/schoolfollowup/firebase.dev.json  app/env/firebase.dev.json
+ln -s ~/.secrets/schoolfollowup/firebase.prod.json app/env/firebase.prod.json
+# no keys at hand? cp app/env/firebase.dev.json.example app/env/firebase.dev.json  (push off)
+```
+
+Before building, generate the service worker and `google-services.json` (re-run after switching dev/prod or
+changing a key):
+
+```bash
+tools/prepare-firebase.sh dev    # web sw (dev key) + android/app/src/debug and src/profile
+tools/prepare-firebase.sh prod   # web sw (prod key) + android/app/src/release
+```
+
+The script reads `app/env/firebase.<env>.json`, or the variables `FIREBASE_WEB_API_KEY` /
+`FIREBASE_ANDROID_API_KEY` when set (CI). It never prints a key and never fails for a missing one (it writes an empty
+key and says push is disabled). An Android build without the generated `google-services.json` stops with an error
+telling you to run it. The web service worker is a single file: run `dev` before a local web run and `prod` before a
+release web build.
+
+Commands (from `app/`, after the script):
+
+| What | Command |
+| --- | --- |
+| Run on Android (dev) | `flutter run --dart-define-from-file=env/firebase.dev.json --dart-define=API_BASE_URL=http://10.0.2.2:8080` |
+| Run web on port 5173 (dev) | `flutter run -d chrome --web-port 5173 --dart-define-from-file=env/firebase.dev.json --dart-define=API_BASE_URL=http://localhost:8080` |
+| Build APK release (prod) | `../tools/prepare-firebase.sh prod && flutter build apk --release --dart-define-from-file=env/firebase.prod.json` |
+| Build web release (prod) | `../tools/prepare-firebase.sh prod && flutter build web --release --dart-define-from-file=env/firebase.prod.json` |
+
+CI: `app.yml` needs no secrets. `release.yml` builds the web artifact with the GitHub secrets
+`FIREBASE_WEB_API_KEY_PROD` and `FIREBASE_ANDROID_API_KEY_PROD`. Restrict each key in Google Cloud (web key:
+HTTP referrers `https://hifz.verathic.com/*` for PROD, `http://localhost:5173/*` for DEV; Android key: package
+`com.verathic.schoolfollowup` + signing SHA-1).
+
 ## Run
 
 ```bash
@@ -49,8 +99,8 @@ point it at a 21 with `flutter config --jdk-dir <path>`.
   (`/children/{sid}`); a child no longer linked shows «لم يعد بإمكانك عرض هذا الطالب».
 - **Notifications**: the bell (app bar of «أبنائي» and the institutions page, for parents or anyone with unread
   items) shows the unread count and opens the inbox (`/notifications`), which pages older items and marks items read.
-- **Push**: not registered by the app yet. The backend's FCM sender switches on with `app.push.fcm.credentials-file`;
-  app-side registration (Firebase config files, `PUT /me/device-tokens`) arrives in Milestone 6.
+- **Push**: registered by the app on Android and Web when the build has the Firebase key (see «Firebase keys» above);
+  the backend's FCM sender switches on with `app.push.fcm.credentials-file`.
 - **Links**: the web app uses path URLs (`usePathUrlStrategy`), so the backend's email links (`/invitations/…`,
   `/reset-password?token=`, `/verify-email?token=`) open directly. The web server must serve `index.html` for every path.
 
@@ -60,8 +110,9 @@ Failing loads are retried automatically only for connection errors, timeouts and
 ## Release build
 
 ```bash
-flutter build web --release        # build/web, served at https://hifz.verathic.com (API under /api)
-flutter build apk --release        # signed with the upload key; defaults to https://hifz.verathic.com
+../tools/prepare-firebase.sh prod
+flutter build web --release --dart-define-from-file=env/firebase.prod.json   # build/web, served at https://hifz.verathic.com (API under /api)
+flutter build apk --release --dart-define-from-file=env/firebase.prod.json   # signed with the upload key; defaults to https://hifz.verathic.com
 ```
 
 Signing: generate the upload keystore once, **outside the repo**, and keep a backup (losing it blocks updates):
