@@ -6,19 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../core/auth/auth_controller.dart';
+import '../../../core/auth/google_account.dart';
 import '../../../core/config.dart';
 import '../../../l10n/app_localizations.dart';
 import 'google_web_button.dart' if (dart.library.js_interop) 'google_web_button_web.dart';
-
-/// `GoogleSignIn.initialize` may be called only once per app run.
-Future<void>? _initialization;
-
-Future<void> _ensureInitialized() => _initialization ??= GoogleSignIn.instance.initialize(
-      // The web signs in with the web client id; Android asks for an ID token
-      // whose audience is that same web client id (the server client id).
-      clientId: kIsWeb ? googleClientId : null,
-      serverClientId: kIsWeb ? null : googleClientId,
-    );
 
 /// "Continue with Google". Renders nothing unless a Google client id is
 /// configured (see [googleClientId]).
@@ -46,7 +37,7 @@ class _GoogleSignInSectionState extends ConsumerState<GoogleSignInSection> {
   /// The web flow: Google's button signs in, the account arrives as an event.
   Future<void> _initWeb() async {
     try {
-      await _ensureInitialized();
+      await ensureGoogleInitialized();
       if (!mounted) return;
       _webEvents = GoogleSignIn.instance.authenticationEvents.listen(
         (event) {
@@ -89,7 +80,7 @@ class _GoogleSignInSectionState extends ConsumerState<GoogleSignInSection> {
     setState(() => _busy = true);
     String? idToken;
     try {
-      await _ensureInitialized();
+      await ensureGoogleInitialized();
       final account = await GoogleSignIn.instance.authenticate();
       idToken = account.authentication.idToken;
     } catch (_) {

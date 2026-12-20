@@ -6,13 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/api.dart';
 import 'package:school_followup/core/auth/auth_controller.dart';
+import 'package:school_followup/core/auth/google_account.dart';
 import 'package:school_followup/core/auth/token_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:school_followup/core/retry_policy.dart';
 
 import 'fake_backend.dart';
 
-Future<ProviderContainer> _container(FakeBackend backend, MemoryTokenStore store) async {
+Future<ProviderContainer> _container(FakeBackend backend, MemoryTokenStore store,
+    {Future<void> Function()? googleSignOut}) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
   final container = ProviderContainer(
@@ -21,6 +23,7 @@ Future<ProviderContainer> _container(FakeBackend backend, MemoryTokenStore store
       tokenStoreProvider.overrideWithValue(store),
       httpClientAdapterProvider.overrideWithValue(backend),
       sharedPreferencesProvider.overrideWithValue(prefs),
+      if (googleSignOut != null) googleSignOutProvider.overrideWithValue(googleSignOut),
     ],
   );
   addTearDown(container.dispose);
@@ -202,5 +205,34 @@ void main() {
     expect(logouts, hasLength(1));
     expect((logouts.single.body as Map)['refreshToken'], stored);
     expect(await store.read(), isNull);
+  });
+
+  test('logout also signs out of Google, so a shared tablet does not offer the account again', () async {
+    var googleSignOuts = 0;
+    final container = await _container(FakeBackend(), MemoryTokenStore(), googleSignOut: () async => googleSignOuts++);
+    await container.read(authControllerProvider.future);
+    await container.read(authControllerProvider.notifier).login('a@b.c', 'secret');
+
+    await container.read(authControllerProvider.notifier).logout();
+
+    expect(googleSignOuts, 1);
+    expect(container.read(authControllerProvider).requireValue, isA<SignedOut>());
+  });
+
+  test('a failing or hanging Google sign-out never blocks the logout', () async {
+    for (final googleSignOut in <Future<void> Function()>[
+      () async => throw StateError('no Google services'),
+      () => Completer<void>().future, // never completes
+    ]) {
+      final store = MemoryTokenStore();
+      final container = await _container(FakeBackend(), store, googleSignOut: googleSignOut);
+      await container.read(authControllerProvider.future);
+      await container.read(authControllerProvider.notifier).login('a@b.c', 'secret');
+
+      await container.read(authControllerProvider.notifier).logout().timeout(const Duration(seconds: 2));
+
+      expect(container.read(authControllerProvider).requireValue, isA<SignedOut>());
+      expect(await store.read(), isNull);
+    }
   });
 }

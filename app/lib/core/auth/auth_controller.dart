@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api.dart';
 import 'auth_interceptor.dart';
+import 'google_account.dart';
 import 'token_store.dart';
 
 part 'auth_controller.g.dart';
@@ -177,7 +178,8 @@ class AuthController extends _$AuthController {
   }
 
   /// Removes this device's push token, revokes the refresh token on the
-  /// server (both best effort) and signs out.
+  /// server (both best effort), signs out, and forgets the Google account
+  /// (best effort, never awaited).
   Future<void> logout() async {
     // First, while the session is still valid: on a shared device the next
     // user must never receive this user's notifications. Bounded and never
@@ -194,7 +196,18 @@ class AuthController extends _$AuthController {
         // Signing out locally must not depend on the network.
       }
     }
+    // On a shared tablet the next user must not be offered this Google
+    // account. Not awaited: a slow or failing Google SDK never delays logout.
+    unawaited(_signOutOfGoogle(ref.read(googleSignOutProvider)));
     await _signOutLocally();
+  }
+
+  static Future<void> _signOutOfGoogle(Future<void> Function() signOut) async {
+    try {
+      await signOut().timeout(const Duration(seconds: 10));
+    } catch (e) {
+      debugPrint('Google sign-out failed: ${e.runtimeType}');
+    }
   }
 
   /// Reloads `/me` for the signed-in user, e.g. after accepting an invitation
