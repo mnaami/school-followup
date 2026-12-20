@@ -63,6 +63,9 @@ String? _redirect(Ref ref, GoRouterState state) {
 
   if (auth.value is! SignedIn) {
     if (_isPublic(path)) return null;
+    // A cold-start link (e.g. an App Link) parked on the splash while the
+    // session was restored: go back to it when it is a public screen.
+    if (path == '/' && _isSafeFrom(from) && _isPublic(Uri.parse(from!).path)) return from;
     final target = path == '/' ? from : uri.toString();
     return _isSafeFrom(target)
         ? '/login?from=${Uri.encodeComponent(target!)}'

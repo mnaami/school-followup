@@ -36,7 +36,7 @@ jobs:
           {
             echo "list<<EOF"
             echo "${IMAGE}:sha-${GITHUB_SHA::7}"
-            echo "${IMAGE}:latest"
+            if [[ "${GITHUB_REF}" == refs/heads/main ]]; then echo "${IMAGE}:latest"; fi
             if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then echo "${IMAGE}:${GITHUB_REF_NAME}"; fi
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
