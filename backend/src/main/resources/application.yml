@@ -45,6 +45,18 @@ management:
         include: health
 
 app:
+  rate-limit:
+    # In memory, per instance. Keys: client IP (first X-Forwarded-For value, written by Caddy), user id or email.
+    enabled: true
+    cache-size: 100000
+    limits:
+      register: { capacity: 5, period: 1h }
+      login: { capacity: 10, period: 1m }
+      forgot-ip: { capacity: 5, period: 1h }
+      forgot-email: { capacity: 3, period: 1h }
+      verify-request: { capacity: 5, period: 1h }
+      # Staff invitations and parent links together, per user.
+      invitations: { capacity: 30, period: 1h }
   metrics:
     # Basic-auth credential for /actuator/prometheus. Blank = nobody can scrape (prod requires both).
     username: ${APP_METRICS_USER:}

@@ -14,6 +14,7 @@ import org.schoolfollowup.common.api.BadRequestException;
 import org.schoolfollowup.common.api.ConflictException;
 import org.schoolfollowup.common.api.UnauthorizedException;
 import org.schoolfollowup.common.infra.MailDispatcher;
+import org.schoolfollowup.common.infra.RateLimiter;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -47,12 +48,14 @@ public class AuthService {
     private final GoogleTokenVerifier google;
     private final TransactionTemplate tx;
     private final ApplicationEventPublisher events;
+    private final RateLimiter rateLimiter;
     /** Compared against when the email is unknown, so both failure paths cost the same. */
     private final String dummyHash;
 
     public AuthService(AppUserRepository users, RefreshTokenRepository refreshTokens, UserTokenRepository userTokens,
                        JwtService jwt, Clock clock, PasswordEncoder encoder, MailDispatcher mailer, AccountEmails emails,
-                       GoogleTokenVerifier google, TransactionTemplate tx, ApplicationEventPublisher events) {
+                       GoogleTokenVerifier google, TransactionTemplate tx, ApplicationEventPublisher events,
+                       RateLimiter rateLimiter) {
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.userTokens = userTokens;
@@ -64,6 +67,7 @@ public class AuthService {
         this.google = google;
         this.tx = tx;
         this.events = events;
+        this.rateLimiter = rateLimiter;
         this.dummyHash = encoder.encode("dummy-password");
     }
 
@@ -261,10 +265,15 @@ public class AuthService {
         });
     }
 
-    /** Always silent about whether the email exists. */
+    /**
+     * Always silent about whether the email exists. Limited per address (unknown ones too, so a 429 reveals nothing);
+     * the per-IP limit is in {@code RateLimitFilter}. The bucket key is a hash: no plain address is kept in memory.
+     */
     @Transactional
     public void forgotPassword(String email) {
-        users.findByEmail(normalizeEmail(email)).ifPresent(user -> {
+        String normalized = normalizeEmail(email);
+        rateLimiter.check(RateLimiter.FORGOT_EMAIL, TokenHasher.hash(normalized));
+        users.findByEmail(normalized).ifPresent(user -> {
             String raw = issueUserToken(user, UserToken.Purpose.RESET_PASSWORD, RESET_TTL);
             var mail = emails.passwordReset(raw);
             mailer.sendAfterCommit(user.getEmail(), mail.subject(), mail.body());
