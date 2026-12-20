@@ -720,5 +720,11 @@
   "childCardPlace": "{institution} · {className} · {riwaya}",
   "@childCardPlace": {"placeholders": {"institution": {"type": "String"}, "className": {"type": "String"}, "riwaya": {"type": "String"}}},
   "childCardPlaceNoClass": "{institution} · {riwaya}",
-  "@childCardPlaceNoClass": {"placeholders": {"institution": {"type": "String"}, "riwaya": {"type": "String"}}}
+  "@childCardPlaceNoClass": {"placeholders": {"institution": {"type": "String"}, "riwaya": {"type": "String"}}},
+  "tabHome": "الرئيسية",
+  "tabClasses": "الحلقات",
+  "tabMembers": "الأعضاء",
+  "tabNotifications": "الإشعارات",
+  "tabMore": "المزيد",
+  "moreTitle": "المزيد"
 }

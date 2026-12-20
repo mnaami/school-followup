@@ -1358,4 +1358,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String childCardPlaceNoClass(String institution, String riwaya) {
     return '$institution · $riwaya';
   }
+
+  @override
+  String get tabHome => 'الرئيسية';
+
+  @override
+  String get tabClasses => 'الحلقات';
+
+  @override
+  String get tabMembers => 'الأعضاء';
+
+  @override
+  String get tabNotifications => 'الإشعارات';
+
+  @override
+  String get tabMore => 'المزيد';
+
+  @override
+  String get moreTitle => 'المزيد';
 }

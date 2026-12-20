@@ -2522,6 +2522,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{institution} · {riwaya}'**
   String childCardPlaceNoClass(String institution, String riwaya);
+
+  /// No description provided for @tabHome.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرئيسية'**
+  String get tabHome;
+
+  /// No description provided for @tabClasses.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحلقات'**
+  String get tabClasses;
+
+  /// No description provided for @tabMembers.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأعضاء'**
+  String get tabMembers;
+
+  /// No description provided for @tabNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get tabNotifications;
+
+  /// No description provided for @tabMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get tabMore;
+
+  /// No description provided for @moreTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزيد'**
+  String get moreTitle;
 }
 
 class _AppLocalizationsDelegate
