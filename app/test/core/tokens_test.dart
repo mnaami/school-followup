@@ -8,17 +8,30 @@ void main() {
       'textPrimary/surface': (AppColors.textPrimary, AppColors.surface),
       'textPrimary/background': (AppColors.textPrimary, AppColors.background),
       'textSecondary/surface': (AppColors.textSecondary, AppColors.surface),
-      'textSecondary/background': (AppColors.textSecondary, AppColors.background),
-      'textSecondary/surfaceMuted': (AppColors.textSecondary, AppColors.surfaceMuted),
+      'textSecondary/background': (
+        AppColors.textSecondary,
+        AppColors.background,
+      ),
+      'textSecondary/surfaceMuted': (
+        AppColors.textSecondary,
+        AppColors.surfaceMuted,
+      ),
       'textMuted/surface': (AppColors.textMuted, AppColors.surface),
       'white/primary': (Colors.white, AppColors.primary),
-      'onPrimarySoft/primarySoft': (AppColors.onPrimarySoft, AppColors.primarySoft),
+      'onPrimarySoft/primarySoft': (
+        AppColors.onPrimarySoft,
+        AppColors.primarySoft,
+      ),
       'ok/okSoft': (AppColors.ok, AppColors.okSoft),
       'warn/warnSoft': (AppColors.warn, AppColors.warnSoft),
       'bad/badSoft': (AppColors.bad, AppColors.badSoft),
     };
     pairs.forEach((name, p) {
-      expect(contrastRatio(p.$1, p.$2), greaterThanOrEqualTo(4.5), reason: name);
+      expect(
+        contrastRatio(p.$1, p.$2),
+        greaterThanOrEqualTo(4.5),
+        reason: name,
+      );
     });
   });
 
