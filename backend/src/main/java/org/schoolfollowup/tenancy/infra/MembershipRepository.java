@@ -17,5 +17,7 @@ public interface MembershipRepository extends JpaRepository<Membership, UUID> {
 
     List<Membership> findByUserIdAndStatus(UUID userId, MembershipStatus status);
 
+    long countByUserIdAndStatus(UUID userId, MembershipStatus status);
+
     List<Membership> findByInstitutionId(UUID institutionId);
 }

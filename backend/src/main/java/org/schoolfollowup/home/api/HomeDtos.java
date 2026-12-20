@@ -5,7 +5,9 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import org.jspecify.annotations.Nullable;
+import org.schoolfollowup.notifications.api.NotificationDtos.NotificationDto;
 import org.schoolfollowup.progress.domain.FollowUpReason;
+import org.schoolfollowup.quran.domain.Riwaya;
 
 public final class HomeDtos {
 
@@ -31,4 +33,20 @@ public final class HomeDtos {
                             int pendingInvitations) {}
 
     public record StaleClassDto(UUID classId, String name, @Nullable LocalDate lastSessionDate) {}
+
+    /** The parent home: children across institutions, and the three newest notifications. */
+    public record ParentHomeResponse(List<ChildCardDto> children, List<NotificationDto> latestNotifications,
+                                     int unreadNotifications) {}
+
+    /**
+     * {@code hizbMemorized} is at 1 dp, {@code percent} and {@code attendanceRate30d} (a 0..1 fraction, null without
+     * a countable row) at 4 dp. Never carries a private note.
+     */
+    public record ChildCardDto(UUID studentId, String firstName, String lastName, UUID institutionId,
+                               String institutionName, @Nullable String className, Riwaya riwaya,
+                               BigDecimal hizbMemorized, int hizbTotal, BigDecimal percent,
+                               @Nullable LocalDate lastSessionDate, @Nullable LastNewDto lastNew,
+                               @Nullable BigDecimal attendanceRate30d) {}
+
+    public record LastNewDto(LocalDate date, String label) {}
 }

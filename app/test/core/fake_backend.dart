@@ -67,7 +67,8 @@ class FakeBackend implements HttpClientAdapter {
   /// `STAFF` or `PARENT`: the kind of invitation previewed and accepted.
   String invitationKind = 'STAFF';
 
-  /// Served by `GET /me` (replace it to sign in as another user).
+  /// Served by `GET /me` (replace it to sign in as another user). A
+  /// `membershipCount` still at the [meJson] placeholder answers [institutions]`.length`.
   Map<String, Object?> me = Map.of(meJson);
 
   /// The signed-in parent's children, served by `GET /me/children`. A child's
@@ -83,6 +84,13 @@ class FakeBackend implements HttpClientAdapter {
   /// items. The page size honours `limit`, `before` pages by `createdAt`, and
   /// `unreadCount` counts every row without `readAt`.
   List<Map<String, Object?>> notifications = [];
+
+  /// Per-child overrides of the `GET /me/home` card (`lastSessionDate`, `lastNew`, `attendanceRate30d`,
+  /// `hizbMemorized`, ...), by student id. The card is built from [children].
+  final Map<String, Map<String, Object?>> childCards = {};
+
+  /// `GET /institutions/{iid}/home` bodies by institution id; a missing one answers the empty home.
+  final Map<String, Map<String, Object?>> homeJson = {};
 
   /// Pages after the first (`before` set) wait on this gate, if set.
   Completer<void>? notificationsPageGate;
@@ -239,6 +247,8 @@ class FakeBackend implements HttpClientAdapter {
     'emailVerified': true,
     'platformAdmin': false,
     'childrenCount': 0,
+    // A placeholder: `GET /me` answers `institutions.length` unless a test sets another number.
+    'membershipCount': -1,
   };
 
   ResponseBody _json(Object body, [int status = 200]) => ResponseBody.fromString(
@@ -337,9 +347,12 @@ class FakeBackend implements HttpClientAdapter {
           final r = options.path.toLowerCase().contains('/hafs/') ? 'hafs' : 'warsh';
           return _json(jsonDecode(File('test/fixtures/$r-structure.json').readAsStringSync()) as Object);
         }
+        if (options.path == '/api/v1/me/home') return _myHome();
         if (options.path.startsWith('/api/v1/me/children')) return _children(options);
         if (options.path.startsWith('/api/v1/me/notifications')) return _notifications(options);
-        if (options.path == '/api/v1/me') return _json(me);
+        if (options.path == '/api/v1/me') {
+          return _json({...me, if (me['membershipCount'] == -1) 'membershipCount': institutions.length});
+        }
         return _json({'ok': true});
     }
   }
@@ -374,6 +387,30 @@ class FakeBackend implements HttpClientAdapter {
     return _problem(404, 'Not found');
   }
 
+  ResponseBody _myHome() => _json({
+        'children': [
+          for (final c in children)
+            {
+              'studentId': c['studentId'],
+              'firstName': c['firstName'],
+              'lastName': c['lastName'],
+              'institutionId': c['institutionId'],
+              'institutionName': c['institutionName'],
+              'className': c['className'],
+              'riwaya': c['riwaya'],
+              'hizbMemorized': ((c['percent']! as num) * 600).round() / 10,
+              'hizbTotal': 60,
+              'percent': c['percent'],
+              'lastSessionDate': null,
+              'lastNew': null,
+              'attendanceRate30d': null,
+              ...?childCards[c['studentId']],
+            },
+        ],
+        'latestNotifications': notifications.take(3).toList(),
+        'unreadNotifications': notifications.where((n) => n['readAt'] == null).length,
+      });
+
   ResponseBody _children(RequestOptions o) {
     final parts = o.path.substring('/api/v1/me/children'.length).split('/').where((p) => p.isNotEmpty).toList();
     if (parts.isEmpty) return _json(children);
@@ -405,6 +442,14 @@ class FakeBackend implements HttpClientAdapter {
       case ('PUT', 1):
         institutionDetail = {...institutionDetail, ...body};
         return _json(institutionDetail);
+      case ('GET', 2) when parts[1] == 'home':
+        return _json(homeJson[parts[0]] ??
+            {
+              'institutionId': parts[0],
+              'institutionName': institutionDetail['name'],
+              'today': '2026-12-20',
+              'unreadNotifications': 0,
+            });
       case ('GET', 2) when parts[1] == 'members':
         return _json(members);
       case ('PUT', 3) when parts[1] == 'members':

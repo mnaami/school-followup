@@ -18,6 +18,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(AttendanceDtoAttendanceEnum.serializer)
       ..add(BaselineRequest.serializer)
       ..add(BaselineResponse.serializer)
+      ..add(ChildCardDto.serializer)
+      ..add(ChildCardDtoRiwayaEnum.serializer)
       ..add(ChildSummaryDto.serializer)
       ..add(ChildSummaryDtoRelationEnum.serializer)
       ..add(ChildSummaryDtoRiwayaEnum.serializer)
@@ -57,6 +59,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(InviteRequest.serializer)
       ..add(InviteRequestRoleEnum.serializer)
       ..add(LabeledRange.serializer)
+      ..add(LastNewDto.serializer)
       ..add(LastResultDto.serializer)
       ..add(LastResultDtoKindEnum.serializer)
       ..add(LinkedParentDto.serializer)
@@ -78,6 +81,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ParentEntryDto.serializer)
       ..add(ParentEntryDtoKindEnum.serializer)
       ..add(ParentHistoryResponse.serializer)
+      ..add(ParentHomeResponse.serializer)
       ..add(PendingParentDto.serializer)
       ..add(PendingParentDtoRelationEnum.serializer)
       ..add(Problem.serializer)
@@ -138,6 +142,12 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(EntryDto)]),
           () => ListBuilder<EntryDto>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(ChildCardDto)]),
+          () => ListBuilder<ChildCardDto>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(NotificationDto)]),
+          () => ListBuilder<NotificationDto>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(EntryLine)]),
           () => ListBuilder<EntryLine>())

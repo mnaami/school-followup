@@ -12,6 +12,9 @@ import org.schoolfollowup.support.Api;
 import org.schoolfollowup.support.TestParents;
 import org.schoolfollowup.support.TestTenants;
 import org.schoolfollowup.support.TestUsers;
+import org.schoolfollowup.tenancy.domain.MembershipStatus;
+import org.schoolfollowup.tenancy.domain.Role;
+import org.schoolfollowup.tenancy.infra.MembershipRepository;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -38,6 +41,9 @@ class MeControllerIT {
 
     @Autowired
     JdbcTemplate jdbc;
+
+    @Autowired
+    MembershipRepository memberships;
 
     @Test
     void meWithToken() throws Exception {
@@ -72,6 +78,27 @@ class MeControllerIT {
 
         assertThat(api.json(api.get("/api/v1/me", parent.accessToken())).get("childrenCount").asInt()).isEqualTo(2);
         assertThat(api.json(api.get("/api/v1/me", admin.accessToken())).get("childrenCount").asInt()).isZero();
+    }
+
+    @Test
+    void membershipCountCountsActiveMemberships() throws Exception {
+        var api = new Api(port);
+        var owner = TestUsers.register(api, "me-mem-owner");
+        UUID first = TestTenants.institution(api, owner);
+        UUID second = TestTenants.institution(api, owner);
+        UUID third = TestTenants.institution(api, TestUsers.register(api, "me-mem-other"));
+        var user = TestUsers.register(api, "me-mem-user");
+        TestTenants.addMember(memberships, first, user, Role.TEACHER);
+        memberships.findByInstitutionIdAndUserId(first, user.id()).ifPresent(m -> {
+            m.change(m.getRoles(), MembershipStatus.DISABLED);
+            memberships.save(m);
+        });
+        TestTenants.addMember(memberships, second, user, Role.TEACHER);
+        TestTenants.addMember(memberships, third, user, Role.TEACHER);
+
+        assertThat(api.json(api.get("/api/v1/me", owner.accessToken())).get("membershipCount").asInt()).isEqualTo(2);
+        assertThat(api.json(api.get("/api/v1/me", user.accessToken())).get("membershipCount").asInt()).isEqualTo(2);
+        assertThat(api.json(api.get("/api/v1/me", user.accessToken())).get("childrenCount").asInt()).isZero();
     }
 
     @Test

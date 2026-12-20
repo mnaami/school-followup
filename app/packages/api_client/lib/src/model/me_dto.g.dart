@@ -18,6 +18,8 @@ class _$MeDto extends MeDto {
   @override
   final String id;
   @override
+  final int membershipCount;
+  @override
   final bool platformAdmin;
 
   factory _$MeDto([void Function(MeDtoBuilder)? updates]) =>
@@ -29,6 +31,7 @@ class _$MeDto extends MeDto {
       required this.email,
       required this.emailVerified,
       required this.id,
+      required this.membershipCount,
       required this.platformAdmin})
       : super._();
   @override
@@ -47,6 +50,7 @@ class _$MeDto extends MeDto {
         email == other.email &&
         emailVerified == other.emailVerified &&
         id == other.id &&
+        membershipCount == other.membershipCount &&
         platformAdmin == other.platformAdmin;
   }
 
@@ -58,6 +62,7 @@ class _$MeDto extends MeDto {
     _$hash = $jc(_$hash, email.hashCode);
     _$hash = $jc(_$hash, emailVerified.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
+    _$hash = $jc(_$hash, membershipCount.hashCode);
     _$hash = $jc(_$hash, platformAdmin.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -71,6 +76,7 @@ class _$MeDto extends MeDto {
           ..add('email', email)
           ..add('emailVerified', emailVerified)
           ..add('id', id)
+          ..add('membershipCount', membershipCount)
           ..add('platformAdmin', platformAdmin))
         .toString();
   }
@@ -101,6 +107,11 @@ class MeDtoBuilder implements Builder<MeDto, MeDtoBuilder> {
   String? get id => _$this._id;
   set id(String? id) => _$this._id = id;
 
+  int? _membershipCount;
+  int? get membershipCount => _$this._membershipCount;
+  set membershipCount(int? membershipCount) =>
+      _$this._membershipCount = membershipCount;
+
   bool? _platformAdmin;
   bool? get platformAdmin => _$this._platformAdmin;
   set platformAdmin(bool? platformAdmin) =>
@@ -118,6 +129,7 @@ class MeDtoBuilder implements Builder<MeDto, MeDtoBuilder> {
       _email = $v.email;
       _emailVerified = $v.emailVerified;
       _id = $v.id;
+      _membershipCount = $v.membershipCount;
       _platformAdmin = $v.platformAdmin;
       _$v = null;
     }
@@ -149,6 +161,8 @@ class MeDtoBuilder implements Builder<MeDto, MeDtoBuilder> {
           emailVerified: BuiltValueNullFieldError.checkNotNull(
               emailVerified, r'MeDto', 'emailVerified'),
           id: BuiltValueNullFieldError.checkNotNull(id, r'MeDto', 'id'),
+          membershipCount: BuiltValueNullFieldError.checkNotNull(
+              membershipCount, r'MeDto', 'membershipCount'),
           platformAdmin: BuiltValueNullFieldError.checkNotNull(
               platformAdmin, r'MeDto', 'platformAdmin'),
         );

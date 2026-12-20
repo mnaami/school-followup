@@ -28,6 +28,23 @@ public interface SessionStudentRepository extends JpaRepository<SessionStudent, 
         LocalDate getDate();
     }
 
+    /** The newest session date a student has an attendance row in. */
+    interface StudentDate {
+        UUID getStudentId();
+        LocalDate getDate();
+    }
+
+    /** One student's PRESENT/LATE and ABSENT counts in a window. */
+    interface StudentTally {
+        UUID getStudentId();
+        long getPresent();
+        long getAbsent();
+
+        default AttendanceTally tally() {
+            return new AttendanceTally(getPresent(), getAbsent());
+        }
+    }
+
     List<SessionStudent> findBySessionId(UUID sessionId);
 
     List<SessionStudent> findBySessionIdIn(java.util.Collection<UUID> sessionIds);
@@ -88,4 +105,22 @@ public interface SessionStudentRepository extends JpaRepository<SessionStudent, 
         + " and s.date >= :from and s.date <= :to")
     AttendanceTally tallyForInstitution(@Param("iid") UUID institutionId, @Param("from") LocalDate from,
                                         @Param("to") LocalDate to);
+
+    /** The date of each student's newest session (any attendance), within the institution. */
+    @Query("select r.studentId as studentId, max(s.date) as date from SessionStudent r, Session s"
+        + " where r.sessionId = s.id and s.institutionId = :iid and r.studentId in :studentIds"
+        + " group by r.studentId")
+    List<StudentDate> lastSessionDates(@Param("iid") UUID institutionId,
+                                       @Param("studentIds") Collection<UUID> studentIds);
+
+    /** Per-student tallies, same PRESENT/LATE vs ABSENT rules as {@link #tallyForClasses}; EXCUSED is in neither. */
+    @Query("select r.studentId as studentId,"
+        + " count(*) filter (where r.attendance in (org.schoolfollowup.sessions.domain.Attendance.PRESENT,"
+        + " org.schoolfollowup.sessions.domain.Attendance.LATE)) as present,"
+        + " count(*) filter (where r.attendance = org.schoolfollowup.sessions.domain.Attendance.ABSENT) as absent"
+        + " from SessionStudent r, Session s where r.sessionId = s.id and s.institutionId = :iid"
+        + " and r.studentId in :studentIds and s.date >= :from and s.date <= :to group by r.studentId")
+    List<StudentTally> tallyByStudent(@Param("iid") UUID institutionId,
+                                      @Param("studentIds") Collection<UUID> studentIds,
+                                      @Param("from") LocalDate from, @Param("to") LocalDate to);
 }

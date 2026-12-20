@@ -137,6 +137,56 @@
         "required" : [ "date", "ranges", "studentId" ],
         "type" : "object"
       },
+      "ChildCardDto" : {
+        "properties" : {
+          "attendanceRate30d" : {
+            "type" : [ "null", "number" ]
+          },
+          "className" : {
+            "type" : [ "null", "string" ]
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "hizbMemorized" : {
+            "type" : "number"
+          },
+          "hizbTotal" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "institutionId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "institutionName" : {
+            "type" : "string"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "lastNew" : {
+            "$ref" : "#/components/schemas/LastNewDto"
+          },
+          "lastSessionDate" : {
+            "format" : "date",
+            "type" : [ "null", "string" ]
+          },
+          "percent" : {
+            "type" : "number"
+          },
+          "riwaya" : {
+            "enum" : [ "WARSH", "HAFS" ],
+            "type" : "string"
+          },
+          "studentId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "firstName", "hizbMemorized", "hizbTotal", "institutionId", "institutionName", "lastName", "percent", "riwaya", "studentId" ],
+        "type" : "object"
+      },
       "ChildSummaryDto" : {
         "properties" : {
           "className" : {
@@ -671,6 +721,19 @@
         "required" : [ "fromIdx", "label", "toIdx" ],
         "type" : "object"
       },
+      "LastNewDto" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "label" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "date", "label" ],
+        "type" : "object"
+      },
       "LastResultDto" : {
         "properties" : {
           "date" : {
@@ -741,11 +804,15 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "membershipCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "platformAdmin" : {
             "type" : "boolean"
           }
         },
-        "required" : [ "childrenCount", "displayName", "email", "emailVerified", "id", "platformAdmin" ],
+        "required" : [ "childrenCount", "displayName", "email", "emailVerified", "id", "membershipCount", "platformAdmin" ],
         "type" : "object"
       },
       "MemberResponse" : {
@@ -976,6 +1043,28 @@
           }
         },
         "required" : [ "entries" ],
+        "type" : "object"
+      },
+      "ParentHomeResponse" : {
+        "properties" : {
+          "children" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ChildCardDto"
+            },
+            "type" : "array"
+          },
+          "latestNotifications" : {
+            "items" : {
+              "$ref" : "#/components/schemas/NotificationDto"
+            },
+            "type" : "array"
+          },
+          "unreadNotifications" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "children", "latestNotifications", "unreadNotifications" ],
         "type" : "object"
       },
       "PendingParentDto" : {
@@ -6433,6 +6522,44 @@
           }
         },
         "tags" : [ "notifications" ]
+      }
+    },
+    "/api/v1/me/home" : {
+      "get" : {
+        "operationId" : "getMyHome",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ParentHomeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          }
+        },
+        "tags" : [ "home" ]
       }
     },
     "/api/v1/me/notifications" : {

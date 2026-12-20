@@ -21,6 +21,7 @@ import 'package:api_client/src/model/admin_home.dart';
 import 'package:api_client/src/model/attendance_dto.dart';
 import 'package:api_client/src/model/baseline_request.dart';
 import 'package:api_client/src/model/baseline_response.dart';
+import 'package:api_client/src/model/child_card_dto.dart';
 import 'package:api_client/src/model/child_summary_dto.dart';
 import 'package:api_client/src/model/class_request.dart';
 import 'package:api_client/src/model/class_response.dart';
@@ -44,6 +45,7 @@ import 'package:api_client/src/model/invitation_preview.dart';
 import 'package:api_client/src/model/invitation_response.dart';
 import 'package:api_client/src/model/invite_request.dart';
 import 'package:api_client/src/model/labeled_range.dart';
+import 'package:api_client/src/model/last_new_dto.dart';
 import 'package:api_client/src/model/last_result_dto.dart';
 import 'package:api_client/src/model/linked_parent_dto.dart';
 import 'package:api_client/src/model/login_request.dart';
@@ -57,6 +59,7 @@ import 'package:api_client/src/model/overview_entry.dart';
 import 'package:api_client/src/model/parent_attendance_dto.dart';
 import 'package:api_client/src/model/parent_entry_dto.dart';
 import 'package:api_client/src/model/parent_history_response.dart';
+import 'package:api_client/src/model/parent_home_response.dart';
 import 'package:api_client/src/model/pending_parent_dto.dart';
 import 'package:api_client/src/model/problem.dart';
 import 'package:api_client/src/model/progress_response.dart';
@@ -102,6 +105,7 @@ part 'serializers.g.dart';
   AttendanceDto,
   BaselineRequest,
   BaselineResponse,
+  ChildCardDto,
   ChildSummaryDto,
   ClassRequest,
   ClassResponse,
@@ -125,6 +129,7 @@ part 'serializers.g.dart';
   InvitationResponse,
   InviteRequest,
   LabeledRange,
+  LastNewDto,
   LastResultDto,
   LinkedParentDto,
   LoginRequest,
@@ -138,6 +143,7 @@ part 'serializers.g.dart';
   ParentAttendanceDto,
   ParentEntryDto,
   ParentHistoryResponse,
+  ParentHomeResponse,
   PendingParentDto,
   Problem,
   ProgressResponse,

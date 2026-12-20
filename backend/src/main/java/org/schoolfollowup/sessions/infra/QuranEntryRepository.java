@@ -64,6 +64,11 @@ public interface QuranEntryRepository extends JpaRepository<QuranEntry, UUID> {
         + " order by e.studentId, e.entryDate desc, e.recordedAt desc, e.id desc")
     List<QuranEntry> findNewNewestFirst(@Param("ids") Collection<UUID> studentIds);
 
+    /** Each student's newest NEW entry (entry date, then recorded_at, then id). */
+    @Query(value = "select distinct on (student_id) * from quran_entry where student_id in (:ids) and kind = 'NEW'"
+        + " order by student_id, entry_date desc, recorded_at desc, id desc", nativeQuery = true)
+    List<QuranEntry> latestNew(@Param("ids") Collection<UUID> studentIds);
+
     /** Each student's most recent NEW or REVISION entry, in any class: (entryDate, recordedAt, id) newest. */
     @Query("select e from QuranEntry e where e.studentId in :ids"
         + " and e.kind in (org.schoolfollowup.progress.domain.EntryKind.NEW,"

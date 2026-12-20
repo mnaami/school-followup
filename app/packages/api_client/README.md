@@ -87,6 +87,7 @@ Class | Method | HTTP request | Description
 [*ClassesApi*](doc/ClassesApi.md) | [**setClassTeachers**](doc/ClassesApi.md#setclassteachers) | **PUT** /api/v1/institutions/{iid}/classes/{cid}/teachers | 
 [*ClassesApi*](doc/ClassesApi.md) | [**updateClass**](doc/ClassesApi.md#updateclass) | **PUT** /api/v1/institutions/{iid}/classes/{cid} | 
 [*HomeApi*](doc/HomeApi.md) | [**getInstitutionHome**](doc/HomeApi.md#getinstitutionhome) | **GET** /api/v1/institutions/{iid}/home | 
+[*HomeApi*](doc/HomeApi.md) | [**getMyHome**](doc/HomeApi.md#getmyhome) | **GET** /api/v1/me/home | 
 [*InstitutionsApi*](doc/InstitutionsApi.md) | [**createInstitution**](doc/InstitutionsApi.md#createinstitution) | **POST** /api/v1/institutions | 
 [*InstitutionsApi*](doc/InstitutionsApi.md) | [**getInstitution**](doc/InstitutionsApi.md#getinstitution) | **GET** /api/v1/institutions/{iid} | 
 [*InstitutionsApi*](doc/InstitutionsApi.md) | [**listInstitutions**](doc/InstitutionsApi.md#listinstitutions) | **GET** /api/v1/institutions | 
@@ -141,6 +142,7 @@ Class | Method | HTTP request | Description
  - [AttendanceDto](doc/AttendanceDto.md)
  - [BaselineRequest](doc/BaselineRequest.md)
  - [BaselineResponse](doc/BaselineResponse.md)
+ - [ChildCardDto](doc/ChildCardDto.md)
  - [ChildSummaryDto](doc/ChildSummaryDto.md)
  - [ClassRequest](doc/ClassRequest.md)
  - [ClassResponse](doc/ClassResponse.md)
@@ -164,6 +166,7 @@ Class | Method | HTTP request | Description
  - [InvitationResponse](doc/InvitationResponse.md)
  - [InviteRequest](doc/InviteRequest.md)
  - [LabeledRange](doc/LabeledRange.md)
+ - [LastNewDto](doc/LastNewDto.md)
  - [LastResultDto](doc/LastResultDto.md)
  - [LinkedParentDto](doc/LinkedParentDto.md)
  - [LoginRequest](doc/LoginRequest.md)
@@ -177,6 +180,7 @@ Class | Method | HTTP request | Description
  - [ParentAttendanceDto](doc/ParentAttendanceDto.md)
  - [ParentEntryDto](doc/ParentEntryDto.md)
  - [ParentHistoryResponse](doc/ParentHistoryResponse.md)
+ - [ParentHomeResponse](doc/ParentHomeResponse.md)
  - [PendingParentDto](doc/PendingParentDto.md)
  - [Problem](doc/Problem.md)
  - [ProgressResponse](doc/ProgressResponse.md)
