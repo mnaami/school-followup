@@ -2498,6 +2498,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اختر الحلقة'**
   String get recordPickClass;
+
+  /// No description provided for @followUpOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج متابعة'**
+  String get followUpOther;
+
+  /// No description provided for @followUpPillOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get followUpPillOther;
+
+  /// No description provided for @childCardPlace.
+  ///
+  /// In ar, this message translates to:
+  /// **'{institution} · {className} · {riwaya}'**
+  String childCardPlace(String institution, String className, String riwaya);
+
+  /// No description provided for @childCardPlaceNoClass.
+  ///
+  /// In ar, this message translates to:
+  /// **'{institution} · {riwaya}'**
+  String childCardPlaceNoClass(String institution, String riwaya);
 }
 
 class _AppLocalizationsDelegate

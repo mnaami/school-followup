@@ -15,11 +15,10 @@ void main() {
     expect(find.text('أبنائي'), findsOneWidget);
     expect(find.text('يوسف بن علي'), findsOneWidget);
     expect(find.text('مريم حداد'), findsOneWidget);
-    // The parent home card: «{class} · {riwaya}» (the institution without a
-    // class), and the progress as hizbs of 60 instead of a percent and the
-    // reached surah.
-    expect(find.text('القسم الأول · ورش'), findsOneWidget);
-    expect(find.textContaining('مدرسة الأمل'), findsOneWidget);
+    // The parent home card: «{institution} · {class} · {riwaya}», and the
+    // progress as hizbs of 60 instead of a percent and the reached surah.
+    expect(find.text('مسجد النور · القسم الأول · ورش'), findsOneWidget);
+    expect(find.text('مدرسة الأمل · ورش'), findsOneWidget);
     expect(find.textContaining('ورش'), findsNWidgets(2));
     expect(find.text('15 من 60 حزبًا'), findsOneWidget);
     expect(find.text('30 من 60 حزبًا'), findsOneWidget);

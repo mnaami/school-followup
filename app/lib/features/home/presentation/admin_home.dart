@@ -10,6 +10,7 @@ import '../../../core/ui/section_header.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../core/time/institution_today.dart';
 import '../data/home_repository.dart';
 import 'home_layout.dart';
 
@@ -19,7 +20,7 @@ import 'home_layout.dart';
 ///
 /// [institutionName] adds the header (full view only); [today] is the
 /// institution's date from the home response, used to count the days since a
-/// stale class's last session (the device date when absent).
+/// stale class's last session (the clock's local date when absent).
 class AdminHomeView extends ConsumerWidget {
   const AdminHomeView({
     super.key,
@@ -56,7 +57,7 @@ class AdminHomeView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     if (compact) return _compact(context, l);
-    final now = DateTime.now();
+    final now = ref.watch(clockProvider)().toLocal();
     final day = today == null ? DateTime(now.year, now.month, now.day) : dayOf(today!);
     return RefreshIndicator(
       onRefresh: () => _refresh(ref),
@@ -181,7 +182,7 @@ class _MailAvatar extends StatelessWidget {
       width: AppSize.avatar,
       height: AppSize.avatar,
       decoration: const BoxDecoration(color: AppColors.primarySoft, shape: BoxShape.circle),
-      child: const Icon(Icons.mail_outline, size: 20, color: AppColors.onPrimarySoft),
+      child: const Icon(Icons.mail_outline, size: AppSize.iconSm, color: AppColors.onPrimarySoft),
     );
   }
 }

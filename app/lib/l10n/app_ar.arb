@@ -714,5 +714,11 @@
   "noChildrenTitle": "لا يوجد أبناء مرتبطون بحسابك",
   "noChildrenHint": "يربط المعلّم حسابك بأبنائك، فيظهرون هنا.",
   "recordSessionFab": "تسجيل حصة",
-  "recordPickClass": "اختر الحلقة"
+  "recordPickClass": "اختر الحلقة",
+  "followUpOther": "يحتاج متابعة",
+  "followUpPillOther": "متابعة",
+  "childCardPlace": "{institution} · {className} · {riwaya}",
+  "@childCardPlace": {"placeholders": {"institution": {"type": "String"}, "className": {"type": "String"}, "riwaya": {"type": "String"}}},
+  "childCardPlaceNoClass": "{institution} · {riwaya}",
+  "@childCardPlaceNoClass": {"placeholders": {"institution": {"type": "String"}, "riwaya": {"type": "String"}}}
 }

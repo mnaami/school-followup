@@ -112,7 +112,9 @@ class _ChildCard extends StatelessWidget {
     final name = '${child.firstName} ${child.lastName}';
     final riwaya = child.riwaya == ChildCardDtoRiwayaEnum.HAFS ? l.riwayaHafs : l.riwayaWarsh;
     final className = child.className;
-    final place = className == null || className.isEmpty ? child.institutionName : className;
+    final place = className == null || className.isEmpty
+        ? l.childCardPlaceNoClass(child.institutionName, riwaya)
+        : l.childCardPlace(child.institutionName, className, riwaya);
     final last = child.lastSessionDate;
     final rate = child.attendanceRate30d;
     return Card(
@@ -142,7 +144,7 @@ class _ChildCard extends StatelessWidget {
                           style: AppType.titleMedium.copyWith(color: AppColors.textPrimary),
                         ),
                         Text(
-                          '$place · $riwaya',
+                          place,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppType.bodySmall.copyWith(color: AppColors.textSecondary),
@@ -190,7 +192,7 @@ class _ChildCard extends StatelessWidget {
                               child.lastNew!.label,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: quranTextStyle(context, fontSize: 15).copyWith(height: 1.3),
+                              style: quranTextStyle(context).merge(AppType.quranLabel),
                             ),
                     ),
                   ),
@@ -227,7 +229,7 @@ class _Mini extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm, vertical: AppSpace.xs + 2),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm, vertical: AppSpace.sm),
       decoration: const BoxDecoration(color: AppColors.surfaceMuted, borderRadius: AppRadius.inputAll),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

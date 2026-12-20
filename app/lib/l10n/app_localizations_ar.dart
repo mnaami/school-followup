@@ -1342,4 +1342,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recordPickClass => 'اختر الحلقة';
+
+  @override
+  String get followUpOther => 'يحتاج متابعة';
+
+  @override
+  String get followUpPillOther => 'متابعة';
+
+  @override
+  String childCardPlace(String institution, String className, String riwaya) {
+    return '$institution · $className · $riwaya';
+  }
+
+  @override
+  String childCardPlaceNoClass(String institution, String riwaya) {
+    return '$institution · $riwaya';
+  }
 }

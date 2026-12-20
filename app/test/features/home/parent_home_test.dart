@@ -30,7 +30,7 @@ void main() {
     final card = find.byKey(const Key('childCard-s1'));
     expect(card, findsOneWidget);
     expect(find.descendant(of: card, matching: find.text('محمد الأمين')), findsOneWidget);
-    expect(find.descendant(of: card, matching: find.text('حلقة عمر بن الخطاب · ورش')), findsOneWidget);
+    expect(find.descendant(of: card, matching: find.text('مسجد النور · حلقة عمر بن الخطاب · ورش')), findsOneWidget);
     expect(find.descendant(of: card, matching: find.text('37 من 60 حزبًا')), findsOneWidget);
     final texts = tester.widgetList<Text>(find.descendant(of: card, matching: find.byType(Text)));
     for (final t in texts) {
@@ -122,5 +122,37 @@ void main() {
     expect(find.text('سلمى بوزيد'), findsOneWidget);
     expect(find.text('يوسف بن علي'), findsNothing);
     expect(find.byKey(const Key('childCard-s1')), findsNothing);
+  });
+
+  testWidgets('parentHomeFitsAt360WithLongNames', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const long = 'عبدالرحمنبنعبداللهالمصطفىالأمي';
+    final backend =
+        parentBackend([
+            for (var i = 0; i < 3; i++) childJson('s$i', long, long, institutionName: long, className: long),
+          ])
+          ..notifications = [
+            for (var i = 0; i < 3; i++)
+              notificationJson('n$i', title: long * 2, body: long * 3, createdAt: DateTime.utc(2026, 12, 20, 9)),
+          ];
+    for (var i = 0; i < 3; i++) {
+      backend.childCards['s$i'] = {
+        'hizbMemorized': 59.5,
+        'percent': 0.99,
+        'lastSessionDate': '2026-11-01',
+        'lastNew': {'date': '2026-11-01', 'label': 'سورة $long ١٢٨–٢٨٦'},
+        'attendanceRate30d': 1.0,
+      };
+    }
+    await startHome(tester, backend, iid: null);
+    expect(find.byType(ParentHomeView), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    for (var i = 0; i < 12; i++) {
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
   });
 }

@@ -170,11 +170,19 @@ class _ChildrenCardSlot extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final children = ref.watch(parentHomeProvider).value?.children;
-    if (children == null || children.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpace.xl),
-      child: MyChildrenCard(children: children.toList()),
-    );
+    // Hidden while (re)loading, so a previous user's children never show.
+    return ref
+        .watch(parentHomeProvider)
+        .when(
+          skipLoadingOnRefresh: false,
+          loading: () => const SizedBox.shrink(),
+          error: (_, _) => const SizedBox.shrink(),
+          data: (home) => home.children.isEmpty
+              ? const SizedBox.shrink()
+              : Padding(
+                  padding: const EdgeInsets.only(top: AppSpace.xl),
+                  child: MyChildrenCard(children: home.children.toList()),
+                ),
+        );
   }
 }

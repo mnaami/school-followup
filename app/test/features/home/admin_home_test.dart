@@ -72,4 +72,35 @@ void main() {
     expect(find.byType(AdminHomeView), findsOneWidget);
     expect(find.byKey(const Key('recordFab')), findsNothing);
   });
+
+  testWidgets('adminHomeFitsAt360WithLongNames', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const long = 'عبدالرحمنبنعبداللهالمصطفىالأمي';
+    final backend = staffBackend(
+      roles: ['ADMIN'],
+      home: homeJson(
+        institutionName: long,
+        admin: adminSectionJson(
+          studentCount: 12800,
+          classCount: 999,
+          sessionsLast7Days: 12345,
+          rate: 1.0,
+          pendingInvitations: 999,
+          staleClasses: [
+            for (var i = 0; i < 8; i++) {'classId': 'c$i', 'name': long, 'lastSessionDate': '2025-01-01'},
+          ],
+        ),
+      ),
+    );
+    await startHome(tester, backend);
+    expect(find.byType(AdminHomeView), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    for (var i = 0; i < 12; i++) {
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    }
+  });
 }
