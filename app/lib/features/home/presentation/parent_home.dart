@@ -123,7 +123,7 @@ class _ChildCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: Key('child-${child.studentId}'),
-        onTap: () => context.go('/children/${child.studentId}'),
+        onTap: () => context.push('/children/${child.studentId}'),
         child: Padding(
           padding: const EdgeInsets.all(AppSpace.lg),
           child: Column(
