@@ -107,6 +107,29 @@ point it at a 21 with `flutter config --jdk-dir <path>`.
 Failing loads are retried automatically only for connection errors, timeouts and 5xx (twice, within a second,
 `lib/core/retry_policy.dart`); a 4xx shows its error at once with a retry button.
 
+## Versions and releases
+
+One version for everything, set by a git tag `vX.Y.Z` on `main` (minor and patch < 100):
+
+```bash
+git tag v1.2.3 origin/main && git push origin v1.2.3
+```
+
+The `release` workflow then publishes the API image `ghcr.io/mnaami/schoolfollowup-api:1.2.3`
+(`/actuator/info` reports `build.version` 1.2.3) and the web build artifact `web-1.2.3` (its `version.json` says
+1.2.3). Merges to `main` publish nothing deployable. To ship, run the **deploy** workflow (Actions → deploy → Run
+workflow) with version `1.2.3` and approve it; rolling back is deploying an older version.
+
+Android has no CI build: build it from the same tag with the same version. The build number (Android `versionCode`)
+is `major*10000 + minor*100 + patch`, so 1.2.3 → 10203, always increasing:
+
+```bash
+git checkout v1.2.3
+flutter build appbundle --release --build-name=1.2.3 --build-number=10203 --dart-define-from-file=env/firebase.prod.json
+```
+
+`version:` in `pubspec.yaml` is only the default for local builds.
+
 ## Release build
 
 ```bash

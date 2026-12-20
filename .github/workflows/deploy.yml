@@ -1,8 +1,8 @@
 name: deploy
 
-# Manual CD to prod-1 (hifz.verathic.com). Deploys a commit of main that the `release`
-# workflow already built: its image ghcr.io/mnaami/schoolfollowup-api:sha-<7> and its
-# web-<sha> artifact. Nothing is built here.
+# Manual CD to prod-1 (hifz.verathic.com). Deploys a release VERSION that the `release`
+# workflow already built from tag vX.Y.Z: image ghcr.io/mnaami/schoolfollowup-api:X.Y.Z
+# and artifact web-X.Y.Z. Nothing is built here. Roll back = deploy an older version.
 #
 # Gate: the `production` environment requires an approval before the job starts.
 # Secrets (environment `production`):
@@ -17,10 +17,9 @@ name: deploy
 on:
   workflow_dispatch:
     inputs:
-      commit:
-        description: "Commit on main to deploy (full or short sha). Empty = latest successful release on main."
-        required: false
-        default: ""
+      version:
+        description: "Version to deploy, e.g. 1.2.3 (tag v1.2.3 must have a successful release run)"
+        required: true
       web:
         description: "Also deploy the web app"
         type: boolean
@@ -35,6 +34,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  GH_REPO: ${{ github.repository }}
   HOST: 169.58.74.238
   APP_DIR: /opt/app/schoolfollowup
   PUBLIC_URL: https://hifz.verathic.com
@@ -47,40 +47,31 @@ jobs:
       url: https://hifz.verathic.com
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Resolve commit and its release run
+      - name: Resolve the version and its release run
         id: rel
         env:
           GH_TOKEN: ${{ github.token }}
-          INPUT_COMMIT: ${{ inputs.commit }}
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          if [ -n "$INPUT_COMMIT" ]; then
-            sha=$(git rev-parse --verify "${INPUT_COMMIT}^{commit}")
-          else
-            sha=$(gh run list --workflow release.yml --branch main --status success --limit 1 --json headSha --jq '.[0].headSha')
-          fi
-          [ -n "$sha" ] || { echo "::error::no commit to deploy"; exit 1; }
-          git merge-base --is-ancestor "$sha" origin/main || { echo "::error::$sha is not on main"; exit 1; }
-          run=$(gh run list --workflow release.yml --commit "$sha" --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          [ -n "$run" ] || { echo "::error::no successful release run for $sha; wait for it or re-run it"; exit 1; }
+          v="${INPUT_VERSION#v}"
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::version '$INPUT_VERSION' is not X.Y.Z"; exit 1; }
+          # For a tag push, a run's headBranch is the tag name.
+          run=$(gh run list --workflow release.yml --branch "v$v" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          [ -n "$run" ] || { echo "::error::no successful release run for v$v (push the tag, or wait for its run)"; exit 1; }
           {
-            echo "sha=$sha"
-            echo "short=${sha::7}"
-            echo "tag=sha-${sha::7}"
+            echo "version=$v"
             echo "run=$run"
           } >> "$GITHUB_OUTPUT"
-          echo "Deploying ${sha::7} (release run $run)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Deploying $v (release run $run)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Download web build
         if: inputs.web
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download "${{ steps.rel.outputs.run }}" -n "web-${{ steps.rel.outputs.sha }}" -D web
+          gh run download "${{ steps.rel.outputs.run }}" -n "web-${{ steps.rel.outputs.version }}" -D web
+          jq -e --arg v "${{ steps.rel.outputs.version }}" '.version == $v' web/version.json
           test -s web/index.html
           test -s web/.well-known/assetlinks.json
           if grep -q '__FIREBASE_WEB_API_KEY__' web/firebase-messaging-sw.js; then echo '::error::service worker has no key'; exit 1; fi
@@ -100,13 +91,13 @@ jobs:
 
       - name: Deploy backend
         env:
-          TAG: ${{ steps.rel.outputs.tag }}
+          TAG: ${{ steps.rel.outputs.version }}
         run: |
           set -euo pipefail
           # shellcheck disable=SC2029  # TAG/APP_DIR are meant to expand here, on the runner
           ssh prod "TAG=$TAG A=$APP_DIR bash -s" <<'REMOTE'
           set -euo pipefail
-          case "$TAG" in sha-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;; *) echo "bad tag $TAG"; exit 1;; esac
+          [[ "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "bad version $TAG"; exit 1; }
           cd /opt/flowise
           DC="docker compose -f compose.prod.yaml -f compose.exporters.yaml -f $A/compose.yaml --env-file .env --env-file $A/.env"
           docker pull "ghcr.io/mnaami/schoolfollowup-api:$TAG"
@@ -117,17 +108,17 @@ jobs:
           $DC up -d --no-deps schoolfollowup
           REMOTE
 
-      - name: Wait for health and check the commit
+      - name: Wait for health and check the version
         run: |
           set -euo pipefail
           for _ in $(seq 1 40); do
             if curl -fsS -m 10 "$PUBLIC_URL/actuator/health" | grep -q '"status":"UP"'; then
-              live=$(curl -fsS -m 10 "$PUBLIC_URL/actuator/info" | jq -r '.build.commit // empty')
-              if [ "$live" = "${{ steps.rel.outputs.short }}" ]; then echo "healthy, commit $live"; exit 0; fi
+              live=$(curl -fsS -m 10 "$PUBLIC_URL/actuator/info" | jq -r '.build.version // empty')
+              if [ "$live" = "${{ steps.rel.outputs.version }}" ]; then echo "healthy, version $live"; exit 0; fi
             fi
             sleep 6
           done
-          echo "::error::not healthy on ${{ steps.rel.outputs.short }} after 4 min; roll back by re-running this workflow with the previous commit (logged above)"
+          echo "::error::not healthy on ${{ steps.rel.outputs.version }} after 4 min; roll back by re-running this workflow with the previous version (logged above)"
           exit 1
 
       - name: Deploy web
@@ -138,4 +129,4 @@ jobs:
           curl -fsS -o /dev/null -m 15 "$PUBLIC_URL/"
           ct=$(curl -fsS -o /dev/null -m 15 -w '%{content_type}' "$PUBLIC_URL/.well-known/assetlinks.json")
           case "$ct" in application/json*) ;; *) echo "::error::assetlinks.json served as $ct"; exit 1;; esac
-          echo "Web deployed from ${{ steps.rel.outputs.short }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Web deployed: ${{ steps.rel.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"
