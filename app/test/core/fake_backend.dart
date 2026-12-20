@@ -222,6 +222,11 @@ class FakeBackend implements HttpClientAdapter {
   /// Sessions served by `GET /sessions/{id}`.
   final Map<String, Map<String, Object?>> savedSessions = {};
 
+  /// Summaries served by `GET /sessions` (filtered by `classId`, `from` and
+  /// `to` like the server; the queries are kept in [sessionListQueries]).
+  final List<Map<String, Object?>> sessionSummaries = [];
+  final List<Map<String, dynamic>> sessionListQueries = [];
+
   /// Forces a problem answer for one request, keyed `'METHOD /path'`.
   final Map<String, ({int status, String detail})> forcedProblems = {};
 
@@ -474,6 +479,16 @@ class FakeBackend implements HttpClientAdapter {
               general ? {...t, 'suggestedNew': null, 'suggestedRevision': null} : t,
           ],
         });
+      case ('GET', 2) when parts[1] == 'sessions':
+        final q = o.queryParameters;
+        sessionListQueries.add(Map.of(q));
+        bool keep(Map<String, Object?> s) {
+          final date = s['date'] as String;
+          return (q['classId'] == null || s['classId'] == q['classId']) &&
+              (q['from'] == null || date.compareTo(q['from'] as String) >= 0) &&
+              (q['to'] == null || date.compareTo(q['to'] as String) <= 0);
+        }
+        return _json(sessionSummaries.where(keep).toList());
       case ('GET', 3) when parts[1] == 'sessions':
         final session = savedSessions[parts[2]];
         return session == null ? _problem(404, 'Session not found') : _json(session);

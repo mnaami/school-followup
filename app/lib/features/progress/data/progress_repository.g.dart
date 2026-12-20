@@ -341,3 +341,179 @@ final class ProgressRatingLevelsFamily extends $Family
   @override
   String toString() => r'progressRatingLevelsProvider';
 }
+
+/// The class's sessions of the last 30 days (today included), newest first.
+
+@ProviderFor(classSessions)
+const classSessionsProvider = ClassSessionsFamily._();
+
+/// The class's sessions of the last 30 days (today included), newest first.
+
+final class ClassSessionsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<SessionSummaryResponse>>,
+          List<SessionSummaryResponse>,
+          FutureOr<List<SessionSummaryResponse>>
+        >
+    with
+        $FutureModifier<List<SessionSummaryResponse>>,
+        $FutureProvider<List<SessionSummaryResponse>> {
+  /// The class's sessions of the last 30 days (today included), newest first.
+  const ClassSessionsProvider._({
+    required ClassSessionsFamily super.from,
+    required (String, String) super.argument,
+  }) : super(
+         retry: null,
+         name: r'classSessionsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$classSessionsHash();
+
+  @override
+  String toString() {
+    return r'classSessionsProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<List<SessionSummaryResponse>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<SessionSummaryResponse>> create(Ref ref) {
+    final argument = this.argument as (String, String);
+    return classSessions(ref, argument.$1, argument.$2);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ClassSessionsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$classSessionsHash() => r'22a48a8450e82442de84b3b37a9fbd593e8462e0';
+
+/// The class's sessions of the last 30 days (today included), newest first.
+
+final class ClassSessionsFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          FutureOr<List<SessionSummaryResponse>>,
+          (String, String)
+        > {
+  const ClassSessionsFamily._()
+    : super(
+        retry: null,
+        name: r'classSessionsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The class's sessions of the last 30 days (today included), newest first.
+
+  ClassSessionsProvider call(String iid, String cid) =>
+      ClassSessionsProvider._(argument: (iid, cid), from: this);
+
+  @override
+  String toString() => r'classSessionsProvider';
+}
+
+/// Subject names by id, archived ones included (old sessions keep theirs).
+
+@ProviderFor(subjectNames)
+const subjectNamesProvider = SubjectNamesFamily._();
+
+/// Subject names by id, archived ones included (old sessions keep theirs).
+
+final class SubjectNamesProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<Map<String, String>>,
+          Map<String, String>,
+          FutureOr<Map<String, String>>
+        >
+    with
+        $FutureModifier<Map<String, String>>,
+        $FutureProvider<Map<String, String>> {
+  /// Subject names by id, archived ones included (old sessions keep theirs).
+  const SubjectNamesProvider._({
+    required SubjectNamesFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'subjectNamesProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$subjectNamesHash();
+
+  @override
+  String toString() {
+    return r'subjectNamesProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<Map<String, String>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<Map<String, String>> create(Ref ref) {
+    final argument = this.argument as String;
+    return subjectNames(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is SubjectNamesProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$subjectNamesHash() => r'af78028a6f627f7bd126842a10ff793dd23fbee0';
+
+/// Subject names by id, archived ones included (old sessions keep theirs).
+
+final class SubjectNamesFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<Map<String, String>>, String> {
+  const SubjectNamesFamily._()
+    : super(
+        retry: null,
+        name: r'subjectNamesProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Subject names by id, archived ones included (old sessions keep theirs).
+
+  SubjectNamesProvider call(String iid) =>
+      SubjectNamesProvider._(argument: iid, from: this);
+
+  @override
+  String toString() => r'subjectNamesProvider';
+}
