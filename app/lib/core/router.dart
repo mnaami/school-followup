@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../l10n/app_localizations.dart';
 import '../features/auth/presentation/accept_invitation_page.dart';
 import '../features/auth/presentation/forgot_password_page.dart';
 import '../features/auth/presentation/login_page.dart';
@@ -12,10 +11,13 @@ import '../features/auth/presentation/reset_password_page.dart';
 import '../features/auth/presentation/verify_email_page.dart';
 import '../features/children/presentation/child_page.dart';
 import '../features/children/presentation/children_page.dart';
+import '../features/home/presentation/follow_up_page.dart';
+import '../features/home/presentation/home_page.dart';
 import '../features/institutions/presentation/create_institution_page.dart';
 import '../features/institutions/presentation/institutions_page.dart';
 import '../features/institutions/presentation/members_page.dart';
 import '../features/institutions/presentation/settings_page.dart';
+import '../features/more/presentation/more_page.dart';
 import '../features/notifications/presentation/notifications_page.dart';
 import '../features/parents/presentation/student_parents_page.dart';
 import '../features/progress/presentation/class_overview_page.dart';
@@ -25,6 +27,7 @@ import '../features/roster/presentation/class_page.dart';
 import '../features/roster/presentation/classes_page.dart';
 import '../features/roster/presentation/student_form_page.dart';
 import 'auth/auth_controller.dart';
+import 'shell/app_shell.dart';
 
 const _publicPaths = {'/login', '/register', '/forgot', '/reset-password'};
 
@@ -73,38 +76,31 @@ String? _redirect(Ref ref, GoRouterState state) {
   }
 
   final me = (auth.value! as SignedIn).me;
-  // With no institution chosen, a parent starts on their children.
-  final noInstitutionHome = me.childrenCount > 0 ? '/children' : '/institutions';
   if (path == '/') {
     if (_isSafeFrom(from)) return from;
     final iid = ref.read(currentInstitutionProvider);
-    return iid == null ? noInstitutionHome : '/i/$iid/classes';
+    if (iid != null) return null; // staff home
+    if (me.membershipCount > 0) return '/institutions'; // picker, then home
+    if (me.childrenCount > 0) return null; // pure parent: parent home
+    return '/institutions'; // nothing yet: create or join
   }
   if (path == '/login' || path == '/register' || path == '/forgot' || path == '/offline') {
     if (_isSafeFrom(from)) return from;
-    // An offline cold start remembers `/` as where it was: resume the stored
-    // institution like the splash does, instead of the institutions list.
     final iid = ref.read(currentInstitutionProvider);
-    if (path == '/offline' && from == '/') return iid == null ? noInstitutionHome : '/i/$iid/classes';
-    return iid == null ? noInstitutionHome : '/institutions';
+    // M6 rule kept: an offline cold start resumes the stored institution's classes.
+    if (path == '/offline' && from == '/') return iid == null ? '/' : '/i/$iid/classes';
+    return '/';
   }
   return null;
 }
 
-class _Placeholder extends StatelessWidget {
-  const _Placeholder(this.title, {this.busy = false});
+/// go_router needs a concrete start for a parameterized branch. It is never
+/// used: the tabs always `go` to the chosen institution's location.
+String _unusedBranchStart(String tab) => '/i/-/$tab';
 
-  final String title;
-  final bool busy;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(title)),
-        body: busy ? const Center(child: CircularProgressIndicator()) : null,
-      );
-}
-
-/// The app's router. Page bodies owned by later tasks are placeholders here.
+/// The app's router. The tabs live in one [StatefulShellRoute] with the
+/// bottom bar; every other route is top-level, so detail screens hide the bar
+/// (they are pushed from the tabs, so back returns to the tab).
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = _RouterRefresh(ref);
   final router = GoRouter(
@@ -112,9 +108,33 @@ final routerProvider = Provider<GoRouter>((ref) {
     refreshListenable: refresh,
     redirect: (context, state) => _redirect(ref, state),
     routes: [
-      GoRoute(
-        path: '/',
-        builder: (context, state) => _Placeholder(AppLocalizations.of(context).appTitle, busy: true),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => AppShell(navigationShell: shell),
+        branches: [
+          StatefulShellBranch(routes: [GoRoute(path: '/', builder: (context, state) => const HomePage())]),
+          StatefulShellBranch(
+            initialLocation: _unusedBranchStart('classes'),
+            routes: [
+              GoRoute(
+                path: '/i/:iid/classes',
+                builder: (context, state) => ClassesPage(iid: state.pathParameters['iid']!),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            initialLocation: _unusedBranchStart('members'),
+            routes: [
+              GoRoute(
+                path: '/i/:iid/members',
+                builder: (context, state) => MembersPage(iid: state.pathParameters['iid']!),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [GoRoute(path: '/notifications', builder: (context, state) => const NotificationsPage())],
+          ),
+          StatefulShellBranch(routes: [GoRoute(path: '/more', builder: (context, state) => const MorePage())]),
+        ],
       ),
       GoRoute(path: '/offline', builder: (context, state) => const OfflinePage()),
       GoRoute(path: '/login', builder: (context, state) => LoginPage(from: state.uri.queryParameters['from'])),
@@ -141,10 +161,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: ':sid', builder: (context, state) => ChildPage(sid: state.pathParameters['sid']!)),
         ],
       ),
-      GoRoute(path: '/notifications', builder: (context, state) => const NotificationsPage()),
       GoRoute(path: '/institutions', builder: (context, state) => const InstitutionsPage()),
       GoRoute(path: '/institutions/new', builder: (context, state) => const CreateInstitutionPage()),
-      GoRoute(path: '/i/:iid/classes', builder: (context, state) => ClassesPage(iid: state.pathParameters['iid']!)),
       GoRoute(
         path: '/i/:iid/classes/:cid',
         builder: (context, state) => ClassPage(iid: state.pathParameters['iid']!, cid: state.pathParameters['cid']!),
@@ -179,7 +197,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             StudentParentsPage(iid: state.pathParameters['iid']!, sid: state.pathParameters['sid']!),
       ),
-      GoRoute(path: '/i/:iid/members', builder: (context, state) => MembersPage(iid: state.pathParameters['iid']!)),
+      GoRoute(path: '/i/:iid/follow-up', builder: (context, state) => FollowUpPage(iid: state.pathParameters['iid']!)),
       GoRoute(path: '/i/:iid/settings', builder: (context, state) => SettingsPage(iid: state.pathParameters['iid']!)),
     ],
   );

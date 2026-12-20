@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/auth/confirm_logout.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../notifications/presentation/notifications_bell.dart';
 import '../data/institutions_repository.dart';
 import 'admin_gate.dart';
 
@@ -27,7 +26,6 @@ class InstitutionsPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l.institutionsTitle),
         actions: [
-          const NotificationsBell(),
           PopupMenuButton<String>(
             key: const Key('menu'),
             tooltip: l.menuTooltip,
@@ -147,7 +145,7 @@ class _InstitutionTile extends ConsumerWidget {
           : null,
       onTap: () async {
         await ref.read(currentInstitutionProvider.notifier).select(id);
-        if (context.mounted) context.go('/i/$id/classes');
+        if (context.mounted) context.go('/');
       },
     );
   }

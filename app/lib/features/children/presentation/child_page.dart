@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../institutions/presentation/admin_gate.dart' show LoadError;
-import '../../notifications/presentation/notifications_bell.dart';
 import '../../progress/presentation/history_timeline.dart';
 import '../../progress/presentation/progress_view.dart';
 import '../data/children_repository.dart';
@@ -41,10 +40,7 @@ class ChildPage extends ConsumerWidget {
     }
     final name = child == null ? l.studentTitle : '${child.firstName} ${child.lastName}';
     return Scaffold(
-      appBar: AppBar(
-        title: Text(name),
-        actions: const [NotificationsBell()],
-      ),
+      appBar: AppBar(title: Text(name)),
       body: progress.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => _isNotFound(e)

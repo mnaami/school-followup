@@ -58,14 +58,14 @@ void main() {
     expect(find.text('مسجد النور'), findsOneWidget);
   });
 
-  testWidgets('selectingOpensClasses', (tester) async {
+  testWidgets('selectingOpensHome', (tester) async {
     final h = await startApp(tester, '/institutions', refreshToken: 'r1');
 
     await tester.tap(find.text('مدرسة الأمل'));
     await tester.pumpAndSettle();
 
     expect(h.container.read(currentInstitutionProvider), 'i2');
-    expect(h.location, '/i/i2/classes');
+    expect(h.location, '/');
   });
 
   testWidgets('teacherDoesNotSeeAdminActions', (tester) async {

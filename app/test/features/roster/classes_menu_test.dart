@@ -81,6 +81,8 @@ void main() {
       refreshToken: 'r1',
       prefs: {'current_institution_id': 'i1', 'current_institution_user': 'u1'},
     );
-    expect(h.location, '/i/i1/classes');
+    // `/` is the home of the kept institution (it used to redirect to its classes).
+    expect(h.location, '/');
+    expect(h.container.read(currentInstitutionProvider), 'i1');
   });
 }

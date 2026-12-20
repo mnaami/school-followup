@@ -9,7 +9,6 @@ import '../../home/data/home_repository.dart';
 import '../../home/presentation/parent_home.dart';
 import '../../institutions/data/institutions_repository.dart' show institutionsProvider;
 import '../../institutions/presentation/admin_gate.dart' show LoadError;
-import '../../notifications/presentation/notifications_bell.dart';
 
 /// «أبنائي»: the parent home's child cards under their own app bar.
 class ChildrenPage extends ConsumerWidget {
@@ -24,7 +23,6 @@ class ChildrenPage extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l.childrenTitle),
         actions: [
-          const NotificationsBell(),
           PopupMenuButton<String>(
             key: const Key('menu'),
             tooltip: l.menuTooltip,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,10 +12,33 @@ import 'package:school_followup/core/storage/local_db.dart';
 import 'package:sembast/sembast_memory.dart' show databaseFactoryMemory;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:school_followup/core/retry_policy.dart';
+import 'package:school_followup/core/ui/app_logo.dart';
+import 'package:school_followup/features/home/presentation/admin_home.dart';
+import 'package:school_followup/features/home/presentation/follow_up_page.dart';
+import 'package:school_followup/features/home/presentation/my_children_card.dart';
+import 'package:school_followup/features/home/presentation/parent_home.dart';
+import 'package:school_followup/features/home/presentation/teacher_home.dart';
+import 'package:school_followup/features/roster/presentation/class_page.dart';
 
+import '../features/children/children_fixtures.dart';
+import '../features/home/home_fixtures.dart';
 import 'fake_backend.dart';
 
 var _dbCount = 0;
+
+/// A token store whose read never completes, so the session stays restoring.
+class _PendingTokenStore implements TokenStore {
+  final _never = Completer<String?>();
+
+  @override
+  Future<String?> read() => _never.future;
+
+  @override
+  Future<void> write(String refreshToken) async {}
+
+  @override
+  Future<void> clear() async {}
+}
 
 Future<ProviderContainer> _container({
   String? refreshToken,
@@ -47,6 +72,16 @@ Future<GoRouter> _start(WidgetTester tester, ProviderContainer container, String
 
 String _loc(GoRouter r) => r.routeInformationProvider.value.uri.toString();
 
+/// Lets the real-async fake calls finish, then settles.
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 3; i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+  }
+}
+
+const _chosenI1 = <String, Object>{'current_institution_id': 'i1', 'current_institution_user': 'u1'};
+
 void main() {
   testWidgets('signedOutRedirectsToLogin', (tester) async {
     final container = await _container();
@@ -71,7 +106,7 @@ void main() {
     expect(_loc(router), '/institutions');
   });
 
-  testWidgets('signed in on /login goes to from when safe, else /institutions', (tester) async {
+  testWidgets('signed in on /login goes to from when safe, else / then the picker', (tester) async {
     final container = await _container();
     final router = await _start(tester, container, '/login?from=${Uri.encodeComponent('/i/i1/members')}');
     expect(_loc(router), startsWith('/login'));
@@ -79,6 +114,14 @@ void main() {
     await tester.runAsync(() => container.read(authControllerProvider.notifier).login('a@b.c', 'x'));
     await tester.pumpAndSettle();
     expect(_loc(router), '/i/i1/members');
+
+    // Without a from: `/`, which sends a member with no institution chosen to the picker.
+    await tester.pumpWidget(const SizedBox());
+    final plain = await _container();
+    final again = await _start(tester, plain, '/login');
+    await tester.runAsync(() => plain.read(authControllerProvider.notifier).login('a@b.c', 'x'));
+    await tester.pumpAndSettle();
+    expect(_loc(again), '/institutions');
   });
 
   testWidgets('an unsafe from is ignored', (tester) async {
@@ -151,28 +194,37 @@ void main() {
       return b;
     }
 
-    testWidgets('parentOnlyUserLandsOnChildren', (tester) async {
+    testWidgets('parentOnlyUserLandsOnParentHome', (tester) async {
       final container = await _container(refreshToken: 'r1', backend: parent());
       final router = await _start(tester, container, '/');
-      expect(_loc(router), '/children');
+      await _settle(tester);
+      expect(_loc(router), '/');
+      expect(find.byType(ParentHomeView), findsOneWidget);
     });
 
-    testWidgets('a parent who signs in lands on /children', (tester) async {
+    testWidgets('a parent who signs in lands on /', (tester) async {
       final container = await _container(backend: parent());
       final router = await _start(tester, container, '/login');
       await tester.runAsync(() => container.read(authControllerProvider.notifier).login('a@b.c', 'x'));
       await tester.pumpAndSettle();
-      expect(_loc(router), '/children');
+      expect(_loc(router), '/');
     });
 
     testWidgets('a stored institution still wins over the children', (tester) async {
+      final backend = parent(institutions: true)..children = [childJson('s1', 'يوسف', 'بن علي')];
+      // A teacher of the stored institution who is also a parent.
+      backend.institutions[0] = {...backend.institutions[0], 'roles': ['TEACHER']};
       final container = await _container(
         refreshToken: 'r1',
-        backend: parent(institutions: true),
+        backend: backend,
         prefs: {'current_institution_id': 'i1', 'current_institution_user': 'u1'},
       );
       final router = await _start(tester, container, '/');
-      expect(_loc(router), '/i/i1/classes');
+      await _settle(tester);
+      expect(_loc(router), '/');
+      expect(find.byType(TeacherHomeView), findsOneWidget);
+      await tester.scrollUntilVisible(find.byType(MyChildrenCard), 200, scrollable: find.byType(Scrollable).first);
+      expect(find.byType(MyChildrenCard), findsOneWidget);
     });
 
     testWidgets('children routes need only sign-in', (tester) async {
@@ -200,6 +252,150 @@ void main() {
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(_loc(router), '/children');
+    });
+  });
+
+  group('home and navigation shell', () {
+    testWidgets('pureParentHomeIsParentHome', (tester) async {
+      final backend = parentBackend([childJson('s1', 'يوسف', 'بن علي')]);
+      final container = await _container(refreshToken: 'r1', backend: backend);
+      final router = await _start(tester, container, '/');
+      await _settle(tester);
+      expect(_loc(router), '/');
+      expect(find.byType(ParentHomeView), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('memberWithoutChosenInstitutionGoesToPicker', (tester) async {
+      final backend = staffBackend()..me = {...FakeBackend.meJson, 'membershipCount': 1};
+      final container = await _container(refreshToken: 'r1', backend: backend);
+      final router = await _start(tester, container, '/');
+      expect(_loc(router), '/institutions');
+
+      await tester.tap(find.text('مسجد الإمام مالك'));
+      await _settle(tester);
+      expect(_loc(router), '/');
+      expect(find.byType(TeacherHomeView), findsOneWidget);
+    });
+
+    testWidgets('teacherWithInstitutionSeesTeacherHome', (tester) async {
+      final container = await _container(refreshToken: 'r1', backend: staffBackend(), prefs: _chosenI1);
+      final router = await _start(tester, container, '/');
+      await _settle(tester);
+      expect(_loc(router), '/');
+      expect(find.byType(TeacherHomeView), findsOneWidget);
+      expect(find.byKey(const Key('recordFab')), findsOneWidget);
+    });
+
+    testWidgets('adminOnlySeesAdminHome', (tester) async {
+      final backend = staffBackend(roles: ['ADMIN'], home: homeJson(admin: adminSectionJson()));
+      final container = await _container(refreshToken: 'r1', backend: backend, prefs: _chosenI1);
+      final router = await _start(tester, container, '/');
+      await _settle(tester);
+      expect(_loc(router), '/');
+      expect(find.byType(AdminHomeView), findsOneWidget);
+      expect(find.byType(TeacherHomeView), findsNothing);
+      expect(find.byKey(const Key('recordFab')), findsNothing);
+    });
+
+    testWidgets('noMembershipNoChildrenGoesToInstitutions', (tester) async {
+      final backend = FakeBackend()..institutions.clear();
+      final container = await _container(refreshToken: 'r1', backend: backend);
+      final router = await _start(tester, container, '/');
+      expect(_loc(router), '/institutions');
+    });
+
+    testWidgets('fromIsStillFollowedAfterLogin', (tester) async {
+      final container = await _container(backend: staffBackend());
+      final target = '/i/i1/classes/c1';
+      final router = await _start(tester, container, target);
+      expect(_loc(router), '/login?from=${Uri.encodeComponent(target)}');
+
+      await tester.runAsync(() => container.read(authControllerProvider.notifier).login('a@b.c', 'x'));
+      await _settle(tester);
+      expect(_loc(router), target);
+    });
+
+    testWidgets('restoringShowsBrandSplashWithoutBar', (tester) async {
+      final container = await _container(refreshToken: 'r1');
+      // The stored token is never read back: the session stays restoring.
+      final restoring = ProviderContainer(
+        parent: container,
+        overrides: [tokenStoreProvider.overrideWithValue(_PendingTokenStore())],
+      );
+      addTearDown(restoring.dispose);
+      await tester.pumpWidget(UncontrolledProviderScope(container: restoring, child: const SchoolFollowupApp()));
+      await tester.pump();
+      expect(restoring.read(authControllerProvider).isLoading, isTrue);
+      expect(find.byType(BrandSplash), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(minutes: 1));
+    });
+
+    testWidgets('homeHasBottomBarDetailDoesNot', (tester) async {
+      final backend = staffBackend()..childProgress['s1'] = childProgressJson();
+      final container = await _container(refreshToken: 'r1', backend: backend, prefs: _chosenI1);
+      final router = await _start(tester, container, '/');
+      for (final (path, bar) in [
+        ('/', true),
+        ('/notifications', true),
+        ('/more', true),
+        ('/i/i1/classes', true),
+        ('/i/i1/classes/c1', false),
+        ('/i/i1/classes/c1/record', false),
+        ('/children/s1', false),
+        ('/', true),
+      ]) {
+        router.go(path);
+        await _settle(tester);
+        expect(_loc(router), path);
+        expect(find.byType(NavigationBar), bar ? findsOneWidget : findsNothing, reason: path);
+      }
+    });
+
+    testWidgets('backFromClassReturnsToClassesTab', (tester) async {
+      final container = await _container(refreshToken: 'r1', backend: staffBackend(), prefs: _chosenI1);
+      final router = await _start(tester, container, '/');
+      await _settle(tester);
+
+      await tester.tap(find.byKey(const Key('tab-classes')));
+      await _settle(tester);
+      expect(_loc(router), '/i/i1/classes');
+
+      await tester.tap(find.text('القسم الأول'));
+      await _settle(tester);
+      expect(find.byType(ClassPage), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+
+      await tester.tap(find.byType(BackButton));
+      await _settle(tester);
+      expect(_loc(router), '/i/i1/classes');
+      expect(find.byType(ClassPage), findsNothing);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('followUpRouteResolves', (tester) async {
+      final container = await _container(refreshToken: 'r1', backend: staffBackend(), prefs: _chosenI1);
+      final router = await _start(tester, container, '/i/i1/follow-up');
+      await _settle(tester);
+      expect(_loc(router), '/i/i1/follow-up');
+      expect(find.byType(FollowUpPage), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+    });
+
+    testWidgets('offlineColdStartStillResumesClasses', (tester) async {
+      final backend = staffBackend()..refreshNetworkError = true;
+      final container = await _container(refreshToken: 'r1', backend: backend, prefs: _chosenI1);
+      final router = await _start(tester, container, '/');
+      expect(_loc(router), startsWith('/offline'));
+
+      backend.refreshNetworkError = false;
+      await tester.tap(find.byKey(const Key('offlineRetry')));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+      await _settle(tester);
+      expect(_loc(router), '/i/i1/classes');
+      expect(find.byType(NavigationBar), findsOneWidget);
     });
   });
 }
