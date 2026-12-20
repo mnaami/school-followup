@@ -502,6 +502,12 @@ abstract class AppLocalizations {
   /// **'لا يوجد اتصال — نعيد المحاولة تلقائيًا عند عودة الشبكة. ما سُجّل على هذا الجهاز محفوظ.'**
   String get offlineBody;
 
+  /// No description provided for @tooManyRequests.
+  ///
+  /// In ar, this message translates to:
+  /// **'محاولات كثيرة، حاول مرة أخرى بعد قليل'**
+  String get tooManyRequests;
+
   /// No description provided for @offlineRetry.
   ///
   /// In ar, this message translates to:

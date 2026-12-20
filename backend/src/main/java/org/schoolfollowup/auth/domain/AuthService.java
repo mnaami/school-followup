@@ -13,7 +13,9 @@ import org.schoolfollowup.auth.infra.UserTokenRepository;
 import org.schoolfollowup.common.api.BadRequestException;
 import org.schoolfollowup.common.api.ConflictException;
 import org.schoolfollowup.common.api.UnauthorizedException;
+import org.schoolfollowup.common.infra.MailBucket;
 import org.schoolfollowup.common.infra.MailDispatcher;
+import org.schoolfollowup.common.infra.RateLimiter;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -26,6 +28,10 @@ public class AuthService {
 
     static final Duration REFRESH_TTL = Duration.ofDays(30);
     static final long ACCESS_EXPIRES_IN_SECONDS = 900;
+    /** How long after a rotation the replaced refresh token may still be replayed. */
+    static final Duration REFRESH_GRACE = Duration.ofSeconds(60);
+    /** Rotations within one grace window are few; the cap only bounds a corrupted chain. */
+    private static final int MAX_CHAIN_HOPS = 20;
     private static final String INVALID_CREDENTIALS = "Invalid email or password";
     private static final String INVALID_LINK = "Invalid or expired link";
     private static final Duration VERIFY_TTL = Duration.ofHours(48);
@@ -43,12 +49,14 @@ public class AuthService {
     private final GoogleTokenVerifier google;
     private final TransactionTemplate tx;
     private final ApplicationEventPublisher events;
+    private final RateLimiter rateLimiter;
     /** Compared against when the email is unknown, so both failure paths cost the same. */
     private final String dummyHash;
 
     public AuthService(AppUserRepository users, RefreshTokenRepository refreshTokens, UserTokenRepository userTokens,
                        JwtService jwt, Clock clock, PasswordEncoder encoder, MailDispatcher mailer, AccountEmails emails,
-                       GoogleTokenVerifier google, TransactionTemplate tx, ApplicationEventPublisher events) {
+                       GoogleTokenVerifier google, TransactionTemplate tx, ApplicationEventPublisher events,
+                       RateLimiter rateLimiter) {
         this.users = users;
         this.refreshTokens = refreshTokens;
         this.userTokens = userTokens;
@@ -60,6 +68,7 @@ public class AuthService {
         this.google = google;
         this.tx = tx;
         this.events = events;
+        this.rateLimiter = rateLimiter;
         this.dummyHash = encoder.encode("dummy-password");
     }
 
@@ -147,21 +156,67 @@ public class AuthService {
         }
     }
 
-    /** Reuse of a revoked token revokes the user's whole family; that must commit despite the 401. */
+    /**
+     * Rotates the refresh token. A token rotated at most {@link #REFRESH_GRACE} ago may be replayed (the response was
+     * lost on a flaky connection, or a duplicated web tab refreshed at the same time): that issues a fresh pair and
+     * revokes nothing, so the successor from the first rotation keeps working too. Any other reuse of a revoked token
+     * revokes the user's whole family (M2 rule); that must commit despite the 401.
+     */
     @Transactional(noRollbackFor = UnauthorizedException.class)
     public TokenPair refresh(String rawToken) {
         Instant now = clock.instant();
         String hash = TokenHasher.hash(rawToken);
         // Conditional update: of two concurrent refreshes with the same token only one affects a row.
         if (refreshTokens.consume(hash, now) != 1) {
-            refreshTokens.findByTokenHash(hash).filter(RefreshToken::isRevoked)
-                .ifPresent(t -> refreshTokens.revokeAllForUser(t.getUserId(), now));
-            throw new UnauthorizedException(INVALID_REFRESH);
+            return replay(hash, now);
         }
         RefreshToken token = refreshTokens.findByTokenHash(hash).orElseThrow();
         AppUser user = users.findById(token.getUserId())
             .orElseThrow(() -> new UnauthorizedException(INVALID_REFRESH));
-        return issueTokens(user);
+        Issued next = issue(user);
+        token.replacedBy(next.tokenId());
+        return next.pair();
+    }
+
+    private TokenPair replay(String hash, Instant now) {
+        RefreshToken token = refreshTokens.findByTokenHash(hash)
+            .orElseThrow(() -> new UnauthorizedException(INVALID_REFRESH));
+        if (rotatedWithinGrace(token, now)) {
+            // Never revoke inside the window. A family already ended (logout, password reset, revoke-all) stays ended.
+            if (!chainStillLive(token, now)) {
+                throw new UnauthorizedException(INVALID_REFRESH);
+            }
+            AppUser user = users.findById(token.getUserId())
+                .orElseThrow(() -> new UnauthorizedException(INVALID_REFRESH));
+            return issue(user).pair();
+        }
+        if (token.isRevoked()) {
+            refreshTokens.revokeAllForUser(token.getUserId(), now);
+        }
+        throw new UnauthorizedException(INVALID_REFRESH);
+    }
+
+    private static boolean rotatedWithinGrace(RefreshToken token, Instant now) {
+        Instant replacedAt = token.getReplacedAt();
+        return replacedAt != null && !replacedAt.isBefore(now.minus(REFRESH_GRACE));
+    }
+
+    /** Follows the rotation chain to its newest token, which must still be live. */
+    private boolean chainStillLive(RefreshToken token, Instant now) {
+        RefreshToken current = token;
+        for (int hops = 0; hops < MAX_CHAIN_HOPS; hops++) {
+            if (current.getReplacedAt() == null) {
+                return current.isLive(now);
+            }
+            if (current.getReplacedById() == null) {
+                return false;
+            }
+            current = refreshTokens.findById(current.getReplacedById()).orElse(null);
+            if (current == null) {
+                return false;
+            }
+        }
+        return false;
     }
 
     @Transactional
@@ -175,10 +230,18 @@ public class AuthService {
 
     @Transactional
     public TokenPair issueTokens(AppUser user) {
+        return issue(user).pair();
+    }
+
+    private record Issued(TokenPair pair, UUID tokenId) {}
+
+    private Issued issue(AppUser user) {
         Instant now = clock.instant();
         String raw = TokenHasher.newToken();
-        refreshTokens.save(new RefreshToken(user.getId(), TokenHasher.hash(raw), now.plus(REFRESH_TTL), now));
-        return new TokenPair(jwt.issueAccessToken(user.getId()), raw, ACCESS_EXPIRES_IN_SECONDS);
+        RefreshToken token = refreshTokens.save(
+            new RefreshToken(user.getId(), TokenHasher.hash(raw), now.plus(REFRESH_TTL), now));
+        return new Issued(new TokenPair(jwt.issueAccessToken(user.getId()), raw, ACCESS_EXPIRES_IN_SECONDS),
+            token.getId());
     }
 
     /** Sends a fresh verification link; nothing is sent when the address is already verified. */
@@ -203,13 +266,18 @@ public class AuthService {
         });
     }
 
-    /** Always silent about whether the email exists. */
+    /**
+     * Always silent about whether the email exists. Limited per address (unknown ones too, so a 429 reveals nothing);
+     * the per-IP limit is in {@code RateLimitFilter}. The bucket key is a hash: no plain address is kept in memory.
+     */
     @Transactional
     public void forgotPassword(String email) {
-        users.findByEmail(normalizeEmail(email)).ifPresent(user -> {
+        String normalized = normalizeEmail(email);
+        rateLimiter.check(RateLimiter.FORGOT_EMAIL, TokenHasher.hash(normalized));
+        users.findByEmail(normalized).ifPresent(user -> {
             String raw = issueUserToken(user, UserToken.Purpose.RESET_PASSWORD, RESET_TTL);
             var mail = emails.passwordReset(raw);
-            mailer.sendAfterCommit(user.getEmail(), mail.subject(), mail.body());
+            mailer.sendAfterCommit(MailBucket.UNAUTHENTICATED, user.getEmail(), mail.subject(), mail.body());
         });
     }
 
@@ -225,7 +293,7 @@ public class AuthService {
     private void sendVerification(AppUser user) {
         String raw = issueUserToken(user, UserToken.Purpose.VERIFY_EMAIL, VERIFY_TTL);
         var mail = emails.verification(raw);
-        mailer.sendAfterCommit(user.getEmail(), mail.subject(), mail.body());
+        mailer.sendAfterCommit(MailBucket.UNAUTHENTICATED, user.getEmail(), mail.subject(), mail.body());
     }
 
     private String issueUserToken(AppUser user, UserToken.Purpose purpose, Duration ttl) {

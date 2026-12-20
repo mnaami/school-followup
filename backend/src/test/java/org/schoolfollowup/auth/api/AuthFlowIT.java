@@ -126,6 +126,9 @@ class AuthFlowIT {
         var user = TestUsers.register(api, "reuse");
         String r2 = api.json(api.post("/api/v1/auth/refresh", null, refreshBody(user.refreshToken())))
             .get("refreshToken").asText();
+        // Past the 60 s grace window (RefreshGraceIT covers replays inside it).
+        jdbc.update("update refresh_token set replaced_at = replaced_at - interval '61 seconds'"
+            + " where user_id = ? and replaced_at is not null", user.id());
         assertThat(api.post("/api/v1/auth/refresh", null, refreshBody(user.refreshToken())).statusCode())
             .isEqualTo(401);
         assertThat(api.post("/api/v1/auth/refresh", null, refreshBody(r2)).statusCode()).isEqualTo(401);

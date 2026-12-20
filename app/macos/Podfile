@@ -42,4 +42,19 @@ post_install do |installer|
       config.build_settings['MACOSX_DEPLOYMENT_TARGET'] = '12.0'
     end
   end
+  # CocoaPods < 1.13 writes DT_TOOLCHAIN_DIR into the pods' xcconfigs, which
+  # Xcode 15+ rejects (the Firebase pods hit it). A no-op on newer CocoaPods.
+  installer.aggregate_targets.each do |aggregate|
+    aggregate.xcconfigs.each do |config_name, _|
+      path = aggregate.xcconfig_path(config_name)
+      text = File.read(path)
+      File.write(path, text.gsub('DT_TOOLCHAIN_DIR', 'TOOLCHAIN_DIR')) if text.include?('DT_TOOLCHAIN_DIR')
+    end
+  end
+  installer.pod_targets.each do |pod|
+    Dir.glob(File.join(installer.sandbox.root, 'Target Support Files', pod.name, '*.xcconfig')).each do |path|
+      text = File.read(path)
+      File.write(path, text.gsub('DT_TOOLCHAIN_DIR', 'TOOLCHAIN_DIR')) if text.include?('DT_TOOLCHAIN_DIR')
+    end
+  end
 end

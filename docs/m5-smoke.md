@@ -27,7 +27,7 @@ Setup:
 ## Findings
 
 1. **Email links open the backend, not the app.**
-   - `app.public-url` defaults to `http://localhost:8080`. The links are `{public-url}/invitations/{token}`, while the web app uses hash routes (`/#/invitations/…`).
+   - `app.public-url` defaulted to `http://localhost:8080`. The links are `{public-url}/invitations/{token}`, while the web app used hash routes (`/#/invitations/…`). **Fixed in M6:** the web app uses path URLs and `public-url` is the web origin (default `http://localhost:5173`).
    - This affects every email link: staff and parent invitations, email verification and password reset.
    - Milestone 6 needs to:
      - point `APP_PUBLIC_URL` at the web app;

@@ -4,6 +4,7 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.PathItem;
 import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.headers.Header;
 import io.swagger.v3.oas.models.media.Content;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
@@ -43,6 +44,9 @@ class OpenApiConfig {
     private static final String PROBLEM_JSON = "application/problem+json";
     private static final Set<String> PUBLIC_OPERATIONS = Set.of("register", "login", "googleSignIn", "refreshToken",
         "logout", "forgotPassword", "resetPassword", "getQuranStructure", "previewInvitation");
+    /** Operations behind RateLimitFilter (or a service-level limit): they may answer 429 with Retry-After. */
+    private static final Set<String> RATE_LIMITED_OPERATIONS = Set.of("register", "login", "forgotPassword",
+        "requestEmailVerification", "createInvitation", "addStudentParent");
 
     @Bean
     OpenApiCustomizer contractCustomizer() {
@@ -191,6 +195,13 @@ class OpenApiConfig {
         }
         if ("putSession".equals(op.getOperationId())) {
             problemResponse(responses, "410", "The session was deleted", "Problem");
+        }
+        if (RATE_LIMITED_OPERATIONS.contains(op.getOperationId())) {
+            problemResponse(responses, "429", "Too many requests; the Retry-After header gives the seconds to wait",
+                "Problem");
+            responses.get("429").addHeaderObject("Retry-After", new Header()
+                .description("Seconds until a request is allowed again")
+                .schema(new Schema<>().types(Set.of("integer")).format("int64")));
         }
     }
 

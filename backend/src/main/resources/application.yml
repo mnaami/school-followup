@@ -10,7 +10,7 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD:schoolfollowup}
   mail:
     host: ${SPRING_MAIL_HOST:localhost}
-    port: 1025
+    port: ${SPRING_MAIL_PORT:1025}
     properties:
       mail.smtp.connectiontimeout: 5000
       mail.smtp.timeout: 10000
@@ -42,9 +42,37 @@ management:
         include: health
 
 app:
+  rate-limit:
+    # In memory, per instance. Keys: client IP (first X-Forwarded-For value, written by Caddy; IPv6 by its /64),
+    # user id or email.
+    enabled: true
+    cache-size: 100000
+    limits:
+      # A class signing up together shares one mosque Wi-Fi or carrier NAT address. The daily mail budget caps the
+      # verification mail this can cause.
+      register: { capacity: 30, period: 1h }
+      login: { capacity: 10, period: 1m }
+      forgot-ip: { capacity: 5, period: 1h }
+      forgot-email: { capacity: 3, period: 1h }
+      verify-request: { capacity: 5, period: 1h }
+      # Staff invitations and parent links together, per user.
+      invitations: { capacity: 30, period: 1h }
+  metrics:
+    # Basic-auth credential for /actuator/prometheus. Blank = nobody can scrape (prod requires both).
+    username: ${APP_METRICS_USER:}
+    password: ${APP_METRICS_PASSWORD:}
   jwt:
     secret: ${APP_JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
-  public-url: ${APP_PUBLIC_URL:http://localhost:8080}
+  public-url: ${APP_PUBLIC_URL:http://localhost:5173}
+  mail:
+    from: ${APP_MAIL_FROM:no-reply@school-followup.local}
+    # Emails per day, all users together (in memory, per instance), under the provider's daily quota. Over it the
+    # email is dropped, logged (bucket name only) and counted in mail.dropped{bucket}.
+    daily-limit:
+      # Sign-up verification, password reset and verification re-sends: anyone can trigger them.
+      unauthenticated: ${APP_MAIL_DAILY_LIMIT_UNAUTHENTICATED:150}
+      # Staff invitations and parent link / invitation notices.
+      staff: ${APP_MAIL_DAILY_LIMIT_STAFF:100}
   google:
     client-ids: ${APP_GOOGLE_CLIENT_IDS:}
   cors:

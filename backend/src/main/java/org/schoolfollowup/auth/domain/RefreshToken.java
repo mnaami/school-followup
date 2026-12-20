@@ -33,6 +33,13 @@ public class RefreshToken {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    /** When rotation replaced this token; logout and revoke-all leave it null. */
+    @Column(name = "replaced_at")
+    private Instant replacedAt;
+
+    @Column(name = "replaced_by_id")
+    private UUID replacedById;
+
     protected RefreshToken() {}
 
     public RefreshToken(UUID userId, String tokenHash, Instant expiresAt, Instant createdAt) {
@@ -50,4 +57,10 @@ public class RefreshToken {
     public Instant getRevokedAt() { return revokedAt; }
     public boolean isRevoked() { return revokedAt != null; }
     public void revoke(Instant now) { this.revokedAt = now; }
+    public Instant getReplacedAt() { return replacedAt; }
+    public UUID getReplacedById() { return replacedById; }
+    public void replacedBy(UUID successorId) { this.replacedById = successorId; }
+
+    /** Live: not revoked and not expired. */
+    public boolean isLive(Instant now) { return revokedAt == null && expiresAt.isAfter(now); }
 }

@@ -42,6 +42,9 @@ class FakeBackend implements HttpClientAdapter {
   /// When true `/auth/login` answers 401.
   bool rejectLogin = false;
 
+  /// When true `/auth/login` answers 429 (rate limited).
+  bool loginTooManyRequests = false;
+
   /// When set, `/auth/login` answers 400 with these field errors.
   Map<String, String>? loginFieldErrors;
 
@@ -86,6 +89,9 @@ class FakeBackend implements HttpClientAdapter {
 
   /// The query of each `GET /me/notifications` request, in order.
   final List<Map<String, dynamic>> notificationQueries = [];
+
+  /// Requests to these paths fail like a dropped connection.
+  final Set<String> failingPaths = {};
 
   /// Status `/auth/refresh` answers instead of rotating (e.g. 503), if set.
   int? refreshStatus;
@@ -260,6 +266,9 @@ class FakeBackend implements HttpClientAdapter {
   ) async {
     final auth = options.headers['Authorization'] as String?;
     calls.add(RecordedCall(options.method, options.path, auth, options.data));
+    if (failingPaths.contains(options.path)) {
+      throw DioException.connectionError(requestOptions: options, reason: 'offline');
+    }
 
     switch (options.path) {
       case '/api/v1/auth/refresh':
@@ -286,6 +295,7 @@ class FakeBackend implements HttpClientAdapter {
             'errors': loginFieldErrors,
           }, 400);
         }
+        if (loginTooManyRequests) return _problem(429, 'Too many requests');
         if (rejectLogin) return _problem(401, 'Bad credentials');
         return _json(_tokenPair(validAccess, validRefresh));
       case '/api/v1/auth/register':

@@ -5,7 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/auth/auth_controller.dart';
 import 'package:school_followup/core/auth/auth_retry.dart';
+import 'package:school_followup/core/outbox/outbox_item.dart';
 import 'package:school_followup/core/outbox/outbox_providers.dart';
+import 'package:school_followup/core/outbox/outbox_store.dart';
+import 'package:sembast/sembast_memory.dart';
 
 import '../../core/fake_backend.dart';
 import 'auth_harness.dart';
@@ -110,5 +113,71 @@ void main() {
 
     expect(find.byKey(const Key('myChildren')), findsOneWidget);
     expect(h.location, '/institutions', reason: 'a reload of the same user does not navigate');
+  });
+
+  testWidgets('offlineColdStartResumesStoredInstitution', (tester) async {
+    final backend = FakeBackend()..refreshNetworkError = true;
+    final h = await startApp(
+      tester,
+      '/',
+      refreshToken: 'r1',
+      backend: backend,
+      prefs: {'current_institution_id': 'i1', 'current_institution_user': 'u1'},
+    );
+    expect(h.location, startsWith('/offline'));
+    backend.refreshNetworkError = false;
+    await tapAndWait(tester, find.byKey(const Key('offlineRetry')));
+    expect(h.location, '/i/i1/classes', reason: 'not the institutions list');
+  });
+
+  testWidgets('invitationPathRouteResolves', (tester) async {
+    final h = await startApp(tester, '/invitations/tok123');
+    expect(h.location, '/invitations/tok123');
+    expect(find.byKey(const Key('email')), findsNothing);
+    h.router.go('/reset-password?token=abc');
+    await tester.pumpAndSettle();
+    expect(h.location, '/reset-password?token=abc');
+  });
+
+  testWidgets('offlinePageOffersSignOut', (tester) async {
+    final backend = FakeBackend()..refreshNetworkError = true;
+    final h = await startApp(tester, '/', refreshToken: 'r1', backend: backend);
+    expect(find.byKey(const Key('offlineLogout')), findsOneWidget);
+    expect(find.text('تسجيل الخروج'), findsOneWidget);
+
+    await tapAndWait(tester, find.byKey(const Key('offlineLogout')));
+    expect(h.container.read(authControllerProvider).value, isA<SignedOut>());
+    expect(h.location, startsWith('/login'));
+    expect(find.byKey(const Key('offlineRetry')), findsNothing);
+  });
+
+  testWidgets('offline sign-out warns about unsent sessions; staying keeps the user on /offline', (tester) async {
+    final backend = FakeBackend()..refreshNetworkError = true;
+    final db = databaseFactoryMemory.openDatabase('offline-unsent');
+    await tester.runAsync(() async {
+      await OutboxStore(db).put(OutboxItem(
+        sessionId: 's1',
+        institutionId: 'i1',
+        userId: 'u1',
+        body: const {'classId': 'c1'},
+        status: OutboxStatus.pending,
+        attempts: 0,
+        nextAttemptAt: DateTime.utc(2026, 12, 20),
+        updatedAt: DateTime.utc(2026, 12, 20),
+        revision: 1,
+      ));
+    });
+    final h = await startApp(tester, '/', refreshToken: 'r1', backend: backend, db: db);
+    expect(h.container.read(authControllerProvider).value, isA<Offline>());
+
+    await tapAndWait(tester, find.byKey(const Key('offlineLogout')));
+    expect(find.text('حصص لم تُرسل بعد'), findsOneWidget);
+    await tapAndWait(tester, find.byKey(const Key('logoutStay')));
+    expect(h.location, startsWith('/offline'));
+    expect(h.container.read(authControllerProvider).value, isA<Offline>());
+
+    await tapAndWait(tester, find.byKey(const Key('offlineLogout')));
+    await tapAndWait(tester, find.byKey(const Key('logoutAnyway')));
+    expect(h.location, startsWith('/login'));
   });
 }

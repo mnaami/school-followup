@@ -26,6 +26,17 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Android App Links: email links open the app when it is installed (verified through
+                 https://hifz.verathic.com/.well-known/assetlinks.json). Flutter's built-in deep linking
+                 hands the path and query to go_router, which is on by default since Flutter 3.27. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="hifz.verathic.com" android:pathPrefix="/invitations/" />
+                <data android:scheme="https" android:host="hifz.verathic.com" android:pathPrefix="/reset-password" />
+                <data android:scheme="https" android:host="hifz.verathic.com" android:pathPrefix="/verify-email" />
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

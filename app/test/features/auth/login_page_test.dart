@@ -40,6 +40,18 @@ void main() {
     expect(h.location, startsWith('/login'));
   });
 
+  testWidgets('a 429 on login shows the too-many-requests message', (tester) async {
+    final backend = FakeBackend()..loginTooManyRequests = true;
+    final h = await startApp(tester, '/login', backend: backend);
+
+    await tester.enterText(find.byKey(const Key('email')), 'teacher@example.com');
+    await tester.enterText(find.byKey(const Key('password')), 'password1');
+    await tapAndWait(tester, find.byKey(const Key('submit')));
+
+    expect(find.text('محاولات كثيرة، حاول مرة أخرى بعد قليل'), findsOneWidget);
+    expect(h.location, startsWith('/login'));
+  });
+
   testWidgets('googleButtonIsHiddenWithoutClientId', (tester) async {
     expect(googleClientId, isEmpty);
     await startApp(tester, '/login');

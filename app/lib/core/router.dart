@@ -63,6 +63,9 @@ String? _redirect(Ref ref, GoRouterState state) {
 
   if (auth.value is! SignedIn) {
     if (_isPublic(path)) return null;
+    // A cold-start link (e.g. an App Link) parked on the splash while the
+    // session was restored: go back to it when it is a public screen.
+    if (path == '/' && _isSafeFrom(from) && _isPublic(Uri.parse(from!).path)) return from;
     final target = path == '/' ? from : uri.toString();
     return _isSafeFrom(target)
         ? '/login?from=${Uri.encodeComponent(target!)}'
@@ -79,7 +82,11 @@ String? _redirect(Ref ref, GoRouterState state) {
   }
   if (path == '/login' || path == '/register' || path == '/forgot' || path == '/offline') {
     if (_isSafeFrom(from)) return from;
-    return ref.read(currentInstitutionProvider) == null ? noInstitutionHome : '/institutions';
+    // An offline cold start remembers `/` as where it was: resume the stored
+    // institution like the splash does, instead of the institutions list.
+    final iid = ref.read(currentInstitutionProvider);
+    if (path == '/offline' && from == '/') return iid == null ? noInstitutionHome : '/i/$iid/classes';
+    return iid == null ? noInstitutionHome : '/institutions';
   }
   return null;
 }

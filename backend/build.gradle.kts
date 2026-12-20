@@ -13,12 +13,24 @@ java {
 	}
 }
 
+springBoot {
+	// META-INF/build-info.properties, served by /actuator/info. The deploy compares build.commit with the image
+	// tag (sha-<7>), so CI passes the same short sha as GIT_COMMIT. No build time: the output stays reproducible.
+	buildInfo {
+		excludes.set(setOf("time"))
+		properties {
+			additional.set(mapOf("commit" to providers.environmentVariable("GIT_COMMIT").getOrElse("unknown")))
+		}
+	}
+}
+
 repositories {
 	mavenCentral()
 }
 
 dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
+	implementation("io.micrometer:micrometer-registry-prometheus")
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 	implementation("org.springframework.boot:spring-boot-starter-liquibase")
 	implementation("org.springframework.boot:spring-boot-starter-mail")
@@ -27,6 +39,8 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-validation")
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0")
+	implementation("com.bucket4j:bucket4j_jdk17-core:8.23.0")
+	implementation("com.github.ben-manes.caffeine:caffeine")
 	implementation("com.google.firebase:firebase-admin:9.12.0") {
 		// Only Cloud Messaging is used; these drag in large, unused client stacks.
 		exclude(group = "com.google.cloud", module = "google-cloud-firestore")

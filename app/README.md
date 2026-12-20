@@ -25,7 +25,10 @@ cd app && flutter pub get
 | macOS | `flutter run -d macos` |
 | Android emulator | `flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080` |
 
-`API_BASE_URL` defaults to `http://localhost:8080`. The emulator reaches the host through `10.0.2.2`.
+`API_BASE_URL` defaults to `http://localhost:8080` in debug and profile builds (the emulator reaches the host through
+`10.0.2.2`). Release builds default to `https://hifz.verathic.com`; a release **web** build uses the page's own origin
+(the app and the API are served from the same host). `--dart-define=API_BASE_URL=…` always wins.
+Android `--profile` builds allow no cleartext (only debug does), so pass `--dart-define=API_BASE_URL=https://…` to them.
 
 `GOOGLE_CLIENT_ID` (`--dart-define=GOOGLE_CLIENT_ID=<web client id>`) enables Google sign-in.
 When it is empty the button is hidden. Never commit a real id here; use your own build config.
@@ -48,11 +51,33 @@ point it at a 21 with `flutter config --jdk-dir <path>`.
   items) shows the unread count and opens the inbox (`/notifications`), which pages older items and marks items read.
 - **Push**: not registered by the app yet. The backend's FCM sender switches on with `app.push.fcm.credentials-file`;
   app-side registration (Firebase config files, `PUT /me/device-tokens`) arrives in Milestone 6.
-- **Known issue**: email links use the backend's `APP_PUBLIC_URL` with path URLs (`/invitations/…`), but the web app
-  uses hash routes (`/#/invitations/…`); insert `#` after the host by hand until Milestone 6 fixes it.
+- **Links**: the web app uses path URLs (`usePathUrlStrategy`), so the backend's email links (`/invitations/…`,
+  `/reset-password?token=`, `/verify-email?token=`) open directly. The web server must serve `index.html` for every path.
 
 Failing loads are retried automatically only for connection errors, timeouts and 5xx (twice, within a second,
 `lib/core/retry_policy.dart`); a 4xx shows its error at once with a retry button.
+
+## Release build
+
+```bash
+flutter build web --release        # build/web, served at https://hifz.verathic.com (API under /api)
+flutter build apk --release        # signed with the upload key; defaults to https://hifz.verathic.com
+```
+
+Signing: generate the upload keystore once, **outside the repo**, and keep a backup (losing it blocks updates):
+
+```bash
+mkdir -p ~/.android-keys
+keytool -genkeypair -v -keystore ~/.android-keys/schoolfollowup-upload.jks -alias upload \
+  -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Then copy `android/key.properties.example` to `android/key.properties` (git-ignored) and fill in the passwords and the
+keystore path. Never commit `key.properties` or any `.jks`. Without `key.properties` the release APK falls back to the
+debug key (fine for CI, never to be published). Cleartext HTTP (localhost, `10.0.2.2`) is allowed in debug builds only
+(`android/app/src/debug/res/xml/network_security_config.xml`).
+Print the certificate fingerprints (needed for Android App Links and Google sign-in) with
+`keytool -list -v -keystore ~/.android-keys/schoolfollowup-upload.jks -alias upload`.
 
 ## Tests
 

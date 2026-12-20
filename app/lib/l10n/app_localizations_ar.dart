@@ -224,6 +224,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يوجد اتصال — نعيد المحاولة تلقائيًا عند عودة الشبكة. ما سُجّل على هذا الجهاز محفوظ.';
 
   @override
+  String get tooManyRequests => 'محاولات كثيرة، حاول مرة أخرى بعد قليل';
+
+  @override
   String get offlineRetry => 'إعادة المحاولة الآن';
 
   @override

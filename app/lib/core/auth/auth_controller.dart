@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../api.dart';
 import 'auth_interceptor.dart';
+import 'google_account.dart';
 import 'token_store.dart';
 
 part 'auth_controller.g.dart';
@@ -88,6 +89,29 @@ class SessionManager implements AuthSession {
 
 final sessionProvider = Provider<SessionManager>((ref) => SessionManager(ref));
 
+/// Work that must run at logout while the session is still valid (e.g.
+/// removing this device's push token). Each hook is best effort and bounded
+/// by its owner; a failing hook never blocks the logout.
+class LogoutHooks {
+  final List<Future<void> Function()> _hooks = [];
+
+  void add(Future<void> Function() hook) => _hooks.add(hook);
+
+  void remove(Future<void> Function() hook) => _hooks.remove(hook);
+
+  Future<void> runAll() async {
+    for (final hook in List.of(_hooks)) {
+      try {
+        await hook();
+      } catch (e) {
+        debugPrint('Logout hook failed: ${e.runtimeType}');
+      }
+    }
+  }
+}
+
+final logoutHooksProvider = Provider<LogoutHooks>((ref) => LogoutHooks());
+
 @Riverpod(keepAlive: true)
 class AuthController extends _$AuthController {
   @override
@@ -153,8 +177,14 @@ class AuthController extends _$AuthController {
     await _accept(res.data!);
   }
 
-  /// Revokes the refresh token on the server (best effort) and signs out.
+  /// Removes this device's push token, revokes the refresh token on the
+  /// server (both best effort), signs out, and forgets the Google account
+  /// (best effort, never awaited).
   Future<void> logout() async {
+    // First, while the session is still valid: on a shared device the next
+    // user must never receive this user's notifications. Bounded and never
+    // throws, so it cannot block or fail the logout.
+    await ref.read(logoutHooksProvider).runAll();
     final refresh = await ref.read(tokenStoreProvider).read();
     if (refresh != null) {
       try {
@@ -166,7 +196,18 @@ class AuthController extends _$AuthController {
         // Signing out locally must not depend on the network.
       }
     }
+    // On a shared tablet the next user must not be offered this Google
+    // account. Not awaited: a slow or failing Google SDK never delays logout.
+    unawaited(_signOutOfGoogle(ref.read(googleSignOutProvider)));
     await _signOutLocally();
+  }
+
+  static Future<void> _signOutOfGoogle(Future<void> Function() signOut) async {
+    try {
+      await signOut().timeout(const Duration(seconds: 10));
+    } catch (e) {
+      debugPrint('Google sign-out failed: ${e.runtimeType}');
+    }
   }
 
   /// Reloads `/me` for the signed-in user, e.g. after accepting an invitation
