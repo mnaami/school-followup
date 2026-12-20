@@ -18,6 +18,7 @@ const _defaultFields = {'email', 'password', 'displayName', 'newPassword'};
 /// * 400 with an `errors` map → one message per known field (the server's
 ///   English text is never shown); unknown fields (and `token`) collapse into
 ///   [FormErrors.general].
+/// * 429 (rate limited) → the too-many-requests message.
 /// * a status listed in [byStatus] → that message (e.g. 401 on login).
 /// * no response (offline, timeout) → the connectivity message.
 /// * anything else → the generic message.
@@ -30,6 +31,8 @@ FormErrors mapProblem(
   if (error is! DioException) return FormErrors(general: l.genericError);
   final status = error.response?.statusCode;
   if (status == null) return FormErrors(general: l.networkError);
+
+  if (status == 429) return FormErrors(general: l.tooManyRequests);
 
   final data = error.response?.data;
   if (status == 400 && data is Map && data['errors'] is Map) {

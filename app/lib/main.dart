@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
@@ -9,6 +10,9 @@ import 'core/outbox/outbox_providers.dart';
 import 'core/retry_policy.dart';
 
 Future<void> main() async {
+  // Real paths (`/invitations/<token>`), not `#/…`: the backend's email links
+  // are plain paths. A no-op outside the web.
+  usePathUrlStrategy();
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
   final container = ProviderContainer(

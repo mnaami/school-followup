@@ -111,4 +111,40 @@ void main() {
     expect(find.byKey(const Key('myChildren')), findsOneWidget);
     expect(h.location, '/institutions', reason: 'a reload of the same user does not navigate');
   });
+
+  testWidgets('offlineColdStartResumesStoredInstitution', (tester) async {
+    final backend = FakeBackend()..refreshNetworkError = true;
+    final h = await startApp(
+      tester,
+      '/',
+      refreshToken: 'r1',
+      backend: backend,
+      prefs: {'current_institution_id': 'i1', 'current_institution_user': 'u1'},
+    );
+    expect(h.location, startsWith('/offline'));
+    backend.refreshNetworkError = false;
+    await tapAndWait(tester, find.byKey(const Key('offlineRetry')));
+    expect(h.location, '/i/i1/classes', reason: 'not the institutions list');
+  });
+
+  testWidgets('invitationPathRouteResolves', (tester) async {
+    final h = await startApp(tester, '/invitations/tok123');
+    expect(h.location, '/invitations/tok123');
+    expect(find.byKey(const Key('email')), findsNothing);
+    h.router.go('/reset-password?token=abc');
+    await tester.pumpAndSettle();
+    expect(h.location, '/reset-password?token=abc');
+  });
+
+  testWidgets('offlinePageOffersSignOut', (tester) async {
+    final backend = FakeBackend()..refreshNetworkError = true;
+    final h = await startApp(tester, '/', refreshToken: 'r1', backend: backend);
+    expect(find.byKey(const Key('offlineLogout')), findsOneWidget);
+    expect(find.text('تسجيل الخروج'), findsOneWidget);
+
+    await tapAndWait(tester, find.byKey(const Key('offlineLogout')));
+    expect(h.container.read(authControllerProvider).value, isA<SignedOut>());
+    expect(h.location, startsWith('/login'));
+    expect(find.byKey(const Key('offlineRetry')), findsNothing);
+  });
 }

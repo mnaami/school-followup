@@ -42,6 +42,9 @@ class FakeBackend implements HttpClientAdapter {
   /// When true `/auth/login` answers 401.
   bool rejectLogin = false;
 
+  /// When true `/auth/login` answers 429 (rate limited).
+  bool loginTooManyRequests = false;
+
   /// When set, `/auth/login` answers 400 with these field errors.
   Map<String, String>? loginFieldErrors;
 
@@ -286,6 +289,7 @@ class FakeBackend implements HttpClientAdapter {
             'errors': loginFieldErrors,
           }, 400);
         }
+        if (loginTooManyRequests) return _problem(429, 'Too many requests');
         if (rejectLogin) return _problem(401, 'Bad credentials');
         return _json(_tokenPair(validAccess, validRefresh));
       case '/api/v1/auth/register':

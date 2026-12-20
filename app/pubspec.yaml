@@ -49,6 +49,8 @@ dependencies:
   google_sign_in: ^7.2.0
   flutter_localizations:
     sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
   api_client:
     path: packages/api_client
   cupertino_icons: ^1.0.9

@@ -79,7 +79,11 @@ String? _redirect(Ref ref, GoRouterState state) {
   }
   if (path == '/login' || path == '/register' || path == '/forgot' || path == '/offline') {
     if (_isSafeFrom(from)) return from;
-    return ref.read(currentInstitutionProvider) == null ? noInstitutionHome : '/institutions';
+    // An offline cold start remembers `/` as where it was: resume the stored
+    // institution like the splash does, instead of the institutions list.
+    final iid = ref.read(currentInstitutionProvider);
+    if (path == '/offline' && from == '/') return iid == null ? noInstitutionHome : '/i/$iid/classes';
+    return iid == null ? noInstitutionHome : '/institutions';
   }
   return null;
 }

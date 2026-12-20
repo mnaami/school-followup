@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/auth_controller.dart';
+import '../../../core/auth/confirm_logout.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// Shown when the session could not be restored for want of a connection.
@@ -31,6 +32,13 @@ class OfflinePage extends ConsumerWidget {
                 child: busy
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                     : Text(l.offlineRetry),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                key: const Key('offlineLogout'),
+                style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+                onPressed: () => confirmLogout(context, ref),
+                child: Text(l.logout),
               ),
             ],
           ),
