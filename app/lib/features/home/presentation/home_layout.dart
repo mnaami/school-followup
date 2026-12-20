@@ -8,7 +8,7 @@ import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// Room left under a home list so the last row clears the extended FAB.
-const homeBottomPadding = 96.0;
+const homeBottomPadding = AppSize.fabClearance;
 
 /// The home's top: a small line (date, role), a big title and the logo.
 class HomeHeader extends StatelessWidget {
@@ -41,7 +41,7 @@ class HomeHeader extends StatelessWidget {
           ),
         ),
         const SizedBox(width: AppSpace.md),
-        const AppLogo(size: 40),
+        const AppLogo(size: AppSize.headerLogo),
       ],
     );
   }

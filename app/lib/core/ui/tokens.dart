@@ -79,6 +79,15 @@ abstract final class AppSize {
   static const avatar = 40.0;
   static const progressBar = 8.0;
   static const bottomBar = 72.0;
+
+  /// Small icons inside avatars and chips.
+  static const iconSm = 20.0;
+
+  /// The logo beside a screen header.
+  static const headerLogo = 40.0;
+
+  /// Space under a scrolling list so its last row clears an extended FAB.
+  static const fabClearance = 96.0;
 }
 
 /// Text styles without a color: the theme colors them. Weights: w400/w600.
@@ -110,6 +119,10 @@ abstract final class AppType {
     fontSize: 12,
     fontWeight: FontWeight.w600,
   );
+
+  /// A short Quran range in a compact stat (merged over `quranTextStyle`):
+  /// smaller and tighter than running Quran text.
+  static const quranLabel = TextStyle(fontSize: 15, height: 1.3);
 }
 
 /// WCAG contrast ratio between two colors. Used by the contrast test only.
