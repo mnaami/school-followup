@@ -2145,6 +2145,359 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عرض الكل'**
   String get seeAll;
+
+  /// No description provided for @monthJanuary.
+  ///
+  /// In ar, this message translates to:
+  /// **'يناير'**
+  String get monthJanuary;
+
+  /// No description provided for @monthFebruary.
+  ///
+  /// In ar, this message translates to:
+  /// **'فبراير'**
+  String get monthFebruary;
+
+  /// No description provided for @monthMarch.
+  ///
+  /// In ar, this message translates to:
+  /// **'مارس'**
+  String get monthMarch;
+
+  /// No description provided for @monthApril.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبريل'**
+  String get monthApril;
+
+  /// No description provided for @monthMay.
+  ///
+  /// In ar, this message translates to:
+  /// **'مايو'**
+  String get monthMay;
+
+  /// No description provided for @monthJune.
+  ///
+  /// In ar, this message translates to:
+  /// **'يونيو'**
+  String get monthJune;
+
+  /// No description provided for @monthJuly.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوليو'**
+  String get monthJuly;
+
+  /// No description provided for @monthAugust.
+  ///
+  /// In ar, this message translates to:
+  /// **'أغسطس'**
+  String get monthAugust;
+
+  /// No description provided for @monthSeptember.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبتمبر'**
+  String get monthSeptember;
+
+  /// No description provided for @monthOctober.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكتوبر'**
+  String get monthOctober;
+
+  /// No description provided for @monthNovember.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوفمبر'**
+  String get monthNovember;
+
+  /// No description provided for @monthDecember.
+  ///
+  /// In ar, this message translates to:
+  /// **'ديسمبر'**
+  String get monthDecember;
+
+  /// No description provided for @homeDateLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{weekday} {day} {month} · {institution}'**
+  String homeDateLine(
+    String weekday,
+    int day,
+    String month,
+    String institution,
+  );
+
+  /// No description provided for @homeGreeting.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحبًا، {name}'**
+  String homeGreeting(String name);
+
+  /// No description provided for @homeKpiRecordedToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصص مسجّلة اليوم'**
+  String get homeKpiRecordedToday;
+
+  /// No description provided for @homeKpiAttendance7d.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحضور (7 أيام)'**
+  String get homeKpiAttendance7d;
+
+  /// No description provided for @homeKpiNewHizbMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحزاب جديدة (الشهر)'**
+  String get homeKpiNewHizbMonth;
+
+  /// No description provided for @homeFollowUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاجون متابعة'**
+  String get homeFollowUp;
+
+  /// No description provided for @homeMyClasses.
+  ///
+  /// In ar, this message translates to:
+  /// **'حلقاتي'**
+  String get homeMyClasses;
+
+  /// No description provided for @homeClassStudents.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} طالبًا'**
+  String homeClassStudents(int count);
+
+  /// No description provided for @homeClassLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} طالبًا · آخر حصة {date}'**
+  String homeClassLine(int count, String date);
+
+  /// No description provided for @homeRecordedToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمّ اليوم'**
+  String get homeRecordedToday;
+
+  /// No description provided for @homeNoSessionsYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا حصص بعد'**
+  String get homeNoSessionsYet;
+
+  /// No description provided for @homeNotRecordedToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُسجَّل اليوم'**
+  String get homeNotRecordedToday;
+
+  /// No description provided for @followUpAbsentTwice.
+  ///
+  /// In ar, this message translates to:
+  /// **'غائب آخر حصتين'**
+  String get followUpAbsentTwice;
+
+  /// No description provided for @followUpWeakRevision.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة ضعيفة تحتاج إعادة'**
+  String get followUpWeakRevision;
+
+  /// No description provided for @followUpNoNewMemorization.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا حفظ جديد منذ 14 يومًا'**
+  String get followUpNoNewMemorization;
+
+  /// No description provided for @followUpPillAbsent.
+  ///
+  /// In ar, this message translates to:
+  /// **'غياب'**
+  String get followUpPillAbsent;
+
+  /// No description provided for @followUpPillRevision.
+  ///
+  /// In ar, this message translates to:
+  /// **'مراجعة'**
+  String get followUpPillRevision;
+
+  /// No description provided for @followUpPillMemorization.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get followUpPillMemorization;
+
+  /// No description provided for @followUpEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا أحد يحتاج متابعة الآن'**
+  String get followUpEmpty;
+
+  /// No description provided for @teacherNoClasses.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا حلقات مسندة إليك بعد'**
+  String get teacherNoClasses;
+
+  /// No description provided for @teacherNoClassesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'عندما يسند إليك مدير المؤسسة حلقة ستظهر هنا.'**
+  String get teacherNoClassesHint;
+
+  /// No description provided for @adminRoleLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدير · {institution}'**
+  String adminRoleLine(String institution);
+
+  /// No description provided for @adminOverviewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نظرة عامة'**
+  String get adminOverviewTitle;
+
+  /// No description provided for @adminKpiStudents.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلاب'**
+  String get adminKpiStudents;
+
+  /// No description provided for @adminKpiClasses.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحلقات'**
+  String get adminKpiClasses;
+
+  /// No description provided for @adminKpiSessionsWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصص هذا الأسبوع'**
+  String get adminKpiSessionsWeek;
+
+  /// No description provided for @adminClassesSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحلقات'**
+  String get adminClassesSection;
+
+  /// No description provided for @adminManage.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدارة'**
+  String get adminManage;
+
+  /// No description provided for @adminStaleDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا حصص منذ {n} أيام'**
+  String adminStaleDays(int n);
+
+  /// No description provided for @adminPendingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعوات معلّقة'**
+  String get adminPendingTitle;
+
+  /// No description provided for @adminPendingRow.
+  ///
+  /// In ar, this message translates to:
+  /// **'{n} دعوة لم تُقبل بعد'**
+  String adminPendingRow(int n);
+
+  /// No description provided for @adminView.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض'**
+  String get adminView;
+
+  /// No description provided for @adminSummaryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخص المؤسسة'**
+  String get adminSummaryTitle;
+
+  /// No description provided for @adminSummaryStale.
+  ///
+  /// In ar, this message translates to:
+  /// **'حلقات بلا حصص حديثة: {n}'**
+  String adminSummaryStale(int n);
+
+  /// No description provided for @adminSummaryPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعوات لم تُقبل بعد: {n}'**
+  String adminSummaryPending(int n);
+
+  /// No description provided for @parentRoleLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'ولي الأمر'**
+  String get parentRoleLine;
+
+  /// No description provided for @parentHomeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبناؤكم'**
+  String get parentHomeTitle;
+
+  /// No description provided for @parentMemorized.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحفظ'**
+  String get parentMemorized;
+
+  /// No description provided for @parentLastSession.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر حصة'**
+  String get parentLastSession;
+
+  /// No description provided for @parentLastNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر حفظ'**
+  String get parentLastNew;
+
+  /// No description provided for @parentAttendance.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحضور'**
+  String get parentAttendance;
+
+  /// No description provided for @parentLatestNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر الإشعارات'**
+  String get parentLatestNotifications;
+
+  /// No description provided for @noChildrenTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد أبناء مرتبطون بحسابك'**
+  String get noChildrenTitle;
+
+  /// No description provided for @noChildrenHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يربط المعلّم حسابك بأبنائك، فيظهرون هنا.'**
+  String get noChildrenHint;
+
+  /// No description provided for @recordSessionFab.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل حصة'**
+  String get recordSessionFab;
+
+  /// No description provided for @recordPickClass.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الحلقة'**
+  String get recordPickClass;
 }
 
 class _AppLocalizationsDelegate

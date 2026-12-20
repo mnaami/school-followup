@@ -1144,4 +1144,202 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get seeAll => 'عرض الكل';
+
+  @override
+  String get monthJanuary => 'يناير';
+
+  @override
+  String get monthFebruary => 'فبراير';
+
+  @override
+  String get monthMarch => 'مارس';
+
+  @override
+  String get monthApril => 'أبريل';
+
+  @override
+  String get monthMay => 'مايو';
+
+  @override
+  String get monthJune => 'يونيو';
+
+  @override
+  String get monthJuly => 'يوليو';
+
+  @override
+  String get monthAugust => 'أغسطس';
+
+  @override
+  String get monthSeptember => 'سبتمبر';
+
+  @override
+  String get monthOctober => 'أكتوبر';
+
+  @override
+  String get monthNovember => 'نوفمبر';
+
+  @override
+  String get monthDecember => 'ديسمبر';
+
+  @override
+  String homeDateLine(
+    String weekday,
+    int day,
+    String month,
+    String institution,
+  ) {
+    return '$weekday $day $month · $institution';
+  }
+
+  @override
+  String homeGreeting(String name) {
+    return 'مرحبًا، $name';
+  }
+
+  @override
+  String get homeKpiRecordedToday => 'حصص مسجّلة اليوم';
+
+  @override
+  String get homeKpiAttendance7d => 'الحضور (7 أيام)';
+
+  @override
+  String get homeKpiNewHizbMonth => 'أحزاب جديدة (الشهر)';
+
+  @override
+  String get homeFollowUp => 'يحتاجون متابعة';
+
+  @override
+  String get homeMyClasses => 'حلقاتي';
+
+  @override
+  String homeClassStudents(int count) {
+    return '$count طالبًا';
+  }
+
+  @override
+  String homeClassLine(int count, String date) {
+    return '$count طالبًا · آخر حصة $date';
+  }
+
+  @override
+  String get homeRecordedToday => 'تمّ اليوم';
+
+  @override
+  String get homeNoSessionsYet => 'لا حصص بعد';
+
+  @override
+  String get homeNotRecordedToday => 'لم تُسجَّل اليوم';
+
+  @override
+  String get followUpAbsentTwice => 'غائب آخر حصتين';
+
+  @override
+  String get followUpWeakRevision => 'مراجعة ضعيفة تحتاج إعادة';
+
+  @override
+  String get followUpNoNewMemorization => 'لا حفظ جديد منذ 14 يومًا';
+
+  @override
+  String get followUpPillAbsent => 'غياب';
+
+  @override
+  String get followUpPillRevision => 'مراجعة';
+
+  @override
+  String get followUpPillMemorization => 'حفظ';
+
+  @override
+  String get followUpEmpty => 'لا أحد يحتاج متابعة الآن';
+
+  @override
+  String get teacherNoClasses => 'لا حلقات مسندة إليك بعد';
+
+  @override
+  String get teacherNoClassesHint =>
+      'عندما يسند إليك مدير المؤسسة حلقة ستظهر هنا.';
+
+  @override
+  String adminRoleLine(String institution) {
+    return 'مدير · $institution';
+  }
+
+  @override
+  String get adminOverviewTitle => 'نظرة عامة';
+
+  @override
+  String get adminKpiStudents => 'الطلاب';
+
+  @override
+  String get adminKpiClasses => 'الحلقات';
+
+  @override
+  String get adminKpiSessionsWeek => 'حصص هذا الأسبوع';
+
+  @override
+  String get adminClassesSection => 'الحلقات';
+
+  @override
+  String get adminManage => 'إدارة';
+
+  @override
+  String adminStaleDays(int n) {
+    return 'لا حصص منذ $n أيام';
+  }
+
+  @override
+  String get adminPendingTitle => 'دعوات معلّقة';
+
+  @override
+  String adminPendingRow(int n) {
+    return '$n دعوة لم تُقبل بعد';
+  }
+
+  @override
+  String get adminView => 'عرض';
+
+  @override
+  String get adminSummaryTitle => 'ملخص المؤسسة';
+
+  @override
+  String adminSummaryStale(int n) {
+    return 'حلقات بلا حصص حديثة: $n';
+  }
+
+  @override
+  String adminSummaryPending(int n) {
+    return 'دعوات لم تُقبل بعد: $n';
+  }
+
+  @override
+  String get parentRoleLine => 'ولي الأمر';
+
+  @override
+  String get parentHomeTitle => 'أبناؤكم';
+
+  @override
+  String get parentMemorized => 'الحفظ';
+
+  @override
+  String get parentLastSession => 'آخر حصة';
+
+  @override
+  String get parentLastNew => 'آخر حفظ';
+
+  @override
+  String get parentAttendance => 'الحضور';
+
+  @override
+  String get parentLatestNotifications => 'آخر الإشعارات';
+
+  @override
+  String get noChildrenTitle => 'لا يوجد أبناء مرتبطون بحسابك';
+
+  @override
+  String get noChildrenHint => 'يربط المعلّم حسابك بأبنائك، فيظهرون هنا.';
+
+  @override
+  String get recordSessionFab => 'تسجيل حصة';
+
+  @override
+  String get recordPickClass => 'اختر الحلقة';
 }
