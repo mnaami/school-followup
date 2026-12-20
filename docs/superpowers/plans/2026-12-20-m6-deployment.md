@@ -83,7 +83,7 @@
 **Files:**
 - Modify:
   - `backend/build.gradle.kts`: add `io.micrometer:micrometer-registry-prometheus` with no version (the BOM manages it).
-  - `application-prod.yml`: `management.server.port: 8082`, `management.endpoints.web.exposure.include: health,info,prometheus`, and `management.metrics.tags.app: schoolfollowup`.
+  - `application-prod.yml`: `management.server.port: 8082`, `management.endpoints.web.exposure.include: health,info,prometheus`. (The `app` label comes from the Prometheus target; the app sets no metric tag — final review.)
   - The security config: permit `/actuator/health` and `/actuator/info`. Guard `/actuator/prometheus` with HTTP basic auth using `APP_METRICS_USER` / `APP_METRICS_PASSWORD`, the same scheme flowise uses (its MD12).
 - Test: `common/api/ActuatorSecurityIT.java`.
 
@@ -248,6 +248,8 @@ This task is not a subagent task. Each consent, terms or "create" screen is conf
 - [ ] Check every file against the runbook. Run `docker compose -f compose.prod.yaml -f compose.schoolfollowup.yaml config` locally, which must be valid, and `caddy validate` in a container. Commit on `feat/schoolfollowup-app`; **do not push** without the user's OK.
 
 ### Task 9: Go-live (controller, each server step approved by the user)
+
+> **Superseded detail:** `/opt/flowise` is not a git checkout. The authoritative go-live steps are the copy-files runbook in the platform repo's `docs/DEPLOY.md` (schoolfollowup section, branch `feat/schoolfollowup-app`); the list below is the outline.
 
 Prepared as a numbered checklist in `docs/deploy-schoolfollowup.md`. The controller runs a step only after the user's "go" for that step.
 
