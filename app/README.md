@@ -61,7 +61,7 @@ Commands (from `app/`, after the script):
 CI: `app.yml` needs no secrets. `release.yml` builds the web artifact with the GitHub secrets
 `FIREBASE_WEB_API_KEY_PROD` and `FIREBASE_ANDROID_API_KEY_PROD`. Restrict each key in Google Cloud (web key:
 HTTP referrers `https://hifz.verathic.com/*` for PROD, `http://localhost:5173/*` for DEV; Android key: package
-`org.schoolfollowup.school_followup` + signing SHA-1).
+`com.verathic.schoolfollowup` + signing SHA-1).
 
 ## Run
 

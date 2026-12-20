@@ -43,7 +43,7 @@ class DefaultFirebaseOptions {
 
   static FirebaseOptions androidOptions(String apiKey) => FirebaseOptions(
     apiKey: apiKey,
-    appId: '1:638017147184:android:3af220b2d0e7e72ece78f5',
+    appId: '1:638017147184:android:ea312a4ba1311b3ece78f5',
     messagingSenderId: '638017147184',
     projectId: 'school-followup-518310',
     storageBucket: 'school-followup-518310.firebasestorage.app',

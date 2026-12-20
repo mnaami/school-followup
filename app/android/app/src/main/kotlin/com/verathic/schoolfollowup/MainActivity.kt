@@ -1,4 +1,4 @@
-package org.schoolfollowup.school_followup
+package com.verathic.schoolfollowup
 
 import io.flutter.embedding.android.FlutterActivity
 

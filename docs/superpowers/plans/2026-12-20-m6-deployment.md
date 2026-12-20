@@ -190,7 +190,7 @@ Blocked until Task 7 has produced the Firebase config and the OAuth client IDs.
 
 **Files:**
 - Create:
-  - `app/web/.well-known/assetlinks.json` (package `org.schoolfollowup.school_followup` plus the SHA-256 fingerprint from Task 4).
+  - `app/web/.well-known/assetlinks.json` (package `com.verathic.schoolfollowup` plus the SHA-256 fingerprint from Task 4).
   - `.github/workflows/release.yml`: on push to `main` and on `v*` tags, build and push `ghcr.io/mnaami/schoolfollowup-api:sha-<7>` and `:latest`, and upload the web build (`app/build/web`) as an artifact `web-<sha>`.
 - Modify:
   - `android/app/src/main/AndroidManifest.xml`: an `autoVerify` intent filter for `https://hifz.verathic.com` with path prefixes `/invitations/`, `/reset-password` and `/verify-email`.
@@ -213,7 +213,7 @@ This task is not a subagent task. Each consent, terms or "create" screen is conf
   - Set up the OAuth consent screen: External, app name «متابعة الحفظ», user support email = the user's, test users.
   - Create three OAuth clients:
     - **Web:** origin `https://hifz.verathic.com`, plus `http://localhost:5173` for dev.
-    - **Android:** package `org.schoolfollowup.school_followup`, with the upload key's SHA-1.
+    - **Android:** package `com.verathic.schoolfollowup`, with the upload key's SHA-1.
     - **iOS/macOS:** skipped (out of scope).
   - Record the client IDs for `APP_GOOGLE_CLIENT_IDS` and `GOOGLE_CLIENT_ID`.
 - [ ] **Firebase:**
