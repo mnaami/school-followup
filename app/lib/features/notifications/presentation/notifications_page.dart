@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/time/institution_today.dart';
+import '../../../core/ui/format_date.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../institutions/presentation/admin_gate.dart' show LoadError;
 import '../data/notifications_repository.dart';
@@ -15,11 +16,7 @@ const _zone = 'Africa/Algiers';
 String relativeDate(AppLocalizations l, DateTime createdAt, DateTime nowUtc) {
   final today = institutionToday(_zone, nowUtc: nowUtc);
   final day = institutionToday(_zone, nowUtc: createdAt);
-  final diff = today.difference(day).inDays;
-  if (diff == 0) return l.dateToday;
-  if (diff == 1) return l.dateYesterday;
-  String two(int n) => n.toString().padLeft(2, '0');
-  return '${day.year}-${two(day.month)}-${two(day.day)}';
+  return formatRelativeDate(day, today, l, weekdays: false);
 }
 
 /// The parent's inbox: newest first, unread in bold with a dot.

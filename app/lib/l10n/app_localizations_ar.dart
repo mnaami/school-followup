@@ -15,7 +15,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appTagline => 'لحلقات تحفيظ القرآن';
 
   @override
-  String get loading => 'جارٍ التحميل…';
+  String get loading => 'جارٍ التحميل';
 
   @override
   String get retry => 'إعادة المحاولة';
@@ -1107,4 +1107,41 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dateYesterday => 'أمس';
+
+  @override
+  String get weekdayMonday => 'الاثنين';
+
+  @override
+  String get weekdayTuesday => 'الثلاثاء';
+
+  @override
+  String get weekdayWednesday => 'الأربعاء';
+
+  @override
+  String get weekdayThursday => 'الخميس';
+
+  @override
+  String get weekdayFriday => 'الجمعة';
+
+  @override
+  String get weekdaySaturday => 'السبت';
+
+  @override
+  String get weekdaySunday => 'الأحد';
+
+  @override
+  String countOf(int done, int total) {
+    return '$done من $total';
+  }
+
+  @override
+  String hizbOfTotal(String count, int total) {
+    return '$count من $total حزبًا';
+  }
+
+  @override
+  String get noValue => '—';
+
+  @override
+  String get seeAll => 'عرض الكل';
 }

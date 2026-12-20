@@ -109,7 +109,7 @@ abstract class AppLocalizations {
   /// No description provided for @loading.
   ///
   /// In ar, this message translates to:
-  /// **'جارٍ التحميل…'**
+  /// **'جارٍ التحميل'**
   String get loading;
 
   /// No description provided for @retry.
@@ -2079,6 +2079,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أمس'**
   String get dateYesterday;
+
+  /// No description provided for @weekdayMonday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاثنين'**
+  String get weekdayMonday;
+
+  /// No description provided for @weekdayTuesday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثلاثاء'**
+  String get weekdayTuesday;
+
+  /// No description provided for @weekdayWednesday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأربعاء'**
+  String get weekdayWednesday;
+
+  /// No description provided for @weekdayThursday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخميس'**
+  String get weekdayThursday;
+
+  /// No description provided for @weekdayFriday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمعة'**
+  String get weekdayFriday;
+
+  /// No description provided for @weekdaySaturday.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبت'**
+  String get weekdaySaturday;
+
+  /// No description provided for @weekdaySunday.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحد'**
+  String get weekdaySunday;
+
+  /// No description provided for @countOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{done} من {total}'**
+  String countOf(int done, int total);
+
+  /// No description provided for @hizbOfTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} من {total} حزبًا'**
+  String hizbOfTotal(String count, int total);
+
+  /// No description provided for @noValue.
+  ///
+  /// In ar, this message translates to:
+  /// **'—'**
+  String get noValue;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الكل'**
+  String get seeAll;
 }
 
 class _AppLocalizationsDelegate

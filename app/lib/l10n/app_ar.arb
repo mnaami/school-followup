@@ -8,7 +8,7 @@
   "@appTagline": {
     "description": "Tagline under the app name in the brand lockup"
   },
-  "loading": "جارٍ التحميل…",
+  "loading": "جارٍ التحميل",
   "retry": "إعادة المحاولة",
   "cancel": "إلغاء",
   "save": "حفظ",
@@ -624,5 +624,28 @@
     }
   },
   "dateToday": "اليوم",
-  "dateYesterday": "أمس"
+  "dateYesterday": "أمس",
+  "weekdayMonday": "الاثنين",
+  "weekdayTuesday": "الثلاثاء",
+  "weekdayWednesday": "الأربعاء",
+  "weekdayThursday": "الخميس",
+  "weekdayFriday": "الجمعة",
+  "weekdaySaturday": "السبت",
+  "weekdaySunday": "الأحد",
+  "countOf": "{done} من {total}",
+  "@countOf": {
+    "placeholders": {
+      "done": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "hizbOfTotal": "{count} من {total} حزبًا",
+  "@hizbOfTotal": {
+    "placeholders": {
+      "count": {"type": "String"},
+      "total": {"type": "int"}
+    }
+  },
+  "noValue": "—",
+  "seeAll": "عرض الكل"
 }

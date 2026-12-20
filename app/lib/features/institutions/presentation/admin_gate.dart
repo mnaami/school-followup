@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/ui/problem_mapper.dart';
+import '../../../core/ui/states.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/institutions_repository.dart';
 
@@ -50,19 +51,9 @@ class LoadError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Center(
-      key: const Key('loadError'),
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(mapProblem(error, l).general ?? l.genericError, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            FilledButton(key: const Key('retry'), onPressed: onRetry, child: Text(l.retry)),
-          ],
-        ),
-      ),
+    return ErrorState(
+      message: mapProblem(error, l).general ?? l.genericError,
+      onRetry: onRetry,
     );
   }
 }
