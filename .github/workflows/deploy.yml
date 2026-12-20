@@ -1,0 +1,141 @@
+name: deploy
+
+# Manual CD to prod-1 (hifz.verathic.com). Deploys a commit of main that the `release`
+# workflow already built: its image ghcr.io/mnaami/schoolfollowup-api:sha-<7> and its
+# web-<sha> artifact. Nothing is built here.
+#
+# Gate: the `production` environment requires an approval before the job starts.
+# Secrets (environment `production`):
+#   PROD_SSH_KEY          private half of the dedicated CD key (deploy@169.58.74.238)
+#   PROD_SSH_KNOWN_HOSTS  pinned host key line(s) for 169.58.74.238
+#
+# Server layout (flowise-api docs/DEPLOY.md, "schoolfollowup"): everything of this app
+# lives in /opt/app/schoolfollowup; it joins the shared `flowise` compose project, so
+# every compose call passes the full file set and both env files. Only the
+# `schoolfollowup` service is touched (--no-deps: never recreate postgres or caddy).
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Commit on main to deploy (full or short sha). Empty = latest successful release on main."
+        required: false
+        default: ""
+      web:
+        description: "Also deploy the web app"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+env:
+  HOST: 169.58.74.238
+  APP_DIR: /opt/app/schoolfollowup
+  PUBLIC_URL: https://hifz.verathic.com
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://hifz.verathic.com
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve commit and its release run
+        id: rel
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_COMMIT: ${{ inputs.commit }}
+        run: |
+          set -euo pipefail
+          if [ -n "$INPUT_COMMIT" ]; then
+            sha=$(git rev-parse --verify "${INPUT_COMMIT}^{commit}")
+          else
+            sha=$(gh run list --workflow release.yml --branch main --status success --limit 1 --json headSha --jq '.[0].headSha')
+          fi
+          [ -n "$sha" ] || { echo "::error::no commit to deploy"; exit 1; }
+          git merge-base --is-ancestor "$sha" origin/main || { echo "::error::$sha is not on main"; exit 1; }
+          run=$(gh run list --workflow release.yml --commit "$sha" --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          [ -n "$run" ] || { echo "::error::no successful release run for $sha; wait for it or re-run it"; exit 1; }
+          {
+            echo "sha=$sha"
+            echo "short=${sha::7}"
+            echo "tag=sha-${sha::7}"
+            echo "run=$run"
+          } >> "$GITHUB_OUTPUT"
+          echo "Deploying ${sha::7} (release run $run)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Download web build
+        if: inputs.web
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "${{ steps.rel.outputs.run }}" -n "web-${{ steps.rel.outputs.sha }}" -D web
+          test -s web/index.html
+          test -s web/.well-known/assetlinks.json
+          if grep -q '__FIREBASE_WEB_API_KEY__' web/firebase-messaging-sw.js; then echo '::error::service worker has no key'; exit 1; fi
+          rm -f web/firebase-messaging-sw.template.js
+
+      - name: SSH setup
+        env:
+          SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.PROD_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          [ -n "$SSH_KEY" ] && [ -n "$KNOWN_HOSTS" ] || { echo "::error::PROD_SSH_KEY / PROD_SSH_KNOWN_HOSTS missing"; exit 1; }
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'Host prod\n  HostName %s\n  User deploy\n  IdentityFile ~/.ssh/id_ed25519\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  BatchMode yes\n' "$HOST" > ~/.ssh/config
+
+      - name: Deploy backend
+        env:
+          TAG: ${{ steps.rel.outputs.tag }}
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC2029  # TAG/APP_DIR are meant to expand here, on the runner
+          ssh prod "TAG=$TAG A=$APP_DIR bash -s" <<'REMOTE'
+          set -euo pipefail
+          case "$TAG" in sha-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;; *) echo "bad tag $TAG"; exit 1;; esac
+          cd /opt/flowise
+          DC="docker compose -f compose.prod.yaml -f compose.exporters.yaml -f $A/compose.yaml --env-file .env --env-file $A/.env"
+          docker pull "ghcr.io/mnaami/schoolfollowup-api:$TAG"
+          prev=$(grep '^SCHOOLFOLLOWUP_IMAGE_TAG=' "$A/.env" | cut -d= -f2)
+          echo "previous tag: $prev"
+          sed -i "s/^SCHOOLFOLLOWUP_IMAGE_TAG=.*/SCHOOLFOLLOWUP_IMAGE_TAG=$TAG/" "$A/.env"
+          $DC config -q
+          $DC up -d --no-deps schoolfollowup
+          REMOTE
+
+      - name: Wait for health and check the commit
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 40); do
+            if curl -fsS -m 10 "$PUBLIC_URL/actuator/health" | grep -q '"status":"UP"'; then
+              live=$(curl -fsS -m 10 "$PUBLIC_URL/actuator/info" | jq -r '.build.commit // empty')
+              if [ "$live" = "${{ steps.rel.outputs.short }}" ]; then echo "healthy, commit $live"; exit 0; fi
+            fi
+            sleep 6
+          done
+          echo "::error::not healthy on ${{ steps.rel.outputs.short }} after 4 min; roll back by re-running this workflow with the previous commit (logged above)"
+          exit 1
+
+      - name: Deploy web
+        if: inputs.web
+        run: |
+          set -euo pipefail
+          rsync -a --delete web/ "prod:$APP_DIR/web/"
+          curl -fsS -o /dev/null -m 15 "$PUBLIC_URL/"
+          ct=$(curl -fsS -o /dev/null -m 15 -w '%{content_type}' "$PUBLIC_URL/.well-known/assetlinks.json")
+          case "$ct" in application/json*) ;; *) echo "::error::assetlinks.json served as $ct"; exit 1;; esac
+          echo "Web deployed from ${{ steps.rel.outputs.short }}" >> "$GITHUB_STEP_SUMMARY"
