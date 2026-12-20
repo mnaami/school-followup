@@ -47,6 +47,8 @@ firebase.messaging().onBackgroundMessage((payload) => {
   // The backend sends a notification payload, which the SDK shows itself.
   if (payload.notification) return;
   const data = payload.data || {};
+  // The Arabic fallback title is a deliberate exception to the rule that every
+  // string lives in app_ar.arb: a service worker cannot read the ARB/Flutter l10n.
   return self.registration.showNotification(data.title || 'متابعة الحفظ', {
     body: data.body || '',
     data,

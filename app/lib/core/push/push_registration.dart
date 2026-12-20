@@ -36,6 +36,12 @@ class PushRegistration {
 
   static const askedKey = 'push_permission_asked';
 
+  /// Set once a token was registered on the server from this device, cleared
+  /// once the FCM token is deleted. Survives restarts, so a sign-out that
+  /// happens before any user signed in during this run (a cold start with a
+  /// rejected session, a logout from the offline page) still drops the token.
+  static const registeredKey = 'push_token_registered';
+
   /// Budget for removing the token at logout: logout never waits longer.
   static const unregisterTimeout = Duration(seconds: 3);
 
@@ -53,6 +59,9 @@ class PushRegistration {
 
   /// The registration in flight, if any: logout waits for it before removing.
   Future<void>? _pending;
+
+  /// Logout ran [unregister]: the sign-out that follows deletes the token.
+  bool _logoutRequested = false;
 
   PushMessagingPort? get _port => _ref.read(pushPlatformProvider) == null ? null : _ref.read(pushMessagingPortProvider);
 
@@ -82,15 +91,22 @@ class PushRegistration {
       case SignedIn(:final me) when me.id != _userId:
         _userId = me.id;
         _token = null;
-        _pending = _register(me.id);
+        _logoutRequested = false;
+        // After any token deletion still in flight for the previous user, so
+        // the new user never registers the token that is about to die.
+        _pending = (_pending ?? Future<void>.value()).then((_) => _register(me.id));
       case SignedOut():
         // Whatever the way out (logout, or a session that expired so the
         // token could not be removed on the server), invalidate the token at
         // Firebase: the backend drops a dead token on its next send, and the
         // next user of this device gets a fresh one.
-        if (_userId != null) _deleteFcmToken();
+        final prefs = _ref.read(sharedPreferencesProvider);
+        if (_userId != null || _logoutRequested || prefs.getBool(registeredKey) == true) {
+          _deleteFcmToken();
+        }
         _userId = null;
         _token = null;
+        _logoutRequested = false;
       default:
         // Loading, offline, or the same user reloaded: nothing changes.
         break;
@@ -147,6 +163,7 @@ class PushRegistration {
           ),
         );
     _token = token;
+    await _ref.read(sharedPreferencesProvider).setBool(registeredKey, true);
   }
 
   /// Removes this device's token for the signed-in user. Best effort: never
@@ -155,6 +172,7 @@ class PushRegistration {
   Future<void> unregister() async {
     final port = _port;
     if (port == null) return;
+    _logoutRequested = true;
     try {
       await _removeFromServer(port).timeout(unregisterTimeout);
     } catch (e) {
@@ -167,11 +185,21 @@ class PushRegistration {
     final port = _port;
     if (port == null) return;
     final previous = _pending ?? Future<void>.value();
+    final prefs = _ref.read(sharedPreferencesProvider);
     // After any registration still in flight, so it cannot re-create the
-    // token; not awaited by anyone (it does not touch the session).
-    _pending = previous.then((_) => port.deleteToken()).catchError((Object e) {
-      debugPrint('Push: cannot delete the FCM token: ${e.runtimeType}');
-    });
+    // token; not awaited by anyone (it does not touch the session). The
+    // notifications already shown for the previous user are closed too.
+    _pending = previous
+        .then((_) async {
+          await port.clearShownNotifications().catchError((Object e) {
+            debugPrint('Push: cannot close shown notifications: ${e.runtimeType}');
+          });
+          await port.deleteToken();
+          await prefs.remove(registeredKey);
+        })
+        .catchError((Object e) {
+          debugPrint('Push: cannot delete the FCM token: ${e.runtimeType}');
+        });
   }
 
   Future<void> _removeFromServer(PushMessagingPort port) async {

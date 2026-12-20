@@ -26,6 +26,9 @@ abstract interface class PushMessagingPort {
   /// Invalidates this device's FCM token at Firebase.
   Future<void> deleteToken();
 
+  /// Closes the notifications this app already shows (web), best effort.
+  Future<void> clearShownNotifications();
+
   /// Emits the new token whenever Firebase rotates it.
   Stream<String> get onTokenRefresh;
 

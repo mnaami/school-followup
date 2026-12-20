@@ -55,6 +55,12 @@ class FirebasePushMessagingPort implements PushMessagingPort {
   Future<void> deleteToken() async => (await _messaging()).deleteToken();
 
   @override
+  Future<void> clearShownNotifications() async {
+    // Android: clearing the notification shade is a follow-up.
+    if (kIsWeb) await closeShownWebNotifications();
+  }
+
+  @override
   Stream<String> get onTokenRefresh => _whenReady(() => FirebaseMessaging.instance.onTokenRefresh);
 
   @override

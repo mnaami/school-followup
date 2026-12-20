@@ -20,6 +20,10 @@ class FakePushPort implements PushMessagingPort {
   int permissionRequests = 0;
   String? token = 'fcm-1';
   int deletes = 0;
+  int clears = 0;
+
+  /// The port calls in order (`getToken`, `delete`).
+  final List<String> events = [];
   Map<String, Object?>? initial;
   final refresh = StreamController<String>.broadcast();
   final opened = StreamController<Map<String, Object?>>.broadcast();
@@ -34,10 +38,19 @@ class FakePushPort implements PushMessagingPort {
   Future<bool> hasPermission() async => granted;
 
   @override
-  Future<String?> getToken() async => token;
+  Future<String?> getToken() async {
+    events.add('getToken');
+    return token;
+  }
 
   @override
-  Future<void> deleteToken() async => deletes++;
+  Future<void> deleteToken() async {
+    events.add('delete');
+    deletes++;
+  }
+
+  @override
+  Future<void> clearShownNotifications() async => clears++;
 
   @override
   Stream<String> get onTokenRefresh => refresh.stream;
@@ -71,10 +84,7 @@ Future<Harness> _start(
     backend: backend,
     refreshToken: refreshToken,
     prefs: prefs,
-    overrides: [
-      pushMessagingPortProvider.overrideWithValue(port),
-      pushPlatformProvider.overrideWithValue(platform),
-    ],
+    overrides: [pushMessagingPortProvider.overrideWithValue(port), pushPlatformProvider.overrideWithValue(platform)],
   );
   h.container.listen(pushRegistrationProvider, (_, _) {});
   await _settle(tester);
@@ -97,6 +107,7 @@ void main() {
     expect(puts.single.method, 'PUT');
     expect(puts.single.body, {'platform': 'ANDROID', 'token': 'fcm-1'});
     expect(puts.single.authorization, 'Bearer ${h.backend.validAccess}');
+    expect(h.container.read(sharedPreferencesProvider).getBool(PushRegistration.registeredKey), isTrue);
   });
 
   testWidgets('the web build registers as WEB', (tester) async {
@@ -192,6 +203,9 @@ void main() {
     expect(puts, hasLength(2));
     expect(puts.last.body, {'platform': 'ANDROID', 'token': 'fcm-b'});
     expect(port.permissionRequests, 1, reason: 'asked once per device');
+    // B's token is fetched only after A's token was deleted.
+    expect(port.events.lastIndexOf('delete'), lessThan(port.events.lastIndexOf('getToken')));
+    expect(port.clears, 1, reason: "A's shown notifications are closed");
   });
 
   testWidgets('an expired session still invalidates the FCM token', (tester) async {
@@ -219,6 +233,45 @@ void main() {
 
     expect(h.container.read(authControllerProvider).value, isA<SignedOut>());
     expect(h.backend.callsTo('/api/v1/auth/logout'), hasLength(1));
+    expect(port.deletes, 1, reason: 'the token still dies at Firebase');
+    expect(h.container.read(sharedPreferencesProvider).getBool(PushRegistration.registeredKey), isNull);
+  });
+
+  testWidgets('a logout from the offline page still deletes the token', (tester) async {
+    final port = FakePushPort();
+    final backend = FakeBackend()..refreshNetworkError = true;
+    final h = await _start(tester, port, location: '/offline', backend: backend);
+    expect(h.container.read(authControllerProvider).value, isA<Offline>());
+    expect(h.backend.callsTo(_register), isEmpty);
+
+    await tester.runAsync(() => h.container.read(authControllerProvider.notifier).logout());
+    await _settle(tester);
+
+    expect(h.container.read(authControllerProvider).value, isA<SignedOut>());
+    expect(port.deletes, 1);
+  });
+
+  testWidgets('a cold start with a rejected session drops a token registered earlier', (tester) async {
+    final port = FakePushPort();
+    final backend = FakeBackend()..rejectRefresh = true;
+    final h = await _start(
+      tester,
+      port,
+      location: '/login',
+      backend: backend,
+      prefs: {PushRegistration.askedKey: true, PushRegistration.registeredKey: true},
+    );
+
+    expect(h.container.read(authControllerProvider).value, isA<SignedOut>());
+    expect(port.deletes, 1);
+    expect(h.container.read(sharedPreferencesProvider).getBool(PushRegistration.registeredKey), isNull);
+  });
+
+  testWidgets('a cold start signed out with nothing registered deletes nothing', (tester) async {
+    final port = FakePushPort();
+    await _start(tester, port, location: '/login', refreshToken: null);
+
+    expect(port.deletes, 0);
   });
 
   testWidgets('notificationTapOpensChild', (tester) async {

@@ -28,3 +28,15 @@ Stream<Map<String, Object?>> serviceWorkerNotificationClicks() {
   );
   return controller.stream;
 }
+
+/// Closes the notifications shown by this origin's service workers (the
+/// FCM one included), so the next user of the device does not see them.
+Future<void> closeShownWebNotifications() async {
+  final registrations = await web.window.navigator.serviceWorker.getRegistrations().toDart;
+  for (final registration in registrations.toDart) {
+    final shown = await registration.getNotifications().toDart;
+    for (final notification in shown.toDart) {
+      notification.close();
+    }
+  }
+}
