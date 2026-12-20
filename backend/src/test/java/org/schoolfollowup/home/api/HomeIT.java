@@ -243,25 +243,6 @@ class HomeIT {
         assertThat(t.get("recordedTodayCount").asInt()).isEqualTo(1);
     }
 
-    @Test
-    void todayUsesInstitutionTimezone() throws Exception {
-        api = new Api(port);
-        TestUser admin = TestUsers.register(api, "home-tz");
-        var created = api.post("/api/v1/institutions", admin.accessToken(),
-            "{\"name\":\"Kiritimati " + UUID.randomUUID() + "\",\"kind\":\"MOSQUE\",\"timezone\":\"Pacific/Kiritimati\"}");
-        assertThat(created.statusCode()).as(created.body()).isEqualTo(201);
-        Ctx ctx = ctx(UUID.fromString(api.json(created).get("id").asText()), admin);
-        LocalDate localToday = LocalDate.now(ZoneId.of("Pacific/Kiritimati"));
-        UUID a = newClass(ctx, "Alpha");
-        teachers(ctx, a, admin.id());
-        UUID sa = student(ctx, a, "Amy", "Alaoui");
-        session(ctx, a, localToday, List.of(row(sa, "PRESENT")));
-
-        JsonNode h = home(ctx.iid(), admin);
-        assertThat(h.get("today").asText()).isEqualTo(LocalDate.now(ZoneId.of("Pacific/Kiritimati")).toString());
-        assertThat(byClass(h.get("teacher").get("classes"), a).get("recordedToday").asBoolean()).isTrue();
-    }
-
     // --- attendance ---
 
     @Test

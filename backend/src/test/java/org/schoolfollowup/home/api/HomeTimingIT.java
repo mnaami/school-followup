@@ -96,6 +96,8 @@ class HomeTimingIT {
     }
 
     /** A session through the API: every present or late student gets one NEW entry on that day's ten ayahs. */
+    // Deliberately heavier than the brief's "one NEW entry": a NEW entry every day for every present or late
+    // student, so the timing test is stricter.
     private void apiSession(UUID iid, TestUser admin, UUID cid, List<UUID> ids, int day, String level)
         throws Exception {
         List<Map<String, Object>> rows = new ArrayList<>();
