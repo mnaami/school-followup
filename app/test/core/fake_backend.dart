@@ -90,6 +90,9 @@ class FakeBackend implements HttpClientAdapter {
   /// The query of each `GET /me/notifications` request, in order.
   final List<Map<String, dynamic>> notificationQueries = [];
 
+  /// Requests to these paths fail like a dropped connection.
+  final Set<String> failingPaths = {};
+
   /// Status `/auth/refresh` answers instead of rotating (e.g. 503), if set.
   int? refreshStatus;
 
@@ -263,6 +266,9 @@ class FakeBackend implements HttpClientAdapter {
   ) async {
     final auth = options.headers['Authorization'] as String?;
     calls.add(RecordedCall(options.method, options.path, auth, options.data));
+    if (failingPaths.contains(options.path)) {
+      throw DioException.connectionError(requestOptions: options, reason: 'offline');
+    }
 
     switch (options.path) {
       case '/api/v1/auth/refresh':

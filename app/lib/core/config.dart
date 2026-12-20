@@ -25,6 +25,31 @@ String resolveApiBaseUrl({required String define, required bool release, require
   return web && origin != null ? origin : productionBaseUrl;
 }
 
-/// Google OAuth client id, set with `--dart-define=GOOGLE_CLIENT_ID=...`.
-/// The Google sign-in button is hidden while this is empty.
-const String googleClientId = String.fromEnvironment('GOOGLE_CLIENT_ID');
+const String _googleClientIdDefine = String.fromEnvironment('GOOGLE_CLIENT_ID');
+
+/// The production Google OAuth *web* client id. The web app signs in with it,
+/// and on Android it is the `serverClientId` (the ID token's audience the
+/// backend checks against `APP_GOOGLE_CLIENT_IDS`). Public by design.
+const String webGoogleClientId = '638017147184-tsv9dv94mv9ojssvbklk3pp2g577d7hk.apps.googleusercontent.com';
+
+/// Google OAuth client id. `--dart-define=GOOGLE_CLIENT_ID=...` always wins;
+/// release Android and Web builds default to [webGoogleClientId]. The Google
+/// sign-in button is hidden while this is empty (debug builds, macOS).
+String get googleClientId => resolveGoogleClientId(
+      define: _googleClientIdDefine,
+      release: kReleaseMode,
+      web: kIsWeb,
+      platform: defaultTargetPlatform,
+    );
+
+@visibleForTesting
+String resolveGoogleClientId({
+  required String define,
+  required bool release,
+  required bool web,
+  required TargetPlatform platform,
+}) {
+  if (define.isNotEmpty) return define;
+  if (release && (web || platform == TargetPlatform.android)) return webGoogleClientId;
+  return '';
+}

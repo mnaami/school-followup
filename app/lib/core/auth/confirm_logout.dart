@@ -8,7 +8,10 @@ import 'auth_controller.dart';
 /// Signs out, first warning when this user still has unsent sessions on the
 /// device (pending, being sent, failed or unreadable). Those stay on the
 /// device and are only sent when the same user signs in here again. Every
-/// logout entry point goes through this helper.
+/// logout entry point goes through this helper. [AuthController.logout] first
+/// removes this device's push token (best effort, bounded), while the session
+/// is still valid, so the next user of a shared device never gets this
+/// user's notifications.
 Future<void> confirmLogout(BuildContext context, WidgetRef ref) async {
   // Signed in: this user's items. Offline (the session could not be restored,
   // so no user id is known): every user's items, the conservative count.
