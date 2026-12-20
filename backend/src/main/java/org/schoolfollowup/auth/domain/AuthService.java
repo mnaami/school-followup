@@ -26,6 +26,10 @@ public class AuthService {
 
     static final Duration REFRESH_TTL = Duration.ofDays(30);
     static final long ACCESS_EXPIRES_IN_SECONDS = 900;
+    /** How long after a rotation the replaced refresh token may still be replayed. */
+    static final Duration REFRESH_GRACE = Duration.ofSeconds(60);
+    /** Rotations within one grace window are few; the cap only bounds a corrupted chain. */
+    private static final int MAX_CHAIN_HOPS = 20;
     private static final String INVALID_CREDENTIALS = "Invalid email or password";
     private static final String INVALID_LINK = "Invalid or expired link";
     private static final Duration VERIFY_TTL = Duration.ofHours(48);
@@ -147,21 +151,67 @@ public class AuthService {
         }
     }
 
-    /** Reuse of a revoked token revokes the user's whole family; that must commit despite the 401. */
+    /**
+     * Rotates the refresh token. A token rotated at most {@link #REFRESH_GRACE} ago may be replayed (the response was
+     * lost on a flaky connection, or a duplicated web tab refreshed at the same time): that issues a fresh pair and
+     * revokes nothing, so the successor from the first rotation keeps working too. Any other reuse of a revoked token
+     * revokes the user's whole family (M2 rule); that must commit despite the 401.
+     */
     @Transactional(noRollbackFor = UnauthorizedException.class)
     public TokenPair refresh(String rawToken) {
         Instant now = clock.instant();
         String hash = TokenHasher.hash(rawToken);
         // Conditional update: of two concurrent refreshes with the same token only one affects a row.
         if (refreshTokens.consume(hash, now) != 1) {
-            refreshTokens.findByTokenHash(hash).filter(RefreshToken::isRevoked)
-                .ifPresent(t -> refreshTokens.revokeAllForUser(t.getUserId(), now));
-            throw new UnauthorizedException(INVALID_REFRESH);
+            return replay(hash, now);
         }
         RefreshToken token = refreshTokens.findByTokenHash(hash).orElseThrow();
         AppUser user = users.findById(token.getUserId())
             .orElseThrow(() -> new UnauthorizedException(INVALID_REFRESH));
-        return issueTokens(user);
+        Issued next = issue(user);
+        token.replacedBy(next.tokenId());
+        return next.pair();
+    }
+
+    private TokenPair replay(String hash, Instant now) {
+        RefreshToken token = refreshTokens.findByTokenHash(hash)
+            .orElseThrow(() -> new UnauthorizedException(INVALID_REFRESH));
+        if (rotatedWithinGrace(token, now)) {
+            // Never revoke inside the window. A family already ended (logout, password reset, revoke-all) stays ended.
+            if (!chainStillLive(token, now)) {
+                throw new UnauthorizedException(INVALID_REFRESH);
+            }
+            AppUser user = users.findById(token.getUserId())
+                .orElseThrow(() -> new UnauthorizedException(INVALID_REFRESH));
+            return issue(user).pair();
+        }
+        if (token.isRevoked()) {
+            refreshTokens.revokeAllForUser(token.getUserId(), now);
+        }
+        throw new UnauthorizedException(INVALID_REFRESH);
+    }
+
+    private static boolean rotatedWithinGrace(RefreshToken token, Instant now) {
+        Instant replacedAt = token.getReplacedAt();
+        return replacedAt != null && !replacedAt.isBefore(now.minus(REFRESH_GRACE));
+    }
+
+    /** Follows the rotation chain to its newest token, which must still be live. */
+    private boolean chainStillLive(RefreshToken token, Instant now) {
+        RefreshToken current = token;
+        for (int hops = 0; hops < MAX_CHAIN_HOPS; hops++) {
+            if (current.getReplacedAt() == null) {
+                return current.isLive(now);
+            }
+            if (current.getReplacedById() == null) {
+                return false;
+            }
+            current = refreshTokens.findById(current.getReplacedById()).orElse(null);
+            if (current == null) {
+                return false;
+            }
+        }
+        return false;
     }
 
     @Transactional
@@ -175,10 +225,18 @@ public class AuthService {
 
     @Transactional
     public TokenPair issueTokens(AppUser user) {
+        return issue(user).pair();
+    }
+
+    private record Issued(TokenPair pair, UUID tokenId) {}
+
+    private Issued issue(AppUser user) {
         Instant now = clock.instant();
         String raw = TokenHasher.newToken();
-        refreshTokens.save(new RefreshToken(user.getId(), TokenHasher.hash(raw), now.plus(REFRESH_TTL), now));
-        return new TokenPair(jwt.issueAccessToken(user.getId()), raw, ACCESS_EXPIRES_IN_SECONDS);
+        RefreshToken token = refreshTokens.save(
+            new RefreshToken(user.getId(), TokenHasher.hash(raw), now.plus(REFRESH_TTL), now));
+        return new Issued(new TokenPair(jwt.issueAccessToken(user.getId()), raw, ACCESS_EXPIRES_IN_SECONDS),
+            token.getId());
     }
 
     /** Sends a fresh verification link; nothing is sent when the address is already verified. */
