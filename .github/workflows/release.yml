@@ -1,8 +1,11 @@
 name: release
 
+# One version for everything: pushing tag vX.Y.Z (on main) publishes image :X.Y.Z, whose
+# /actuator/info reports build.version X.Y.Z, and the web build artifact web-X.Y.Z with
+# the same app version. Merges to main publish nothing deployable; CI is backend.yml/app.yml.
+#   git tag v1.2.3 origin/main && git push origin v1.2.3
 on:
   push:
-    branches: [main]
     tags: ["v*"]
 
 permissions:
@@ -16,9 +19,35 @@ env:
   IMAGE: ghcr.io/mnaami/schoolfollowup-api
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      build_number: ${{ steps.v.outputs.build_number }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate the tag
+        id: v
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          [[ "$tag" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || { echo "::error::tag $tag is not vX.Y.Z"; exit 1; }
+          major=${BASH_REMATCH[1]} minor=${BASH_REMATCH[2]} patch=${BASH_REMATCH[3]}
+          (( minor < 100 && patch < 100 )) || { echo "::error::minor and patch must be < 100"; exit 1; }
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::$tag is not on main"; exit 1; }
+          {
+            echo "version=${major}.${minor}.${patch}"
+            # Android versionCode / Flutter build number: monotonic with the version.
+            echo "build_number=$(( major * 10000 + minor * 100 + patch ))"
+          } >> "$GITHUB_OUTPUT"
+
   # The image is only published from tested code. Same steps as backend.yml, which runs on paths only (and whose
   # concurrency group would cancel itself if it were called from here).
   backend-test:
+    needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -43,7 +72,7 @@ jobs:
           retention-days: 7
 
   api-image:
-    needs: backend-test
+    needs: [version, backend-test]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -60,15 +89,16 @@ jobs:
       - name: Image tags
         id: tags
         run: |
-          # One short sha for the tag and build.commit: the deploy check compares the two.
+          # The image tag is the version (no "v"); the deploy compares it with build.version.
           echo "commit=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           {
             echo "list<<EOF"
-            echo "${IMAGE}:sha-${GITHUB_SHA::7}"
-            if [[ "${GITHUB_REF}" == refs/heads/main ]]; then echo "${IMAGE}:latest"; fi
-            if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then echo "${IMAGE}:${GITHUB_REF_NAME}"; fi
+            echo "${IMAGE}:${VERSION}"
+            echo "${IMAGE}:latest"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
       - uses: docker/build-push-action@v6
         with:
           context: backend
@@ -76,11 +106,13 @@ jobs:
           push: true
           tags: ${{ steps.tags.outputs.list }}
           build-args: |
+            APP_VERSION=${{ needs.version.outputs.version }}
             GIT_COMMIT=${{ steps.tags.outputs.commit }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
   web:
+    needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -104,20 +136,27 @@ jobs:
       - name: Build web (prod)
         env:
           FIREBASE_WEB_API_KEY: ${{ secrets.FIREBASE_WEB_API_KEY_PROD }}
+          VERSION: ${{ needs.version.outputs.version }}
+          BUILD_NUMBER: ${{ needs.version.outputs.build_number }}
         run: |
           if [ -z "$FIREBASE_WEB_API_KEY" ]; then
             echo "::warning::FIREBASE_WEB_API_KEY_PROD is not set: this web build has push disabled."
           fi
-          flutter build web --release --dart-define=FIREBASE_WEB_API_KEY="$FIREBASE_WEB_API_KEY"
+          flutter build web --release --build-name="$VERSION" --build-number="$BUILD_NUMBER" \
+            --dart-define=FIREBASE_WEB_API_KEY="$FIREBASE_WEB_API_KEY"
       - name: Service worker is the generated one
         run: |
           rm -f build/web/firebase-messaging-sw.template.js
           test -s build/web/firebase-messaging-sw.js
           ! grep -q '__FIREBASE_WEB_API_KEY__' build/web/firebase-messaging-sw.js
+      - name: Web build carries the version
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: jq -e --arg v "$VERSION" '.version == $v' build/web/version.json
       - name: Digital Asset Links file is in the build
         run: test -s build/web/.well-known/assetlinks.json
       - uses: actions/upload-artifact@v4
         with:
-          name: web-${{ github.sha }}
+          name: web-${{ needs.version.outputs.version }}
           path: app/build/web
           if-no-files-found: error

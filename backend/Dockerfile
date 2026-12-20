@@ -4,9 +4,11 @@ COPY gradlew settings.gradle.kts build.gradle.kts ./
 COPY gradle gradle
 RUN ./gradlew --no-daemon dependencies > /dev/null 2>&1 || true
 COPY src src
-# After the dependency layer, so a new commit does not invalidate it. Reported as build.commit by /actuator/info.
+# After the dependency layer, so a new release does not invalidate it. Reported by /actuator/info as
+# build.version and build.commit.
+ARG APP_VERSION=0.0.0-dev
 ARG GIT_COMMIT=unknown
-RUN GIT_COMMIT=${GIT_COMMIT} ./gradlew --no-daemon bootJar -x test
+RUN APP_VERSION=${APP_VERSION} GIT_COMMIT=${GIT_COMMIT} ./gradlew --no-daemon bootJar -x test
 
 FROM eclipse-temurin:25-jre
 RUN groupadd --system --gid 10001 app && useradd --system --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app

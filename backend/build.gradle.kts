@@ -5,7 +5,8 @@ plugins {
 }
 
 group = "org.schoolfollowup"
-version = "0.0.1-SNAPSHOT"
+// Release version: CI passes the git tag vX.Y.Z as APP_VERSION=X.Y.Z (build.version in /actuator/info).
+version = providers.environmentVariable("APP_VERSION").getOrElse("0.0.0-dev")
 
 java {
 	toolchain {
@@ -14,8 +15,8 @@ java {
 }
 
 springBoot {
-	// META-INF/build-info.properties, served by /actuator/info. The deploy compares build.commit with the image
-	// tag (sha-<7>), so CI passes the same short sha as GIT_COMMIT. No build time: the output stays reproducible.
+	// META-INF/build-info.properties, served by /actuator/info: build.version (the release version, which the
+	// deploy compares with the image tag) and build.commit (short sha). No build time: the output stays reproducible.
 	buildInfo {
 		excludes.set(setOf("time"))
 		properties {
