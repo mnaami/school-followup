@@ -52,4 +52,10 @@ void main() {
     expect(AppType.quranLabel.fontSize, 15);
     expect(AppType.quranLabel.height, 1.3);
   });
+
+  test('progressSizeTokens', () {
+    expect(AppSize.swatch, 16);
+    expect(AppRadius.tile, 8);
+    expect(AppRadius.swatch, 4);
+  });
 }

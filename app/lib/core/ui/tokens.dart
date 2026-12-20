@@ -57,10 +57,18 @@ abstract final class AppRadius {
   static const input = 12.0;
   static const pill = 999.0;
 
+  /// Small tiles: hizb map cells.
+  static const tile = 8.0;
+
+  /// Legend swatches.
+  static const swatch = 4.0;
+
   static const cardAll = BorderRadius.all(Radius.circular(card));
   static const rowAll = BorderRadius.all(Radius.circular(row));
   static const inputAll = BorderRadius.all(Radius.circular(input));
   static const pillAll = BorderRadius.all(Radius.circular(pill));
+  static const tileAll = BorderRadius.all(Radius.circular(tile));
+  static const swatchAll = BorderRadius.all(Radius.circular(swatch));
 }
 
 abstract final class AppElevation {
@@ -88,6 +96,9 @@ abstract final class AppSize {
 
   /// Space under a scrolling list so its last row clears an extended FAB.
   static const fabClearance = 96.0;
+
+  /// A color square in a chart legend.
+  static const swatch = 16.0;
 }
 
 /// Text styles without a color: the theme colors them. Weights: w400/w600.
