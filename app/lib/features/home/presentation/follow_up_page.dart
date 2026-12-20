@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../institutions/presentation/admin_gate.dart' show LoadError;
 import '../data/home_repository.dart';
 import 'teacher_home.dart' show FollowUpRow;
+import '../../../core/ui/app_back_button.dart';
 
 /// Every student of the teacher's classes who needs follow-up.
 class FollowUpPage extends ConsumerWidget {
@@ -28,7 +29,7 @@ class FollowUpPage extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final home = ref.watch(staffHomeProvider(iid));
     return Scaffold(
-      appBar: AppBar(title: Text(l.homeFollowUp)),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(l.homeFollowUp)),
       body: home.when(
         loading: () => const SkeletonList(),
         error: (e, _) => LoadError(error: e, onRetry: () => ref.invalidate(staffHomeProvider(iid))),

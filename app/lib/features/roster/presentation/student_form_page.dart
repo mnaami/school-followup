@@ -17,6 +17,7 @@ import '../../institutions/presentation/admin_gate.dart' show LoadError;
 import '../data/roster_errors.dart';
 import '../data/roster_repository.dart';
 import 'baseline_sheet.dart' show firstUnitRange;
+import '../../../core/ui/app_back_button.dart';
 
 /// Creates a student in class [cid] (when [sid] is null) or edits [sid].
 class StudentFormPage extends ConsumerWidget {
@@ -69,7 +70,7 @@ class StudentFormPage extends ConsumerWidget {
       );
     }
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(title)),
       body: body,
     );
   }

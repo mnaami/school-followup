@@ -6,6 +6,7 @@ import '../../../core/auth/auth_controller.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/institutions_repository.dart';
 import 'institution_form.dart';
+import '../../../core/ui/app_back_button.dart';
 
 class CreateInstitutionPage extends ConsumerWidget {
   const CreateInstitutionPage({super.key});
@@ -14,7 +15,7 @@ class CreateInstitutionPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l.createInstitutionTitle)),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(l.createInstitutionTitle)),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(

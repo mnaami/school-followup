@@ -11,6 +11,7 @@ import '../../institutions/presentation/admin_gate.dart' show LoadError;
 import '../../roster/data/roster_repository.dart' show isoDate;
 import 'record_session_controller.dart';
 import 'student_row.dart';
+import '../../../core/ui/app_back_button.dart';
 
 /// Records one session of class [cid]: attendance, NEW and REVISION ranges
 /// with a one-tap rating, notes. "حفظ" queues the session in the outbox and
@@ -28,7 +29,7 @@ class RecordSessionPage extends ConsumerWidget {
     if (!ready) {
       final l = AppLocalizations.of(context);
       return Scaffold(
-        appBar: AppBar(title: Text(l.recordTitle)),
+        appBar: AppBar(leading: const AppBackButton(), title: Text(l.recordTitle)),
         body: error == null
             ? const Center(child: CircularProgressIndicator())
             : LoadError(error: error, onRetry: () => ref.invalidate(provider)),
@@ -88,7 +89,7 @@ class _UnsavedGuard extends ConsumerWidget {
       canPop: !dirty,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) return;
-        if (await _confirmDiscard(context) && context.mounted) Navigator.of(context).pop();
+        if (await _confirmDiscard(context) && context.mounted) popOrGoHome(context);
       },
       child: child,
     );
@@ -159,6 +160,7 @@ class _RecordAppBar extends ConsumerWidget implements PreferredSizeWidget {
       }),
     );
     return AppBar(
+      leading: const AppBackButton(),
       title: Text(className ?? l.recordTitle),
       actions: [
         const OutboxBadge(),

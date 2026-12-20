@@ -8,6 +8,7 @@ import '../../institutions/presentation/admin_gate.dart' show LoadError;
 import '../../roster/data/roster_repository.dart' show isoDate;
 import '../data/parent_links_repository.dart';
 import 'add_parent_sheet.dart';
+import '../../../core/ui/app_back_button.dart';
 
 class StudentParentsPage extends ConsumerWidget {
   const StudentParentsPage({super.key, required this.iid, required this.sid});
@@ -95,7 +96,7 @@ class StudentParentsPage extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l.parentsTitle)),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(l.parentsTitle)),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('addParent'),
         onPressed: () => _add(context),

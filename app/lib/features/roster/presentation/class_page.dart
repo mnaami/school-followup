@@ -9,6 +9,7 @@ import '../data/roster_errors.dart';
 import '../data/roster_repository.dart';
 import 'baseline_sheet.dart';
 import 'move_class_sheet.dart';
+import '../../../core/ui/app_back_button.dart';
 
 class ClassPage extends ConsumerWidget {
   const ClassPage({super.key, required this.iid, required this.cid});
@@ -27,7 +28,7 @@ class ClassPage extends ConsumerWidget {
         ?.name;
     final students = ref.watch(classStudentsProvider(iid, cid));
     return Scaffold(
-      appBar: AppBar(title: Text(name ?? l.classTitle)),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(name ?? l.classTitle)),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('newStudent'),
         onPressed: () => context.push('/i/$iid/classes/$cid/students/new'),

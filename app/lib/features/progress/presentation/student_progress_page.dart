@@ -8,6 +8,7 @@ import '../../roster/data/roster_repository.dart' show studentProvider;
 import '../data/progress_repository.dart';
 import 'history_timeline.dart';
 import 'progress_view.dart';
+import '../../../core/ui/app_back_button.dart';
 
 class StudentProgressPage extends ConsumerWidget {
   const StudentProgressPage({super.key, required this.iid, required this.sid});
@@ -37,6 +38,7 @@ class StudentProgressPage extends ConsumerWidget {
         : '${student.firstName} ${student.lastName}';
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(l.studentTitle),
         actions: [
           IconButton(

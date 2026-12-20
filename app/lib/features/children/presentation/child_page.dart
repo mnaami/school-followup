@@ -10,6 +10,7 @@ import '../../progress/presentation/history_timeline.dart';
 import '../../progress/presentation/progress_view.dart';
 import '../data/children_repository.dart';
 import '../../home/data/home_repository.dart' show parentHomeProvider;
+import '../../../core/ui/app_back_button.dart';
 
 /// One child's progress for a parent: read-only, no private notes, no edit
 /// actions. A 404 means the link was removed (or never existed).
@@ -40,7 +41,7 @@ class ChildPage extends ConsumerWidget {
     }
     final name = child == null ? l.studentTitle : '${child.firstName} ${child.lastName}';
     return Scaffold(
-      appBar: AppBar(title: Text(name)),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(name)),
       body: progress.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => _isNotFound(e)

@@ -9,6 +9,7 @@ import '../../home/data/home_repository.dart';
 import '../../home/presentation/parent_home.dart';
 import '../../institutions/data/institutions_repository.dart' show institutionsProvider;
 import '../../institutions/presentation/admin_gate.dart' show LoadError;
+import '../../../core/ui/app_back_button.dart';
 
 /// «أبنائي»: the parent home's child cards under their own app bar.
 class ChildrenPage extends ConsumerWidget {
@@ -21,6 +22,7 @@ class ChildrenPage extends ConsumerWidget {
     final hasInstitutions = ref.watch(institutionsProvider).value?.isNotEmpty ?? false;
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(l.childrenTitle),
         actions: [
           PopupMenuButton<String>(

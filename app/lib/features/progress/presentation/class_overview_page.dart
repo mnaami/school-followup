@@ -11,6 +11,7 @@ import '../../institutions/presentation/admin_gate.dart' show LoadError;
 import '../../roster/data/roster_repository.dart' show classesProvider, isoDate;
 import '../data/progress_repository.dart';
 import 'rating_pill.dart';
+import '../../../core/ui/app_back_button.dart';
 
 class ClassOverviewPage extends ConsumerWidget {
   const ClassOverviewPage({super.key, required this.iid, required this.cid});
@@ -33,6 +34,7 @@ class ClassOverviewPage extends ConsumerWidget {
         ?.name;
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(
           className == null
               ? l.overviewTitle

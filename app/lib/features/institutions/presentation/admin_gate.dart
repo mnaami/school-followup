@@ -2,6 +2,7 @@ import 'package:api_client/api_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/app_back_button.dart';
 import '../../../core/ui/problem_mapper.dart';
 import '../../../core/ui/states.dart';
 import '../../../l10n/app_localizations.dart';
@@ -10,9 +11,12 @@ import '../data/institutions_repository.dart';
 /// Shows [builder] only to admins of institution [iid]; others get a
 /// "not allowed" page (the backend enforces 403 regardless).
 class AdminGate extends ConsumerWidget {
-  const AdminGate({super.key, required this.iid, required this.title, required this.builder});
+  const AdminGate({super.key, required this.iid, required this.title, required this.builder, this.detail = false});
 
   final String iid;
+
+  /// A detail page outside the tab bar: its app bar gets [AppBackButton].
+  final bool detail;
   final String title;
   final WidgetBuilder builder;
 
@@ -24,17 +28,17 @@ class AdminGate extends ConsumerWidget {
     return roles.when(
       skipLoadingOnReload: true,
       loading: () => Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: AppBar(leading: detail ? const AppBackButton() : null, title: Text(title)),
         body: const Center(child: CircularProgressIndicator()),
       ),
       error: (e, _) => Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: AppBar(leading: detail ? const AppBackButton() : null, title: Text(title)),
         body: LoadError(error: e, onRetry: () => ref.invalidate(institutionsProvider)),
       ),
       data: (r) => r.contains(Role.ADMIN)
           ? builder(context)
           : Scaffold(
-              appBar: AppBar(title: Text(title)),
+              appBar: AppBar(leading: detail ? const AppBackButton() : null, title: Text(title)),
               body: Center(child: Text(l.notAllowed, key: const Key('notAllowed'))),
             ),
     );
