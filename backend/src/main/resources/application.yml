@@ -10,7 +10,7 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD:schoolfollowup}
   mail:
     host: ${SPRING_MAIL_HOST:localhost}
-    port: 1025
+    port: ${SPRING_MAIL_PORT:1025}
     properties:
       mail.smtp.connectiontimeout: 5000
       mail.smtp.timeout: 10000
@@ -45,6 +45,8 @@ app:
   jwt:
     secret: ${APP_JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
   public-url: ${APP_PUBLIC_URL:http://localhost:8080}
+  mail:
+    from: ${APP_MAIL_FROM:no-reply@school-followup.local}
   google:
     client-ids: ${APP_GOOGLE_CLIENT_IDS:}
   cors:
