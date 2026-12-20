@@ -46,11 +46,14 @@ management:
 
 app:
   rate-limit:
-    # In memory, per instance. Keys: client IP (first X-Forwarded-For value, written by Caddy), user id or email.
+    # In memory, per instance. Keys: client IP (first X-Forwarded-For value, written by Caddy; IPv6 by its /64),
+    # user id or email.
     enabled: true
     cache-size: 100000
     limits:
-      register: { capacity: 5, period: 1h }
+      # A class signing up together shares one mosque Wi-Fi or carrier NAT address. The daily mail budget caps the
+      # verification mail this can cause.
+      register: { capacity: 30, period: 1h }
       login: { capacity: 10, period: 1m }
       forgot-ip: { capacity: 5, period: 1h }
       forgot-email: { capacity: 3, period: 1h }

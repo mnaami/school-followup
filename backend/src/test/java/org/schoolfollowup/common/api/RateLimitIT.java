@@ -26,7 +26,7 @@ import tools.jackson.databind.json.JsonMapper;
  */
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = {
     "app.rate-limit.enabled=true",
-    "app.rate-limit.limits.register.capacity=5",
+    "app.rate-limit.limits.register.capacity=30",
     "app.rate-limit.limits.register.period=1h",
     "app.rate-limit.limits.forgot-ip.capacity=5",
     "app.rate-limit.limits.forgot-ip.period=1h",
@@ -49,14 +49,14 @@ class RateLimitIT {
     int port;
 
     @Test
-    void registerSixthIn429WithRetryAfter() throws Exception {
+    void register31stIs429WithRetryAfter() throws Exception {
         String ip = randomIp();
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 30; i++) {
             assertThat(register(ip, uniqueEmail()).statusCode()).isEqualTo(201);
         }
-        var sixth = register(ip, uniqueEmail());
-        assertThat(sixth.statusCode()).isEqualTo(429);
-        assertTooManyRequests(sixth, 3600);
+        var over = register(ip, uniqueEmail());
+        assertThat(over.statusCode()).isEqualTo(429);
+        assertTooManyRequests(over, 3600);
         // A percent-encoded spelling of the same path is still the same endpoint and the same bucket.
         assertThat(post(ip, "/api/v1/auth/regist%65r", null,
             "{\"email\":\"" + uniqueEmail() + "\",\"password\":\"password123\",\"displayName\":\"Rate\"}")
@@ -100,7 +100,7 @@ class RateLimitIT {
     @Test
     void limitsArePerIp() throws Exception {
         String first = randomIp();
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 30; i++) {
             assertThat(register(first, uniqueEmail()).statusCode()).isEqualTo(201);
         }
         assertThat(register(first, uniqueEmail()).statusCode()).isEqualTo(429);
