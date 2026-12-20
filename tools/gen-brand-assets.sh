@@ -14,7 +14,7 @@ mkdir -p "$B/png"
 render icon_full 1024 icon_full
 render icon_foreground 1024 icon_foreground
 render icon_monochrome 1024 icon_monochrome
-render mark_on_teal 288 mark_on_teal_288
+render splash_android12 288 splash_android12_288
 render mark_on_teal 512 mark_on_teal_512
 flutter pub run flutter_launcher_icons -f flutter_launcher_icons.yaml
 flutter pub run flutter_native_splash:create --path=flutter_native_splash.yaml

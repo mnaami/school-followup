@@ -3,6 +3,6 @@ flutter_native_splash:
   image: assets/brand/png/mark_on_teal_512.png
   android_12:
     color: "#0D9488"
-    image: assets/brand/png/mark_on_teal_288.png
+    image: assets/brand/png/splash_android12_288.png
   web: false
   ios: false
