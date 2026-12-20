@@ -34,7 +34,7 @@ class MorePage extends ConsumerWidget {
         leading: Icon(icon, color: AppColors.textSecondary),
         title: title,
         subtitle: subtitle,
-        trailing: const Icon(Icons.chevron_left, color: AppColors.textSecondary),
+        trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
         onTap: onTap,
       ),
     );

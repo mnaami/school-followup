@@ -95,7 +95,7 @@ class _ChildrenCard extends StatelessWidget {
         minVerticalPadding: 12,
         leading: const Icon(Icons.family_restroom),
         title: Text(l.childrenTitle),
-        trailing: const Icon(Icons.chevron_left),
+        trailing: const Icon(Icons.chevron_right),
         onTap: () => context.go('/children'),
       ),
     );
