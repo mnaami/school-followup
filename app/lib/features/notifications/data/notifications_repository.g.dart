@@ -83,7 +83,7 @@ final class NotificationsProvider
   Notifications create() => Notifications();
 }
 
-String _$notificationsHash() => r'396be1a6451be603cebf0d4acc30b59ecbd72d66';
+String _$notificationsHash() => r'3cae092e4eabecbab67567c944b8e7d53061b1c8';
 
 /// The first page of notifications plus [loadMore].
 
