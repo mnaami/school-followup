@@ -66,6 +66,13 @@ app:
   public-url: ${APP_PUBLIC_URL:http://localhost:5173}
   mail:
     from: ${APP_MAIL_FROM:no-reply@school-followup.local}
+    # Emails per day, all users together (in memory, per instance), under the provider's daily quota. Over it the
+    # email is dropped, logged (bucket name only) and counted in mail.dropped{bucket}.
+    daily-limit:
+      # Sign-up verification, password reset and verification re-sends: anyone can trigger them.
+      unauthenticated: ${APP_MAIL_DAILY_LIMIT_UNAUTHENTICATED:150}
+      # Staff invitations and parent link / invitation notices.
+      staff: ${APP_MAIL_DAILY_LIMIT_STAFF:100}
   google:
     client-ids: ${APP_GOOGLE_CLIENT_IDS:}
   cors:

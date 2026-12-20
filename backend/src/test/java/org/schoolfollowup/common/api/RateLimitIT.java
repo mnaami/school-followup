@@ -110,6 +110,18 @@ class RateLimitIT {
     }
 
     @Test
+    void ipv6ClientsAreLimitedPerSlash64() throws Exception {
+        var r = ThreadLocalRandom.current();
+        String prefix = "2001:db8:" + Integer.toHexString(r.nextInt(0x10000)) + ":" + Integer.toHexString(r.nextInt(0x10000));
+        // A new interface id each time: rotating addresses inside one /64 does not give a fresh bucket.
+        for (int i = 0; i < 5; i++) {
+            assertThat(forgot(prefix + ":" + Integer.toHexString(i + 1) + "::1", uniqueEmail()).statusCode())
+                .isEqualTo(202);
+        }
+        assertThat(forgot(prefix + ":abcd:ef01:2345:6789", uniqueEmail()).statusCode()).isEqualTo(429);
+    }
+
+    @Test
     void verifyRequestLimitedPerUser() throws Exception {
         TestUser user = registerUser();
         for (int i = 0; i < 5; i++) {

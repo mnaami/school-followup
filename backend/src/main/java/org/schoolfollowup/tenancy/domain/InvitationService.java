@@ -17,6 +17,7 @@ import org.schoolfollowup.common.api.BadRequestException;
 import org.schoolfollowup.common.api.ConflictException;
 import org.schoolfollowup.common.api.NotFoundException;
 import org.schoolfollowup.common.domain.EmailFormat;
+import org.schoolfollowup.common.infra.MailBucket;
 import org.schoolfollowup.common.infra.MailDispatcher;
 import org.schoolfollowup.tenancy.infra.InstitutionRepository;
 import org.schoolfollowup.tenancy.infra.InvitationRepository;
@@ -83,7 +84,7 @@ public class InvitationService {
         Invitation invitation = invitations.save(new Invitation(institutionId, email, role,
             TokenHasher.hash(token), now.plus(VALIDITY), invitedBy, now));
         var content = emails.invitation(institution.getName(), role, token);
-        mail.sendAfterCommit(email, content.subject(), content.body());
+        mail.sendAfterCommit(MailBucket.STAFF, email, content.subject(), content.body());
         return invitation;
     }
 

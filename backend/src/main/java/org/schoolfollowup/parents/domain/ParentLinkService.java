@@ -18,6 +18,7 @@ import org.schoolfollowup.auth.infra.AppUserRepository;
 import org.schoolfollowup.common.api.BadRequestException;
 import org.schoolfollowup.common.api.NotFoundException;
 import org.schoolfollowup.common.domain.EmailFormat;
+import org.schoolfollowup.common.infra.MailBucket;
 import org.schoolfollowup.common.infra.MailDispatcher;
 import org.schoolfollowup.parents.infra.ParentInvitationRepository;
 import org.schoolfollowup.parents.infra.ParentLinkRepository;
@@ -111,7 +112,7 @@ public class ParentLinkService implements ParentInvitationHandler, ChildrenCount
             UUID parentId = verified.get().getId();
             if (upsertLink(parentId, studentId, institutionId, relation, addedBy, now)) {
                 var content = emails.linked(institutionName, student.getFirstName());
-                mail.sendAfterCommit(email, content.subject(), content.body());
+                mail.sendAfterCommit(MailBucket.STAFF, email, content.subject(), content.body());
             }
             return ParentLinkStatus.LINKED;
         }
@@ -130,7 +131,7 @@ public class ParentLinkService implements ParentInvitationHandler, ChildrenCount
         List<String> firstNames = students.findByInstitutionIdAndIdIn(institutionId, invitation.getStudentIds())
             .stream().sorted(Comparator.comparing(Student::getId)).map(Student::getFirstName).toList();
         var content = emails.invitation(institutionName, firstNames, token);
-        mail.sendAfterCommit(email, content.subject(), content.body());
+        mail.sendAfterCommit(MailBucket.STAFF, email, content.subject(), content.body());
         return ParentLinkStatus.INVITED;
     }
 

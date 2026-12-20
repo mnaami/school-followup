@@ -13,6 +13,7 @@ import org.schoolfollowup.auth.infra.UserTokenRepository;
 import org.schoolfollowup.common.api.BadRequestException;
 import org.schoolfollowup.common.api.ConflictException;
 import org.schoolfollowup.common.api.UnauthorizedException;
+import org.schoolfollowup.common.infra.MailBucket;
 import org.schoolfollowup.common.infra.MailDispatcher;
 import org.schoolfollowup.common.infra.RateLimiter;
 import org.springframework.context.ApplicationEventPublisher;
@@ -276,7 +277,7 @@ public class AuthService {
         users.findByEmail(normalized).ifPresent(user -> {
             String raw = issueUserToken(user, UserToken.Purpose.RESET_PASSWORD, RESET_TTL);
             var mail = emails.passwordReset(raw);
-            mailer.sendAfterCommit(user.getEmail(), mail.subject(), mail.body());
+            mailer.sendAfterCommit(MailBucket.UNAUTHENTICATED, user.getEmail(), mail.subject(), mail.body());
         });
     }
 
@@ -292,7 +293,7 @@ public class AuthService {
     private void sendVerification(AppUser user) {
         String raw = issueUserToken(user, UserToken.Purpose.VERIFY_EMAIL, VERIFY_TTL);
         var mail = emails.verification(raw);
-        mailer.sendAfterCommit(user.getEmail(), mail.subject(), mail.body());
+        mailer.sendAfterCommit(MailBucket.UNAUTHENTICATED, user.getEmail(), mail.subject(), mail.body());
     }
 
     private String issueUserToken(AppUser user, UserToken.Purpose purpose, Duration ttl) {
