@@ -35,7 +35,7 @@ importScripts('https://www.gstatic.com/firebasejs/13.1.0/firebase-app-compat.js'
 importScripts('https://www.gstatic.com/firebasejs/13.1.0/firebase-messaging-compat.js');
 
 firebase.initializeApp({
-  apiKey: 'AIzaSyDQTszHMfMU45fHDOhuhWmCwqbgjd5ne9k',
+  apiKey: 'AIzaSyDqRD0d1odAKZtp2A_N6ahcIGbzx6bYSsY',
   authDomain: 'school-followup-518310.firebaseapp.com',
   projectId: 'school-followup-518310',
   storageBucket: 'school-followup-518310.firebasestorage.app',

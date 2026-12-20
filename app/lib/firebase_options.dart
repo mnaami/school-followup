@@ -14,7 +14,7 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDQTszHMfMU45fHDOhuhWmCwqbgjd5ne9k',
+    apiKey: 'AIzaSyDqRD0d1odAKZtp2A_N6ahcIGbzx6bYSsY',
     appId: '1:638017147184:web:4332b28770ec7872ce78f5',
     messagingSenderId: '638017147184',
     projectId: 'school-followup-518310',
@@ -23,7 +23,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBdMtxmWXcEwvV_VuDeSCl3T47csVTFJwg',
+    apiKey: 'AIzaSyDtj3F0vCJ_Ki4nkWApDcQ5kGHNcfva8fw',
     appId: '1:638017147184:android:3af220b2d0e7e72ece78f5',
     messagingSenderId: '638017147184',
     projectId: 'school-followup-518310',
