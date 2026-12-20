@@ -23,7 +23,7 @@ class _NotificationsBellState extends ConsumerState<NotificationsBell> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
-      onResume: () => ref.invalidate(unreadCountProvider),
+      onResume: () => refreshUnreadCount(ref.invalidate),
     );
   }
 

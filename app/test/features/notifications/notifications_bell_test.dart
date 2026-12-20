@@ -122,7 +122,8 @@ void main() {
       ),
       findsOneWidget,
     );
-    final before = backend.notificationQueries.length;
+    // The count comes with the home call.
+    final before = backend.callsTo('/api/v1/me/home').length;
 
     // Two more arrive while the app is in the background.
     backend.notifications = _unread(3);
@@ -137,7 +138,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(backend.notificationQueries.length, greaterThan(before));
+    expect(backend.callsTo('/api/v1/me/home').length, greaterThan(before));
     expect(
       find.descendant(
         of: find.byKey(const Key('bell')),

@@ -30,18 +30,19 @@ class NotificationsPage extends ConsumerStatefulWidget {
 class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   late final AppLifecycleListener _lifecycle;
 
-  void _refetch() => ref
-    ..invalidate(notificationsProvider)
-    ..invalidate(unreadCountProvider);
+  void _refetch() {
+    ref.invalidate(notificationsProvider);
+    refreshUnreadCount(ref.invalidate);
+  }
 
   @override
   void initState() {
     super.initState();
     // Opening the inbox refetches both. `ref` is not usable in initState, and
     // invalidating before the first build costs no extra request.
-    ProviderScope.containerOf(context, listen: false)
-      ..invalidate(notificationsProvider)
-      ..invalidate(unreadCountProvider);
+    final container = ProviderScope.containerOf(context, listen: false)
+      ..invalidate(notificationsProvider);
+    refreshUnreadCount(container.invalidate);
     _lifecycle = AppLifecycleListener(onResume: _refetch);
   }
 

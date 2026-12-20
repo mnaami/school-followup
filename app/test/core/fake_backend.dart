@@ -89,7 +89,8 @@ class FakeBackend implements HttpClientAdapter {
   /// `hizbMemorized`, ...), by student id. The card is built from [children].
   final Map<String, Map<String, Object?>> childCards = {};
 
-  /// `GET /institutions/{iid}/home` bodies by institution id; a missing one answers the empty home.
+  /// `GET /institutions/{iid}/home` bodies by institution id; a missing one answers the empty home
+  /// (with the unread count of [notifications]).
   final Map<String, Map<String, Object?>> homeJson = {};
 
   /// Pages after the first (`before` set) wait on this gate, if set.
@@ -448,7 +449,7 @@ class FakeBackend implements HttpClientAdapter {
               'institutionId': parts[0],
               'institutionName': institutionDetail['name'],
               'today': '2026-12-20',
-              'unreadNotifications': 0,
+              'unreadNotifications': notifications.where((n) => n['readAt'] == null).length,
             });
       case ('GET', 2) when parts[1] == 'members':
         return _json(members);

@@ -10,6 +10,7 @@ import '../../notifications/presentation/notifications_bell.dart';
 import '../../progress/presentation/history_timeline.dart';
 import '../../progress/presentation/progress_view.dart';
 import '../data/children_repository.dart';
+import '../../home/data/home_repository.dart' show parentHomeProvider;
 
 /// One child's progress for a parent: read-only, no private notes, no edit
 /// actions. A 404 means the link was removed (or never existed).
@@ -102,7 +103,9 @@ class _Unlinked extends ConsumerWidget {
               style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
               onPressed: () {
                 // The list must drop the child that is gone.
-                ref.invalidate(myChildrenProvider);
+                ref
+                  ..invalidate(myChildrenProvider)
+                  ..invalidate(parentHomeProvider);
                 context.go('/children');
               },
               child: Text(l.backToChildren),

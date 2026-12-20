@@ -9,6 +9,7 @@ import '../../../core/auth/auth_controller.dart';
 import '../../../core/ui/problem_mapper.dart';
 import '../../../core/ui/submit_button.dart';
 import '../../children/data/children_repository.dart' show myChildrenProvider;
+import '../../home/data/home_repository.dart' show parentHomeProvider;
 import '../../institutions/data/institutions_repository.dart' show institutionsProvider;
 import '../../../l10n/app_localizations.dart';
 import 'auth_scaffold.dart';
@@ -46,7 +47,9 @@ class _AcceptInvitationPageState extends ConsumerState<AcceptInvitationPage> {
       if (res.data!.kind == AcceptInvitationResultKindEnum.PARENT) {
         // A parent link: no membership, no institution to select. The new
         // child must show up in `me.childrenCount` and in the children list.
-        ref.invalidate(myChildrenProvider);
+        ref
+          ..invalidate(myChildrenProvider)
+          ..invalidate(parentHomeProvider);
         await ref.read(authControllerProvider.notifier).refreshMe();
         if (mounted) context.go('/children');
         return;
