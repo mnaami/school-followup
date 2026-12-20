@@ -159,4 +159,7 @@ jobs:
         with:
           name: web-${{ needs.version.outputs.version }}
           path: app/build/web
+          # .well-known/assetlinks.json (Android App Links) is a dot-path: upload-artifact v4.4+
+          # drops hidden files unless told otherwise, and the deploy then refuses the build.
+          include-hidden-files: true
           if-no-files-found: error
