@@ -12,6 +12,8 @@ val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 if (keystorePropertiesFile.exists()) {
     keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
+} else {
+    logger.warn("WARNING: android/key.properties is missing: the release APK will be signed with the DEBUG key and must NOT be distributed.")
 }
 
 android {

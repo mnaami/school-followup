@@ -5,7 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/auth/auth_controller.dart';
 import 'package:school_followup/core/auth/auth_retry.dart';
+import 'package:school_followup/core/outbox/outbox_item.dart';
 import 'package:school_followup/core/outbox/outbox_providers.dart';
+import 'package:school_followup/core/outbox/outbox_store.dart';
+import 'package:sembast/sembast_memory.dart';
 
 import '../../core/fake_backend.dart';
 import 'auth_harness.dart';
@@ -146,5 +149,35 @@ void main() {
     expect(h.container.read(authControllerProvider).value, isA<SignedOut>());
     expect(h.location, startsWith('/login'));
     expect(find.byKey(const Key('offlineRetry')), findsNothing);
+  });
+
+  testWidgets('offline sign-out warns about unsent sessions; staying keeps the user on /offline', (tester) async {
+    final backend = FakeBackend()..refreshNetworkError = true;
+    final db = databaseFactoryMemory.openDatabase('offline-unsent');
+    await tester.runAsync(() async {
+      await OutboxStore(db).put(OutboxItem(
+        sessionId: 's1',
+        institutionId: 'i1',
+        userId: 'u1',
+        body: const {'classId': 'c1'},
+        status: OutboxStatus.pending,
+        attempts: 0,
+        nextAttemptAt: DateTime.utc(2026, 12, 20),
+        updatedAt: DateTime.utc(2026, 12, 20),
+        revision: 1,
+      ));
+    });
+    final h = await startApp(tester, '/', refreshToken: 'r1', backend: backend, db: db);
+    expect(h.container.read(authControllerProvider).value, isA<Offline>());
+
+    await tapAndWait(tester, find.byKey(const Key('offlineLogout')));
+    expect(find.text('حصص لم تُرسل بعد'), findsOneWidget);
+    await tapAndWait(tester, find.byKey(const Key('logoutStay')));
+    expect(h.location, startsWith('/offline'));
+    expect(h.container.read(authControllerProvider).value, isA<Offline>());
+
+    await tapAndWait(tester, find.byKey(const Key('offlineLogout')));
+    await tapAndWait(tester, find.byKey(const Key('logoutAnyway')));
+    expect(h.location, startsWith('/login'));
   });
 }

@@ -28,6 +28,7 @@ cd app && flutter pub get
 `API_BASE_URL` defaults to `http://localhost:8080` in debug and profile builds (the emulator reaches the host through
 `10.0.2.2`). Release builds default to `https://hifz.verathic.com`; a release **web** build uses the page's own origin
 (the app and the API are served from the same host). `--dart-define=API_BASE_URL=…` always wins.
+Android `--profile` builds allow no cleartext (only debug does), so pass `--dart-define=API_BASE_URL=https://…` to them.
 
 `GOOGLE_CLIENT_ID` (`--dart-define=GOOGLE_CLIENT_ID=<web client id>`) enables Google sign-in.
 When it is empty the button is hidden. Never commit a real id here; use your own build config.

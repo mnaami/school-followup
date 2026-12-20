@@ -37,7 +37,7 @@ class OfflinePage extends ConsumerWidget {
               TextButton(
                 key: const Key('offlineLogout'),
                 style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: () => confirmLogout(context, ref),
+                onPressed: busy ? null : () => confirmLogout(context, ref),
                 child: Text(l.logout),
               ),
             ],

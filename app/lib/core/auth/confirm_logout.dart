@@ -10,17 +10,17 @@ import 'auth_controller.dart';
 /// device and are only sent when the same user signs in here again. Every
 /// logout entry point goes through this helper.
 Future<void> confirmLogout(BuildContext context, WidgetRef ref) async {
+  // Signed in: this user's items. Offline (the session could not be restored,
+  // so no user id is known): every user's items, the conservative count.
   final userId = ref.read(currentUserIdProvider);
   var unsent = 0;
   var unknown = false;
-  if (userId != null) {
-    try {
-      final snapshot = await ref.read(outboxStoreProvider).read(userId: userId);
-      unsent = snapshot.items.length + snapshot.unreadable;
-    } catch (e) {
-      debugPrint('Outbox: cannot count unsent sessions before logout: $e');
-      unknown = true;
-    }
+  try {
+    final snapshot = await ref.read(outboxStoreProvider).read(userId: userId);
+    unsent = snapshot.items.length + snapshot.unreadable;
+  } catch (e) {
+    debugPrint('Outbox: cannot count unsent sessions before logout: $e');
+    unknown = true;
   }
   if (unsent > 0 || unknown) {
     if (!context.mounted) return;
