@@ -35,7 +35,7 @@ Integration tests (`*IT`) use Testcontainers, so Docker must be running. No loca
 - Environment variables:
   - `APP_JWT_SECRET`: signing secret for access tokens, at least 32 bytes (a dev default exists in `application.yml`; always set it in production)
   - `APP_GOOGLE_CLIENT_IDS`: comma-separated Google OAuth client IDs; empty means Google sign-in answers 400 "not configured"
-  - `APP_PUBLIC_URL`: base URL used in email links (default `http://localhost:8080`)
+  - `APP_PUBLIC_URL`: web-app origin used in email links, e.g. `https://hifz.verathic.com` (default `http://localhost:5173`, the dev web port)
 - Migrations are Liquibase changesets under `backend/src/main/resources/db/changelog/`. Never edit a committed changeset; add a new one.
 
 ## Recording sessions
@@ -94,9 +94,8 @@ unread only when the type changes), a student taken out of the session loses the
 its notifications. The app shows a bell with the unread count (refreshed when the app resumes) and an
 inbox (`GET /me/notifications`, `POST /me/notifications/{id}/read`, `POST /me/notifications/read-all`).
 
-**Known issue (Milestone 6):** links in emails are built from `APP_PUBLIC_URL` as `{url}/invitations/{token}` and
-`{url}/verify-email?token=…`, while the web app uses hash routes (`/#/invitations/…`). Until the web app switches to
-path URLs or the links are built for it, open the link and insert `#` after the host (see `docs/m5-smoke.md`).
+Email links are `{APP_PUBLIC_URL}/invitations/{token}`, `/verify-email?token=…` and `/reset-password?token=…` (path URLs, no `#`).
+On Android they open the app through verified App Links (`web/.well-known/assetlinks.json`); otherwise the web app shows the same screen.
 
 ## Push notifications
 

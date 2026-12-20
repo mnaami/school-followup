@@ -63,7 +63,7 @@ app:
     password: ${APP_METRICS_PASSWORD:}
   jwt:
     secret: ${APP_JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
-  public-url: ${APP_PUBLIC_URL:http://localhost:8080}
+  public-url: ${APP_PUBLIC_URL:http://localhost:5173}
   mail:
     from: ${APP_MAIL_FROM:no-reply@school-followup.local}
   google:

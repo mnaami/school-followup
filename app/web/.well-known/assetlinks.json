@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "org.schoolfollowup.school_followup",
+      "sha256_cert_fingerprints": [
+        "C8:A5:F3:73:97:67:DA:62:CC:57:EC:3D:4A:74:20:BC:0C:D9:6C:6D:E7:57:7F:E4:36:35:F2:3C:FF:2B:25:9D"
+      ]
+    }
+  }
+]
