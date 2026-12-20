@@ -1,5 +1,6 @@
 package org.schoolfollowup.progress.infra;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -14,6 +15,9 @@ public interface SegmentRepository extends JpaRepository<StudentQuranSegment, UU
     List<StudentQuranSegment> findByStudentIdOrderByFromIdxAsc(UUID studentId);
 
     List<StudentQuranSegment> findByStudentIdIn(Collection<UUID> studentIds);
+
+    List<StudentQuranSegment> findByStudentIdInAndMemorizedOnGreaterThanEqual(Collection<UUID> studentIds,
+                                                                             LocalDate from);
 
     /**
      * Flushes pending changes first and does not clear the persistence context: segments are only ever written by

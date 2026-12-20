@@ -283,6 +283,12 @@ public class NotificationService {
         return new Page(items, notifications.countByUserIdAndReadAtIsNull(userId));
     }
 
+    /** The user's unread notifications, as the list reports them. */
+    @Transactional(readOnly = true)
+    public long unreadCount(UUID userId) {
+        return notifications.countByUserIdAndReadAtIsNull(userId);
+    }
+
     /** Idempotent; someone else's or an unknown notification is 404. */
     @Transactional
     public void markRead(UUID userId, UUID notificationId) {

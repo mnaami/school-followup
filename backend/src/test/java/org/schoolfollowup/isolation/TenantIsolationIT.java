@@ -94,6 +94,7 @@ class TenantIsolationIT {
         new Row("GET", "/api/v1/institutions/{iid}/students/{sid}/history", null),
         new Row("GET", "/api/v1/institutions/{iid}/classes/{cid}/session-template?subject=00000000-0000-7000-8000-000000000001", null),
         new Row("GET", "/api/v1/institutions/{iid}/classes/{cid}/overview", null),
+        new Row("GET", "/api/v1/institutions/{iid}/home", null),
         new Row("GET", "/api/v1/institutions/{iid}/subjects", null),
         new Row("POST", "/api/v1/institutions/{iid}/subjects", SUBJECT),
         new Row("PUT", "/api/v1/institutions/{iid}/subjects/{subId}", SUBJECT_RENAME),

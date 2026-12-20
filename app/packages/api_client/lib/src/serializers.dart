@@ -17,6 +17,7 @@ import 'package:api_client/src/model/date.dart';
 import 'package:api_client/src/model/accept_invitation_result.dart';
 import 'package:api_client/src/model/add_parent_request.dart';
 import 'package:api_client/src/model/add_parent_result.dart';
+import 'package:api_client/src/model/admin_home.dart';
 import 'package:api_client/src/model/attendance_dto.dart';
 import 'package:api_client/src/model/baseline_request.dart';
 import 'package:api_client/src/model/baseline_response.dart';
@@ -29,10 +30,13 @@ import 'package:api_client/src/model/enrollment_response.dart';
 import 'package:api_client/src/model/entry_dto.dart';
 import 'package:api_client/src/model/entry_line.dart';
 import 'package:api_client/src/model/entry_response.dart';
+import 'package:api_client/src/model/follow_up_dto.dart';
 import 'package:api_client/src/model/forgot_password_request.dart';
 import 'package:api_client/src/model/google_sign_in_request.dart';
 import 'package:api_client/src/model/history_response.dart';
 import 'package:api_client/src/model/hizb_dto.dart';
+import 'package:api_client/src/model/home_class_dto.dart';
+import 'package:api_client/src/model/home_response.dart';
 import 'package:api_client/src/model/institution_request.dart';
 import 'package:api_client/src/model/institution_response.dart';
 import 'package:api_client/src/model/institution_summary.dart';
@@ -71,6 +75,7 @@ import 'package:api_client/src/model/session_command.dart';
 import 'package:api_client/src/model/session_response.dart';
 import 'package:api_client/src/model/session_student_response.dart';
 import 'package:api_client/src/model/session_summary_response.dart';
+import 'package:api_client/src/model/stale_class_dto.dart';
 import 'package:api_client/src/model/student_line.dart';
 import 'package:api_client/src/model/student_parents_response.dart';
 import 'package:api_client/src/model/student_request.dart';
@@ -79,6 +84,7 @@ import 'package:api_client/src/model/subject_create_request.dart';
 import 'package:api_client/src/model/subject_response.dart';
 import 'package:api_client/src/model/subject_update_request.dart';
 import 'package:api_client/src/model/surah_dto.dart';
+import 'package:api_client/src/model/teacher_home.dart';
 import 'package:api_client/src/model/teachers_request.dart';
 import 'package:api_client/src/model/template_response.dart';
 import 'package:api_client/src/model/template_student.dart';
@@ -92,6 +98,7 @@ part 'serializers.g.dart';
   AcceptInvitationResult,
   AddParentRequest,
   AddParentResult,
+  AdminHome,
   AttendanceDto,
   BaselineRequest,
   BaselineResponse,
@@ -104,10 +111,13 @@ part 'serializers.g.dart';
   EntryDto,
   EntryLine,
   EntryResponse,
+  FollowUpDto,
   ForgotPasswordRequest,
   GoogleSignInRequest,
   HistoryResponse,
   HizbDto,
+  HomeClassDto,
+  HomeResponse,
   InstitutionRequest,
   InstitutionResponse,
   InstitutionSummary,
@@ -146,6 +156,7 @@ part 'serializers.g.dart';
   SessionResponse,
   SessionStudentResponse,
   SessionSummaryResponse,
+  StaleClassDto,
   StudentLine,
   StudentParentsResponse,
   StudentRequest,
@@ -154,6 +165,7 @@ part 'serializers.g.dart';
   SubjectResponse,
   SubjectUpdateRequest,
   SurahDto,
+  TeacherHome,
   TeachersRequest,
   TemplateResponse,
   TemplateStudent,

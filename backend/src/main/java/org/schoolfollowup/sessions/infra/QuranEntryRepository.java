@@ -1,5 +1,6 @@
 package org.schoolfollowup.sessions.infra;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -10,6 +11,34 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface QuranEntryRepository extends JpaRepository<QuranEntry, UUID> {
+
+    /** A student's newest NEW entry date. */
+    interface StudentDate {
+        UUID getStudentId();
+        LocalDate getDate();
+    }
+
+    /** A NEW entry whose level counts as memorized. */
+    interface NewSlice {
+        UUID getStudentId();
+        String getRiwaya();
+        int getFromIdx();
+        int getToIdx();
+        LocalDate getEntryDate();
+    }
+
+    /** {@code max(entry_date)} of NEW entries of any rating, per student. */
+    @Query("select e.studentId as studentId, max(e.entryDate) as date from QuranEntry e"
+        + " where e.studentId in :ids and e.kind = org.schoolfollowup.progress.domain.EntryKind.NEW"
+        + " group by e.studentId")
+    List<StudentDate> lastNewDates(@Param("ids") Collection<UUID> studentIds);
+
+    /** NEW entries dated {@code >= from} whose level counts as memorized (the new-hizb count). */
+    @Query("select e.studentId as studentId, e.riwaya as riwaya, e.fromIdx as fromIdx, e.toIdx as toIdx,"
+        + " e.entryDate as entryDate from QuranEntry e, RatingLevel l where l.id = e.ratingLevelId"
+        + " and l.countsAsMemorized = true and e.kind = org.schoolfollowup.progress.domain.EntryKind.NEW"
+        + " and e.studentId in :ids and e.entryDate >= :from")
+    List<NewSlice> newMemorizedSince(@Param("ids") Collection<UUID> studentIds, @Param("from") LocalDate from);
 
     List<QuranEntry> findBySessionIdOrderByRecordedAtAscIdAsc(UUID sessionId);
 

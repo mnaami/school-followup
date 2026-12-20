@@ -39,6 +39,37 @@
         "required" : [ "status" ],
         "type" : "object"
       },
+      "AdminHome" : {
+        "properties" : {
+          "attendanceRate7d" : {
+            "type" : [ "null", "number" ]
+          },
+          "classCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pendingInvitations" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "sessionsLast7Days" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "staleClasses" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StaleClassDto"
+            },
+            "type" : "array"
+          },
+          "studentCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "classCount", "pendingInvitations", "sessionsLast7Days", "staleClasses", "studentCount" ],
+        "type" : "object"
+      },
       "AttendanceDto" : {
         "properties" : {
           "attendance" : {
@@ -355,6 +386,33 @@
         "required" : [ "fromIdx", "id", "kind", "recordedAt", "recordedBy", "toIdx" ],
         "type" : "object"
       },
+      "FollowUpDto" : {
+        "properties" : {
+          "classId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "className" : {
+            "type" : "string"
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "enum" : [ "ABSENT_TWICE", "WEAK_REVISION", "NO_NEW_MEMORIZATION" ],
+            "type" : "string"
+          },
+          "studentId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "classId", "className", "firstName", "lastName", "reason", "studentId" ],
+        "type" : "object"
+      },
       "ForgotPasswordRequest" : {
         "properties" : {
           "email" : {
@@ -408,6 +466,57 @@
           }
         },
         "required" : [ "memorizedFraction", "needsRevision", "number" ],
+        "type" : "object"
+      },
+      "HomeClassDto" : {
+        "properties" : {
+          "classId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lastSessionDate" : {
+            "format" : "date",
+            "type" : [ "null", "string" ]
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "recordedToday" : {
+            "type" : "boolean"
+          },
+          "studentCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "classId", "name", "recordedToday", "studentCount" ],
+        "type" : "object"
+      },
+      "HomeResponse" : {
+        "properties" : {
+          "admin" : {
+            "$ref" : "#/components/schemas/AdminHome"
+          },
+          "institutionId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "institutionName" : {
+            "type" : "string"
+          },
+          "teacher" : {
+            "$ref" : "#/components/schemas/TeacherHome"
+          },
+          "today" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "unreadNotifications" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "institutionId", "institutionName", "today", "unreadNotifications" ],
         "type" : "object"
       },
       "InstitutionRequest" : {
@@ -1302,6 +1411,23 @@
         "required" : [ "absentCount", "classId", "date", "entryCount", "id", "presentCount", "subjectId", "teacherId" ],
         "type" : "object"
       },
+      "StaleClassDto" : {
+        "properties" : {
+          "classId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "lastSessionDate" : {
+            "format" : "date",
+            "type" : [ "null", "string" ]
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "classId", "name" ],
+        "type" : "object"
+      },
       "StudentLine" : {
         "properties" : {
           "attendance" : {
@@ -1524,6 +1650,45 @@
           }
         },
         "required" : [ "ayahCount", "firstIdx", "lastIdx", "nameAr", "nameLatin", "number", "revelation" ],
+        "type" : "object"
+      },
+      "TeacherHome" : {
+        "properties" : {
+          "attendanceRate7d" : {
+            "type" : [ "null", "number" ]
+          },
+          "attendanceRatePrevious7d" : {
+            "type" : [ "null", "number" ]
+          },
+          "classCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "classes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/HomeClassDto"
+            },
+            "type" : "array"
+          },
+          "followUp" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FollowUpDto"
+            },
+            "type" : "array"
+          },
+          "followUpCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "newHizbThisMonth" : {
+            "type" : "number"
+          },
+          "recordedTodayCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "classCount", "classes", "followUp", "followUpCount", "newHizbThisMonth", "recordedTodayCount" ],
         "type" : "object"
       },
       "TeachersRequest" : {
@@ -3076,6 +3241,73 @@
           }
         },
         "tags" : [ "classes" ]
+      }
+    },
+    "/api/v1/institutions/{iid}/home" : {
+      "get" : {
+        "operationId" : "getInstitutionHome",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "iid",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HomeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed for this role"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not found"
+          }
+        },
+        "tags" : [ "home" ]
       }
     },
     "/api/v1/institutions/{iid}/invitations" : {
