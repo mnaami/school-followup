@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:school_followup/core/ui/status_pill.dart';
 
 import '../../core/fake_backend.dart';
 import '../children/children_fixtures.dart';
@@ -70,10 +71,15 @@ void main() {
     testWidgets('a schedule but not on today, not recorded: the next slot, no pill', (tester) async {
       await startHome(tester, _teacher([homeClassJson('c1', 'حلقة أ', next: _maghrib('2026-12-27'))]));
       expect(textIn(tester, _row('c1')), contains('الأحد بعد المغرب (17:39) إلى العشاء'));
-      expect(find.byType(Chip), findsNothing);
+      expect(find.descendant(of: _row('c1'), matching: find.byType(StatusPill)), findsNothing);
       for (final p in ['لم تُسجَّل اليوم', 'تمّ اليوم', 'لا حصص بعد']) {
         expect(find.descendant(of: _row('c1'), matching: find.text(p)), findsNothing);
       }
+    });
+
+    testWidgets('the pill finder does find a pill in a row that has one', (tester) async {
+      await startHome(tester, _teacher([homeClassJson('c1', 'حلقة أ', today: [_maghrib()])]));
+      expect(find.descendant(of: _row('c1'), matching: find.byType(StatusPill)), findsOneWidget);
     });
 
     testWidgets('no schedule: exactly as before', (tester) async {
