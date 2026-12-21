@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sembast/sembast.dart' show Database;
 import 'package:school_followup/core/time/institution_today.dart';
 
 import '../core/fake_backend.dart';
@@ -68,6 +69,27 @@ FakeBackend _staff(List<String> roles) {
   return b;
 }
 
+/// A teacher's class of four, each a template student, so that the recording
+/// page can show every state of a row.
+FakeBackend recordingBackend() {
+  final b = _staff(['TEACHER']);
+  b.templateStudents.addAll([
+    for (final id in ['s2', 's3', 's4'])
+      {
+        'studentId': id,
+        'firstName': 'Name',
+        'lastName': id,
+        'riwaya': 'WARSH',
+        'suggestedNew': null,
+        'suggestedRevision': null,
+      },
+  ]);
+  return b;
+}
+
+/// A teacher or admin (by [roles]) of the main screens' institution.
+FakeBackend staffScreensBackend(List<String> roles) => _staff(roles);
+
 FakeBackend _parent() => parentBackend([childJson('s1', 'Name', 'Name')])
   ..notifications = [notificationJson('n1', createdAt: DateTime.utc(2026, 12, 21))];
 
@@ -124,6 +146,8 @@ Future<Harness> openScreen(
   String path,
   FakeBackend? Function() backend, {
   List<Override> overrides = const [],
+  List<String>? taps,
+  Future<Database>? db,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(360, 780);
@@ -137,6 +161,7 @@ Future<Harness> openScreen(
     backend: fake,
     adapter: LatinData(fake),
     refreshToken: b == null ? null : 'r1',
+    db: db,
     prefs: {
       'app_language': 'en',
       if (b != null && b.institutions.isNotEmpty) ...{
@@ -150,7 +175,7 @@ Future<Harness> openScreen(
     ],
   );
   await waitForLoad(tester);
-  for (final key in _taps[path.split(' > ').last] ?? const <String>[]) {
+  for (final key in taps ?? _taps[path.split(' > ').last] ?? const <String>[]) {
     await tester.ensureVisible(find.byKey(Key(key)));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(Key(key)));
