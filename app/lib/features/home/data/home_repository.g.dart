@@ -68,7 +68,7 @@ final class StaffHomeProvider
   }
 }
 
-String _$staffHomeHash() => r'15974eb7a76a673ec869a448141651b857cc41dc';
+String _$staffHomeHash() => r'af3e95a0f9ffdbaddc30b48de0e3fc28f7c38e6b';
 
 /// The teacher and admin home of institution [iid], with the unread count.
 
@@ -139,4 +139,4 @@ final class ParentHomeProvider
   }
 }
 
-String _$parentHomeHash() => r'678204c17298f0b311eda5b09ab21161aa2d6dbf';
+String _$parentHomeHash() => r'cead91c67dfe6e4276a562c18f73d8fb1145dae2';
