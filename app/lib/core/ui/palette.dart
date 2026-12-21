@@ -248,13 +248,13 @@ class AppPalette extends ThemeExtension<AppPalette> {
     return black;
   }
 
-  /// [color] as an outline on a card: by night a dark one is lightened until
-  /// it shows (3:1).
+  /// [color] as an outline on a card, 3:1 in its own hue: by night a dark
+  /// one is lightened, by day a light one darkened, until it shows.
   Color outlineOf(Color color) {
-    if (!isNight) return color;
+    final toward = isNight ? ink : const Color(0xFF000000);
     var seen = color;
     for (var t = 0.1; contrastRatio(seen, card) < 3 && t <= 1; t += 0.1) {
-      seen = Color.lerp(color, ink, t)!;
+      seen = Color.lerp(color, toward, t)!;
     }
     return seen;
   }

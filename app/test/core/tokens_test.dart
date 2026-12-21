@@ -123,6 +123,19 @@ void main() {
     });
   });
 
+  themes.forEach((theme, p) {
+    test('outlineOf shows every default rating color at 3:1 on the card, in its hue, $theme', () {
+      for (final hex in defaultScale) {
+        final color = Color(int.parse('FF${hex.substring(1)}', radix: 16));
+        final outline = p.outlineOf(color);
+        expect(contrastRatio(outline, p.card), greaterThanOrEqualTo(3), reason: hex);
+        final (a, b) = (HSLColor.fromColor(color).hue, HSLColor.fromColor(outline).hue);
+        final shift = (a - b).abs() % 360;
+        expect(shift > 180 ? 360 - shift : shift, lessThanOrEqualTo(8), reason: '$hex hue');
+      }
+    });
+  });
+
   test('onFill takes pure black where neither ink reads', () {
     const olive = Color(0xFF558B2F);
     expect(AppPalette.day.onFill(olive), const Color(0xFF000000));
