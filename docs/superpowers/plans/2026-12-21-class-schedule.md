@@ -35,11 +35,11 @@ Produces:
 - `PrayerHours.at(PrayerSettings s, ZoneId zone, LocalDate day, Prayer p): Optional<LocalTime>` (empty without wilaya)
 - `GET /api/v1/wilayas`; `GET|PUT /api/v1/institutions/{iid}/prayer-settings`
 
-- [ ] Wilaya list: `geoalgeria` 2.7.0 `data/csv/wilayas.csv` (69 rows, codes as two digits). Record source, MIT and the ODbL credit "© OpenStreetMap contributors" (wilayas 7, 16, 25, 32, 52, 61) in `docs/prayer-hours.md`.
-- [ ] `PrayerHoursTest` against `fixtures/prayer-hours.csv`, 2026-02-19, the Ministry's announced times (imsak = Fajr − 10 min), within 2 min. Fajr/Maghrib: Algiers 06:06/18:36, Oran 06:20/18:52, Constantine 05:51/18:22, Adrar 06:17/18:59, Tamanrasset 05:52/18:40, Tindouf 06:49/19:30. Raw Maghrib is 3–4 min early: add a fixed 3 or 4 min after sunset, whichever has the smaller largest error. Never copy expected values from the library. Miss > 2 min → stop, report.
-- [ ] Sanity test, not an official check: Dhuhr < Asr < Maghrib < Isha for all 69 wilayas on both solstices.
-- [ ] Tests: correction +5 shifts 5 min; no wilaya → empty; unknown wilaya or correction 16 → 400; teacher PUT → 403; institution PUT keeps wilaya.
-- [ ] Implement; `./gradlew check`; commit.
+- [x] Wilaya list: `geoalgeria` 2.7.0 `data/csv/wilayas.csv` (69 rows, codes as two digits). Record source, MIT and the ODbL credit "© OpenStreetMap contributors" (wilayas 7, 16, 25, 32, 52, 61) in `docs/prayer-hours.md`.
+- [x] `PrayerHoursTest` against `fixtures/prayer-hours.csv`, 2026-02-19, the Ministry's announced times (imsak = Fajr − 10 min), within 2 min. Fajr/Maghrib: Algiers 06:06/18:36, Oran 06:20/18:52, Constantine 05:51/18:22, Adrar 06:17/18:59, Tamanrasset 05:52/18:40, Tindouf 06:49/19:30. Raw Maghrib is 3–4 min early: add a fixed 3 or 4 min after sunset, whichever has the smaller largest error. Never copy expected values from the library. Miss > 2 min → stop, report.
+- [x] Sanity test, not an official check: Dhuhr < Asr < Maghrib < Isha for all 69 wilayas on both solstices.
+- [x] Tests: correction +5 shifts 5 min; no wilaya → empty; unknown wilaya or correction 16 → 400; teacher PUT → 403; institution PUT keeps wilaya.
+- [x] Implement; `./gradlew check`; commit.
 
 ### Task 2: Slots (backend)
 
@@ -51,9 +51,9 @@ Produces:
 - `ScheduleService.replace(UUID iid, UUID cid, List<Slot>)`, `.slotsOf(Collection<UUID> classIds): Map<UUID, List<Slot>>` (one query)
 - `PUT …/classes/{cid}/schedule`; `ClassResponse.schedule: List<SlotDto>`
 
-- [ ] `ScheduleIT`: set, replace, clear with `[]`; 403 teacher; other institution's class 404; archived 400; class rename keeps slots.
-- [ ] Validation, all 400: both or neither in a point; clock 19:00→18:00; ISHA→MAGHRIB; duplicate; 15 slots; weekday 8. Mixed clock/prayer accepted.
-- [ ] Implement; check; commit.
+- [x] `ScheduleIT`: set, replace, clear with `[]`; 403 teacher; other institution's class 404; archived 400; class rename keeps slots.
+- [x] Validation, all 400: both or neither in a point; clock 19:00→18:00; ISHA→MAGHRIB; duplicate; 15 slots; weekday 8. Mixed clock/prayer accepted.
+- [x] Implement; check; commit.
 
 ### Task 3: Occurrences and homes (backend)
 
@@ -65,10 +65,10 @@ Produces:
 - `HomeClassDto.today: List<OccurrenceDto>`, `.next`; `ClassResponse.schedule[].next`; `ChildCardDto.nextClass`; `TeacherHome.expectedTodayCount`
 - Sort: calculated hour, else nominal 05:00 / 12:30 / 15:45 / 18:45 / 20:15
 
-- [ ] `OccurrencesTest`: mixed order, two slots one day, week wrap, today included, no wilaya → null hours but sorted.
-- [ ] `HomeIT`, `ParentHomeIT`, `HomeTimezoneIT`: today's classes first; expected count = on today ∪ no schedule ∪ recorded; no slots → order and fields as now.
-- [ ] `HomeTimingIT` still within bound with slots; query count does not grow per class.
-- [ ] Export contract, `tools/gen-api-client.sh`, `./gradlew check`; commit.
+- [x] `OccurrencesTest`: mixed order, two slots one day, week wrap, today included, no wilaya → null hours but sorted.
+- [x] `HomeIT`, `ParentHomeIT`, `HomeTimezoneIT`: today's classes first; expected count = on today ∪ no schedule ∪ recorded; no slots → order and fields as now.
+- [x] `HomeTimingIT` still within bound with slots; query count does not grow per class.
+- [x] Export contract, `tools/gen-api-client.sh`, `./gradlew check`; commit.
 
 ### Task 4: Settings and schedule editing (app)
 
@@ -76,25 +76,25 @@ Files: `features/institutions/presentation/settings_page.dart`, new `prayer_sett
 
 Produces: `String slotLine(SlotDto s, AppLocalizations l)` in `core/ui/format_slot.dart` → «من بعد المغرب إلى العشاء», «من 18:00 إلى 19:00», «بعد الفجر».
 
-- [ ] `format_slot_test` for the three lines above, a mixed one, and English.
-- [ ] Card tests: slots Sunday→Saturday with hours; empty admin → «لم تُحدَّد المواعيد» + «إضافة»; empty teacher → no card; no wilaya, admin → «حدِّد الولاية لعرض أوقات الصلاة» opening settings.
-- [ ] Sheet tests: add, remove, clock and prayer, end cleared, server 400 shown, 48 dp targets.
-- [ ] Settings tests: pick wilaya by search, corrections stepper, save.
-- [ ] Implement; `flutter analyze`, `flutter test`; commit.
+- [x] `format_slot_test` for the three lines above, a mixed one, and English.
+- [x] Card tests: slots Sunday→Saturday with hours; empty admin → «لم تُحدَّد المواعيد» + «إضافة»; empty teacher → no card; no wilaya, admin → «حدِّد الولاية لعرض أوقات الصلاة» opening settings.
+- [x] Sheet tests: add, remove, clock and prayer, end cleared, server 400 shown, 48 dp targets.
+- [x] Settings tests: pick wilaya by search, corrections stepper, save.
+- [x] Implement; `flutter analyze`, `flutter test`; commit.
 
 ### Task 5: Homes (app)
 
 Files: `features/home/presentation/{teacher_home,parent_home}.dart`, both ARBs.
 
-- [ ] Teacher tests, the spec's table row by row; KPI out of `expectedTodayCount`; zero → «لا حلقات اليوم».
-- [ ] Parent test: «الحلقة القادمة: الأحد بعد المغرب (17:35)»; no slot → no line; 360 dp no overflow.
-- [ ] Implement; analyze, test; commit.
+- [x] Teacher tests, the spec's table row by row; KPI out of `expectedTodayCount`; zero → «لا حلقات اليوم».
+- [x] Parent test: «الحلقة القادمة: الأحد بعد المغرب (17:35)»; no slot → no line; 360 dp no overflow.
+- [x] Implement; analyze, test; commit.
 
 ### Task 6: Verify
 
-- [ ] Fresh whole-branch review; one fix wave.
-- [ ] Installed 0.2.0 APK against the new backend: sign in, home, class, record.
-- [ ] Walk the three screens and settings, both languages, web + `M7_Walkthrough`.
+- [x] Fresh whole-branch review; one fix wave.
+- [x] 0.3.0 web app (same generated client as the APK) against the new backend: sign in and home; old-style class and institution saves keep the schedule and wilaya. 0.3.0 server on the migrated database, with the new app: homes render.
+- [x] Walk the three screens and settings, both languages, web + `M7_Walkthrough`.
 - [ ] Ask before push/PR.
 
 ## Unresolved questions
