@@ -10,7 +10,8 @@ import '../data/progress_repository.dart';
 import 'history_timeline.dart';
 import 'progress_view.dart';
 import '../../../core/ui/states.dart';
-import '../../../core/ui/app_back_button.dart';
+import '../../../core/ui/large_title_page.dart';
+import '../../../core/ui/tokens.dart';
 
 class StudentProgressPage extends ConsumerWidget {
   const StudentProgressPage({super.key, required this.iid, required this.sid});
@@ -38,40 +39,45 @@ class StudentProgressPage extends ConsumerWidget {
     final name = student == null
         ? l.studentTitle
         : '${student.firstName} ${student.lastName}';
-    return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(l.studentTitle),
-        actions: [
-          IconButton(
-            key: const Key('studentParents'),
-            tooltip: l.parentsTitle,
-            icon: const Icon(Icons.family_restroom),
-            onPressed: () => context.push('/i/$iid/students/$sid/parents'),
+    return LargeTitlePage(
+      title: name,
+      back: true,
+      actions: [
+        IconButton(
+          key: const Key('studentParents'),
+          tooltip: l.parentsTitle,
+          icon: const Icon(Icons.family_restroom),
+          onPressed: () => context.push('/i/$iid/students/$sid/parents'),
+        ),
+      ],
+      onRefresh: () => _refresh(ref),
+      slivers: progress.when(
+        loading: () => const [SliverToBoxAdapter(child: SkeletonList(shrinkWrap: true))],
+        error: (e, _) => [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: LoadError(
+              error: e,
+              onRetry: () => ref.invalidate(studentProgressProvider(iid, sid)),
+            ),
           ),
         ],
-      ),
-      body: progress.when(
-        loading: () => const SkeletonList(),
-        error: (e, _) => LoadError(
-          error: e,
-          onRetry: () => ref.invalidate(studentProgressProvider(iid, sid)),
-        ),
-        data: (p) => ProgressView(
-          name: name,
-          progress: p,
-          history: ref
-              .watch(studentHistoryProvider(iid, sid))
-              .whenData(TimelineHistory.fromStaff),
-          levels:
-              ref.watch(progressRatingLevelsProvider(iid)).value ??
-              const [],
-          showPrivateNotes: true,
-          today: ref.watch(institutionTodayProvider(iid)).value,
-          onRefresh: () => _refresh(ref),
-          onRetryHistory: () =>
-              ref.invalidate(studentHistoryProvider(iid, sid)),
-        ),
+        data: (p) => [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(AppSpace.lg, 0, AppSpace.lg, AppSpace.xl),
+            sliver: SliverToBoxAdapter(
+              child: ProgressView(
+                name: name,
+                progress: p,
+                history: ref.watch(studentHistoryProvider(iid, sid)).whenData(TimelineHistory.fromStaff),
+                levels: ref.watch(progressRatingLevelsProvider(iid)).value ?? const [],
+                showPrivateNotes: true,
+                today: ref.watch(institutionTodayProvider(iid)).value,
+                onRetryHistory: () => ref.invalidate(studentHistoryProvider(iid, sid)),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

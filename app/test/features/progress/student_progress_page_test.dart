@@ -239,6 +239,9 @@ void main() {
       500,
       scrollable: find.byType(Scrollable).first,
     );
+    // Clear of the pinned title bar.
+    await Scrollable.ensureVisible(tester.element(find.byKey(const Key('historyMore'))), alignment: 0.5);
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('historyItem-e99')), findsOneWidget);
     expect(find.byKey(const Key('historyItem-e100')), findsNothing);
     await tester.tap(find.byKey(const Key('historyMore')));
@@ -251,7 +254,8 @@ void main() {
     final backend = await _open(tester);
     expect(find.text('1.9٪'), findsOneWidget);
     backend.progress = {..._progress(), 'percent': 0.25};
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 400));
+    // The page is 3200 high: the pull has to be a sixth of it.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 800));
     await tester.pumpAndSettle();
     expect(find.text('25.0٪'), findsOneWidget);
     expect(find.text('1.9٪'), findsNothing);
