@@ -64,7 +64,8 @@ ThemeData buildTheme(AppPalette p, Brightness b) {
   final textTheme = TextTheme(
     // Material's roles in the styles of tokens.json.
     titleLarge: t(AppType.barTitle),
-    titleMedium: t(AppType.rowTitle.copyWith(fontWeight: FontWeight.w600)),
+    // Dropdowns show their value in this one: as a typed value, not bold.
+    titleMedium: t(AppType.rowTitle),
     bodyLarge: t(AppType.rowTitle),
     bodyMedium: t(AppType.rowText),
     bodySmall: t(AppType.small, p.inkSoft),
