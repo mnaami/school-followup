@@ -51,13 +51,17 @@ class TeacherHomeView extends ConsumerWidget {
     final auth = ref.watch(authControllerProvider).value;
     final me = auth is SignedIn ? auth.me : null;
     final hasChildren = (me?.childrenCount ?? 0) > 0;
-    final roles = ref.watch(rolesForProvider(iid)).value ?? const <Role>{};
+    // Decided from what is loaded before this home shows: the home itself and
+    // the roles the home kind was chosen from. Nothing pops in later.
+    final roles = ref.watch(currentRolesProvider).value ?? const <Role>{};
     final teacher = home.teacher;
     final today = dayOf(home.today);
     final admin = home.admin;
     final classes = teacher?.classes.toList() ?? const <HomeClassDto>[];
-    // The server lets teachers and admins add students.
-    final mayAddStudents = roles.contains(Role.TEACHER) || roles.contains(Role.ADMIN);
+    // The server lets teachers and admins add students; a teacher section
+    // comes to teachers only.
+    final mayAddStudents = teacher != null || roles.contains(Role.TEACHER) || roles.contains(Role.ADMIN);
+    final isAdmin = admin != null || roles.contains(Role.ADMIN);
     // A server from before the class schedule sends no expected count: every class counts then.
     final expected = teacher == null ? null : teacher.expectedTodayCount ?? teacher.classCount;
 
@@ -67,7 +71,7 @@ class TeacherHomeView extends ConsumerWidget {
         iid: iid,
         name: me?.displayName ?? '',
         subtitle: home.institutionName,
-        isAdmin: admin != null || roles.contains(Role.ADMIN),
+        isAdmin: isAdmin,
         unread: home.unreadNotifications,
         figure: expected == null
             ? null
@@ -138,7 +142,8 @@ class TeacherHomeView extends ConsumerWidget {
         ],
       ),
       homeSectionGap,
-      SectionHeader(title: dayLine(today, l)),
+      // Also classes not held today: the date is the second line.
+      SectionHeader(key: const Key('homeClassesHeader'), title: l.homeMyClasses, subtitle: dayLine(today, l)),
       for (final (i, c) in t.classes.indexed) ...[
         if (i > 0) homeRowGap,
         _ClassRow(iid: iid, item: c, today: today),

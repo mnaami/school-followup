@@ -1212,6 +1212,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeFollowUp => 'يحتاجون متابعة';
 
   @override
+  String get homeMyClasses => 'حلقاتي';
+
+  @override
   String homeClassStudents(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1280,7 +1283,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String adminRoleLine(String institution) {
-    return 'مدير · $institution';
+    return '$institution · مدير';
   }
 
   @override

@@ -2270,6 +2270,12 @@ abstract class AppLocalizations {
   /// **'يحتاجون متابعة'**
   String get homeFollowUp;
 
+  /// No description provided for @homeMyClasses.
+  ///
+  /// In ar, this message translates to:
+  /// **'حلقاتي'**
+  String get homeMyClasses;
+
   /// No description provided for @homeClassStudents.
   ///
   /// In ar, this message translates to:
@@ -2357,7 +2363,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminRoleLine.
   ///
   /// In ar, this message translates to:
-  /// **'مدير · {institution}'**
+  /// **'{institution} · مدير'**
   String adminRoleLine(String institution);
 
   /// No description provided for @adminOverviewTitle.
