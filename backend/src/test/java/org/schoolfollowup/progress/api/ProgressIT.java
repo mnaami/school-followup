@@ -12,6 +12,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.schoolfollowup.TestcontainersConfiguration;
 import org.schoolfollowup.progress.domain.RangeFormatter;
+import org.schoolfollowup.common.i18n.AppLanguage;
 import org.schoolfollowup.quran.domain.AyahRange;
 import org.schoolfollowup.quran.domain.Division;
 import org.schoolfollowup.quran.domain.DivisionKind;
@@ -124,7 +125,7 @@ class ProgressIT {
 
     private String label(Riwaya r, TrackingUnit unit, int from, int to) {
         QuranStructure q = quran.structure(r);
-        return RangeFormatter.format(q, unit, new AyahRange(from, to));
+        return RangeFormatter.format(q, unit, new AyahRange(from, to), AppLanguage.AR);
     }
 
     @Test

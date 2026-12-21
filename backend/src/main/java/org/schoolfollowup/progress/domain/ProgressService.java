@@ -17,6 +17,7 @@ import java.util.stream.Collectors;
 import org.schoolfollowup.common.api.BadRequestException;
 import org.schoolfollowup.common.api.NotFoundException;
 import org.schoolfollowup.progress.infra.SegmentRepository;
+import org.schoolfollowup.common.i18n.RequestLanguage;
 import org.schoolfollowup.quran.domain.AyahRange;
 import org.schoolfollowup.quran.domain.QuranStructure;
 import org.schoolfollowup.quran.domain.Riwaya;
@@ -85,9 +86,10 @@ public class ProgressService {
         return EffectiveRiwaya.of(inst, s);
     }
 
-    /** The label of {@code range} in the student's tracking unit and effective riwaya. */
+    /** The label of {@code range} in the student's tracking unit and effective riwaya, in the request's language. */
     public String label(Institution inst, Student s, AyahRange range) {
-        return RangeFormatter.format(quran.structure(effectiveRiwaya(inst, s)), s.getTrackingUnit(), range);
+        return RangeFormatter.format(quran.structure(effectiveRiwaya(inst, s)), s.getTrackingUnit(), range,
+            RequestLanguage.current());
     }
 
     /** Progress of every student; one query each for segments, NEW entries and levels, whatever the count. */
@@ -159,7 +161,7 @@ public class ProgressService {
         Map<UUID, RatingLevel> levelById = levelsOf(iid, rows.stream().map(QuranEntry::getRatingLevelId).toList());
         List<HistoryEntry> out = rows.stream().map(e -> {
             RatingLevel l = levelById.get(e.getRatingLevelId());
-            return new HistoryEntry(e, l == null ? null : l.getLabelAr());
+            return new HistoryEntry(e, l == null ? null : l.label(RequestLanguage.current()));
         }).toList();
         return new History(out, sessionStudents.attendanceOf(iid, s.getId(), f, t, PageRequest.of(0, HISTORY_CAP)));
     }

@@ -8,6 +8,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.util.UUID;
 import org.schoolfollowup.common.domain.UuidV7;
+import org.schoolfollowup.common.i18n.AppLanguage;
+import org.schoolfollowup.common.i18n.Messages;
 
 @Entity
 @Table(name = "subject")
@@ -56,6 +58,10 @@ public class Subject {
     public UUID getInstitutionId() { return institutionId; }
     public String getCode() { return code; }
     public String getNameAr() { return nameAr; }
+    /** Built-in subjects are translated; an institution's own keep the name it typed. */
+    public String name(AppLanguage language) {
+        return isBuiltIn() ? Messages.get(language, "subject." + code) : nameAr;
+    }
     public SubjectKind getKind() { return kind; }
     public boolean isArchived() { return archived; }
 }

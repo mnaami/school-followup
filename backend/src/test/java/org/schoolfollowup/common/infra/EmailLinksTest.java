@@ -7,6 +7,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.schoolfollowup.auth.domain.AccountEmails;
+import org.schoolfollowup.common.i18n.AppLanguage;
 import org.schoolfollowup.parents.domain.ParentEmails;
 import org.schoolfollowup.tenancy.domain.InvitationEmails;
 import org.schoolfollowup.tenancy.domain.Role;
@@ -34,32 +35,32 @@ class EmailLinksTest {
 
     @Test
     void invitationLinkIsAPathOnTheWebOrigin() {
-        var c = new InvitationEmails(props).invitation("مدرسة", Role.TEACHER, "tok123");
+        var c = new InvitationEmails(props).invitation(AppLanguage.AR, "مدرسة", Role.TEACHER, "tok123");
         assertWebLink(c.body(), ORIGIN + "/invitations/tok123");
     }
 
     @Test
     void parentInvitationLinkIsAPathOnTheWebOrigin() {
-        var c = new ParentEmails(props).invitation("مدرسة", List.of("أحمد"), "tok456");
+        var c = new ParentEmails(props).invitation(AppLanguage.AR, "مدرسة", List.of("أحمد"), "tok456");
         assertWebLink(c.body(), ORIGIN + "/invitations/tok456");
     }
 
     @Test
     void verificationLinkIsAPathOnTheWebOrigin() {
-        var c = new AccountEmails(props).verification("tok789");
+        var c = new AccountEmails(props).verification(AppLanguage.EN, "tok789");
         assertWebLink(c.body(), ORIGIN + "/verify-email?token=tok789");
     }
 
     @Test
     void passwordResetLinkIsAPathOnTheWebOrigin() {
-        var c = new AccountEmails(props).passwordReset("tokabc");
+        var c = new AccountEmails(props).passwordReset(AppLanguage.AR, "tokabc");
         assertWebLink(c.body(), ORIGIN + "/reset-password?token=tokabc");
     }
 
     @Test
     void localDefaultDoesNotPointAtTheApiPort() {
         // The dev default must also be the web app, not the backend (links never show the backend address).
-        var c = new AccountEmails(new AppProperties(null)).verification("t");
+        var c = new AccountEmails(new AppProperties(null)).verification(AppLanguage.EN, "t");
         assertThat(linkIn(c.body())).doesNotContain(":8080").doesNotContain("#");
     }
 }

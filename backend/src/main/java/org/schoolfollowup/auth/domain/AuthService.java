@@ -13,6 +13,7 @@ import org.schoolfollowup.auth.infra.UserTokenRepository;
 import org.schoolfollowup.common.api.BadRequestException;
 import org.schoolfollowup.common.api.ConflictException;
 import org.schoolfollowup.common.api.UnauthorizedException;
+import org.schoolfollowup.common.i18n.RequestLanguage;
 import org.schoolfollowup.common.infra.MailBucket;
 import org.schoolfollowup.common.infra.MailDispatcher;
 import org.schoolfollowup.common.infra.RateLimiter;
@@ -84,6 +85,7 @@ public class AuthService {
             throw new ConflictException("Email already registered");
         }
         AppUser user = new AppUser(normalized, displayName.trim(), clock.instant());
+        user.setLanguage(RequestLanguage.current());
         user.setPasswordHash(encoder.encode(password));
         try {
             users.saveAndFlush(user);
@@ -149,6 +151,7 @@ public class AuthService {
         AppUser user = new AppUser(email, name.isEmpty() ? email.substring(0, email.indexOf('@')) : name, clock.instant());
         user.setEmailVerified(true);
         user.setGoogleSub(identity.sub());
+        user.setLanguage(RequestLanguage.current());
         try {
             return users.saveAndFlush(user);
         } catch (DataIntegrityViolationException e) {
@@ -276,7 +279,7 @@ public class AuthService {
         rateLimiter.check(RateLimiter.FORGOT_EMAIL, TokenHasher.hash(normalized));
         users.findByEmail(normalized).ifPresent(user -> {
             String raw = issueUserToken(user, UserToken.Purpose.RESET_PASSWORD, RESET_TTL);
-            var mail = emails.passwordReset(raw);
+            var mail = emails.passwordReset(user.getLanguage(), raw);
             mailer.sendAfterCommit(MailBucket.UNAUTHENTICATED, user.getEmail(), mail.subject(), mail.body());
         });
     }
@@ -292,7 +295,7 @@ public class AuthService {
 
     private void sendVerification(AppUser user) {
         String raw = issueUserToken(user, UserToken.Purpose.VERIFY_EMAIL, VERIFY_TTL);
-        var mail = emails.verification(raw);
+        var mail = emails.verification(user.getLanguage(), raw);
         mailer.sendAfterCommit(MailBucket.UNAUTHENTICATED, user.getEmail(), mail.subject(), mail.body());
     }
 

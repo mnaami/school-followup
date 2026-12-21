@@ -1,6 +1,7 @@
 package org.schoolfollowup.sessions.api;
 
 import java.util.UUID;
+import org.schoolfollowup.common.i18n.RequestLanguage;
 import org.schoolfollowup.sessions.domain.RatingLevel;
 import org.schoolfollowup.sessions.domain.Subject;
 import org.schoolfollowup.sessions.domain.SubjectKind;
@@ -14,20 +15,24 @@ public final class SessionsDtos {
 
     public record SubjectUpdateRequest(String nameAr) {}
 
-    public record SubjectResponse(UUID id, String code, String nameAr, SubjectKind kind, boolean builtIn,
+    /** {@code name} is the one to show, in the request's language; {@code nameAr} is the stored one. */
+    public record SubjectResponse(UUID id, String code, String nameAr, String name, SubjectKind kind, boolean builtIn,
                                   boolean archived) {
         static SubjectResponse from(Subject s) {
-            return new SubjectResponse(s.getId(), s.getCode(), s.getNameAr(), s.getKind(), s.isBuiltIn(), s.isArchived());
+            return new SubjectResponse(s.getId(), s.getCode(), s.getNameAr(), s.name(RequestLanguage.current()),
+                s.getKind(), s.isBuiltIn(), s.isArchived());
         }
     }
 
     public record RatingLevelRequest(Integer rank, String labelAr, Boolean countsAsMemorized, Boolean flagsRevision,
                                      String color) {}
 
-    public record RatingLevelResponse(UUID id, int rank, String labelAr, boolean countsAsMemorized,
+    /** {@code label} is the one to show, in the request's language; {@code labelAr} is the stored one. */
+    public record RatingLevelResponse(UUID id, int rank, String labelAr, String label, boolean countsAsMemorized,
                                       boolean flagsRevision, String color, boolean archived) {
         static RatingLevelResponse from(RatingLevel l) {
-            return new RatingLevelResponse(l.getId(), l.getRank(), l.getLabelAr(), l.isCountsAsMemorized(),
+            return new RatingLevelResponse(l.getId(), l.getRank(), l.getLabelAr(), l.label(RequestLanguage.current()),
+                l.isCountsAsMemorized(),
                 l.isFlagsRevision(), l.getColor(), l.isArchived());
         }
     }

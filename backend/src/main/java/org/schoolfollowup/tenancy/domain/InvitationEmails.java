@@ -1,9 +1,11 @@
 package org.schoolfollowup.tenancy.domain;
 
+import org.schoolfollowup.common.i18n.AppLanguage;
+import org.schoolfollowup.common.i18n.Messages;
 import org.schoolfollowup.common.infra.AppProperties;
 import org.springframework.stereotype.Component;
 
-/** Arabic subject and body of the invitation email; the link carries the token as a path segment. */
+/** Subject and body of the invitation email in the recipient's language; the link carries the token as a path segment. */
 @Component
 public class InvitationEmails {
 
@@ -15,14 +17,9 @@ public class InvitationEmails {
         this.props = props;
     }
 
-    public Content invitation(String institutionName, Role role, String token) {
-        String link = props.publicUrl() + "/invitations/" + token;
-        String roleLabel = role == Role.ADMIN ? "مشرف" : "معلم";
-        return new Content("دعوة للانضمام إلى " + institutionName,
-            "السلام عليكم،\n\n"
-                + "تمت دعوتك للانضمام إلى «" + institutionName + "» بصفة " + roleLabel + ".\n"
-                + "لقبول الدعوة، افتح الرابط التالي (صالح لمدة 7 أيام):\n"
-                + link + "\n\n"
-                + "إذا لم تكن تتوقع هذه الدعوة، يمكنك تجاهل هذه الرسالة.");
+    public Content invitation(AppLanguage language, String institutionName, Role role, String token) {
+        return new Content(Messages.get(language, "email.invitation.subject", institutionName),
+            Messages.get(language, "email.invitation.body", institutionName,
+                Messages.get(language, "email.role." + role.name()), props.publicUrl() + "/invitations/" + token));
     }
 }

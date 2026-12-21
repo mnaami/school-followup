@@ -8,6 +8,7 @@ import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -18,9 +19,12 @@ import java.util.concurrent.Executor;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
+import org.schoolfollowup.auth.domain.AppUser;
+import org.schoolfollowup.auth.infra.AppUserRepository;
 import org.schoolfollowup.common.api.BadRequestException;
 import org.schoolfollowup.common.api.NotFoundException;
 import org.schoolfollowup.common.domain.UuidV7;
+import org.schoolfollowup.common.i18n.AppLanguage;
 import org.schoolfollowup.notifications.domain.NotificationText.Line;
 import org.schoolfollowup.notifications.domain.NotificationText.Text;
 import org.schoolfollowup.notifications.infra.DeviceTokenRepository;
@@ -84,6 +88,7 @@ public class NotificationService {
     private final NotificationRepository notifications;
     private final DeviceTokenRepository tokens;
     private final ParentLinkService parents;
+    private final AppUserRepository users;
     private final InstitutionRepository institutions;
     private final StudentRepository students;
     private final SubjectRepository subjects;
@@ -97,7 +102,8 @@ public class NotificationService {
     private final Executor executor;
 
     public NotificationService(NotificationRepository notifications, DeviceTokenRepository tokens,
-                               ParentLinkService parents, InstitutionRepository institutions,
+                               ParentLinkService parents, AppUserRepository users,
+                               InstitutionRepository institutions,
                                StudentRepository students, SubjectRepository subjects, SessionRepository sessions,
                                RatingLevelRepository levels,
                                QuranReference quran, NotificationText text, ApplicationEventPublisher events,
@@ -106,6 +112,7 @@ public class NotificationService {
         this.notifications = notifications;
         this.tokens = tokens;
         this.parents = parents;
+        this.users = users;
         this.institutions = institutions;
         this.students = students;
         this.subjects = subjects;
@@ -193,7 +200,10 @@ public class NotificationService {
         Subject subject = subjects.findById(event.subjectId()).orElseThrow();
         Map<UUID, Student> byId = students.findByInstitutionIdAndIdIn(iid, parentsByStudent.keySet()).stream()
             .collect(Collectors.toMap(Student::getId, Function.identity()));
-        Map<UUID, String> ratingLabels = ratingLabels(iid, event);
+        Map<UUID, RatingLevel> ratings = ratings(iid, event);
+        Map<UUID, AppLanguage> languages = users.findAllById(
+                parentsByStudent.values().stream().flatMap(List::stream).collect(Collectors.toSet())).stream()
+            .collect(Collectors.toMap(AppUser::getId, AppUser::getLanguage));
 
         // Rows of one save get distinct, ordered timestamps (1 µs apart) so paging by createdAt never splits a tie.
         Instant base = clock.instant().truncatedTo(ChronoUnit.MICROS);
@@ -205,10 +215,13 @@ public class NotificationService {
             if (parentIds == null || student == null) {
                 continue;
             }
-            Text t = text.build(student.getFirstName(), subject.getNameAr(), outcome.attendance(), event.date(),
-                lines(inst, student, outcome.entries(), ratingLabels));
+            Map<AppLanguage, Text> texts = new EnumMap<>(AppLanguage.class);
             String type = text.typeOf(outcome.attendance()).name();
             for (UUID parentId : parentIds) {
+                Text t = texts.computeIfAbsent(languages.getOrDefault(parentId, AppLanguage.DEFAULT),
+                    language -> text.build(language, student.getFirstName(), subject.name(language),
+                        outcome.attendance(), event.date(),
+                        lines(inst, student, outcome.entries(), ratings, language)));
                 if (notifications.correct(parentId, sessionId, student.getId(), type, t.title(), t.body()) > 0
                     || !recent) {
                     continue;
@@ -234,7 +247,7 @@ public class NotificationService {
         notifications.deleteBySession(event.institutionId(), event.sessionId());
     }
 
-    private Map<UUID, String> ratingLabels(UUID iid, SessionSaved event) {
+    private Map<UUID, RatingLevel> ratings(UUID iid, SessionSaved event) {
         Set<UUID> ids = new HashSet<>();
         event.students().forEach(s -> s.entries().stream().map(EntryOutcome::ratingLevelId)
             .filter(Objects::nonNull).forEach(ids::add));
@@ -242,23 +255,26 @@ public class NotificationService {
             return Map.of();
         }
         return levels.findByInstitutionIdAndIdIn(iid, ids).stream()
-            .collect(Collectors.toMap(RatingLevel::getId, RatingLevel::getLabelAr));
+            .collect(Collectors.toMap(RatingLevel::getId, Function.identity()));
     }
 
     /** Ranges in the student's effective riwaya and tracking unit, as the progress screens show them. */
-    private List<Line> lines(Institution inst, Student s, List<EntryOutcome> entries, Map<UUID, String> ratings) {
+    private List<Line> lines(Institution inst, Student s, List<EntryOutcome> entries,
+                             Map<UUID, RatingLevel> ratings, AppLanguage language) {
         if (entries.isEmpty()) {
             return List.of();
         }
         QuranStructure q = quran.structure(EffectiveRiwaya.of(inst, s));
         return entries.stream()
             .map(e -> new Line(e.kind(), RangeFormatter.format(q, s.getTrackingUnit(),
-                new AyahRange(e.fromIdx(), e.toIdx())), rating(ratings, e.ratingLevelId())))
+                new AyahRange(e.fromIdx(), e.toIdx()), language), rating(ratings, e.ratingLevelId(), language)))
             .toList();
     }
 
-    private static @Nullable String rating(Map<UUID, String> ratings, @Nullable UUID levelId) {
-        return levelId == null ? null : ratings.get(levelId);
+    private static @Nullable String rating(Map<UUID, RatingLevel> ratings, @Nullable UUID levelId,
+                                           AppLanguage language) {
+        RatingLevel level = levelId == null ? null : ratings.get(levelId);
+        return level == null ? null : level.label(language);
     }
 
     /** In the unlink's transaction: the parent loses what they were told about that child. */

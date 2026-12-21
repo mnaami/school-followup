@@ -7,6 +7,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 import org.schoolfollowup.common.domain.UuidV7;
+import org.schoolfollowup.common.i18n.AppLanguage;
 
 @Entity
 @Table(name = "app_user")
@@ -33,7 +34,7 @@ public class AppUser {
     private String phone;
 
     @Column(nullable = false)
-    private String locale = "ar";
+    private String locale = AppLanguage.DEFAULT.code();
 
     @Column(name = "platform_admin", nullable = false)
     private boolean platformAdmin;
@@ -64,7 +65,8 @@ public class AppUser {
     public String getPhone() { return phone; }
     public void setPhone(String phone) { this.phone = phone; }
     public String getLocale() { return locale; }
-    public void setLocale(String locale) { this.locale = locale; }
+    public AppLanguage getLanguage() { return AppLanguage.of(locale); }
+    public void setLanguage(AppLanguage language) { this.locale = language.code(); }
     public boolean isPlatformAdmin() { return platformAdmin; }
     public void setPlatformAdmin(boolean platformAdmin) { this.platformAdmin = platformAdmin; }
     public Instant getCreatedAt() { return createdAt; }

@@ -13,6 +13,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.schoolfollowup.common.i18n.AppLanguage;
 import org.schoolfollowup.quran.domain.AyahRange;
 import org.schoolfollowup.quran.domain.QuranStructure;
 import org.schoolfollowup.quran.domain.Riwaya;
@@ -34,7 +35,7 @@ class RangeFormatterTest {
         }
     }
 
-    record Case(String riwaya, String unit, int fromIdx, int toIdx, String expected, String note) {
+    record Case(String riwaya, String unit, int fromIdx, int toIdx, String expected, String expectedEn, String note) {
         @Override
         public String toString() {
             return riwaya + " " + unit + " " + fromIdx + ".." + toIdx + " (" + note + ")";
@@ -49,16 +50,17 @@ class RangeFormatterTest {
         JsonNode root = new ObjectMapper().readTree(Files.readString(FIXTURE));
         return root.valueStream().map(n -> new Case(n.get("riwaya").asString(), n.get("unit").asString(),
             n.get("fromIdx").asInt(), n.get("toIdx").asInt(), n.get("expected").asString(),
-            n.get("note").asString()));
+            n.get("expectedEn").asString(), n.get("note").asString()));
     }
 
     @ParameterizedTest
     @MethodSource("cases")
     void formatsFixtureRow(Case c) {
         QuranStructure q = STRUCTURES.get(Riwaya.valueOf(c.riwaya()));
-        String actual = RangeFormatter.format(q, TrackingUnit.valueOf(c.unit()),
-            new AyahRange(c.fromIdx(), c.toIdx()));
-        assertThat(actual).isEqualTo(c.expected());
+        TrackingUnit unit = TrackingUnit.valueOf(c.unit());
+        AyahRange range = new AyahRange(c.fromIdx(), c.toIdx());
+        assertThat(RangeFormatter.format(q, unit, range, AppLanguage.AR)).isEqualTo(c.expected());
+        assertThat(RangeFormatter.format(q, unit, range, AppLanguage.EN)).isEqualTo(c.expectedEn());
     }
 
     @Test
@@ -75,7 +77,8 @@ class RangeFormatterTest {
     @Test
     void rejectsRangeBeyondAyahCount() {
         QuranStructure q = STRUCTURES.get(Riwaya.WARSH);
-        assertThatThrownBy(() -> RangeFormatter.format(q, TrackingUnit.SURAH, new AyahRange(1, q.ayahCount() + 1)))
+        assertThatThrownBy(() -> RangeFormatter.format(q, TrackingUnit.SURAH, new AyahRange(1, q.ayahCount() + 1),
+            AppLanguage.AR))
             .isInstanceOf(IllegalArgumentException.class);
     }
 }
