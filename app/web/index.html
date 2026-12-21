@@ -30,13 +30,35 @@
   <link rel="icon" type="image/png" href="favicon.png"/>
 
   <meta name="theme-color" content="#0D9488">
+  <script>
+    // The splash color, decided before Flutter loads: the theme the user chose
+    // (app_theme_mode.dart keeps it in shared_preferences, which on the web is
+    // localStorage "flutter.app_theme" holding a JSON string: "day", "night",
+    // "system"), else the browser's own preference. Day: the logo's teal; night:
+    // the deep teal of the night header. Once the app runs, it sets the
+    // `theme-color` and the page background to the page color of its theme
+    // (theme_chrome.dart). Nothing here may throw: storage can be blocked.
+    (function () {
+      var dark = false;
+      try { dark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { /* day */ }
+      try {
+        var chosen = JSON.parse(localStorage.getItem('flutter.app_theme'));
+        if (chosen === 'night') dark = true;
+        else if (chosen === 'day') dark = false;
+      } catch (e) { /* storage blocked or unreadable: the browser's preference */ }
+      var color = dark ? '#115E59' : '#0D9488';
+      document.documentElement.style.setProperty('--splash', color);
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', color);
+    })();
+  </script>
 
   <title>متابعة الحفظ</title>
   <link rel="manifest" href="manifest.json">
   <style>
-    html, body { margin: 0; background: #0D9488; }
+    html, body { margin: 0; background: var(--splash, #0D9488); }
     #splash {
-      position: fixed; inset: 0; z-index: 10; background: #0D9488; color: #FFFFFF;
+      position: fixed; inset: 0; z-index: 10; background: var(--splash, #0D9488); color: #FFFFFF;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 16px; font-family: sans-serif; font-size: 20px; font-weight: 600;
     }
