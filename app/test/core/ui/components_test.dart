@@ -174,6 +174,28 @@ void main() {
     expect(n, 1);
   });
 
+  testWidgets('emptyStateBusyShowsSpinnerAndIgnoresTaps', (t) async {
+    var n = 0;
+    await t.pumpWidget(host(EmptyState(
+      icon: Icons.wifi_off,
+      title: 'لا اتصال',
+      actionLabel: 'إعادة المحاولة',
+      onAction: () => n++,
+      actionKey: const Key('empty-act'),
+      loading: true,
+    )));
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('empty-act')),
+        matching: find.byType(CircularProgressIndicator),
+      ),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel('إعادة المحاولة'), findsOneWidget);
+    await t.tap(find.byKey(const Key('empty-act')));
+    expect(n, 0);
+  });
+
   testWidgets('skeletonSettles', (t) async {
     await t.pumpWidget(host(const SkeletonList()));
     await t.pumpAndSettle();

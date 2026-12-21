@@ -27,9 +27,9 @@ class OfflinePage extends ConsumerWidget {
                 title: l.offlineBody,
                 actionLabel: l.offlineRetry,
                 actionKey: const Key('offlineRetry'),
-                onAction: busy
-                    ? null
-                    : () => ref.read(authControllerProvider.notifier).restore(),
+                loading: busy,
+                onAction: () =>
+                    ref.read(authControllerProvider.notifier).restore(),
               ),
               TextButton(
                 key: const Key('offlineLogout'),

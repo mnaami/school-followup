@@ -102,6 +102,15 @@ abstract final class AppSize {
 
   /// Room for an inline error with its retry button inside a scrolling page.
   static const errorBlock = 160.0;
+
+  /// The widest a form or settings column grows on a wide screen.
+  static const contentMaxWidth = 480.0;
+
+  /// The widest the sign-in card grows: narrower than a form page.
+  static const authCardMaxWidth = 420.0;
+
+  /// The icon above an empty or error state's title.
+  static const stateIcon = 48.0;
 }
 
 /// Text styles without a color: the theme colors them. Weights: w400/w600.

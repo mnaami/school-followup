@@ -12,6 +12,7 @@ class EmptyState extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.actionKey,
+    this.loading = false,
   });
 
   final IconData icon;
@@ -21,6 +22,9 @@ class EmptyState extends StatelessWidget {
   final VoidCallback? onAction;
   final Key? actionKey;
 
+  /// The action is running: its button shows a spinner and ignores taps.
+  final bool loading;
+
   @override
   Widget build(BuildContext context) {
     return Center(
@@ -29,7 +33,7 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: AppColors.textMuted),
+            Icon(icon, size: AppSize.stateIcon, color: AppColors.textMuted),
             const SizedBox(height: AppSpace.md),
             Text(
               title,
@@ -50,8 +54,19 @@ class EmptyState extends StatelessWidget {
               const SizedBox(height: AppSpace.lg),
               FilledButton(
                 key: actionKey,
-                onPressed: onAction,
-                child: Text(actionLabel!),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(AppSize.minTouch, AppSize.minTouch),
+                ),
+                onPressed: loading ? null : onAction,
+                child: loading
+                    ? Semantics(
+                        label: actionLabel,
+                        child: const SizedBox.square(
+                          dimension: AppSize.iconSm,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    : Text(actionLabel!),
               ),
             ],
           ],
@@ -63,10 +78,18 @@ class EmptyState extends StatelessWidget {
 
 /// Static grey blocks: no animation, so `pumpAndSettle` settles.
 class SkeletonList extends StatelessWidget {
-  const SkeletonList({super.key, this.itemCount = 6, this.itemHeight = 64});
+  const SkeletonList({
+    super.key,
+    this.itemCount = 6,
+    this.itemHeight = 64,
+    this.shrinkWrap = false,
+  });
 
   final int itemCount;
   final double itemHeight;
+
+  /// Inside a column or another scrolling list: as tall as its blocks.
+  final bool shrinkWrap;
 
   @override
   Widget build(BuildContext context) {
@@ -77,6 +100,7 @@ class SkeletonList extends StatelessWidget {
       child: ExcludeSemantics(
         child: ListView.separated(
           physics: const NeverScrollableScrollPhysics(),
+          shrinkWrap: shrinkWrap,
           padding: const EdgeInsets.all(AppSpace.lg),
           itemCount: itemCount,
           separatorBuilder: (_, _) => const SizedBox(height: AppSpace.md),
@@ -109,7 +133,11 @@ class ErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, size: 48, color: AppColors.bad),
+            const Icon(
+              Icons.error_outline,
+              size: AppSize.stateIcon,
+              color: AppColors.bad,
+            ),
             const SizedBox(height: AppSpace.md),
             Text(
               message,
@@ -123,6 +151,27 @@ class ErrorState extends StatelessWidget {
               child: Text(l.retry),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The row under a paged list while its next page loads.
+class LoadingMoreRow extends StatelessWidget {
+  const LoadingMoreRow({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: AppLocalizations.of(context).loading,
+      child: const Padding(
+        padding: EdgeInsets.all(AppSpace.lg),
+        child: Center(
+          child: SizedBox.square(
+            dimension: AppSize.iconSm,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
         ),
       ),
     );
