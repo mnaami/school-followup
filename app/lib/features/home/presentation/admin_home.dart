@@ -127,15 +127,18 @@ class AdminHomeView extends ConsumerWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpace.md),
-            AppListRow(
-              key: const Key('adminSummaryStale'),
-              leading: const Icon(Icons.event_busy_outlined, color: AppColors.textSecondary),
-              title: l.adminSummaryStale(admin.staleClasses.length),
-              onTap: () => context.go('/i/$iid/classes'),
-            ),
+            // Rows only for something to act on: no «0» rows.
+            if (admin.staleClasses.isNotEmpty) ...[
+              const SizedBox(height: AppSpace.md),
+              AppListRow(
+                key: const Key('adminSummaryStale'),
+                leading: const Icon(Icons.event_busy_outlined, color: AppColors.textSecondary),
+                title: l.adminSummaryStale(admin.staleClasses.length),
+                onTap: () => context.go('/i/$iid/classes'),
+              ),
+            ],
             if (admin.pendingInvitations > 0) ...[
-              homeRowGap,
+              admin.staleClasses.isNotEmpty ? homeRowGap : const SizedBox(height: AppSpace.md),
               AppListRow(
                 key: const Key('pendingInvitationsRow'),
                 leading: const Icon(Icons.mail_outline, color: AppColors.textSecondary),

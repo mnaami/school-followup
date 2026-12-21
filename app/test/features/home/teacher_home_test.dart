@@ -204,6 +204,30 @@ void main() {
     expect(find.text('128'), findsOneWidget);
   });
 
+  testWidgets('the admin summary shows the stale row only when some classes are stale', (tester) async {
+    await startHome(
+      tester,
+      staffBackend(
+        roles: ['ADMIN', 'TEACHER'],
+        home: homeJson(teacher: teacherSectionJson(), admin: adminSectionJson()),
+      ),
+    );
+    await tester.scrollUntilVisible(find.byKey(const Key('adminSummaryStale')), 200);
+    expect(find.text('حلقات بلا حصص حديثة: 1'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await startHome(
+      tester,
+      staffBackend(
+        roles: ['ADMIN', 'TEACHER'],
+        home: homeJson(teacher: teacherSectionJson(), admin: adminSectionJson(staleClasses: [])),
+      ),
+    );
+    await tester.scrollUntilVisible(find.byType(AdminHomeView), 200);
+    expect(find.byKey(const Key('adminSummaryStale')), findsNothing);
+    expect(find.textContaining('حلقات بلا حصص حديثة'), findsNothing);
+  });
+
   testWidgets('teacherParentSeesChildrenCard', (tester) async {
     final backend = staffBackend()
       ..me = {...staffBackend().me, 'childrenCount': 1}
