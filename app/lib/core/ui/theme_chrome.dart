@@ -12,9 +12,12 @@ import 'palette.dart';
 /// A page with an app bar gets the same style from `AppBarTheme`; a page
 /// without one (the login, a full-screen page) from the region here.
 class ThemeChrome extends StatefulWidget {
-  const ThemeChrome({super.key, required this.child});
+  const ThemeChrome({super.key, required this.child, this.writePage = setDocumentTheme});
 
   final Widget child;
+
+  /// Writes the page color to the web page (`setDocumentTheme`); tests watch it.
+  final void Function(Color page) writePage;
 
   @override
   State<ThemeChrome> createState() => _ThemeChromeState();
@@ -23,19 +26,28 @@ class ThemeChrome extends StatefulWidget {
 class _ThemeChromeState extends State<ThemeChrome> {
   Color? _page;
 
+  /// The palette the theme is going to: `MaterialApp` animates between two
+  /// themes, and `context.colors` is a blend on every frame of the change.
+  /// Reading `context.colors` also makes this widget hear of a theme change.
+  AppPalette _target(BuildContext context) {
+    final shown = context.colors;
+    return context.findAncestorWidgetOfExactType<AnimatedTheme>()?.data.extension<AppPalette>() ?? shown;
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final page = context.colors.page;
+    // Runs on every frame of a theme change: write only a new target.
+    final page = _target(context).page;
     if (page != _page) {
       _page = page;
-      setDocumentTheme(page);
+      widget.writePage(page);
     }
   }
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-    value: systemOverlayStyleOf(context.colors),
+    value: systemOverlayStyleOf(_target(context)),
     child: widget.child,
   );
 }
