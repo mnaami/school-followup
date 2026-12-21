@@ -1734,6 +1734,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'تُحسب الأوقات حسب الولاية وتظهر بجانب مواعيد الحلقات.';
 
   @override
+  String get prayerSettingsSaved => 'تم حفظ أوقات الصلاة';
+
+  @override
   String get prayerSettingsSave => 'حفظ أوقات الصلاة';
 
   @override

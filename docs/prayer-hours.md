@@ -13,7 +13,8 @@ Asr, Isha and other seasons are not yet compared with an official timetable.
 
 `backend/src/main/resources/geo/wilayas.csv` (`code,name_ar,name_latin,lat,lon`; 69 rows, code as two digits) comes from
 the `geoalgeria` npm package, version 2.7.0, `data/csv/wilayas.csv` (`name_fr` is stored as `name_latin`; the other
-columns were dropped).
+columns were dropped). Wilaya 16 reads «Algiers», not «Alger», since English is the other app language; the app
+still finds it by «Alger» through a small alias in `wilaya_picker.dart`.
 
 - Source: <https://www.npmjs.com/package/geoalgeria>, licence MIT.
 - The coordinates of wilayas 7, 16, 25, 32, 52 and 61 derive from OpenStreetMap data under the ODbL:

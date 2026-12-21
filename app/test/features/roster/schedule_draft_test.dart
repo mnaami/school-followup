@@ -11,9 +11,7 @@ final _isha = _p(PointDtoPrayerEnum.ISHA);
 
 void main() {
   test('days run from Sunday to Saturday', () {
-    final days = [1, 2, 3, 4, 5, 6, 7]..sort((a, b) => dayRank(a).compareTo(dayRank(b)));
-    expect(days, [7, 1, 2, 3, 4, 5, 6]);
-    expect(weekdaysFromSunday, days);
+    expect(weekdaysFromSunday, [7, 1, 2, 3, 4, 5, 6]);
   });
 
   test('two clock times or two prayers must go forward', () {

@@ -38,7 +38,7 @@ class PrayerSettingsIT {
         assertThat(list.size()).isEqualTo(69);
         assertThat(list.get(15).get("code").asText()).isEqualTo("16");
         assertThat(list.get(15).get("nameAr").asText()).isNotBlank();
-        assertThat(list.get(15).get("nameLatin").asText()).isEqualTo("Alger");
+        assertThat(list.get(15).get("nameLatin").asText()).isEqualTo("Algiers");
         assertThat(api.get("/api/v1/wilayas", null).statusCode()).isEqualTo(401);
     }
 

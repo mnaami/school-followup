@@ -8,11 +8,16 @@ import '../../../l10n/app_localizations.dart';
 String wilayaName(BuildContext context, WilayaDto w) =>
     Localizations.localeOf(context).languageCode == 'ar' ? w.nameAr : w.nameLatin;
 
-/// Whether [query] is part of the wilaya's Arabic name, Latin name or code,
-/// whatever the case, the accents and the forms of alef.
+/// Other spellings people type, by wilaya code: the French name of 16.
+const _aliases = {
+  '16': ['Alger'],
+};
+
+/// Whether [query] is part of the wilaya's Arabic name, Latin name, code or
+/// alias, whatever the case, the accents and the forms of alef.
 bool wilayaMatches(WilayaDto w, String query) {
   final q = _fold(query);
-  return [w.nameAr, w.nameLatin, w.code].any((s) => _fold(s).contains(q));
+  return [w.nameAr, w.nameLatin, w.code, ...?_aliases[w.code]].any((s) => _fold(s).contains(q));
 }
 
 // Escapes: Arabic text lives in the ARBs only (arb_parity_test).

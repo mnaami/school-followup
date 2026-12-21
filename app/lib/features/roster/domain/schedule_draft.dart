@@ -8,9 +8,6 @@ const maxSlots = 14;
 /// ISO weekdays (1 = Monday … 7 = Sunday) in the order they are shown.
 const weekdaysFromSunday = [7, 1, 2, 3, 4, 5, 6];
 
-/// The place of an ISO [weekday] in a week that starts on Sunday.
-int dayRank(int weekday) => weekday % 7;
-
 /// [slots] from Sunday to Saturday, keeping the server's order inside a day.
 List<ScheduledSlotDto> fromSunday(Iterable<ScheduledSlotDto> slots) => [
   for (final day in weekdaysFromSunday) ...slots.where((s) => s.weekday == day),

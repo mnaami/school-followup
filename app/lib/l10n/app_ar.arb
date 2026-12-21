@@ -834,6 +834,7 @@
   "scheduleUnsavedStay": "متابعة التعديل",
   "prayerSettingsTitle": "أوقات الصلاة",
   "prayerSettingsHint": "تُحسب الأوقات حسب الولاية وتظهر بجانب مواعيد الحلقات.",
+  "prayerSettingsSaved": "تم حفظ أوقات الصلاة",
   "prayerSettingsSave": "حفظ أوقات الصلاة",
   "wilayaLabel": "الولاية",
   "wilayaNone": "غير محدَّدة",

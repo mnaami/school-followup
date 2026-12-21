@@ -1722,6 +1722,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Times are calculated for the wilaya and shown beside the class schedules.';
 
   @override
+  String get prayerSettingsSaved => 'Prayer times saved';
+
+  @override
   String get prayerSettingsSave => 'Save prayer times';
 
   @override

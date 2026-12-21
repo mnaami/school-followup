@@ -255,7 +255,7 @@ class FakeBackend implements HttpClientAdapter {
     for (final (code, ar, latin) in const [
       ('01', 'أدرار', 'Adrar'),
       ('06', 'بجاية', 'Béjaïa'),
-      ('16', 'الجزائر', 'Alger'),
+      ('16', 'الجزائر', 'Algiers'),
       ('31', 'وهران', 'Oran'),
     ])
       {'code': code, 'nameAr': ar, 'nameLatin': latin},

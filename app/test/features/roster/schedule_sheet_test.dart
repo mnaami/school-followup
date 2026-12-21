@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:school_followup/core/outbox/outbox_providers.dart';
+import 'package:school_followup/features/home/data/home_repository.dart';
+
 import '../../core/fake_backend.dart';
 import '../auth/auth_harness.dart';
 import 'schedule_fixtures.dart';
@@ -58,9 +61,16 @@ void main() {
 
   testWidgets('the first slot is Sunday after Maghrib to Isha, the next one Monday', (tester) async {
     final h = await _open(tester, scheduleBackend([]));
+    // The staff home is alive behind the class page: saving must reload it.
+    h.container.listen(staffHomeProvider('i1'), (_, _) {});
+    await waitForLoad(tester);
+    int homeGets() => h.backend.callsTo('/api/v1/institutions/i1/home').where((c) => c.method == 'GET').length;
+    final before = homeGets();
     await _tap(tester, _k('scheduleAddSlot'));
     await _tap(tester, _k('scheduleAddSlot'));
     await tapAndWait(tester, _save);
+    await waitForLoad(tester);
+    expect(homeGets(), before + 1, reason: 'saving refreshes the staff home');
 
     expect(putsTo(h.backend, schedulePath), [
       {
@@ -160,11 +170,12 @@ void main() {
 
   testWidgets('offline, the message is shown and nothing is queued', (tester) async {
     final b = scheduleBackend([sunday]);
-    await _open(tester, b);
+    final h = await _open(tester, b);
     b.failingPaths.add(schedulePath);
     await tapAndWait(tester, _save);
     expect(find.byKey(const Key('formError')), findsOneWidget);
     expect(_save, findsOneWidget);
+    expect(await tester.runAsync(() => h.container.read(outboxStoreProvider).all()), isEmpty);
   });
 
   testWidgets('at 14 slots nothing more can be added', (tester) async {

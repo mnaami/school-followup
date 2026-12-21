@@ -110,6 +110,7 @@ class _ScheduleSheetState extends ConsumerState<ScheduleSheet> {
         if (!didPop) _askThenClose();
       },
       child: GestureDetector(
+        excludeFromSemantics: true,
         onVerticalDragEnd: (d) {
           if ((d.primaryVelocity ?? 0) > kMinFlingVelocity) Navigator.of(context).maybePop();
         },

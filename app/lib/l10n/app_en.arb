@@ -482,6 +482,7 @@
   "scheduleUnsavedStay": "Keep editing",
   "prayerSettingsTitle": "Prayer times",
   "prayerSettingsHint": "Times are calculated for the wilaya and shown beside the class schedules.",
+  "prayerSettingsSaved": "Prayer times saved",
   "prayerSettingsSave": "Save prayer times",
   "wilayaLabel": "Wilaya",
   "wilayaNone": "Not set",

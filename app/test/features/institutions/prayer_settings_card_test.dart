@@ -38,6 +38,8 @@ void main() {
       ('bejaia', '06'), // without the accents
       ('ORAN', '31'),
       ('16', '16'),
+      ('algiers', '16'),
+      ('Alger', '16'), // the French spelling stays findable
     ]) {
       await tester.enterText(_k('wilayaSearch'), query);
       await tester.pumpAndSettle();
@@ -74,7 +76,8 @@ void main() {
       },
     ]);
     expect(putsTo(h.backend, '/api/v1/institutions/i1'), isEmpty);
-    expect(find.text('تم حفظ الإعدادات'), findsOneWidget);
+    expect(find.text('تم حفظ أوقات الصلاة'), findsOneWidget);
+    expect(find.text('تم حفظ الإعدادات'), findsNothing);
   });
 
   testWidgets('the wilaya can be cleared, the corrections stay', (tester) async {
@@ -176,7 +179,7 @@ void main() {
       );
       await tester.ensureVisible(_k('prayerSave'));
       await tester.pumpAndSettle();
-      expect(textIn(tester, _k('wilaya')), contains(language == 'ar' ? 'الجزائر' : 'Alger'));
+      expect(textIn(tester, _k('wilaya')), contains(language == 'ar' ? 'الجزائر' : 'Algiers'));
       await _tap(tester, 'wilaya');
       expect(tester.takeException(), isNull);
     });

@@ -86,7 +86,7 @@ class _PrayerSettingsFormState extends ConsumerState<_PrayerSettingsForm> {
           .read(scheduleRepositoryProvider)
           .updatePrayerSettings(widget.iid, wilaya: _wilaya, corrections: _corrections);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.settingsSaved)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.prayerSettingsSaved)));
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = mapInstitutionProblem(e, l).general);

@@ -3005,6 +3005,12 @@ abstract class AppLocalizations {
   /// **'تُحسب الأوقات حسب الولاية وتظهر بجانب مواعيد الحلقات.'**
   String get prayerSettingsHint;
 
+  /// No description provided for @prayerSettingsSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ أوقات الصلاة'**
+  String get prayerSettingsSaved;
+
   /// No description provided for @prayerSettingsSave.
   ///
   /// In ar, this message translates to:
