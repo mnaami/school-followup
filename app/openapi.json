@@ -172,6 +172,9 @@
             "format" : "date",
             "type" : [ "null", "string" ]
           },
+          "nextClass" : {
+            "$ref" : "#/components/schemas/OccurrenceDto"
+          },
           "percent" : {
             "type" : "number"
           },
@@ -252,6 +255,12 @@
           "name" : {
             "type" : "string"
           },
+          "schedule" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ScheduledSlotDto"
+            },
+            "type" : "array"
+          },
           "studentCount" : {
             "format" : "int64",
             "type" : "integer"
@@ -267,7 +276,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "archived", "id", "name", "studentCount", "teacherIds" ],
+        "required" : [ "archived", "id", "name", "schedule", "studentCount", "teacherIds" ],
         "type" : "object"
       },
       "DeviceTokenRemoveRequest" : {
@@ -531,15 +540,24 @@
           "name" : {
             "type" : "string"
           },
+          "next" : {
+            "$ref" : "#/components/schemas/OccurrenceDto"
+          },
           "recordedToday" : {
             "type" : "boolean"
           },
           "studentCount" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "today" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OccurrenceDto"
+            },
+            "type" : "array"
           }
         },
-        "required" : [ "classId", "name", "recordedToday", "studentCount" ],
+        "required" : [ "classId", "name", "recordedToday", "studentCount", "today" ],
         "type" : "object"
       },
       "HomeResponse" : {
@@ -939,6 +957,33 @@
         "required" : [ "items", "unreadCount" ],
         "type" : "object"
       },
+      "OccurrenceDto" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "end" : {
+            "$ref" : "#/components/schemas/PointDto"
+          },
+          "endsAt" : {
+            "type" : [ "null", "string" ]
+          },
+          "start" : {
+            "$ref" : "#/components/schemas/PointDto"
+          },
+          "startsAt" : {
+            "type" : [ "null", "string" ]
+          },
+          "weekday" : {
+            "description" : "1 = Monday .. 7 = Sunday",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "date", "start", "weekday" ],
+        "type" : "object"
+      },
       "OverviewEntry" : {
         "properties" : {
           "absentLast30" : {
@@ -1112,6 +1157,54 @@
           }
         },
         "required" : [ "email", "expiresAt", "invitationId", "relation" ],
+        "type" : "object"
+      },
+      "PointDto" : {
+        "properties" : {
+          "prayer" : {
+            "enum" : [ "FAJR", "DHUHR", "ASR", "MAGHRIB", "ISHA" ],
+            "type" : [ "null", "string" ]
+          },
+          "time" : {
+            "description" : "Clock time \"HH:mm\", whole minutes; exactly one of time and prayer",
+            "type" : [ "null", "string" ]
+          }
+        },
+        "type" : "object"
+      },
+      "PrayerSettingsRequest" : {
+        "properties" : {
+          "corrections" : {
+            "additionalProperties" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "description" : "Minutes -15..15 per FAJR, DHUHR, ASR, MAGHRIB, ISHA; a missing key is 0",
+            "type" : "object"
+          },
+          "wilaya" : {
+            "description" : "Wilaya code \"01\"..\"69\"; null clears it",
+            "type" : [ "null", "string" ]
+          }
+        },
+        "required" : [ "corrections" ],
+        "type" : "object"
+      },
+      "PrayerSettingsResponse" : {
+        "properties" : {
+          "corrections" : {
+            "additionalProperties" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "description" : "All five prayers, minutes -15..15",
+            "type" : "object"
+          },
+          "wilaya" : {
+            "type" : [ "null", "string" ]
+          }
+        },
+        "required" : [ "corrections" ],
         "type" : "object"
       },
       "Problem" : {
@@ -1393,6 +1486,49 @@
         "enum" : [ "ADMIN", "TEACHER" ],
         "type" : "string"
       },
+      "ScheduleRequest" : {
+        "properties" : {
+          "slots" : {
+            "description" : "The whole weekly schedule; [] clears it. At most 14.",
+            "items" : {
+              "$ref" : "#/components/schemas/SlotDto"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "slots" ],
+        "type" : "object"
+      },
+      "ScheduledSlotDto" : {
+        "properties" : {
+          "end" : {
+            "$ref" : "#/components/schemas/PointDto"
+          },
+          "endsAt" : {
+            "description" : "Calculated or clock end on nextDate, \"HH:mm\"",
+            "type" : [ "null", "string" ]
+          },
+          "nextDate" : {
+            "description" : "The slot's next date, today included",
+            "format" : "date",
+            "type" : "string"
+          },
+          "start" : {
+            "$ref" : "#/components/schemas/PointDto"
+          },
+          "startsAt" : {
+            "description" : "Calculated or clock start on nextDate, \"HH:mm\"",
+            "type" : [ "null", "string" ]
+          },
+          "weekday" : {
+            "description" : "1 = Monday .. 7 = Sunday",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "nextDate", "start", "weekday" ],
+        "type" : "object"
+      },
       "SessionCommand" : {
         "properties" : {
           "classId" : {
@@ -1527,6 +1663,23 @@
           }
         },
         "required" : [ "absentCount", "classId", "date", "entryCount", "id", "presentCount", "subjectId", "teacherId" ],
+        "type" : "object"
+      },
+      "SlotDto" : {
+        "properties" : {
+          "end" : {
+            "$ref" : "#/components/schemas/PointDto"
+          },
+          "start" : {
+            "$ref" : "#/components/schemas/PointDto"
+          },
+          "weekday" : {
+            "description" : "1 = Monday .. 7 = Sunday",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "start", "weekday" ],
         "type" : "object"
       },
       "StaleClassDto" : {
@@ -1791,6 +1944,10 @@
             },
             "type" : "array"
           },
+          "expectedTodayCount" : {
+            "format" : "int32",
+            "type" : [ "integer", "null" ]
+          },
           "followUp" : {
             "items" : {
               "$ref" : "#/components/schemas/FollowUpDto"
@@ -1938,6 +2095,21 @@
           }
         },
         "required" : [ "detail", "errors", "status", "title" ],
+        "type" : "object"
+      },
+      "WilayaDto" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "nameAr" : {
+            "type" : "string"
+          },
+          "nameLatin" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "nameAr", "nameLatin" ],
         "type" : "object"
       }
     },
@@ -3179,6 +3351,101 @@
         "tags" : [ "classes" ]
       }
     },
+    "/api/v1/institutions/{iid}/classes/{cid}/schedule" : {
+      "put" : {
+        "operationId" : "setClassSchedule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "iid",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "cid",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ScheduleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClassResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed for this role"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not found"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Conflict"
+          }
+        },
+        "tags" : [ "schedule" ]
+      }
+    },
     "/api/v1/institutions/{iid}/classes/{cid}/session-template" : {
       "get" : {
         "operationId" : "getSessionTemplate",
@@ -3846,6 +4113,158 @@
           }
         },
         "tags" : [ "members" ]
+      }
+    },
+    "/api/v1/institutions/{iid}/prayer-settings" : {
+      "get" : {
+        "operationId" : "getPrayerSettings",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "iid",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PrayerSettingsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed for this role"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not found"
+          }
+        },
+        "tags" : [ "schedule" ]
+      },
+      "put" : {
+        "operationId" : "updatePrayerSettings",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "iid",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PrayerSettingsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PrayerSettingsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed for this role"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not found"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Conflict"
+          }
+        },
+        "tags" : [ "schedule" ]
       }
     },
     "/api/v1/institutions/{iid}/rating-scale" : {
@@ -6848,6 +7267,47 @@
         "security" : [ ],
         "summary" : "Quran structure (surahs and division starts) for a riwaya",
         "tags" : [ "quran" ]
+      }
+    },
+    "/api/v1/wilayas" : {
+      "get" : {
+        "operationId" : "listWilayas",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/WilayaDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          }
+        },
+        "tags" : [ "schedule" ]
       }
     }
   },

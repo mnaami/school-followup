@@ -72,6 +72,21 @@ class HomeTimingIT {
         assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
     }
 
+    /** Prayer slots on every day (so every class is on today) plus a clock slot, with a wilaya for the hours. */
+    private void schedule(UUID iid, TestUser admin, UUID cid) throws Exception {
+        List<String> slots = new ArrayList<>();
+        for (int day = 1; day <= 7; day++) {
+            slots.add("{\"weekday\":" + day + ",\"start\":{\"prayer\":\"MAGHRIB\"},\"end\":{\"prayer\":\"ISHA\"}}");
+            if (day <= 3) {
+                slots.add("{\"weekday\":" + day + ",\"start\":{\"prayer\":\"FAJR\"}}");
+            }
+        }
+        slots.add("{\"weekday\":1,\"start\":{\"time\":\"10:00\"},\"end\":{\"time\":\"11:00\"}}");
+        var r = api.put("/api/v1/institutions/" + iid + "/classes/" + cid + "/schedule", admin.accessToken(),
+            "{\"slots\":[" + String.join(",", slots) + "]}");
+        assertThat(r.statusCode()).as(r.body()).isEqualTo(200);
+    }
+
     private List<UUID> students(UUID iid, TestUser admin, UUID cid, int n) throws Exception {
         List<UUID> ids = new ArrayList<>();
         for (int i = 0; i < n; i++) {
@@ -170,9 +185,13 @@ class HomeTimingIT {
         TestUser admin = TestUsers.register(api, "home-timing");
         UUID iid = TestTenants.institution(api, admin);
         String level = level(iid, admin);
+        var wilaya = api.put("/api/v1/institutions/" + iid + "/prayer-settings", admin.accessToken(),
+            "{\"wilaya\":\"16\",\"corrections\":{}}");
+        assertThat(wilaya.statusCode()).as(wilaya.body()).isEqualTo(200);
         long setup = System.nanoTime();
         for (int c = 0; c < CLASSES; c++) {
             UUID cid = newClass(iid, admin, "Class " + String.format("%02d", c));
+            schedule(iid, admin, cid);
             List<UUID> ids = students(iid, admin, cid, STUDENTS);
             if (c < TAUGHT) {
                 assign(iid, admin, cid, admin.id());
@@ -189,6 +208,8 @@ class HomeTimingIT {
         var r = api.get("/api/v1/institutions/" + iid + "/home", admin.accessToken());
         JsonNode h = api.json(r);
         assertThat(h.get("teacher").get("classCount").asInt()).isEqualTo(TAUGHT);
+        assertThat(h.get("teacher").get("classes").get(0).get("today").size()).as("slots are on the home").isGreaterThan(1);
+        assertThat(h.get("teacher").get("expectedTodayCount").asInt()).isEqualTo(TAUGHT);
         assertThat(h.get("admin").get("studentCount").asInt()).isEqualTo(CLASSES * STUDENTS);
         assertThat(h.get("admin").get("sessionsLast7Days").asInt()).isEqualTo(CLASSES * 7);
 

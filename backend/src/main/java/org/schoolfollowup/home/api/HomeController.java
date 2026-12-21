@@ -24,6 +24,7 @@ import org.schoolfollowup.home.domain.StaffHomeService;
 import org.schoolfollowup.notifications.api.NotificationDtos.NotificationDto;
 import org.schoolfollowup.progress.api.ProgressDtos;
 import org.schoolfollowup.progress.domain.AttendanceTally;
+import org.schoolfollowup.schedule.api.ScheduleDtos.OccurrenceDto;
 import org.schoolfollowup.tenancy.domain.TenantAccess;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -72,14 +73,17 @@ public class HomeController {
             c.institution().getName(), c.className(), l.riwaya(), oneDecimal(c.progress().percent() * l.hizbTotal()),
             l.hizbTotal(), ProgressDtos.round(c.progress().percent()), l.lastSessionDate(),
             l.lastNew() == null ? null : new LastNewDto(l.lastNew().date(), l.lastNew().label()),
-            rate(l.attendance30d()));
+            rate(l.attendance30d()), l.nextClass() == null ? null : OccurrenceDto.from(l.nextClass()));
     }
 
     private static TeacherHome teacher(TeacherPart t) {
-        return new TeacherHome(t.classes().size(), Math.toIntExact(t.recordedTodayCount()), rate(t.week()),
+        return new TeacherHome(t.classes().size(), Math.toIntExact(t.recordedTodayCount()),
+            t.expectedTodayCount(), rate(t.week()),
             rate(t.previousWeek()), oneDecimal(t.newHizbThisMonth()), t.followUp().size(),
             t.classes().stream().map(c -> new HomeClassDto(c.classId(), c.name(), Math.toIntExact(c.studentCount()),
-                c.recordedToday(), c.lastSessionDate())).toList(),
+                c.recordedToday(), c.lastSessionDate(),
+                c.today().stream().map(OccurrenceDto::from).toList(),
+                c.next() == null ? null : OccurrenceDto.from(c.next()))).toList(),
             t.followUp().stream().map(f -> new FollowUpDto(f.student().getId(), f.student().getFirstName(),
                 f.student().getLastName(), f.classId(), f.className(), f.reason())).toList());
     }

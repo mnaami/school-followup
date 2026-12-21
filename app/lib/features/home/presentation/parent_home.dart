@@ -9,6 +9,7 @@ import '../../../core/ui/app_list_row.dart';
 import '../../../core/ui/format_date.dart';
 import '../../../core/ui/format_number.dart';
 import '../../../core/ui/format_percent.dart';
+import '../../../core/ui/format_slot.dart';
 import '../../../core/ui/initial_avatar.dart';
 import '../../../core/ui/progress_bars.dart';
 import '../../../core/ui/section_header.dart';
@@ -117,6 +118,7 @@ class _ChildCard extends StatelessWidget {
         : l.childCardPlace(child.institutionName, className, riwaya);
     final last = child.lastSessionDate;
     final rate = child.attendanceRate30d;
+    final nextClass = child.nextClass;
     return Card(
       key: Key('childCard-${child.studentId}'),
       margin: EdgeInsets.zero,
@@ -154,6 +156,23 @@ class _ChildCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (nextClass != null) ...[
+                const SizedBox(height: AppSpace.sm),
+                Row(
+                  key: Key('nextClass-${child.studentId}'),
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.schedule, size: AppSize.iconSm, color: AppColors.textSecondary),
+                    const SizedBox(width: AppSpace.xs),
+                    Expanded(
+                      child: Text(
+                        l.parentNextClass(occurrenceSummary(nextClass, today, l)),
+                        style: AppType.bodySmall.copyWith(color: AppColors.textSecondary),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(height: AppSpace.md),
               Row(
                 children: [

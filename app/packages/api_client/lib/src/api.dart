@@ -21,6 +21,7 @@ import 'package:api_client/src/api/parents_api.dart';
 import 'package:api_client/src/api/progress_api.dart';
 import 'package:api_client/src/api/quran_api.dart';
 import 'package:api_client/src/api/rating_scale_api.dart';
+import 'package:api_client/src/api/schedule_api.dart';
 import 'package:api_client/src/api/sessions_api.dart';
 import 'package:api_client/src/api/students_api.dart';
 import 'package:api_client/src/api/subjects_api.dart';
@@ -149,6 +150,12 @@ class ApiClient {
   /// by doing that all interceptors will not be executed
   RatingScaleApi getRatingScaleApi() {
     return RatingScaleApi(dio, serializers);
+  }
+
+  /// Get ScheduleApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  ScheduleApi getScheduleApi() {
+    return ScheduleApi(dio, serializers);
   }
 
   /// Get SessionsApi instance, base route and serializer can be overridden by a given but be careful,

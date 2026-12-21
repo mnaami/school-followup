@@ -7,6 +7,7 @@ import '../data/institutions_repository.dart';
 import '../../../core/ui/states.dart';
 import 'admin_gate.dart';
 import 'institution_form.dart';
+import 'prayer_settings_card.dart';
 import '../../../core/ui/app_back_button.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -34,17 +35,24 @@ class SettingsPage extends ConsumerWidget {
                   padding: const EdgeInsets.all(AppSpace.lg),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),
-                    child: InstitutionForm(
-                      initial: inst,
-                      submitLabel: l.save,
-                      onSubmit: (request) async {
-                        // Sending the loaded timezone back keeps the PUT a full replacement.
-                        final full = request.rebuild((b) => b.timezone = inst.timezone);
-                        await ref.read(institutionsRepositoryProvider).update(iid, full);
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.settingsSaved)));
-                        }
-                      },
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        InstitutionForm(
+                          initial: inst,
+                          submitLabel: l.save,
+                          onSubmit: (request) async {
+                            // Sending the loaded timezone back keeps the PUT a full replacement.
+                            final full = request.rebuild((b) => b.timezone = inst.timezone);
+                            await ref.read(institutionsRepositoryProvider).update(iid, full);
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.settingsSaved)));
+                            }
+                          },
+                        ),
+                        const SizedBox(height: AppSpace.xl),
+                        PrayerSettingsCard(iid: iid),
+                      ],
                     ),
                   ),
                 ),

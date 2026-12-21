@@ -2730,6 +2730,358 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'، '**
   String get listSeparator;
+
+  /// No description provided for @prayerFajr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفجر'**
+  String get prayerFajr;
+
+  /// No description provided for @prayerDhuhr.
+  ///
+  /// In ar, this message translates to:
+  /// **'الظهر'**
+  String get prayerDhuhr;
+
+  /// No description provided for @prayerAsr.
+  ///
+  /// In ar, this message translates to:
+  /// **'العصر'**
+  String get prayerAsr;
+
+  /// No description provided for @prayerMaghrib.
+  ///
+  /// In ar, this message translates to:
+  /// **'المغرب'**
+  String get prayerMaghrib;
+
+  /// No description provided for @prayerIsha.
+  ///
+  /// In ar, this message translates to:
+  /// **'العشاء'**
+  String get prayerIsha;
+
+  /// No description provided for @slotPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد {start}'**
+  String slotPrayer(String start);
+
+  /// No description provided for @slotPrayerToPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'من بعد {start} إلى {end}'**
+  String slotPrayerToPrayer(String start, String end);
+
+  /// No description provided for @slotPrayerToClock.
+  ///
+  /// In ar, this message translates to:
+  /// **'من بعد {start} إلى {end}'**
+  String slotPrayerToClock(String start, String end);
+
+  /// No description provided for @slotClock.
+  ///
+  /// In ar, this message translates to:
+  /// **'{start}'**
+  String slotClock(String start);
+
+  /// No description provided for @slotClockToClock.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {start} إلى {end}'**
+  String slotClockToClock(String start, String end);
+
+  /// No description provided for @slotClockToPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {start} إلى {end}'**
+  String slotClockToPrayer(String start, String end);
+
+  /// No description provided for @slotHoursRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'{start} – {end}'**
+  String slotHoursRange(String start, String end);
+
+  /// No description provided for @slotSummaryPrayerHour.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} بعد {start} ({hour})'**
+  String slotSummaryPrayerHour(String day, String start, String hour);
+
+  /// No description provided for @slotSummaryPrayerHourToPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} بعد {start} ({hour}) إلى {end}'**
+  String slotSummaryPrayerHourToPrayer(
+    String day,
+    String start,
+    String hour,
+    String end,
+  );
+
+  /// No description provided for @slotSummaryPrayerHourToClock.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} بعد {start} ({hour}) إلى {end}'**
+  String slotSummaryPrayerHourToClock(
+    String day,
+    String start,
+    String hour,
+    String end,
+  );
+
+  /// No description provided for @slotSummaryPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} بعد {start}'**
+  String slotSummaryPrayer(String day, String start);
+
+  /// No description provided for @slotSummaryPrayerToPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} بعد {start} إلى {end}'**
+  String slotSummaryPrayerToPrayer(String day, String start, String end);
+
+  /// No description provided for @slotSummaryPrayerToClock.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} بعد {start} إلى {end}'**
+  String slotSummaryPrayerToClock(String day, String start, String end);
+
+  /// No description provided for @slotSummaryClock.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} {start}'**
+  String slotSummaryClock(String day, String start);
+
+  /// No description provided for @slotSummaryClockToPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} من {start} إلى {end}'**
+  String slotSummaryClockToPrayer(String day, String start, String end);
+
+  /// No description provided for @slotSummaryClockToClock.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} من {start} إلى {end}'**
+  String slotSummaryClockToClock(String day, String start, String end);
+
+  /// No description provided for @homeSlotMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'{line} · {count}'**
+  String homeSlotMore(String line, String count);
+
+  /// No description provided for @parentNextClass.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحلقة القادمة: {slot}'**
+  String parentNextClass(String slot);
+
+  /// No description provided for @homeKpiNoClassesToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا حلقات اليوم'**
+  String get homeKpiNoClassesToday;
+
+  /// No description provided for @scheduleTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواعيد الحلقة'**
+  String get scheduleTitle;
+
+  /// No description provided for @scheduleEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get scheduleEdit;
+
+  /// No description provided for @scheduleNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُحدَّد المواعيد'**
+  String get scheduleNone;
+
+  /// No description provided for @scheduleAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get scheduleAdd;
+
+  /// No description provided for @scheduleNeedsWilaya.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدِّد الولاية لعرض أوقات الصلاة'**
+  String get scheduleNeedsWilaya;
+
+  /// No description provided for @scheduleAddSlot.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة موعد'**
+  String get scheduleAddSlot;
+
+  /// No description provided for @scheduleRemoveSlot.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الموعد {n}'**
+  String scheduleRemoveSlot(int n);
+
+  /// No description provided for @scheduleMax.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحد الأقصى 14 موعدًا'**
+  String get scheduleMax;
+
+  /// No description provided for @slotDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم الأسبوع'**
+  String get slotDay;
+
+  /// No description provided for @slotStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'البداية'**
+  String get slotStart;
+
+  /// No description provided for @slotEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'النهاية'**
+  String get slotEnd;
+
+  /// No description provided for @slotNoEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون نهاية'**
+  String get slotNoEnd;
+
+  /// No description provided for @slotClearEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح النهاية'**
+  String get slotClearEnd;
+
+  /// No description provided for @slotClockChoice.
+  ///
+  /// In ar, this message translates to:
+  /// **'ساعة محدَّدة'**
+  String get slotClockChoice;
+
+  /// No description provided for @slotErrOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'يجب أن تكون النهاية بعد البداية'**
+  String get slotErrOrder;
+
+  /// No description provided for @slotErrDuplicate.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الموعد مكرَّر'**
+  String get slotErrDuplicate;
+
+  /// No description provided for @scheduleUnsavedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تحفظ تعديلاتك على المواعيد. هل تريد تركها؟'**
+  String get scheduleUnsavedBody;
+
+  /// No description provided for @scheduleUnsavedStay.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة التعديل'**
+  String get scheduleUnsavedStay;
+
+  /// No description provided for @prayerSettingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوقات الصلاة'**
+  String get prayerSettingsTitle;
+
+  /// No description provided for @prayerSettingsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُحسب الأوقات حسب الولاية وتظهر بجانب مواعيد الحلقات.'**
+  String get prayerSettingsHint;
+
+  /// No description provided for @prayerSettingsSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ أوقات الصلاة'**
+  String get prayerSettingsSaved;
+
+  /// No description provided for @prayerSettingsSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ أوقات الصلاة'**
+  String get prayerSettingsSave;
+
+  /// No description provided for @wilayaLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الولاية'**
+  String get wilayaLabel;
+
+  /// No description provided for @wilayaNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'غير محدَّدة'**
+  String get wilayaNone;
+
+  /// No description provided for @wilayaClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الولاية'**
+  String get wilayaClear;
+
+  /// No description provided for @wilayaSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالاسم أو الرقم'**
+  String get wilayaSearch;
+
+  /// No description provided for @wilayaNoMatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد ولاية مطابقة'**
+  String get wilayaNoMatch;
+
+  /// No description provided for @wilayaCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيانات المواقع: © مساهمو OpenStreetMap'**
+  String get wilayaCredit;
+
+  /// No description provided for @correctionsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصحيح الأوقات'**
+  String get correctionsTitle;
+
+  /// No description provided for @correctionsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'قدِّم كل صلاة أو أخِّرها حتى 15 دقيقة لتطابق توقيت المسجد.'**
+  String get correctionsHint;
+
+  /// No description provided for @correctionEarlier.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقديم {prayer} دقيقة واحدة'**
+  String correctionEarlier(String prayer);
+
+  /// No description provided for @correctionLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأخير {prayer} دقيقة واحدة'**
+  String correctionLater(String prayer);
+
+  /// No description provided for @correctionMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{value} د'**
+  String correctionMinutes(String value);
 }
 
 class _AppLocalizationsDelegate

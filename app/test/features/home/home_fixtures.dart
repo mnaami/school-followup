@@ -49,13 +49,31 @@ Map<String, Object?> homeClassJson(
   int studentCount = 14,
   bool recordedToday = false,
   String? lastSessionDate = '2026-12-21',
+  List<Map<String, Object?>> today = const [],
+  Map<String, Object?>? next,
 }) => {
   'classId': id,
   'name': name,
   'studentCount': studentCount,
   'recordedToday': recordedToday,
   'lastSessionDate': lastSessionDate,
+  'today': today,
+  'next': next,
 };
+
+/// One occurrence of a slot (`OccurrenceDto`); [start] and [end] are prayer
+/// codes or `HH:mm` clock times.
+Map<String, Object?> occurrenceJson(String date, String start, {String? end, String? startsAt, String? endsAt}) {
+  Map<String, Object?> point(String p) => RegExp(r'^\d\d:\d\d$').hasMatch(p) ? {'time': p} : {'prayer': p};
+  return {
+    'date': date,
+    'weekday': DateTime.parse(date).weekday,
+    'start': point(start),
+    'end': end == null ? null : point(end),
+    'startsAt': startsAt,
+    'endsAt': endsAt,
+  };
+}
 
 /// A flagged student of the teacher home.
 Map<String, Object?> followUpJson(String sid, String first, String last, {String reason = 'ABSENT_TWICE'}) => {
@@ -70,6 +88,7 @@ Map<String, Object?> followUpJson(String sid, String first, String last, {String
 Map<String, Object?> teacherSectionJson({
   int recordedTodayCount = 1,
   int? classCount,
+  int? expectedTodayCount,
   num? rate = 0.91,
   num? previous = 0.87,
   num newHizbThisMonth = 24.0,
@@ -88,6 +107,7 @@ Map<String, Object?> teacherSectionJson({
   return {
     'classCount': classCount ?? cs.length,
     'recordedTodayCount': recordedTodayCount,
+    'expectedTodayCount': expectedTodayCount ?? cs.length,
     'attendanceRate7d': rate,
     'attendanceRatePrevious7d': previous,
     'newHizbThisMonth': newHizbThisMonth,
@@ -207,6 +227,7 @@ Future<HomeHarness> startHome(
   String? iid = 'i1',
   List<Override> overrides = const [],
   bool settle = true,
+  Locale locale = const Locale('ar'),
 }) async {
   final userId = backend.me['id']! as String;
   SharedPreferences.setMockInitialValues({
@@ -247,8 +268,8 @@ Future<HomeHarness> startHome(
       child: MaterialApp.router(
         routerConfig: router,
         theme: buildTheme(),
-        locale: const Locale('ar'),
-        supportedLocales: const [Locale('ar')],
+        locale: locale,
+        supportedLocales: [locale],
         localizationsDelegates: const [
           AppLocalizations.delegate,
           GlobalMaterialLocalizations.delegate,

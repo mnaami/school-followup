@@ -15,6 +15,7 @@ class KpiCard extends StatelessWidget {
     this.deltaTone = KpiTone.neutral,
     this.highlighted = false,
     this.icon,
+    this.compactValue = false,
     this.onTap,
   });
 
@@ -24,6 +25,9 @@ class KpiCard extends StatelessWidget {
   final KpiTone deltaTone;
   final bool highlighted;
   final IconData? icon;
+
+  /// A value that is a short phrase, not a number: smaller, and it wraps.
+  final bool compactValue;
   final VoidCallback? onTap;
 
   @override
@@ -76,15 +80,23 @@ class KpiCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpace.xs),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
-                child: Text(
+              if (compactValue)
+                Text(
                   value,
-                  maxLines: 1,
-                  style: AppType.kpiValue.copyWith(color: fg),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppType.titleLarge.copyWith(color: fg),
+                )
+              else
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    value,
+                    maxLines: 1,
+                    style: AppType.kpiValue.copyWith(color: fg),
+                  ),
                 ),
-              ),
               if (delta != null) ...[
                 const SizedBox(height: AppSpace.xs),
                 Text(
