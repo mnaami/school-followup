@@ -2234,6 +2234,18 @@ abstract class AppLocalizations {
   /// **'المتابعة'**
   String get homeActionFollowUp;
 
+  /// No description provided for @kpiDeltaUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارتفاع {value}'**
+  String kpiDeltaUp(String value);
+
+  /// No description provided for @kpiDeltaDown.
+  ///
+  /// In ar, this message translates to:
+  /// **'انخفاض {value}'**
+  String kpiDeltaDown(String value);
+
   /// No description provided for @homeKpiRecordedToday.
   ///
   /// In ar, this message translates to:

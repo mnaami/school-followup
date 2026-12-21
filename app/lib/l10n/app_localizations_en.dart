@@ -1198,6 +1198,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeActionFollowUp => 'Follow-up';
 
   @override
+  String kpiDeltaUp(String value) {
+    return 'up $value';
+  }
+
+  @override
+  String kpiDeltaDown(String value) {
+    return 'down $value';
+  }
+
+  @override
   String get homeKpiRecordedToday => 'Recorded today';
 
   @override

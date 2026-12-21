@@ -356,6 +356,8 @@
   "monthDecember": "December",
   "homeDayLine": "{weekday} {day} {month}",
   "homeActionFollowUp": "Follow-up",
+  "kpiDeltaUp": "up {value}",
+  "kpiDeltaDown": "down {value}",
   "homeKpiRecordedToday": "Recorded today",
   "homeKpiAttendance7d": "Attendance (7 days)",
   "homeKpiNewHizbMonth": "New hizb (month)",

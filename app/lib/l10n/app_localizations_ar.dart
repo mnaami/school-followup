@@ -1190,6 +1190,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeActionFollowUp => 'المتابعة';
 
   @override
+  String kpiDeltaUp(String value) {
+    return 'ارتفاع $value';
+  }
+
+  @override
+  String kpiDeltaDown(String value) {
+    return 'انخفاض $value';
+  }
+
+  @override
   String get homeKpiRecordedToday => 'حصص مسجّلة اليوم';
 
   @override

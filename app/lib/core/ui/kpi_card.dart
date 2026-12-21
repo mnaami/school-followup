@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import 'tokens.dart';
 
 enum KpiTone { up, down, neutral }
@@ -173,7 +174,13 @@ class KpiRow extends StatelessWidget {
 
     for (final f in figures) {
       measure(f.value, KpiFigure._valueStyle);
-      if (f.delta != null) measure(f._deltaText, KpiFigure._deltaStyle);
+      if (f.delta != null) {
+        measure(f.delta!, KpiFigure._deltaStyle);
+        // The arrow before the number.
+        if (f.deltaTone != KpiTone.neutral && painter.width + AppSize.iconSm > widest) {
+          widest = painter.width + AppSize.iconSm;
+        }
+      }
       for (final word in f.label.split(' ')) {
         measure(word, KpiFigure._labelStyle);
       }
@@ -206,11 +213,38 @@ class KpiFigure extends StatelessWidget {
   final KpiTone deltaTone;
   final VoidCallback? onTap;
 
-  String get _deltaText => switch (deltaTone) {
-    KpiTone.up => '▲ $delta',
-    KpiTone.down => '▼ $delta',
-    KpiTone.neutral => delta!,
-  };
+
+  /// The change: an arrow (the font has no ▲ ▼) and the number, in the
+  /// tone's color; said in words.
+  Widget _delta(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final color = switch (deltaTone) {
+      KpiTone.up => context.colors.ok,
+      KpiTone.down => context.colors.bad,
+      KpiTone.neutral => context.colors.inkSoft,
+    };
+    return Semantics(
+      label: switch (deltaTone) {
+        KpiTone.up => l.kpiDeltaUp(delta!),
+        KpiTone.down => l.kpiDeltaDown(delta!),
+        KpiTone.neutral => delta!,
+      },
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (deltaTone != KpiTone.neutral)
+            Icon(
+              deltaTone == KpiTone.up ? Icons.arrow_drop_up : Icons.arrow_drop_down,
+              size: AppSize.iconSm,
+              color: color,
+            ),
+          Text(delta!, style: _deltaStyle.copyWith(color: color)),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -236,18 +270,7 @@ class KpiFigure extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: _labelStyle.copyWith(color: context.colors.inkSoft),
                 ),
-                if (delta != null)
-                  Text(
-                    _deltaText,
-                    textAlign: TextAlign.center,
-                    style: _deltaStyle.copyWith(
-                      color: switch (deltaTone) {
-                        KpiTone.up => context.colors.ok,
-                        KpiTone.down => context.colors.bad,
-                        KpiTone.neutral => context.colors.inkSoft,
-                      },
-                    ),
-                  ),
+                if (delta != null) _delta(context),
               ],
             ),
           ),
