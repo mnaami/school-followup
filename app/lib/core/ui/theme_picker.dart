@@ -66,7 +66,7 @@ Future<void> showThemeSheet(BuildContext context) => showModalBottomSheet<void>(
         children: [
           Text(
             AppLocalizations.of(context).themeLabel,
-            style: Theme.of(context).textTheme.titleMedium,
+            style: AppType.barTitle.copyWith(color: context.colors.ink),
           ),
           const SizedBox(height: AppSpace.lg),
           ThemePicker(onChosen: () => Navigator.of(context).pop()),

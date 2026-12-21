@@ -27,7 +27,7 @@ class ScheduleCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final slots = fromSunday(group.schedule);
     if (slots.isEmpty && !mayEdit) return const SizedBox.shrink();
-    final secondary = AppType.bodyMedium.copyWith(color: context.colors.inkSoft);
+    final secondary = AppType.rowText.copyWith(color: context.colors.inkSoft);
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.lg),
       child: FormCard(
@@ -88,7 +88,7 @@ class _SlotRow extends StatelessWidget {
               width: dayWidth,
               child: Text(
                 weekdayLabel(slot.weekday, l),
-                style: AppType.labelLarge.copyWith(color: context.colors.ink),
+                style: AppType.label.copyWith(color: context.colors.ink),
               ),
             ),
             const SizedBox(width: AppSpace.sm),
@@ -98,10 +98,10 @@ class _SlotRow extends StatelessWidget {
                 children: [
                   Text(
                     slotLine(slot.start, slot.end, l),
-                    style: AppType.bodyMedium.copyWith(color: context.colors.ink),
+                    style: AppType.rowText.copyWith(color: context.colors.ink),
                   ),
                   if (hours != null)
-                    Text(hours, style: AppType.bodyMedium.copyWith(color: context.colors.inkSoft)),
+                    Text(hours, style: AppType.rowText.copyWith(color: context.colors.inkSoft)),
                 ],
               ),
             ),

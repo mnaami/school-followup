@@ -88,7 +88,7 @@ class _WilayaPickerState extends State<_WilayaPicker> {
                     padding: const EdgeInsets.all(AppSpace.lg),
                     child: Text(
                       l.wilayaNoMatch,
-                      style: AppType.bodyMedium.copyWith(color: context.colors.inkMuted),
+                      style: AppType.rowText.copyWith(color: context.colors.inkMuted),
                     ),
                   )
                 : ListView.builder(
@@ -100,7 +100,7 @@ class _WilayaPickerState extends State<_WilayaPicker> {
                         key: Key('wilaya-${w.code}'),
                         leading: Text(
                           w.code,
-                          style: AppType.bodyMedium.copyWith(color: context.colors.inkSoft),
+                          style: AppType.rowText.copyWith(color: context.colors.inkSoft),
                         ),
                         title: Text(wilayaName(context, w)),
                         selected: chosen,

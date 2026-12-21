@@ -379,7 +379,7 @@ class _StudentTile extends ConsumerWidget {
                 ? StatusPill(label: l.followUpPillOther, tone: PillTone.warn)
                 : Text(
                     formatHizb(e.percent.toDouble() * _mushafHizbs),
-                    style: AppType.labelLarge.copyWith(
+                    style: AppType.label.copyWith(
                       color: context.colors.ink,
                     ),
                   ),

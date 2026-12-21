@@ -129,7 +129,7 @@ class _ScheduleSheetState extends ConsumerState<ScheduleSheet> {
                         header: true,
                         child: Text(
                           l.scheduleTitle,
-                          style: AppType.titleLarge.copyWith(color: context.colors.ink),
+                          style: AppType.barTitle.copyWith(color: context.colors.ink),
                         ),
                       ),
                     ),
@@ -155,7 +155,7 @@ class _ScheduleSheetState extends ConsumerState<ScheduleSheet> {
                             padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
                             child: Text(
                               l.scheduleNone,
-                              style: AppType.bodyMedium.copyWith(color: context.colors.inkMuted),
+                              style: AppType.rowText.copyWith(color: context.colors.inkMuted),
                             ),
                           ),
                         for (final (i, d) in _drafts.indexed)
@@ -185,7 +185,7 @@ class _ScheduleSheetState extends ConsumerState<ScheduleSheet> {
                             child: Text(
                               l.scheduleMax,
                               textAlign: TextAlign.center,
-                              style: AppType.bodySmall.copyWith(color: context.colors.inkSoft),
+                              style: AppType.small.copyWith(color: context.colors.inkSoft),
                             ),
                           ),
                       ],
@@ -270,7 +270,7 @@ class _SlotEditor extends StatelessWidget {
                   key: Key('slotDay-$index'),
                   initialValue: weekday,
                   isExpanded: true,
-                  style: AppType.bodyLarge.copyWith(fontFamily: uiFontFamily, color: context.colors.ink),
+                  style: AppType.rowTitle.copyWith(fontFamily: uiFontFamily, color: context.colors.ink),
                   decoration: InputDecoration(labelText: l.slotDay),
                   items: [
                     for (final day in weekdaysFromSunday)
@@ -327,7 +327,7 @@ class _SlotEditor extends StatelessWidget {
                     SlotProblem.duplicate => l.slotErrDuplicate,
                   },
                   key: Key('slotError-$index'),
-                  style: AppType.bodySmall.copyWith(color: context.colors.bad),
+                  style: AppType.small.copyWith(color: context.colors.bad),
                 ),
               ),
             ),
@@ -377,7 +377,7 @@ class _PointField extends StatelessWidget {
                     onPressed: onClear,
                   ),
           ),
-          child: Text(value, style: AppType.bodyLarge.copyWith(color: context.colors.ink)),
+          child: Text(value, style: AppType.rowTitle.copyWith(color: context.colors.ink)),
         ),
       ),
     );

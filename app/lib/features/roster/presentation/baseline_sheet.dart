@@ -187,18 +187,18 @@ class _BaselineSheetState extends ConsumerState<BaselineSheet> {
           children: [
             Text(
               l.baselineTitle,
-              style: AppType.titleLarge.copyWith(color: context.colors.ink),
+              style: AppType.barTitle.copyWith(color: context.colors.ink),
             ),
             Text(
               '${widget.student.firstName} ${widget.student.lastName}',
-              style: AppType.bodyMedium.copyWith(
+              style: AppType.rowText.copyWith(
                 color: context.colors.inkSoft,
               ),
             ),
             const SizedBox(height: AppSpace.sm),
             Text(
               l.baselineReplaceNote,
-              style: AppType.bodySmall.copyWith(color: context.colors.inkSoft),
+              style: AppType.small.copyWith(color: context.colors.inkSoft),
             ),
             const SizedBox(height: AppSpace.sm),
             if (_ranges.isEmpty)
@@ -206,7 +206,7 @@ class _BaselineSheetState extends ConsumerState<BaselineSheet> {
                 padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
                 child: Text(
                   l.baselineEmpty,
-                  style: AppType.bodyMedium.copyWith(
+                  style: AppType.rowText.copyWith(
                     color: context.colors.inkMuted,
                   ),
                 ),

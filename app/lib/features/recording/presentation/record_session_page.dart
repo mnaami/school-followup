@@ -185,7 +185,7 @@ class _RecordAppBar extends ConsumerWidget implements PreferredSizeWidget {
             l.recordSubtitle(className ?? l.recordTitle, day),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppType.bodySmall.copyWith(color: context.colors.inkSoft),
+            style: AppType.small.copyWith(color: context.colors.inkSoft),
           ),
           Text(l.recordAction, maxLines: 1, overflow: TextOverflow.ellipsis),
         ],
@@ -412,7 +412,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
                   Expanded(
                     child: Text(
                       l.recordExistingBanner,
-                      style: AppType.bodyMedium.copyWith(color: context.colors.onAccentSoft),
+                      style: AppType.rowText.copyWith(color: context.colors.onAccentSoft),
                     ),
                   ),
                   TextButton(

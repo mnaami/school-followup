@@ -53,7 +53,7 @@ Future<void> showLanguageSheet(BuildContext context) => showModalBottomSheet<voi
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(AppLocalizations.of(context).languageLabel, style: Theme.of(context).textTheme.titleMedium),
+          Text(AppLocalizations.of(context).languageLabel, style: AppType.barTitle.copyWith(color: context.colors.ink)),
           const SizedBox(height: AppSpace.lg),
           LanguagePicker(onChosen: () => Navigator.of(context).pop()),
         ],

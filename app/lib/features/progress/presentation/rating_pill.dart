@@ -43,7 +43,7 @@ class RatingPill extends StatelessWidget {
           horizontal: AppSpace.md,
           vertical: AppSpace.xs,
         ),
-        child: Text(label, style: AppType.labelMedium.copyWith(color: fg)),
+        child: Text(label, style: AppType.tab.copyWith(fontWeight: FontWeight.w600, color: fg)),
       ),
     );
   }

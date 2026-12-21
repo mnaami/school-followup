@@ -113,8 +113,8 @@ const String uiFontFamily = 'IBMPlexSansArabic';
 /// style, and on the web text without a bundled font shows as boxes until the
 /// browser has downloaded one.
 ///
-/// The first ones are the styles of `docs/design/night-day/tokens.json` (a test
-/// compares them); the rest go as the screens move over to these.
+/// The styles of `docs/design/night-day/tokens.json` (a test compares them),
+/// then the app's own (`app.styles` there) and the Quran label.
 abstract final class AppType {
   /// The one number of a home header.
   static const figure = TextStyle(
@@ -189,42 +189,6 @@ abstract final class AppType {
     height: 30 / 16,
     leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight.w400,
-  );
-
-  static const titleLarge = TextStyle(
-    fontFamily: uiFontFamily,
-    fontSize: 20,
-    fontWeight: FontWeight.w600,
-  );
-  static const titleMedium = TextStyle(
-    fontFamily: uiFontFamily,
-    fontSize: 16,
-    fontWeight: FontWeight.w600,
-  );
-  static const bodyLarge = TextStyle(
-    fontFamily: uiFontFamily,
-    fontSize: 16,
-    fontWeight: FontWeight.w400,
-  );
-  static const bodyMedium = TextStyle(
-    fontFamily: uiFontFamily,
-    fontSize: 14,
-    fontWeight: FontWeight.w400,
-  );
-  static const bodySmall = TextStyle(
-    fontFamily: uiFontFamily,
-    fontSize: 13,
-    fontWeight: FontWeight.w400,
-  );
-  static const labelLarge = TextStyle(
-    fontFamily: uiFontFamily,
-    fontSize: 14,
-    fontWeight: FontWeight.w600,
-  );
-  static const labelMedium = TextStyle(
-    fontFamily: uiFontFamily,
-    fontSize: 12,
-    fontWeight: FontWeight.w600,
   );
 
   /// A short Quran range in a compact stat (merged over `quranTextStyle`):

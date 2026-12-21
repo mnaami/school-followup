@@ -116,7 +116,7 @@ class BrandSplash extends StatelessWidget {
             const SizedBox(height: AppSpace.lg),
             Text(
               l.appTitle,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+              style: AppType.barTitle.copyWith(
                 color: context.colors.onHeader,
                 decoration: TextDecoration.none,
               ),

@@ -62,13 +62,14 @@ ThemeData buildTheme(AppPalette p, Brightness b) {
 
   TextStyle t(TextStyle s, [Color? c]) => s.copyWith(color: c ?? p.ink);
   final textTheme = TextTheme(
-    titleLarge: t(AppType.titleLarge),
-    titleMedium: t(AppType.titleMedium),
-    bodyLarge: t(AppType.bodyLarge),
-    bodyMedium: t(AppType.bodyMedium),
-    bodySmall: t(AppType.bodySmall, p.inkSoft),
-    labelLarge: t(AppType.labelLarge),
-    labelMedium: t(AppType.labelMedium),
+    // Material's roles in the styles of tokens.json.
+    titleLarge: t(AppType.barTitle),
+    titleMedium: t(AppType.rowTitle.copyWith(fontWeight: FontWeight.w600)),
+    bodyLarge: t(AppType.rowTitle),
+    bodyMedium: t(AppType.rowText),
+    bodySmall: t(AppType.small, p.inkSoft),
+    labelLarge: t(AppType.label),
+    labelMedium: t(AppType.tab.copyWith(fontWeight: FontWeight.w600)),
   );
 
   OutlineInputBorder outline(Color color, [double width = 1]) =>
@@ -149,7 +150,7 @@ ThemeData buildTheme(AppPalette p, Brightness b) {
     textButtonTheme: const TextButtonThemeData(style: minButton),
     chipTheme: ChipThemeData(
       shape: const StadiumBorder(),
-      labelStyle: AppType.labelMedium.copyWith(color: p.ink),
+      labelStyle: AppType.tab.copyWith(fontWeight: FontWeight.w600, color: p.ink),
     ),
     // «‹», mirrored by direction.
     actionIconTheme: ActionIconThemeData(

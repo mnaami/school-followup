@@ -154,7 +154,7 @@ class _OverviewRow extends StatelessWidget {
                     const SizedBox(width: AppSpace.sm),
                     Text(
                       formatPercent(entry.percent.toDouble(), l),
-                      style: AppType.labelLarge.copyWith(
+                      style: AppType.label.copyWith(
                         color: context.colors.ink,
                       ),
                     ),
@@ -187,7 +187,7 @@ class _OverviewRow extends StatelessWidget {
                     Text(
                       streakText,
                       style: warn
-                          ? AppType.labelMedium.copyWith(color: context.colors.warn)
+                          ? AppType.tab.copyWith(fontWeight: FontWeight.w600, color: context.colors.warn)
                           : small,
                     ),
                   ],

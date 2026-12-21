@@ -163,7 +163,7 @@ class _RangePickerSheetState extends State<_RangePickerSheet>
             children: [
               Text(
                 l.rangePickerTitle,
-                style: AppType.titleMedium.copyWith(
+                style: AppType.rowTitle.copyWith(fontWeight: FontWeight.w600, 
                   color: context.colors.ink,
                 ),
               ),
@@ -274,7 +274,7 @@ class _RangePickerSheetState extends State<_RangePickerSheet>
           width: AppSize.stepperLabel,
           child: Text(
             title,
-            style: AppType.labelLarge.copyWith(color: context.colors.inkSoft),
+            style: AppType.label.copyWith(color: context.colors.inkSoft),
           ),
         ),
         IconButton.filledTonal(
@@ -289,7 +289,7 @@ class _RangePickerSheetState extends State<_RangePickerSheet>
             '${surahName(q.surah(ref.surah), AppLocalizations.of(context))} ${ref.ayah}',
             key: Key('$keyPrefix-value'),
             textAlign: TextAlign.center,
-            style: AppType.bodyLarge.copyWith(color: context.colors.ink),
+            style: AppType.rowTitle.copyWith(color: context.colors.ink),
           ),
         ),
         IconButton.filledTonal(

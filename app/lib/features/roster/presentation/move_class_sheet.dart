@@ -103,18 +103,18 @@ class _MoveClassSheetState extends ConsumerState<MoveClassSheet> {
           children: [
             Text(
               l.moveTitle,
-              style: AppType.titleLarge.copyWith(color: context.colors.ink),
+              style: AppType.barTitle.copyWith(color: context.colors.ink),
             ),
             Text(
               '${widget.student.firstName} ${widget.student.lastName}',
-              style: AppType.bodyMedium.copyWith(
+              style: AppType.rowText.copyWith(
                 color: context.colors.inkSoft,
               ),
             ),
             const SizedBox(height: AppSpace.md),
             Text(
               l.moveClassLabel,
-              style: AppType.labelLarge.copyWith(
+              style: AppType.label.copyWith(
                 color: context.colors.inkSoft,
               ),
             ),
@@ -141,7 +141,7 @@ class _MoveClassSheetState extends ConsumerState<MoveClassSheet> {
                     padding: const EdgeInsets.all(AppSpace.md),
                     child: Text(
                       l.moveNoClasses,
-                      style: AppType.bodyMedium.copyWith(
+                      style: AppType.rowText.copyWith(
                         color: context.colors.inkMuted,
                       ),
                     ),

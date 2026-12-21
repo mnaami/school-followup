@@ -361,7 +361,7 @@ class _EntryLine extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('$title:', style: AppType.labelLarge.copyWith(color: context.colors.inkSoft)),
+              Text('$title:', style: AppType.label.copyWith(color: context.colors.inkSoft)),
               const SizedBox(width: AppSpace.xs),
               Expanded(
                 child: Align(
@@ -432,7 +432,7 @@ class _AttendanceChip extends StatelessWidget {
                 children: [
                   Icon(icon, size: AppSize.iconSm, color: fg),
                   const SizedBox(width: AppSpace.xs),
-                  Text(text, style: AppType.labelLarge.copyWith(color: fg)),
+                  Text(text, style: AppType.label.copyWith(color: fg)),
                 ],
               ),
             ),
@@ -476,7 +476,7 @@ class _NotesSheetState extends State<_NotesSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l.recordNotesTitle(widget.name), style: Theme.of(context).textTheme.titleMedium),
+          Text(l.recordNotesTitle(widget.name), style: AppType.barTitle.copyWith(color: context.colors.ink)),
           const SizedBox(height: AppSpace.md),
           TextField(
             key: const Key('teacherNote'),
