@@ -39,12 +39,33 @@ bool _isSafeFrom(String? from) => from != null && from != '/' && from.startsWith
 /// Re-runs the router's redirects when auth or the chosen institution change.
 class _RouterRefresh extends ChangeNotifier {
   _RouterRefresh(Ref ref) {
-    ref.listen(authControllerProvider, (_, _) => notifyListeners());
+    ref.listen(authControllerProvider, (prev, next) {
+      // A session just ended (logout or expiry): the next sign-in may be
+      // another user, so the location it ended on is not carried over to the
+      // login page. Other (later) links keep `from`.
+      if (prev?.value is SignedIn && next.value is SignedOut) {
+        sessionJustEnded = true;
+        endedAt = null;
+      }
+      if (next.value is SignedIn) {
+        sessionJustEnded = false;
+        endedAt = null;
+      }
+      notifyListeners();
+    });
     ref.listen(currentInstitutionProvider, (_, _) => notifyListeners());
   }
+
+  /// Set by the sign-out; the first protected redirect after it records
+  /// [endedAt], the location the session ended on.
+  bool sessionJustEnded = false;
+
+  /// Redirects to this location go to a bare `/login` (the sign-out can
+  /// re-run the redirect more than once, e.g. when the institution clears).
+  String? endedAt;
 }
 
-String? _redirect(Ref ref, GoRouterState state) {
+String? _redirect(Ref ref, _RouterRefresh refresh, GoRouterState state) {
   final auth = ref.read(authControllerProvider);
   final uri = state.uri;
   final path = uri.path;
@@ -65,10 +86,19 @@ String? _redirect(Ref ref, GoRouterState state) {
   }
 
   if (auth.value is! SignedIn) {
-    if (_isPublic(path)) return null;
+    if (_isPublic(path)) {
+      // The session ended on a public screen: nothing to drop later.
+      refresh.sessionJustEnded = false;
+      return null;
+    }
     // After a logout or an expiry the next user may be someone else: they
     // start on the home, not on the previous user's tab or screen.
-    if (auth.value case SignedOut(endedSession: true)) return '/login';
+    if (refresh.sessionJustEnded) {
+      refresh
+        ..sessionJustEnded = false
+        ..endedAt = uri.toString();
+    }
+    if (uri.toString() == refresh.endedAt) return '/login';
     // A cold-start link (e.g. an App Link) parked on the splash while the
     // session was restored: go back to it when it is a public screen.
     if (path == '/' && _isSafeFrom(from) && _isPublic(Uri.parse(from!).path)) return from;
@@ -107,7 +137,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: '/',
     refreshListenable: refresh,
-    redirect: (context, state) => _redirect(ref, state),
+    redirect: (context, state) => _redirect(ref, refresh, state),
     routes: [
       StatefulShellRoute(
         builder: (context, state, shell) => AppShell(navigationShell: shell),

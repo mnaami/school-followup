@@ -538,4 +538,21 @@ void main() {
     final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
     expect(bar.selectedIndex, 0);
   });
+
+  testWidgets('after a sign-out, a later link still goes through login and back', (tester) async {
+    final container = await _container(refreshToken: 'r1');
+    final router = await _start(tester, container, '/institutions');
+    await tester.runAsync(() => container.read(authControllerProvider.notifier).logout());
+    await tester.pumpAndSettle();
+    expect(_loc(router), '/login', reason: 'the sign-out itself drops from');
+
+    // A warm-start App Link while signed out.
+    router.go('/verify-email?token=t');
+    await tester.pumpAndSettle();
+    expect(_loc(router), '/login?from=${Uri.encodeComponent('/verify-email?token=t')}');
+
+    await tester.runAsync(() => container.read(authControllerProvider.notifier).login('a@b.c', 'x'));
+    await _settle(tester);
+    expect(_loc(router), '/verify-email?token=t');
+  });
 }
