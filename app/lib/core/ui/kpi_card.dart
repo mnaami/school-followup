@@ -173,6 +173,7 @@ class KpiRow extends StatelessWidget {
 
     for (final f in figures) {
       measure(f.value, KpiFigure._valueStyle);
+      if (f.delta != null) measure(f._deltaText, KpiFigure._deltaStyle);
       for (final word in f.label.split(' ')) {
         measure(word, KpiFigure._labelStyle);
       }
@@ -182,17 +183,34 @@ class KpiRow extends StatelessWidget {
   }
 }
 
-/// One figure of a [KpiRow]: the value over its label.
+/// One figure of a [KpiRow]: the value over its label, and the change since
+/// the period before under them when there is one.
 class KpiFigure extends StatelessWidget {
-  const KpiFigure({super.key, required this.label, required this.value, this.onTap});
+  const KpiFigure({
+    super.key,
+    required this.label,
+    required this.value,
+    this.delta,
+    this.deltaTone = KpiTone.neutral,
+    this.onTap,
+  });
 
   static const _valueStyle = AppType.barTitle;
   static const _labelStyle = AppType.rowText;
+  static const _deltaStyle = AppType.small;
   static const _side = AppSpace.xs;
 
   final String label;
   final String value;
+  final String? delta;
+  final KpiTone deltaTone;
   final VoidCallback? onTap;
+
+  String get _deltaText => switch (deltaTone) {
+    KpiTone.up => '▲ $delta',
+    KpiTone.down => '▼ $delta',
+    KpiTone.neutral => delta!,
+  };
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -218,6 +236,18 @@ class KpiFigure extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: _labelStyle.copyWith(color: context.colors.inkSoft),
                 ),
+                if (delta != null)
+                  Text(
+                    _deltaText,
+                    textAlign: TextAlign.center,
+                    style: _deltaStyle.copyWith(
+                      color: switch (deltaTone) {
+                        KpiTone.up => context.colors.ok,
+                        KpiTone.down => context.colors.bad,
+                        KpiTone.neutral => context.colors.inkSoft,
+                      },
+                    ),
+                  ),
               ],
             ),
           ),

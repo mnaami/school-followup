@@ -19,15 +19,17 @@ import '../../institutions/presentation/admin_gate.dart' show LoadError;
 import '../data/roster_errors.dart';
 import '../data/roster_repository.dart';
 
+/// «حلقة جديدة»: the dialog that names a new class of [iid]. It closes
+/// once the class is created.
+Future<void> showNewClassDialog(BuildContext context, String iid) =>
+    showDialog<void>(context: context, builder: (_) => _ClassNameDialog(iid: iid));
+
 class ClassesPage extends ConsumerWidget {
   const ClassesPage({super.key, required this.iid});
 
   final String iid;
 
-  void _newClass(BuildContext context) => showDialog<void>(
-    context: context,
-    builder: (_) => _ClassNameDialog(iid: iid),
-  );
+  void _newClass(BuildContext context) => showNewClassDialog(context, iid);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
