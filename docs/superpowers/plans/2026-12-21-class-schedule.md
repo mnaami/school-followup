@@ -26,23 +26,24 @@
 
 ## Tasks
 
-### 1. Wilaya and prayer hours (backend)
+### Task 1: Wilaya and prayer hours (backend)
 
-Files: `backend/build.gradle.kts` (or `.gradle`), changeset `014-class-schedule.sql` + master, `resources/geo/wilayas.csv` (`code,name_ar,name_latin,lat,lon`), `schedule/domain/{Prayer,Wilayas,PrayerHours}.java`, `tenancy/domain/Institution.java`, `schedule/api/PrayerSettingsController.java`.
+Files: `backend/build.gradle.kts` , changeset `014-prayer-settings.sql` + master, `resources/geo/wilayas.csv` (`code,name_ar,name_latin,lat,lon`), `schedule/domain/{Prayer,Wilayas,PrayerHours}.java`, `tenancy/domain/Institution.java`, `schedule/api/PrayerSettingsController.java`.
 
 Produces:
 - `record PrayerSettings(@Nullable String wilaya, Map<Prayer,Integer> corrections)`
 - `PrayerHours.at(PrayerSettings s, ZoneId zone, LocalDate day, Prayer p): Optional<LocalTime>` (empty without wilaya)
 - `GET /api/v1/wilayas`; `GET|PUT /api/v1/institutions/{iid}/prayer-settings`
 
-- [ ] Record wilaya list source and license in `docs/`; coordinates = chief town.
-- [ ] `PrayerHoursTest` against `fixtures/prayer-hours.csv`: official timetable, 4 wilayas (north, west, east, far south) × 4 dates (both solstices and equinoxes), within 2 min. Values copied from the official source, never from the library. Miss > 2 min → stop, report.
+- [ ] Wilaya list: `geoalgeria` 2.7.0 `data/csv/wilayas.csv` (69 rows, codes as two digits). Record source, MIT and the ODbL credit "© OpenStreetMap contributors" (wilayas 7, 16, 25, 32, 52, 61) in `docs/prayer-hours.md`.
+- [ ] `PrayerHoursTest` against `fixtures/prayer-hours.csv`, 2026-02-19, the Ministry's announced times (imsak = Fajr − 10 min), within 2 min. Fajr/Maghrib: Algiers 06:06/18:36, Oran 06:20/18:52, Constantine 05:51/18:22, Adrar 06:17/18:59, Tamanrasset 05:52/18:40, Tindouf 06:49/19:30. Raw Maghrib is 3–4 min early: add a fixed 3 or 4 min after sunset, whichever has the smaller largest error. Never copy expected values from the library. Miss > 2 min → stop, report.
+- [ ] Sanity test, not an official check: Dhuhr < Asr < Maghrib < Isha for all 69 wilayas on both solstices.
 - [ ] Tests: correction +5 shifts 5 min; no wilaya → empty; unknown wilaya or correction 16 → 400; teacher PUT → 403; institution PUT keeps wilaya.
 - [ ] Implement; `./gradlew check`; commit.
 
-### 2. Slots (backend)
+### Task 2: Slots (backend)
 
-Files: same changeset (`class_slot`), `schedule/domain/{ClassSlot,ScheduleService}.java`, `schedule/infra/ClassSlotRepository.java`, `schedule/api/{ScheduleController,ScheduleDtos}.java`, `roster/api/ClassDtos.java`.
+Files: changeset `015-class-slot.sql` (`class_slot`), `schedule/domain/{ClassSlot,ScheduleService}.java`, `schedule/infra/ClassSlotRepository.java`, `schedule/api/{ScheduleController,ScheduleDtos}.java`, `roster/api/ClassDtos.java`.
 
 Produces:
 - `record Point(@Nullable LocalTime time, @Nullable Prayer prayer)` (exactly one)
@@ -54,7 +55,7 @@ Produces:
 - [ ] Validation, all 400: both or neither in a point; clock 19:00→18:00; ISHA→MAGHRIB; duplicate; 15 slots; weekday 8. Mixed clock/prayer accepted.
 - [ ] Implement; check; commit.
 
-### 3. Occurrences and homes (backend)
+### Task 3: Occurrences and homes (backend)
 
 Files: `schedule/domain/Occurrences.java`, `home/domain/{StaffHome,StaffHomeService,ParentHome,ParentHomeService}.java`, `home/api/{HomeDtos,HomeController}.java`, `parents/domain/MyChildrenService.java` (`ChildOverview.classId`).
 
@@ -69,7 +70,7 @@ Produces:
 - [ ] `HomeTimingIT` still within bound with slots; query count does not grow per class.
 - [ ] Export contract, `tools/gen-api-client.sh`, `./gradlew check`; commit.
 
-### 4. Settings and schedule editing (app)
+### Task 4: Settings and schedule editing (app)
 
 Files: `features/institutions/presentation/settings_page.dart`, new `prayer_settings_card.dart`; `features/roster/presentation/{class_page,schedule_card,schedule_sheet}.dart`; repositories; both ARBs.
 
@@ -81,7 +82,7 @@ Produces: `String slotLine(SlotDto s, AppLocalizations l)` in `core/ui/format_sl
 - [ ] Settings tests: pick wilaya by search, corrections stepper, save.
 - [ ] Implement; `flutter analyze`, `flutter test`; commit.
 
-### 5. Homes (app)
+### Task 5: Homes (app)
 
 Files: `features/home/presentation/{teacher_home,parent_home}.dart`, both ARBs.
 
@@ -89,7 +90,7 @@ Files: `features/home/presentation/{teacher_home,parent_home}.dart`, both ARBs.
 - [ ] Parent test: «الحلقة القادمة: الأحد بعد المغرب (17:35)»; no slot → no line; 360 dp no overflow.
 - [ ] Implement; analyze, test; commit.
 
-### 6. Verify
+### Task 6: Verify
 
 - [ ] Fresh whole-branch review; one fix wave.
 - [ ] Installed 0.2.0 APK against the new backend: sign in, home, class, record.
@@ -98,4 +99,4 @@ Files: `features/home/presentation/{teacher_home,parent_home}.dart`, both ARBs.
 
 ## Unresolved questions
 
-- Is there a timetable the madrasa trusts to check against? Otherwise the Ministry of Religious Affairs' published one.
+- Dhuhr, Asr, Isha and other seasons against an official timetable: the Ministry's site was down on 2026-12-21. Must be closed before release.

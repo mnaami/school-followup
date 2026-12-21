@@ -37,7 +37,7 @@ The «حصص مسجّلة اليوم» card counts recorded classes out of those
 ## Rules
 
 - **Prayers:** Fajr, Dhuhr, Asr, Maghrib, Isha. A start reads «بعد المغرب», an end reads «إلى العشاء». The calculated hour is shown beside the name. It is the time the prayer begins, not when the congregation finishes.
-- **Calculation:** on the server, offline, with the `adhan` library and the Algerian angles (Fajr 18°, Isha 17°), Asr with shadow length 1. Whole minutes, in the institution's time zone. Example for 21 December 2026 with these angles: Algiers Maghrib 17:35, Oran 17:53, so the place matters.
+- **Calculation:** on the server, offline, with the `adhan` library and the Algerian angles (Fajr 18°, Isha 17°), Asr with shadow length 1, and Maghrib a few minutes after sunset as the Ministry announces it. Whole minutes, in the institution's time zone. Example for 21 December 2026 with these angles: Algiers sunset 17:35, Oran 17:53, so the place matters.
 - **Place:** the institution's address (the user's decision), as a wilaya an admin picks in the institution's settings from a built-in list with coordinates. It applies to all its classes; teachers enter nothing. Without it only prayer names show. The existing free-text `city` stays as it is.
 - **Correction:** an admin can shift each prayer by up to 15 minutes either way, to match the mosque's own timetable.
 - **Order within a day:** by the calculated hour. Without a place, fixed hours that are never shown (Fajr 05:00, Dhuhr 12:30, Asr 15:45, Maghrib 18:45, Isha 20:15) do the sorting.
