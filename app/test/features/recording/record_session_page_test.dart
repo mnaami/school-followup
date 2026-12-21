@@ -12,6 +12,7 @@ import 'package:sembast/sembast_memory.dart' show Database, databaseFactoryMemor
 
 import '../../core/fake_backend.dart';
 import '../../core/outbox/outbox_fakes.dart';
+import '../../l10n/main_screens.dart' show loadUiFont;
 import '../auth/auth_harness.dart';
 
 // Warsh hizb 59 thumn 4, Warsh hizb 60, Hafs hizb 59 rub 2 (see the structure fixtures).
@@ -103,7 +104,12 @@ Future<void> _settle(WidgetTester tester) async {
 /// Opens the classes page, then the recording page of class c1 (pushed, so
 /// back returns to the classes page). The outbox never reaches the server:
 /// every PUT fails like a dropped connection and the retry timer is fake.
-Future<_Rec> _open(WidgetTester tester, {FakeBackend? backend, Future<Database>? db}) async {
+Future<_Rec> _open(
+  WidgetTester tester, {
+  FakeBackend? backend,
+  Future<Database>? db,
+  Map<String, Object> prefs = const {},
+}) async {
   final api = FakeSessionsApi()..script.addAll(List.filled(50, const Answer.network()));
   final time = FakeTime(DateTime.utc(2026, 12, 18, 9));
   final user = _UserHolder();
@@ -113,6 +119,7 @@ Future<_Rec> _open(WidgetTester tester, {FakeBackend? backend, Future<Database>?
     backend: backend ?? _backend(),
     refreshToken: 'r1',
     db: db,
+    prefs: prefs,
     overrides: [
       clockProvider.overrideWithValue(() => DateTime.utc(2026, 12, 18, 9)),
       syncEngineProvider.overrideWith((ref) {
@@ -840,5 +847,54 @@ void main() {
       reason: 'saving takes the filter again',
     );
     expect(find.byKey(const Key('student-t2')), findsOneWidget);
+  });
+
+  /// Opens the page on a 360 dp phone, tall enough for all of it.
+  Future<void> openSmall(WidgetTester tester, String language, double scale) async {
+    await loadUiFont();
+    tester.view.physicalSize = const Size(360, 3000);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = scale;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final backend = _backend();
+    backend.me = {...backend.me, 'locale': language};
+    await _open(tester, backend: backend, prefs: {'app_language': language});
+  }
+
+  // Heights measured with this very code at 984ec96, before the new design.
+  for (final (language, scale, openBefore) in [
+    ('ar', 1.0, 276.0),
+    ('ar', 1.3, 313.2),
+    ('en', 1.0, 268.0),
+    ('en', 1.3, 275.0),
+  ]) {
+    testWidgets('a row is no taller than before the new design ($language, $scale)', (tester) async {
+      await openSmall(tester, language, scale);
+      final row = find.byKey(const Key('student-t1'));
+      final chips = find.descendant(of: row, matching: find.byType(RatingChip));
+      final lines = {for (final e in chips.evaluate()) tester.getTopLeft(find.byWidget(e.widget)).dy};
+      expect(lines, hasLength(2));
+      // Under one dp more with large text: the name's line height is now a token.
+      expect(tester.getSize(row).height, lessThan(openBefore + 1));
+
+      await _tap(tester, 'attendance-t1'); // absent: collapsed
+      expect(tester.getSize(row).height, lessThanOrEqualTo(64));
+    });
+  }
+
+  testWidgets('at twice the text size the note button is still fully on the row', (tester) async {
+    await openSmall(tester, 'en', 2);
+    for (final sid in ['t1', 't2', 't3']) {
+      for (var i = 0; i < 4; i++) {
+        expect(tester.takeException(), isNull);
+        final row = tester.getRect(find.byKey(Key('student-$sid')));
+        final note = tester.getRect(find.byKey(Key('note-$sid')));
+        expect(note.width, greaterThanOrEqualTo(48));
+        expect(note.left, greaterThanOrEqualTo(row.left));
+        expect(note.right, lessThanOrEqualTo(row.right));
+        await _tap(tester, 'attendance-$sid'); // each of the four labels
+      }
+    }
   });
 }

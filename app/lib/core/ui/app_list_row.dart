@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'grouped_card.dart';
 import 'initial_avatar.dart';
+import 'status_pill.dart';
 import 'tokens.dart';
 
 /// A row: leading (avatar by default), title/subtitle, trailing, chevron. It is
@@ -20,6 +21,7 @@ class AppListRow extends StatelessWidget {
     this.chevron = false,
     this.below,
     this.subtitleMaxLines = 1,
+    this.dense = false,
     this.onTap,
   });
 
@@ -37,6 +39,10 @@ class AppListRow extends StatelessWidget {
   /// Lines the plain [subtitle] may take before it is cut (one more with large
   /// text).
   final int subtitleMaxLines;
+
+  /// Lower, for long lists that are worked through (recording a session): less
+  /// padding, and no extra lines with large text.
+  final bool dense;
   final VoidCallback? onTap;
 
   @override
@@ -45,7 +51,8 @@ class AppListRow extends StatelessWidget {
     final lead =
         leading ?? (avatarText != null ? InitialAvatar(avatarText!) : null);
     // With large text a line holds little: each text may take one more.
-    final more = MediaQuery.textScalerOf(context).scale(1) > 1.15 ? 1 : 0;
+    final more = !dense && MediaQuery.textScalerOf(context).scale(1) > 1.15 ? 1 : 0;
+    final gap = dense ? AppSpace.md : AppSpace.lg;
     final row = InkWell(
       onTap: onTap,
       overlayColor: WidgetStateProperty.resolveWith(
@@ -56,11 +63,14 @@ class AppListRow extends StatelessWidget {
             : null,
       ),
       child: Padding(
-        padding: const EdgeInsets.all(AppSpace.lg),
+        padding: EdgeInsets.symmetric(
+          horizontal: gap,
+          vertical: dense ? AppSpace.sm : AppSpace.lg,
+        ),
         child: _withBelow(
           Row(
             children: [
-              if (lead != null) ...[lead, const SizedBox(width: AppSpace.lg)],
+              if (lead != null) ...[lead, SizedBox(width: gap)],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,12 +96,15 @@ class AppListRow extends StatelessWidget {
               ),
               if (trailing != null) ...[
                 const SizedBox(width: AppSpace.md),
-                // Never so wide that nothing is left of the title: a long tag
-                // breaks its line instead.
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width / 2),
-                  child: trailing,
-                ),
+                // A long tag breaks its line rather than leave nothing of the
+                // title. Controls keep the width they need.
+                if (trailing is StatusPill)
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width / 2),
+                    child: trailing,
+                  )
+                else
+                  trailing!,
               ],
               if (chevron) ...[
                 const SizedBox(width: AppSpace.sm),

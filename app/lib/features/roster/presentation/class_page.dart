@@ -366,6 +366,7 @@ class _StudentTile extends ConsumerWidget {
       ),
       child: AppListRow(
         key: Key('student-${student.id}'),
+        dense: true,
         avatarText: fullName,
         title: fullName,
         onTap: () => context.push('/i/$iid/students/${student.id}'),

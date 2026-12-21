@@ -89,6 +89,7 @@ class StudentRow extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.xs),
       child: AppListRow(
         key: Key('student-$sid'),
+        dense: true,
         title: st.name,
         subtitleWidget: suggestion == null
             ? null
