@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,5 +21,18 @@ void main() {
     final text = tester.renderObject<RenderParagraph>(find.text('Getting ready'));
     expect(text.text.style?.color?.a, 0, reason: 'a neutral, blank placeholder');
     expect(tester.getSize(find.byType(GoogleWebButtonFrame)).height, AppSize.minTouch);
+  });
+
+  test('web/index.html loads Google Identity Services in Arabic', () {
+    // GIS words its button from the script URL's `hl`, whatever the button's
+    // `locale`; google_identity_services_web injects the script without one.
+    final html = File('web/index.html').readAsStringSync();
+    expect(html, contains("'https://accounts.google.com/gsi/client'"));
+    expect(html, contains("'?hl=ar'"));
+    expect(
+      html.indexOf('gsi/client'),
+      lessThan(html.indexOf('flutter_bootstrap.js')),
+      reason: 'hooked before the app can inject the script',
+    );
   });
 }
