@@ -53,14 +53,12 @@ List<Widget> childCards(AppLocalizations l, ParentHomeResponse data, DateTime to
 ];
 
 /// The parent home: a small header with the person and the notifications,
-/// one card per linked child and, when [showNotifications], the latest
-/// notifications. `/children` shows the cards alone ([childCards]), under its
-/// own large title.
+/// one card per linked child and the latest notifications. `/children` shows
+/// the cards alone ([childCards]), under its own large title.
 class ParentHomeView extends ConsumerWidget {
-  const ParentHomeView({super.key, required this.data, this.showNotifications = true});
+  const ParentHomeView({super.key, required this.data});
 
   final ParentHomeResponse data;
-  final bool showNotifications;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -71,17 +69,16 @@ class ParentHomeView extends ConsumerWidget {
     final notifications = data.latestNotifications.take(3).toList();
     return HomeScroll(
       onRefresh: () => refreshParentHome(ref),
-      header: showNotifications
-          ? HomeHeader(
-              name: auth is SignedIn ? auth.me.displayName : '',
-              subtitle: l.parentRoleLine,
-              end: HomeBellButton(unread: data.unreadNotifications),
-            )
-          : null,
+      header: HomeHeader(
+        name: auth is SignedIn ? auth.me.displayName : '',
+        subtitle: l.parentRoleLine,
+        end: HomeBellButton(unread: data.unreadNotifications),
+      ),
       children: [
-        if (showNotifications) ...[homeHeaderGap, SectionHeader(title: l.parentHomeTitle)],
+        homeHeaderGap,
+        SectionHeader(title: l.parentHomeTitle),
         ...childCards(l, data, today),
-        if (showNotifications && notifications.isNotEmpty) ...[
+        if (notifications.isNotEmpty) ...[
           homeSectionGap,
           SectionHeader(
             title: l.parentLatestNotifications,
