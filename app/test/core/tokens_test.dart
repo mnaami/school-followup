@@ -180,7 +180,6 @@ void main() {
 
   test('homeSizeTokens', () {
     expect(AppSize.iconSm, 20);
-    expect(AppSize.headerLogo, 40);
     expect(AppSize.fabClearance, 96);
     expect(AppType.quranLabel.fontSize, 15);
     expect(AppType.quranLabel.height, 1.3);

@@ -69,9 +69,6 @@ abstract final class AppSize {
   /// A list row of a title and a second line, as skeletons show it.
   static const listRow = 77.0;
 
-  /// The logo beside a screen header.
-  static const headerLogo = 40.0;
-
   /// Space under a scrolling list so its last row clears an extended FAB.
   static const fabClearance = 96.0;
 

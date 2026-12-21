@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/auth/auth_controller.dart';
 import 'package:school_followup/core/outbox/outbox_item.dart';
+import 'package:school_followup/core/ui/home_header.dart';
 import 'package:school_followup/features/home/presentation/admin_home.dart';
 import 'package:school_followup/features/home/presentation/my_children_card.dart';
 import 'package:school_followup/features/home/presentation/teacher_home.dart';
@@ -29,8 +30,12 @@ void main() {
     );
 
     expect(find.byType(TeacherHomeView), findsOneWidget);
-    expect(find.text('الثلاثاء 22 ديسمبر · مسجد الإمام مالك'), findsOneWidget);
-    expect(find.text('مرحبًا، معلم'), findsOneWidget);
+    // The date heads the classes; the institution and the name are on the
+    // header's pill.
+    expect(find.text('الثلاثاء 22 ديسمبر'), findsOneWidget);
+    final pill = find.byKey(HomeHeader.pillKey);
+    expect(find.descendant(of: pill, matching: find.text('مسجد الإمام مالك')), findsOneWidget);
+    expect(find.descendant(of: pill, matching: find.text('معلم')), findsOneWidget);
     expect(find.text('حصص مسجّلة اليوم'), findsOneWidget);
     expect(find.text('1 من 3'), findsOneWidget);
     expect(find.text('91٪'), findsOneWidget);
@@ -59,10 +64,12 @@ void main() {
     Finder inRow(String id, String text) =>
         find.descendant(of: find.byKey(Key('homeClass-$id')), matching: find.text(text));
 
+    await tester.scrollUntilVisible(find.byKey(const Key('homeClass-c3')), 200);
     expect(inRow('c1', 'لم تُسجَّل اليوم'), findsOneWidget);
     expect(inRow('c1', '14 طالبًا · آخر حصة أمس'), findsOneWidget);
     expect(inRow('c2', 'تمّ اليوم'), findsOneWidget);
     expect(inRow('c3', 'لا حصص بعد'), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const Key('homeClass-c1')), -200);
 
     await tester.tap(find.byKey(const Key('homeClass-c1')));
     await tester.pumpAndSettle();

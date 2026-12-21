@@ -5,11 +5,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/ui/app_list_row.dart';
 import '../../../core/ui/format_number.dart';
+import '../../../core/ui/grouped_card.dart';
 import '../../../core/ui/section_header.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/home_repository.dart';
-import 'home_layout.dart';
 
 /// «أبنائي» on the staff home of a user who is also a parent: one compact
 /// row per child.
@@ -30,17 +30,19 @@ class MyChildrenCard extends StatelessWidget {
           actionKey: const Key('myChildrenSeeAll'),
           onAction: () => context.push('/children'),
         ),
-        for (final c in children) ...[
-          homeRowGap,
-          AppListRow(
-            key: Key('myChild-${c.studentId}'),
-            avatarText: c.firstName,
-            title: '${c.firstName} ${c.lastName}',
-            subtitle: l.hizbOfTotal(formatHizb(c.hizbMemorized), c.hizbTotal),
-            onTap: () => context.push('/children/${c.studentId}'),
-          ),
-        ],
-        const SizedBox(height: AppSpace.xs),
+        GroupedCard(
+          children: [
+            for (final c in children)
+              AppListRow(
+                key: Key('myChild-${c.studentId}'),
+                avatarText: c.firstName,
+                title: '${c.firstName} ${c.lastName}',
+                subtitle: l.hizbOfTotal(formatHizb(c.hizbMemorized), c.hizbTotal),
+                chevron: true,
+                onTap: () => context.push('/children/${c.studentId}'),
+              ),
+          ],
+        ),
       ],
     );
   }

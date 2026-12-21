@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/ui/page_width.dart';
 import 'package:school_followup/core/ui/tokens.dart';
 import 'package:school_followup/features/children/presentation/children_page.dart';
-import 'package:school_followup/features/home/presentation/home_page.dart';
+import 'package:school_followup/core/ui/home_header.dart';
 import 'package:school_followup/features/home/presentation/parent_home.dart';
 import 'package:school_followup/features/home/presentation/teacher_home.dart';
 import 'package:school_followup/features/institutions/presentation/institutions_page.dart';
@@ -41,6 +41,17 @@ void expectCentered(WidgetTester tester, Finder page) {
   expect(rect.center.dx, moreOrLessEquals(700, epsilon: 1));
 }
 
+/// A home: its header's ground spans the screen, its [content] (and the
+/// header's own) is at most the token wide, centered.
+void expectHomeCentered(WidgetTester tester, Finder content) {
+  expect(tester.getSize(find.byKey(HomeHeader.groundKey)).width, 1400);
+  final pill = tester.getRect(find.byKey(HomeHeader.pillKey));
+  expect(pill.center.dx, moreOrLessEquals(700, epsilon: 1));
+  final rect = tester.getRect(content);
+  expect(rect.width, lessThanOrEqualTo(AppSize.pageMaxWidth));
+  expect(rect.center.dx, moreOrLessEquals(700, epsilon: 1));
+}
+
 void main() {
   testWidgets('PageWidth caps and centers its child, and is a no-op on a phone', (tester) async {
     wide(tester);
@@ -61,13 +72,13 @@ void main() {
     await startApp(tester, '/', backend: staffBackend(), refreshToken: 'r1', prefs: _chosen);
     await _settle(tester);
     expect(find.byType(TeacherHomeView), findsOneWidget);
-    expectCentered(tester, find.byType(HomePage));
+    expectHomeCentered(tester, find.byKey(const Key('homeClass-c1')));
 
     await tester.pumpWidget(const SizedBox());
     await startApp(tester, '/', backend: parentBackend([childJson('s1', 'يوسف', 'بن علي')]), refreshToken: 'r1');
     await _settle(tester);
     expect(find.byType(ParentHomeView), findsOneWidget);
-    expectCentered(tester, find.byType(HomePage));
+    expectHomeCentered(tester, find.byKey(const Key('childCard-s1')));
   });
 
   testWidgets('the main lists are capped at 1400 px', (tester) async {

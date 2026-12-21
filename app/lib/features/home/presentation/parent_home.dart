@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/auth/auth_controller.dart';
 import '../../../core/theme.dart';
 import '../../../core/time/institution_today.dart';
 import '../../../core/ui/app_list_row.dart';
@@ -10,6 +11,8 @@ import '../../../core/ui/format_date.dart';
 import '../../../core/ui/format_number.dart';
 import '../../../core/ui/format_percent.dart';
 import '../../../core/ui/format_slot.dart';
+import '../../../core/ui/grouped_card.dart';
+import '../../../core/ui/home_header.dart';
 import '../../../core/ui/initial_avatar.dart';
 import '../../../core/ui/progress_bars.dart';
 import '../../../core/ui/section_header.dart';
@@ -20,9 +23,9 @@ import '../../../l10n/app_localizations.dart';
 import '../data/home_repository.dart';
 import 'home_layout.dart';
 
-/// The parent home: one card per linked child and, when [showNotifications],
-/// the header and the latest notifications. `/children` shows it without
-/// them, under its own app bar.
+/// The parent home: a small header with the person and the notifications,
+/// one card per linked child and, when [showNotifications], the latest
+/// notifications. `/children` shows the cards alone, under its own app bar.
 class ParentHomeView extends ConsumerWidget {
   const ParentHomeView({super.key, required this.data, this.showNotifications = true});
 
@@ -43,49 +46,56 @@ class ParentHomeView extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final now = ref.watch(clockProvider)().toLocal();
     final today = DateTime(now.year, now.month, now.day);
+    final auth = ref.watch(authControllerProvider).value;
     final notifications = data.latestNotifications.take(3).toList();
-    return RefreshIndicator(
+    return HomeScroll(
       onRefresh: () => _refresh(ref),
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(AppSpace.lg),
-        children: [
-          if (showNotifications) ...[
-            HomeTitleRow(overline: l.parentRoleLine, title: l.parentHomeTitle),
-            const SizedBox(height: AppSpace.lg),
-          ],
-          if (data.children.isEmpty)
-            KeyedSubtree(
-              key: const Key('childrenEmpty'),
-              child: EmptyState(
-                key: const Key('noChildren'),
-                icon: Icons.family_restroom_outlined,
-                title: l.noChildrenTitle,
-                message: l.noChildrenHint,
-              ),
+      header: showNotifications
+          ? HomeHeader(
+              name: auth is SignedIn ? auth.me.displayName : '',
+              subtitle: l.parentRoleLine,
+              end: HomeBellButton(unread: data.unreadNotifications),
+            )
+          : null,
+      children: [
+        if (showNotifications) ...[homeHeaderGap, SectionHeader(title: l.parentHomeTitle)],
+        if (data.children.isEmpty)
+          KeyedSubtree(
+            key: const Key('childrenEmpty'),
+            child: EmptyState(
+              key: const Key('noChildren'),
+              icon: Icons.family_restroom_outlined,
+              title: l.noChildrenTitle,
+              message: l.noChildrenHint,
             ),
-          for (final c in data.children) ...[_ChildCard(child: c, today: today), const SizedBox(height: AppSpace.md)],
-          if (showNotifications && notifications.isNotEmpty) ...[
-            const SizedBox(height: AppSpace.md),
-            SectionHeader(
-              title: l.parentLatestNotifications,
-              actionLabel: l.seeAll,
-              actionKey: const Key('notificationsSeeAll'),
-              onAction: () => context.go('/notifications'),
-            ),
-            for (final n in notifications) ...[
-              homeRowGap,
-              AppListRow(
-                key: Key('homeNotification-${n.id}'),
-                title: n.title,
-                subtitle: n.body,
-                trailing: StatusPill(label: _when(n.createdAt, today, l), tone: PillTone.muted),
-                onTap: () => context.go('/notifications'),
-              ),
-            ],
-          ],
+          ),
+        for (final (i, c) in data.children.indexed) ...[
+          if (i > 0) const SizedBox(height: AppSpace.md),
+          _ChildCard(child: c, today: today),
         ],
-      ),
+        if (showNotifications && notifications.isNotEmpty) ...[
+          homeSectionGap,
+          SectionHeader(
+            title: l.parentLatestNotifications,
+            actionLabel: l.seeAll,
+            actionKey: const Key('notificationsSeeAll'),
+            onAction: () => context.go('/notifications'),
+          ),
+          GroupedCard(
+            discs: false,
+            children: [
+              for (final n in notifications)
+                AppListRow(
+                  key: Key('homeNotification-${n.id}'),
+                  title: n.title,
+                  subtitle: n.body,
+                  trailing: StatusPill(label: _when(n.createdAt, today, l), tone: PillTone.muted),
+                  onTap: () => context.go('/notifications'),
+                ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 
@@ -110,6 +120,7 @@ class _ChildCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final p = context.colors;
     final name = '${child.firstName} ${child.lastName}';
     final riwaya = child.riwaya == ChildCardDtoRiwayaEnum.HAFS ? l.riwayaHafs : l.riwayaWarsh;
     final className = child.className;
@@ -119,22 +130,25 @@ class _ChildCard extends StatelessWidget {
     final last = child.lastSessionDate;
     final rate = child.attendanceRate30d;
     final nextClass = child.nextClass;
-    return Card(
+    const hairline = Divider(height: 0);
+    return Material(
       key: Key('childCard-${child.studentId}'),
-      margin: EdgeInsets.zero,
+      color: p.card,
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.cardAll, side: p.cardSide),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: Key('child-${child.studentId}'),
         onTap: () => context.push('/children/${child.studentId}'),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpace.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
+        overlayColor: WidgetStatePropertyAll(p.cardSoft),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.lg, AppSpace.lg, 0),
+              child: Row(
                 children: [
                   InitialAvatar(name),
-                  const SizedBox(width: AppSpace.md),
+                  const SizedBox(width: AppSpace.lg),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -143,59 +157,69 @@ class _ChildCard extends StatelessWidget {
                           name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppType.titleMedium.copyWith(color: context.colors.ink),
+                          style: AppType.rowTitle.copyWith(color: p.ink),
                         ),
                         Text(
                           place,
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: AppType.bodySmall.copyWith(color: context.colors.inkSoft),
+                          style: AppType.small.copyWith(color: p.inkSoft),
                         ),
                       ],
                     ),
                   ),
                 ],
               ),
-              if (nextClass != null) ...[
-                const SizedBox(height: AppSpace.sm),
-                Row(
-                  key: Key('nextClass-${child.studentId}'),
-                  crossAxisAlignment: CrossAxisAlignment.center,
+            ),
+            if (nextClass != null)
+              Padding(
+                key: Key('nextClass-${child.studentId}'),
+                padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.md, AppSpace.lg, 0),
+                child: Row(
                   children: [
-                    Icon(Icons.schedule, size: AppSize.iconSm, color: context.colors.inkSoft),
-                    const SizedBox(width: AppSpace.xs),
+                    Icon(Icons.schedule, size: AppSize.iconSm, color: p.inkSoft),
+                    const SizedBox(width: AppSpace.sm),
                     Expanded(
                       child: Text(
                         l.parentNextClass(occurrenceSummary(nextClass, today, l)),
-                        style: AppType.bodySmall.copyWith(color: context.colors.inkSoft),
+                        style: AppType.rowText.copyWith(color: p.inkSoft),
                       ),
                     ),
                   ],
                 ),
-              ],
-              const SizedBox(height: AppSpace.md),
-              Row(
+              ),
+            Padding(
+              padding: const EdgeInsets.all(AppSpace.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: Text(l.parentMemorized, style: AppType.bodySmall.copyWith(color: context.colors.inkSoft)),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(l.parentMemorized, style: AppType.rowTitle.copyWith(color: p.ink)),
+                      ),
+                      Flexible(
+                        child: Text(
+                          l.hizbOfTotal(formatHizb(child.hizbMemorized), child.hizbTotal),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppType.rowText.copyWith(color: p.inkSoft),
+                        ),
+                      ),
+                    ],
                   ),
-                  Flexible(
-                    child: Text(
-                      l.hizbOfTotal(formatHizb(child.hizbMemorized), child.hizbTotal),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppType.labelLarge.copyWith(color: context.colors.ink),
-                    ),
-                  ),
+                  const SizedBox(height: AppSpace.sm),
+                  AppProgressBar(value: child.percent.toDouble()),
                 ],
               ),
-              const SizedBox(height: AppSpace.sm),
-              AppProgressBar(value: child.percent.toDouble()),
-              const SizedBox(height: AppSpace.md),
-              // The last new memorization on its own line: a Quranic range is
-              // too long for a third of the card.
-              _Mini(
-                key: Key('lastNew-${child.studentId}'),
+            ),
+            hairline,
+            // The last new memorization on its own line: a Quranic range is
+            // too long for half of the card.
+            Padding(
+              key: Key('lastNew-${child.studentId}'),
+              padding: const EdgeInsets.all(AppSpace.lg),
+              child: _Fact(
                 label: l.parentLastNew,
                 child: child.lastNew == null
                     ? _value(context, l.noValue)
@@ -203,30 +227,33 @@ class _ChildCard extends StatelessWidget {
                         child.lastNew!.label,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: quranTextStyle(context).merge(AppType.quranLabel),
+                        style: quranTextStyle(context, color: p.ink).merge(AppType.range),
                       ),
               ),
-              const SizedBox(height: AppSpace.sm),
-              Row(
+            ),
+            hairline,
+            Padding(
+              padding: const EdgeInsets.all(AppSpace.lg),
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: _Mini(
+                    child: _Fact(
                       label: l.parentLastSession,
                       child: _value(context, last == null ? l.noValue : formatRelativeDate(dayOf(last), today, l)),
                     ),
                   ),
-                  const SizedBox(width: AppSpace.sm),
+                  const SizedBox(width: AppSpace.lg),
                   Expanded(
-                    child: _Mini(
+                    child: _Fact(
                       label: l.parentAttendance,
                       child: _value(context, rate == null ? l.noValue : formatPercent(rate.toDouble(), l, decimals: 0)),
                     ),
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -236,33 +263,28 @@ class _ChildCard extends StatelessWidget {
     text,
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
-    style: AppType.labelLarge.copyWith(color: context.colors.ink),
+    style: AppType.rowTitle.copyWith(color: context.colors.ink),
   );
 }
 
-class _Mini extends StatelessWidget {
-  const _Mini({super.key, required this.label, required this.child});
+/// A fact of the child card: its label over its value.
+class _Fact extends StatelessWidget {
+  const _Fact({required this.label, required this.child});
 
   final String label;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm, vertical: AppSpace.sm),
-      decoration: BoxDecoration(color: context.colors.cardSoft, borderRadius: AppRadius.cardAll),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppType.labelMedium.copyWith(color: context.colors.inkSoft),
-          ),
-          child,
-        ],
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppType.rowText.copyWith(color: context.colors.inkSoft),
       ),
-    );
-  }
+      child,
+    ],
+  );
 }

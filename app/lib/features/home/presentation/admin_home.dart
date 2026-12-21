@@ -4,23 +4,29 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_controller.dart';
+import '../../../core/time/institution_today.dart';
 import '../../../core/ui/app_list_row.dart';
 import '../../../core/ui/format_percent.dart';
+import '../../../core/ui/grouped_card.dart';
 import '../../../core/ui/kpi_card.dart';
+import '../../../core/ui/quick_action.dart';
 import '../../../core/ui/section_header.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../core/ui/tokens.dart';
+import '../../../core/ui/topic_disc.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../core/time/institution_today.dart';
+import '../../roster/presentation/classes_page.dart' show showNewClassDialog;
 import '../data/home_repository.dart';
+import 'home_actions.dart';
 import 'home_layout.dart';
 import 'my_children_card.dart';
 
-/// The admin home: institution totals, classes without recent sessions and
-/// pending invitations. [compact] is the summary card shown on the teacher
-/// home of an admin who also teaches.
+/// The admin home: the header with the students and the quick actions, the
+/// other totals, classes without recent sessions and pending invitations.
+/// [compact] is the summary card shown on the teacher home of an admin who
+/// also teaches.
 ///
-/// [institutionName] adds the header (full view only); [today] is the
+/// [institutionName] is under the admin's name in the header; [today] is the
 /// institution's date from the home response, used to count the days since a
 /// stale class's last session (the clock's local date when absent).
 class AdminHomeView extends ConsumerWidget {
@@ -31,6 +37,7 @@ class AdminHomeView extends ConsumerWidget {
     this.compact = false,
     this.institutionName,
     this.today,
+    this.unread = 0,
   });
 
   final String iid;
@@ -39,12 +46,8 @@ class AdminHomeView extends ConsumerWidget {
   final String? institutionName;
   final Date? today;
 
-  List<Widget> _kpis(AppLocalizations l) => [
-    KpiCard(label: l.adminKpiStudents, value: '${admin.studentCount}', highlighted: !compact),
-    KpiCard(label: l.adminKpiClasses, value: '${admin.classCount}'),
-    KpiCard(label: l.adminKpiSessionsWeek, value: '${admin.sessionsLast7Days}'),
-    attendanceKpi(l, admin.attendanceRate7d),
-  ];
+  /// Unread notifications, on the header's bell.
+  final int unread;
 
   Future<void> _refresh(WidgetRef ref, bool hasChildren) async {
     ref.invalidate(staffHomeProvider(iid));
@@ -56,6 +59,12 @@ class AdminHomeView extends ConsumerWidget {
     }
   }
 
+  Future<void> _newClass(BuildContext context, WidgetRef ref) async {
+    await showNewClassDialog(context, iid);
+    // The counts and the stale classes may have changed.
+    ref.invalidate(staffHomeProvider(iid));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
@@ -63,92 +72,133 @@ class AdminHomeView extends ConsumerWidget {
     final now = ref.watch(clockProvider)().toLocal();
     final day = today == null ? DateTime(now.year, now.month, now.day) : dayOf(today!);
     final auth = ref.watch(authControllerProvider).value;
-    final hasChildren = auth is SignedIn && auth.me.childrenCount > 0;
-    return RefreshIndicator(
+    final me = auth is SignedIn ? auth.me : null;
+    final hasChildren = (me?.childrenCount ?? 0) > 0;
+    return HomeScroll(
       onRefresh: () => _refresh(ref, hasChildren),
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.lg, AppSpace.lg, homeBottomPadding),
-        children: [
-          if (institutionName != null) ...[
-            HomeTitleRow(overline: l.adminRoleLine(institutionName!), title: l.adminOverviewTitle, showOutbox: true),
-            const SizedBox(height: AppSpace.lg),
-          ],
-          KpiGrid(cards: _kpis(l)),
-          if (admin.staleClasses.isNotEmpty) ...[
-            homeSectionGap,
-            SectionHeader(
-              title: l.adminClassesSection,
-              actionLabel: l.adminManage,
-              onAction: () => context.go('/i/$iid/classes'),
-            ),
-            for (final c in admin.staleClasses) ...[homeRowGap, _StaleClassRow(iid: iid, item: c, today: day)],
-          ],
-          if (admin.pendingInvitations > 0) ...[
-            homeSectionGap,
-            SectionHeader(title: l.adminPendingTitle),
-            homeRowGap,
-            AppListRow(
-              key: const Key('pendingInvitationsRow'),
-              leading: const _MailAvatar(),
-              title: l.adminPendingRow(admin.pendingInvitations),
-              trailing: StatusPill(label: l.adminView, tone: PillTone.muted),
-              onTap: () => context.go('/i/$iid/members'),
-            ),
-          ],
-          if (hasChildren) const ChildrenCardSlot(),
+      header: StaffHomeHeader(
+        iid: iid,
+        name: me?.displayName ?? '',
+        subtitle: institutionName == null ? '' : l.adminRoleLine(institutionName!),
+        isAdmin: true,
+        unread: unread,
+        figure: '${admin.studentCount}',
+        figureLabel: l.adminKpiStudents,
+        actions: [
+          QuickAction(
+            key: HomeActionKeys.newClass,
+            icon: Icons.add,
+            label: l.newClass,
+            onTap: () => _newClass(context, ref),
+          ),
+          QuickAction(
+            key: HomeActionKeys.members,
+            icon: Icons.group_outlined,
+            label: l.tabMembers,
+            // A tab of the shell: `go`, never `push`.
+            onTap: () => context.go('/i/$iid/members'),
+          ),
+          QuickAction(
+            key: HomeActionKeys.settings,
+            icon: Icons.settings_outlined,
+            label: l.settingsTitle,
+            onTap: () => context.push('/i/$iid/settings'),
+          ),
+          QuickAction(
+            key: HomeActionKeys.more,
+            icon: Icons.more_horiz,
+            label: l.tabMore,
+            onTap: () => context.go('/more'),
+          ),
         ],
       ),
+      children: [
+        homeHeaderGap,
+        SectionHeader(title: l.adminOverviewTitle),
+        KpiRow(
+          key: const Key('homeFigures'),
+          figures: [
+            KpiFigure(label: l.adminKpiClasses, value: '${admin.classCount}'),
+            KpiFigure(label: l.adminKpiSessionsWeek, value: '${admin.sessionsLast7Days}'),
+            attendanceFigure(l, admin.attendanceRate7d),
+          ],
+        ),
+        if (admin.staleClasses.isNotEmpty) ...[
+          homeSectionGap,
+          SectionHeader(
+            title: l.adminClassesSection,
+            actionLabel: l.adminManage,
+            onAction: () => context.go('/i/$iid/classes'),
+          ),
+          GroupedCard(
+            children: [for (final c in admin.staleClasses) _StaleClassRow(iid: iid, item: c, today: day)],
+          ),
+        ],
+        if (admin.pendingInvitations > 0) ...[
+          homeSectionGap,
+          SectionHeader(title: l.adminPendingTitle),
+          GroupedCard(
+            children: [
+              AppListRow(
+                key: const Key('pendingInvitationsRow'),
+                leading: const TopicDisc(Topic.neutral, Icons.mail_outline),
+                title: l.adminPendingRow(admin.pendingInvitations),
+                trailing: StatusPill(label: l.adminView, tone: PillTone.muted),
+                onTap: () => context.go('/i/$iid/members'),
+              ),
+            ],
+          ),
+        ],
+        if (hasChildren) const ChildrenCardSlot(),
+      ],
     );
   }
 
   Widget _compact(BuildContext context, AppLocalizations l) {
     final rate = admin.attendanceRate7d;
-    return Card(
-      key: const Key('adminSummaryCard'),
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpace.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader(title: l.adminSummaryTitle),
+        GroupedCard(
+          key: const Key('adminSummaryCard'),
           children: [
-            SectionHeader(title: l.adminSummaryTitle),
-            const SizedBox(height: AppSpace.sm),
-            Wrap(
-              spacing: AppSpace.lg,
-              runSpacing: AppSpace.sm,
-              children: [
-                _MiniStat(label: l.adminKpiStudents, value: '${admin.studentCount}'),
-                _MiniStat(label: l.adminKpiClasses, value: '${admin.classCount}'),
-                _MiniStat(label: l.adminKpiSessionsWeek, value: '${admin.sessionsLast7Days}'),
-                _MiniStat(
-                  label: l.homeKpiAttendance7d,
-                  value: rate == null ? l.noValue : formatPercent(rate.toDouble(), l, decimals: 0),
-                ),
-              ],
+            Padding(
+              padding: const EdgeInsets.all(AppSpace.lg),
+              child: Wrap(
+                spacing: AppSpace.lg,
+                runSpacing: AppSpace.sm,
+                children: [
+                  _MiniStat(label: l.adminKpiStudents, value: '${admin.studentCount}'),
+                  _MiniStat(label: l.adminKpiClasses, value: '${admin.classCount}'),
+                  _MiniStat(label: l.adminKpiSessionsWeek, value: '${admin.sessionsLast7Days}'),
+                  _MiniStat(
+                    label: l.homeKpiAttendance7d,
+                    value: rate == null ? l.noValue : formatPercent(rate.toDouble(), l, decimals: 0),
+                  ),
+                ],
+              ),
             ),
             // Rows only for something to act on: no «0» rows.
-            if (admin.staleClasses.isNotEmpty) ...[
-              const SizedBox(height: AppSpace.md),
+            if (admin.staleClasses.isNotEmpty)
               AppListRow(
                 key: const Key('adminSummaryStale'),
-                leading: Icon(Icons.event_busy_outlined, color: context.colors.inkSoft),
+                leading: const TopicDisc(Topic.classes, Icons.event_busy_outlined),
                 title: l.adminSummaryStale(admin.staleClasses.length),
+                chevron: true,
                 onTap: () => context.go('/i/$iid/classes'),
               ),
-            ],
-            if (admin.pendingInvitations > 0) ...[
-              admin.staleClasses.isNotEmpty ? homeRowGap : const SizedBox(height: AppSpace.md),
+            if (admin.pendingInvitations > 0)
               AppListRow(
                 key: const Key('pendingInvitationsRow'),
-                leading: Icon(Icons.mail_outline, color: context.colors.inkSoft),
+                leading: const TopicDisc(Topic.neutral, Icons.mail_outline),
                 title: l.adminSummaryPending(admin.pendingInvitations),
+                chevron: true,
                 onTap: () => context.go('/i/$iid/members'),
               ),
-            ],
           ],
         ),
-      ),
+      ],
     );
   }
 }
@@ -175,23 +225,10 @@ class _StaleClassRow extends StatelessWidget {
           );
     return AppListRow(
       key: Key('staleClass-${item.classId}'),
+      leading: const TopicDisc(Topic.classes, Icons.event_busy_outlined),
       title: item.name,
       trailing: StatusPill(label: label, tone: last == null ? PillTone.muted : PillTone.bad),
       onTap: () => context.push('/i/$iid/classes/${item.classId}'),
-    );
-  }
-}
-
-class _MailAvatar extends StatelessWidget {
-  const _MailAvatar();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: AppSize.avatar,
-      height: AppSize.avatar,
-      decoration: BoxDecoration(color: context.colors.accentSoft, shape: BoxShape.circle),
-      child: Icon(Icons.mail_outline, size: AppSize.iconSm, color: context.colors.onAccentSoft),
     );
   }
 }
@@ -208,8 +245,8 @@ class _MiniStat extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: AppType.bodySmall.copyWith(color: context.colors.inkSoft)),
-        Text(value, style: AppType.titleLarge.copyWith(color: context.colors.ink)),
+        Text(label, style: AppType.small.copyWith(color: context.colors.inkSoft)),
+        Text(value, style: AppType.barTitle.copyWith(color: context.colors.ink)),
       ],
     );
   }

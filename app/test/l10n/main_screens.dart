@@ -93,7 +93,7 @@ final mainScreens = <(String, FakeBackend? Function(), String)>[
   ('/login', () => null, 'Sign in'),
   ('/register', () => null, 'Create account'),
   ('/forgot', () => null, 'Send link'),
-  ('/', () => _staff(['TEACHER']), 'My classes'),
+  ('/', () => _staff(['TEACHER']), 'Recorded today'),
   ('/', () => _staff(['ADMIN']), 'Sessions this week'),
   ('/', _parent, 'Your children'),
   ('/children/s1', _parent, 'Hizb map'),

@@ -2222,22 +2222,17 @@ abstract class AppLocalizations {
   /// **'ديسمبر'**
   String get monthDecember;
 
-  /// No description provided for @homeDateLine.
+  /// No description provided for @homeDayLine.
   ///
   /// In ar, this message translates to:
-  /// **'{weekday} {day} {month} · {institution}'**
-  String homeDateLine(
-    String weekday,
-    int day,
-    String month,
-    String institution,
-  );
+  /// **'{weekday} {day} {month}'**
+  String homeDayLine(String weekday, int day, String month);
 
-  /// No description provided for @homeGreeting.
+  /// No description provided for @homeActionFollowUp.
   ///
   /// In ar, this message translates to:
-  /// **'مرحبًا، {name}'**
-  String homeGreeting(String name);
+  /// **'المتابعة'**
+  String get homeActionFollowUp;
 
   /// No description provided for @homeKpiRecordedToday.
   ///
@@ -2262,12 +2257,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'يحتاجون متابعة'**
   String get homeFollowUp;
-
-  /// No description provided for @homeMyClasses.
-  ///
-  /// In ar, this message translates to:
-  /// **'حلقاتي'**
-  String get homeMyClasses;
 
   /// No description provided for @homeClassStudents.
   ///

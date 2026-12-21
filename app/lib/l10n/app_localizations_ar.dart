@@ -1182,19 +1182,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get monthDecember => 'ديسمبر';
 
   @override
-  String homeDateLine(
-    String weekday,
-    int day,
-    String month,
-    String institution,
-  ) {
-    return '$weekday $day $month · $institution';
+  String homeDayLine(String weekday, int day, String month) {
+    return '$weekday $day $month';
   }
 
   @override
-  String homeGreeting(String name) {
-    return 'مرحبًا، $name';
-  }
+  String get homeActionFollowUp => 'المتابعة';
 
   @override
   String get homeKpiRecordedToday => 'حصص مسجّلة اليوم';
@@ -1207,9 +1200,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeFollowUp => 'يحتاجون متابعة';
-
-  @override
-  String get homeMyClasses => 'حلقاتي';
 
   @override
   String homeClassStudents(int count) {
