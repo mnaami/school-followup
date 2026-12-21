@@ -53,6 +53,7 @@ Future<FakeBackend> _open(
   Map<String, Object?>? progress,
   Map<String, Object?>? history,
   List<Override> overrides = const [],
+  bool night = false,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(400, 3200);
@@ -66,6 +67,7 @@ Future<FakeBackend> _open(
     backend: backend,
     refreshToken: 'r1',
     overrides: overrides,
+    prefs: {if (night) 'app_theme': 'night'},
   );
   return backend;
 }
@@ -303,6 +305,26 @@ void main() {
     expect(revision.color, AppPalette.day.cardSoft);
     expect((revision.border! as Border).top.color, AppPalette.day.warnStrong);
     expect((revision.border! as Border).top.width, 2);
+  });
+
+  testWidgets('the legend matches the cells at night', (tester) async {
+    await _open(tester, night: true);
+    const p = AppPalette.night;
+    BoxDecoration swatch(String key) =>
+        tester.widget<Container>(find.byKey(Key(key))).decoration! as BoxDecoration;
+    expect(_deco(tester, 1).color, p.accent);
+    expect(swatch('legend-memorized').color, _deco(tester, 1).color);
+    expect(swatch('legend-partial').color, _deco(tester, 2).color);
+    expect(swatch('legend-none').color, p.cardSoft);
+    expect(swatch('legend-none').color, _deco(tester, 5).color);
+    final revision = swatch('legend-revision');
+    expect(revision.color, p.cardSoft);
+    expect((revision.border! as Border).top.color, p.warnStrong);
+    expect((revision.border! as Border).top.color, (_deco(tester, 4).border! as Border).top.color);
+    expect((revision.border! as Border).top.width, 2);
+    Finder mark(String of) => find.descendant(of: find.byKey(Key(of)), matching: find.byIcon(hizbRevisionIcon));
+    expect(mark('legend-revision'), findsOneWidget);
+    expect(mark('hizbCell-4'), findsOneWidget);
   });
 
   testWidgets('a hizb needing revision carries a mark besides its color, as its legend does', (tester) async {
