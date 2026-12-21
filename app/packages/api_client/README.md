@@ -73,6 +73,7 @@ Class | Method | HTTP request | Description
 [*AuthApi*](doc/AuthApi.md) | [**register**](doc/AuthApi.md#register) | **POST** /api/v1/auth/register | 
 [*AuthApi*](doc/AuthApi.md) | [**requestEmailVerification**](doc/AuthApi.md#requestemailverification) | **POST** /api/v1/auth/email/verify/request | 
 [*AuthApi*](doc/AuthApi.md) | [**resetPassword**](doc/AuthApi.md#resetpassword) | **POST** /api/v1/auth/password/reset | 
+[*AuthApi*](doc/AuthApi.md) | [**setMyLocale**](doc/AuthApi.md#setmylocale) | **PUT** /api/v1/me/locale | 
 [*AuthApi*](doc/AuthApi.md) | [**verifyEmail**](doc/AuthApi.md#verifyemail) | **POST** /api/v1/auth/email/verify | 
 [*ChildrenApi*](doc/ChildrenApi.md) | [**getChildAttendance**](doc/ChildrenApi.md#getchildattendance) | **GET** /api/v1/me/children/{sid}/attendance | 
 [*ChildrenApi*](doc/ChildrenApi.md) | [**getChildHistory**](doc/ChildrenApi.md#getchildhistory) | **GET** /api/v1/me/children/{sid}/history | 
@@ -169,6 +170,7 @@ Class | Method | HTTP request | Description
  - [LastNewDto](doc/LastNewDto.md)
  - [LastResultDto](doc/LastResultDto.md)
  - [LinkedParentDto](doc/LinkedParentDto.md)
+ - [LocaleRequest](doc/LocaleRequest.md)
  - [LoginRequest](doc/LoginRequest.md)
  - [MeDto](doc/MeDto.md)
  - [MemberResponse](doc/MemberResponse.md)

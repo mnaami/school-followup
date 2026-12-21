@@ -61,6 +61,7 @@ lib/src/model/labeled_range.dart
 lib/src/model/last_new_dto.dart
 lib/src/model/last_result_dto.dart
 lib/src/model/linked_parent_dto.dart
+lib/src/model/locale_request.dart
 lib/src/model/login_request.dart
 lib/src/model/me_dto.dart
 lib/src/model/member_response.dart

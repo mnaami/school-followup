@@ -18,6 +18,8 @@ class _$MeDto extends MeDto {
   @override
   final String id;
   @override
+  final String locale;
+  @override
   final int membershipCount;
   @override
   final bool platformAdmin;
@@ -31,6 +33,7 @@ class _$MeDto extends MeDto {
       required this.email,
       required this.emailVerified,
       required this.id,
+      required this.locale,
       required this.membershipCount,
       required this.platformAdmin})
       : super._();
@@ -50,6 +53,7 @@ class _$MeDto extends MeDto {
         email == other.email &&
         emailVerified == other.emailVerified &&
         id == other.id &&
+        locale == other.locale &&
         membershipCount == other.membershipCount &&
         platformAdmin == other.platformAdmin;
   }
@@ -62,6 +66,7 @@ class _$MeDto extends MeDto {
     _$hash = $jc(_$hash, email.hashCode);
     _$hash = $jc(_$hash, emailVerified.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
+    _$hash = $jc(_$hash, locale.hashCode);
     _$hash = $jc(_$hash, membershipCount.hashCode);
     _$hash = $jc(_$hash, platformAdmin.hashCode);
     _$hash = $jf(_$hash);
@@ -76,6 +81,7 @@ class _$MeDto extends MeDto {
           ..add('email', email)
           ..add('emailVerified', emailVerified)
           ..add('id', id)
+          ..add('locale', locale)
           ..add('membershipCount', membershipCount)
           ..add('platformAdmin', platformAdmin))
         .toString();
@@ -107,6 +113,10 @@ class MeDtoBuilder implements Builder<MeDto, MeDtoBuilder> {
   String? get id => _$this._id;
   set id(String? id) => _$this._id = id;
 
+  String? _locale;
+  String? get locale => _$this._locale;
+  set locale(String? locale) => _$this._locale = locale;
+
   int? _membershipCount;
   int? get membershipCount => _$this._membershipCount;
   set membershipCount(int? membershipCount) =>
@@ -129,6 +139,7 @@ class MeDtoBuilder implements Builder<MeDto, MeDtoBuilder> {
       _email = $v.email;
       _emailVerified = $v.emailVerified;
       _id = $v.id;
+      _locale = $v.locale;
       _membershipCount = $v.membershipCount;
       _platformAdmin = $v.platformAdmin;
       _$v = null;
@@ -161,6 +172,8 @@ class MeDtoBuilder implements Builder<MeDto, MeDtoBuilder> {
           emailVerified: BuiltValueNullFieldError.checkNotNull(
               emailVerified, r'MeDto', 'emailVerified'),
           id: BuiltValueNullFieldError.checkNotNull(id, r'MeDto', 'id'),
+          locale:
+              BuiltValueNullFieldError.checkNotNull(locale, r'MeDto', 'locale'),
           membershipCount: BuiltValueNullFieldError.checkNotNull(
               membershipCount, r'MeDto', 'membershipCount'),
           platformAdmin: BuiltValueNullFieldError.checkNotNull(

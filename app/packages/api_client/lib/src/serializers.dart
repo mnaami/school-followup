@@ -48,6 +48,7 @@ import 'package:api_client/src/model/labeled_range.dart';
 import 'package:api_client/src/model/last_new_dto.dart';
 import 'package:api_client/src/model/last_result_dto.dart';
 import 'package:api_client/src/model/linked_parent_dto.dart';
+import 'package:api_client/src/model/locale_request.dart';
 import 'package:api_client/src/model/login_request.dart';
 import 'package:api_client/src/model/me_dto.dart';
 import 'package:api_client/src/model/member_response.dart';
@@ -132,6 +133,7 @@ part 'serializers.g.dart';
   LastNewDto,
   LastResultDto,
   LinkedParentDto,
+  LocaleRequest,
   LoginRequest,
   MeDto,
   MemberResponse,

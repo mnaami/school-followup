@@ -18,6 +18,8 @@ class _$RatingLevelResponse extends RatingLevelResponse {
   @override
   final String id;
   @override
+  final String label;
+  @override
   final String labelAr;
   @override
   final int rank;
@@ -32,6 +34,7 @@ class _$RatingLevelResponse extends RatingLevelResponse {
       required this.countsAsMemorized,
       required this.flagsRevision,
       required this.id,
+      required this.label,
       required this.labelAr,
       required this.rank})
       : super._();
@@ -53,6 +56,7 @@ class _$RatingLevelResponse extends RatingLevelResponse {
         countsAsMemorized == other.countsAsMemorized &&
         flagsRevision == other.flagsRevision &&
         id == other.id &&
+        label == other.label &&
         labelAr == other.labelAr &&
         rank == other.rank;
   }
@@ -65,6 +69,7 @@ class _$RatingLevelResponse extends RatingLevelResponse {
     _$hash = $jc(_$hash, countsAsMemorized.hashCode);
     _$hash = $jc(_$hash, flagsRevision.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
+    _$hash = $jc(_$hash, label.hashCode);
     _$hash = $jc(_$hash, labelAr.hashCode);
     _$hash = $jc(_$hash, rank.hashCode);
     _$hash = $jf(_$hash);
@@ -79,6 +84,7 @@ class _$RatingLevelResponse extends RatingLevelResponse {
           ..add('countsAsMemorized', countsAsMemorized)
           ..add('flagsRevision', flagsRevision)
           ..add('id', id)
+          ..add('label', label)
           ..add('labelAr', labelAr)
           ..add('rank', rank))
         .toString();
@@ -111,6 +117,10 @@ class RatingLevelResponseBuilder
   String? get id => _$this._id;
   set id(String? id) => _$this._id = id;
 
+  String? _label;
+  String? get label => _$this._label;
+  set label(String? label) => _$this._label = label;
+
   String? _labelAr;
   String? get labelAr => _$this._labelAr;
   set labelAr(String? labelAr) => _$this._labelAr = labelAr;
@@ -131,6 +141,7 @@ class RatingLevelResponseBuilder
       _countsAsMemorized = $v.countsAsMemorized;
       _flagsRevision = $v.flagsRevision;
       _id = $v.id;
+      _label = $v.label;
       _labelAr = $v.labelAr;
       _rank = $v.rank;
       _$v = null;
@@ -164,6 +175,8 @@ class RatingLevelResponseBuilder
               flagsRevision, r'RatingLevelResponse', 'flagsRevision'),
           id: BuiltValueNullFieldError.checkNotNull(
               id, r'RatingLevelResponse', 'id'),
+          label: BuiltValueNullFieldError.checkNotNull(
+              label, r'RatingLevelResponse', 'label'),
           labelAr: BuiltValueNullFieldError.checkNotNull(
               labelAr, r'RatingLevelResponse', 'labelAr'),
           rank: BuiltValueNullFieldError.checkNotNull(
