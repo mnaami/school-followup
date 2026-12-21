@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:school_followup/core/ui/app_list_row.dart';
 import 'package:school_followup/core/ui/form_card.dart';
 import 'package:school_followup/core/ui/grouped_card.dart';
 import 'package:school_followup/core/ui/large_title_page.dart';
@@ -122,6 +123,26 @@ void main() {
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('moreLogout')), findsOneWidget);
+    });
+  });
+
+  group('members', () {
+    testWidgets('members and invitations in grouped cards, the invite form in a card', (tester) async {
+      final b = FakeBackend()
+        ..invitations.add({
+          'id': 'inv1',
+          'email': 'new@example.com',
+          'role': 'TEACHER',
+          'expiresAt': '2027-01-01T00:00:00Z',
+          'createdAt': '2026-12-01T00:00:00Z',
+        });
+      await _open(tester, '/i/i1/members', backend: b);
+      expect(find.byType(LargeTitlePage), findsOneWidget);
+      final cards = find.byType(GroupedCard);
+      expect(cards, findsNWidgets(2));
+      expect(find.descendant(of: cards.first, matching: find.byType(AppListRow)), findsNWidgets(2));
+      expect(find.descendant(of: cards.last, matching: find.byKey(const Key('revoke-inv1'))), findsOneWidget);
+      expect(find.ancestor(of: find.byKey(const Key('inviteSend')), matching: find.byType(FormCard)), findsOneWidget);
     });
   });
 
