@@ -28,6 +28,13 @@ spring:
         order_inserts: true
         order_updates: true
 
+server:
+  # Behind Caddy the request reaches Tomcat as http://<container>:8080. Tomcat's RemoteIpValve
+  # applies X-Forwarded-Proto/-Host/-For, but only from internal proxies (loopback and private
+  # ranges, i.e. Caddy on the compose network), so the app sees https://hifz.verathic.com and the
+  # caller's address. Without it, a browser's same-site Origin looked cross-origin and Spring's
+  # CORS filter answered "403 Invalid CORS request" to every sign-in.
+  forward-headers-strategy: native
 springdoc:
   swagger-ui:
     path: /swagger-ui
