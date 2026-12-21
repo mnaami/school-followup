@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:school_followup/features/children/presentation/children_page.dart';
 import 'package:school_followup/core/theme.dart';
 import 'package:school_followup/features/home/presentation/parent_home.dart';
 
@@ -116,7 +117,8 @@ void main() {
   testWidgets('userSwitchNeverShowsPreviousHome', (tester) async {
     final backend = parentBackend([childJson('s1', 'يوسف', 'بن علي')], userId: 'uA', displayName: 'أ');
     final h = await startApp(tester, '/children', backend: backend, refreshToken: 'r1');
-    expect(find.byType(ParentHomeView), findsOneWidget);
+    // «أبنائي» shows the home's child cards under its own large title.
+    expect(find.byType(ChildrenPage), findsOneWidget);
     expect(find.text('يوسف بن علي'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('menu')));

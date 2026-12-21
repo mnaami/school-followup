@@ -23,23 +23,44 @@ import '../../../l10n/app_localizations.dart';
 import '../data/home_repository.dart';
 import 'home_layout.dart';
 
+/// Loads the parent home again; its page shows an error itself.
+Future<void> refreshParentHome(WidgetRef ref) async {
+  ref.invalidate(parentHomeProvider);
+  try {
+    await ref.read(parentHomeProvider.future);
+  } catch (_) {
+    // the page shows the error state itself
+  }
+}
+
+/// One card per child of [data], or the empty state: the parent home and
+/// «أبنائي» show the same.
+List<Widget> childCards(AppLocalizations l, ParentHomeResponse data, DateTime today) => [
+  if (data.children.isEmpty)
+    KeyedSubtree(
+      key: const Key('childrenEmpty'),
+      child: EmptyState(
+        key: const Key('noChildren'),
+        icon: Icons.family_restroom_outlined,
+        title: l.noChildrenTitle,
+        message: l.noChildrenHint,
+      ),
+    ),
+  for (final (i, c) in data.children.indexed) ...[
+    if (i > 0) const SizedBox(height: AppSpace.md),
+    _ChildCard(child: c, today: today),
+  ],
+];
+
 /// The parent home: a small header with the person and the notifications,
 /// one card per linked child and, when [showNotifications], the latest
-/// notifications. `/children` shows the cards alone, under its own app bar.
+/// notifications. `/children` shows the cards alone ([childCards]), under its
+/// own large title.
 class ParentHomeView extends ConsumerWidget {
   const ParentHomeView({super.key, required this.data, this.showNotifications = true});
 
   final ParentHomeResponse data;
   final bool showNotifications;
-
-  Future<void> _refresh(WidgetRef ref) async {
-    ref.invalidate(parentHomeProvider);
-    try {
-      await ref.read(parentHomeProvider.future);
-    } catch (_) {
-      // the page shows the error state itself
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -49,7 +70,7 @@ class ParentHomeView extends ConsumerWidget {
     final auth = ref.watch(authControllerProvider).value;
     final notifications = data.latestNotifications.take(3).toList();
     return HomeScroll(
-      onRefresh: () => _refresh(ref),
+      onRefresh: () => refreshParentHome(ref),
       header: showNotifications
           ? HomeHeader(
               name: auth is SignedIn ? auth.me.displayName : '',
@@ -59,20 +80,7 @@ class ParentHomeView extends ConsumerWidget {
           : null,
       children: [
         if (showNotifications) ...[homeHeaderGap, SectionHeader(title: l.parentHomeTitle)],
-        if (data.children.isEmpty)
-          KeyedSubtree(
-            key: const Key('childrenEmpty'),
-            child: EmptyState(
-              key: const Key('noChildren'),
-              icon: Icons.family_restroom_outlined,
-              title: l.noChildrenTitle,
-              message: l.noChildrenHint,
-            ),
-          ),
-        for (final (i, c) in data.children.indexed) ...[
-          if (i > 0) const SizedBox(height: AppSpace.md),
-          _ChildCard(child: c, today: today),
-        ],
+        ...childCards(l, data, today),
         if (showNotifications && notifications.isNotEmpty) ...[
           homeSectionGap,
           SectionHeader(
