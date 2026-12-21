@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/auth/confirm_logout.dart';
+import '../../../core/ui/page_width.dart';
 import '../../../core/ui/app_list_row.dart';
 import '../../../core/ui/states.dart';
 import '../../../core/ui/status_pill.dart';
@@ -65,7 +66,7 @@ class InstitutionsPage extends ConsumerWidget {
         icon: const Icon(Icons.add),
         label: Text(l.createInstitution),
       ),
-      body: list.when(
+      body: PageWidth(child: list.when(
         loading: () => const SkeletonList(),
         error: (e, _) => LoadError(error: e, onRetry: () => ref.invalidate(institutionsProvider)),
         data: (items) => items.isEmpty
@@ -102,7 +103,7 @@ class InstitutionsPage extends ConsumerWidget {
                   for (final i in items) ...[_InstitutionTile(institution: i), const SizedBox(height: AppSpace.md)],
                 ],
               ),
-      ),
+      )),
     );
   }
 }

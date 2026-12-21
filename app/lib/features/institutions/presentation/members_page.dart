@@ -2,6 +2,7 @@ import 'package:api_client/api_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/ui/page_width.dart';
 import '../../../core/ui/app_list_row.dart';
 import '../../../core/ui/problem_mapper.dart';
 import '../../../core/ui/section_header.dart';
@@ -30,7 +31,7 @@ class MembersPage extends ConsumerWidget {
       title: l.membersTitle,
       builder: (context) => Scaffold(
         appBar: AppBar(title: Text(l.membersTitle)),
-        body: ListView(
+        body: PageWidth(child: ListView(
           padding: const EdgeInsets.all(AppSpace.lg),
           children: [
             SectionHeader(title: l.membersSection),
@@ -42,7 +43,7 @@ class MembersPage extends ConsumerWidget {
             SectionHeader(title: l.inviteTitle),
             _InviteForm(iid: iid),
           ],
-        ),
+        )),
       ),
     );
   }

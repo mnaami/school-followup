@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/auth/confirm_logout.dart';
 import '../../../core/outbox/outbox_badge.dart';
+import '../../../core/ui/page_width.dart';
 import '../../../core/ui/initial_avatar.dart';
 import '../../../core/ui/states.dart';
 import '../../../core/ui/submit_button.dart';
@@ -91,7 +92,7 @@ class ClassesPage extends ConsumerWidget {
               label: Text(l.newClass),
             )
           : null,
-      body: list.when(
+      body: PageWidth(child: list.when(
         loading: () => const SkeletonList(itemHeight: 120),
         error: (e, _) => LoadError(
           error: e,
@@ -122,7 +123,7 @@ class ClassesPage extends ConsumerWidget {
                   ],
                 ],
               ),
-      ),
+      )),
     );
   }
 }

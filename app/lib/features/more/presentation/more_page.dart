@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/auth/confirm_logout.dart';
+import '../../../core/ui/page_width.dart';
 import '../../../core/ui/app_list_row.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
@@ -44,7 +45,7 @@ class MorePage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(l.moreTitle)),
-      body: ListView(
+      body: PageWidth(child: ListView(
         padding: const EdgeInsets.all(AppSpace.lg),
         children: [
           row(
@@ -65,7 +66,7 @@ class MorePage extends ConsumerWidget {
             ),
           row(const Key('moreLogout'), Icons.logout, l.logout, () => confirmLogout(context, ref), action: true),
         ],
-      ),
+      )),
     );
   }
 }

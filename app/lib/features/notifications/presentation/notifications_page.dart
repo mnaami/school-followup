@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/time/institution_today.dart';
+import '../../../core/ui/page_width.dart';
 import '../../../core/ui/format_date.dart';
 import '../../../core/ui/states.dart';
 import '../../../core/ui/tokens.dart';
@@ -91,7 +92,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
             ),
         ],
       ),
-      body: list.when(
+      body: PageWidth(child: list.when(
         loading: () => const SkeletonList(itemHeight: 88),
         error: (e, _) => LoadError(error: e, onRetry: _refetch),
         data: (s) => RefreshIndicator(
@@ -127,7 +128,7 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
                   ),
                 ),
         ),
-      ),
+      )),
     );
   }
 }

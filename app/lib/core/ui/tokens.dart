@@ -106,6 +106,9 @@ abstract final class AppSize {
   /// The widest a form or settings column grows on a wide screen.
   static const contentMaxWidth = 480.0;
 
+  /// The widest a home or list page grows on a wide screen (`PageWidth`).
+  static const pageMaxWidth = 720.0;
+
   /// The widest the sign-in card grows: narrower than a form page.
   static const authCardMaxWidth = 420.0;
 

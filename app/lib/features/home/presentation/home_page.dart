@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/auth_controller.dart';
+import '../../../core/ui/page_width.dart';
 import '../../../core/ui/app_logo.dart';
 import '../../../core/ui/states.dart';
 import '../../institutions/data/institutions_repository.dart' show institutionsProvider;
@@ -60,14 +61,14 @@ class HomePage extends ConsumerWidget {
         if (k == HomeKind.parent || iid == null) {
           final home = ref.watch(parentHomeProvider);
           return Scaffold(
-            body: SafeArea(
+            body: PageWidth(child: SafeArea(
               bottom: false,
               child: home.when(
                 loading: () => const SkeletonList(),
                 error: (e, _) => LoadError(error: e, onRetry: () => ref.invalidate(parentHomeProvider)),
                 data: (d) => ParentHomeView(data: d),
               ),
-            ),
+            )),
           );
         }
         // Watched per institution: a switch shows the new one loading, never
@@ -76,7 +77,7 @@ class HomePage extends ConsumerWidget {
         // The stored institution is gone (membership revoked or disabled).
         if (_isNotFound(home.error)) _forget(context, ref, iid);
         return Scaffold(
-          body: SafeArea(
+          body: PageWidth(child: SafeArea(
             bottom: false,
             child: home.when(
               loading: () => const SkeletonList(),
@@ -87,7 +88,7 @@ class HomePage extends ConsumerWidget {
                   ? AdminHomeView(iid: iid, admin: h.admin!, institutionName: h.institutionName, today: h.today)
                   : TeacherHomeView(iid: iid, home: h),
             ),
-          ),
+          )),
           floatingActionButton: k == HomeKind.teacher
               ? RecordSessionFab(iid: iid, classes: home.value?.teacher?.classes.toList() ?? const [])
               : null,

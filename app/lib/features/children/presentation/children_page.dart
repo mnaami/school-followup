@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/confirm_logout.dart';
+import '../../../core/ui/page_width.dart';
 import '../../../core/ui/states.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../home/data/home_repository.dart';
@@ -48,11 +49,11 @@ class ChildrenPage extends ConsumerWidget {
           ),
         ],
       ),
-      body: home.when(
+      body: PageWidth(child: home.when(
         loading: () => const SkeletonList(),
         error: (e, _) => LoadError(error: e, onRetry: () => ref.invalidate(parentHomeProvider)),
         data: (data) => ParentHomeView(data: data, showNotifications: false),
-      ),
+      )),
     );
   }
 }
