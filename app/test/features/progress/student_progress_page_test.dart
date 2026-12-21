@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:school_followup/core/time/institution_today.dart';
 import 'package:school_followup/core/ui/tokens.dart';
 
 import '../../core/fake_backend.dart';
@@ -49,6 +51,7 @@ Future<FakeBackend> _open(
   WidgetTester tester, {
   Map<String, Object?>? progress,
   Map<String, Object?>? history,
+  List<Override> overrides = const [],
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(400, 3200);
@@ -61,6 +64,7 @@ Future<FakeBackend> _open(
     '/i/i1/students/s1',
     backend: backend,
     refreshToken: 'r1',
+    overrides: overrides,
   );
   return backend;
 }
@@ -326,5 +330,29 @@ void main() {
     final shape =
         (tester.widget<DecoratedBox>(pill).decoration as ShapeDecoration).shape;
     expect(shape, isA<StadiumBorder>(), reason: 'StatusPill-shaped');
+  });
+
+  testWidgets('history day headers are relative: today, yesterday, weekday, date', (tester) async {
+    Map<String, Object?> entry(String id, String date) =>
+        {'id': id, 'kind': 'NEW', 'fromIdx': 1, 'toIdx': 2, 'label': 'سورة $id', 'date': date};
+    await _open(
+      tester,
+      // Saturday 2026-12-19, 11:00 in Algiers.
+      overrides: [clockProvider.overrideWithValue(() => DateTime.utc(2026, 12, 19, 10))],
+      history: {
+        'entries': [
+          entry('a', '2026-12-19'),
+          entry('b', '2026-12-18'),
+          entry('c', '2026-12-16'),
+          entry('d', '2026-11-01'),
+        ],
+        'attendance': <Object?>[],
+      },
+    );
+    expect(find.text('اليوم'), findsOneWidget);
+    expect(find.text('أمس'), findsOneWidget);
+    expect(find.text('الأربعاء'), findsOneWidget);
+    expect(find.text('2026-11-01'), findsOneWidget);
+    expect(find.text('2026-12-19'), findsNothing);
   });
 }

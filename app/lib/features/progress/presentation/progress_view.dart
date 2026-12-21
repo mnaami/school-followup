@@ -32,6 +32,7 @@ class ProgressView extends StatelessWidget {
     required this.onRetryHistory,
     this.levels = const [],
     this.showPrivateNotes = false,
+    this.today,
   });
 
   final String name;
@@ -45,6 +46,9 @@ class ProgressView extends StatelessWidget {
   /// Rating levels, for chip colours (empty: neutral chips).
   final List<RatingLevelResponse> levels;
   final bool showPrivateNotes;
+
+  /// Today's calendar day, for the history's relative day headers.
+  final DateTime? today;
 
   @override
   Widget build(BuildContext context) {
@@ -111,6 +115,7 @@ class ProgressView extends StatelessWidget {
                 history: h,
                 levels: levels,
                 showPrivateNotes: showPrivateNotes,
+                today: today,
               ),
             ),
           ],

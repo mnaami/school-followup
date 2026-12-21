@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:school_followup/core/time/institution_today.dart';
 import 'package:school_followup/core/ui/states.dart';
 
 import '../../core/fake_backend.dart';
@@ -119,5 +120,22 @@ void main() {
     expect(find.byType(SkeletonList), findsOneWidget);
     await waitForLoad(tester);
     expect(find.text('25.0٪'), findsOneWidget);
+  });
+
+  testWidgets('the child history reads its day headers relatively', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(400, 3200);
+    addTearDown(tester.view.reset);
+    // The entry and attendance are on 2026-12-17; today is the next day.
+    final now = DateTime(2026, 12, 18, 12).toUtc();
+    await startApp(
+      tester,
+      '/children/s1',
+      backend: _backend(),
+      refreshToken: 'r1',
+      overrides: [clockProvider.overrideWithValue(() => now)],
+    );
+    expect(find.text('أمس'), findsOneWidget);
+    expect(find.text('2026-12-17'), findsNothing);
   });
 }

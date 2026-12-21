@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/time/institution_today.dart';
 import '../../../core/ui/states.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../institutions/presentation/admin_gate.dart' show LoadError;
@@ -19,6 +20,11 @@ class ChildPage extends ConsumerWidget {
   const ChildPage({super.key, required this.sid});
 
   final String sid;
+
+  static DateTime _today(WidgetRef ref) {
+    final now = ref.watch(clockProvider)().toLocal();
+    return DateTime(now.year, now.month, now.day);
+  }
 
   Future<void> _refresh(WidgetRef ref) async {
     ref
@@ -61,6 +67,8 @@ class ChildPage extends ConsumerWidget {
             ref.watch(childHistoryProvider(sid)),
             ref.watch(childAttendanceProvider(sid)),
           ),
+          // A parent follows several institutions: the device's day.
+          today: _today(ref),
           onRefresh: () => _refresh(ref),
           onRetryHistory: () => ref
             ..invalidate(childHistoryProvider(sid))

@@ -2,6 +2,7 @@ import 'package:api_client/api_client.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme.dart';
+import '../../../core/ui/format_date.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../roster/data/roster_repository.dart' show isoDate;
@@ -140,7 +141,7 @@ class _AttendanceItem extends _Item {
   final TimelineAttendance att;
 }
 
-String _day(Date d) => isoDate(d.toDateTime());
+String _isoDay(Date d) => isoDate(d.toDateTime());
 
 /// Entries and attendance merged by date, newest first, 100 at a time.
 /// Staff-only private notes are shown only when [showPrivateNotes] is set.
@@ -150,11 +151,16 @@ class HistoryTimeline extends StatefulWidget {
     required this.history,
     required this.levels,
     this.showPrivateNotes = false,
+    this.today,
   });
 
   final TimelineHistory history;
   final List<RatingLevelResponse> levels;
   final bool showPrivateNotes;
+
+  /// Today's calendar day, for «اليوم» / «أمس» / weekday headers; until it is
+  /// known the headers show the date.
+  final DateTime? today;
 
   @override
   State<HistoryTimeline> createState() => _HistoryTimelineState();
@@ -187,10 +193,12 @@ class _HistoryTimelineState extends State<HistoryTimeline> {
     final shown = all.take(_shown).toList();
     final children = <Widget>[];
     String? lastDay;
+    final today = widget.today;
     for (final it in shown) {
-      final day = _day(it.date);
+      final day = _isoDay(it.date);
       if (day != lastDay) {
         lastDay = day;
+        final header = today == null ? day : formatRelativeDate(it.date.toDateTime(), today, l);
         children.add(
           Padding(
             padding: const EdgeInsets.only(
@@ -198,7 +206,7 @@ class _HistoryTimelineState extends State<HistoryTimeline> {
               bottom: AppSpace.xs,
             ),
             child: Text(
-              day,
+              header,
               style: AppType.labelLarge.copyWith(color: AppColors.primary),
             ),
           ),
