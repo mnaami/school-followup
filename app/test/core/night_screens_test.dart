@@ -214,6 +214,38 @@ final _states = <(String, String, FakeBackend? Function(), List<String>, bool, L
     false,
     [find.byKey(const Key('parentEmail'))],
   ),
+  (
+    'more: sign-out with unsent sessions',
+    '/more',
+    () => staffScreensBackend(['ADMIN']),
+    ['moreLogout'],
+    true,
+    [find.byKey(const Key('logoutStay'))],
+  ),
+  (
+    'members: cancel invitation dialog',
+    '/i/i1/members',
+    () => staffScreensBackend(['ADMIN']),
+    ['revoke-inv1'],
+    false,
+    [find.byKey(const Key('revokeYes'))],
+  ),
+  (
+    'classes: teachers dialog',
+    '/i/i1/classes',
+    () => staffScreensBackend(['ADMIN']),
+    ['classMenu-c1', 'teachers-c1'],
+    false,
+    [find.byKey(const Key('teachersSave'))],
+  ),
+  (
+    'parents: remove dialog',
+    '/i/i1/students/s1/parents',
+    () => staffScreensBackend(['ADMIN']),
+    ['removeParent-u7'],
+    false,
+    [find.byKey(const Key('parentRemoveYes'))],
+  ),
 ];
 
 void main() {

@@ -14,6 +14,9 @@ import 'package:school_followup/core/time/institution_today.dart';
 import 'package:school_followup/features/roster/data/roster_repository.dart';
 
 import '../core/fake_backend.dart';
+import 'children/children_fixtures.dart';
+import 'home/home_fixtures.dart' hide settleHome;
+import 'notifications/notifications_fixtures.dart' show notificationJson;
 import '../l10n/main_screens.dart' show loadUiFont;
 import 'auth/auth_harness.dart';
 
@@ -54,6 +57,38 @@ Future<Harness> _open(
   await waitForLoad(tester);
   return h;
 }
+
+const _long = 'عبدالرحمنبنعبداللهالمصطفىالأمي';
+const _longEn = 'AbdurrahmanibnAbdullahalMustafa';
+
+/// An admin and teacher of i1 (also a parent) where every name is long.
+FakeBackend _longStaff(String name) {
+  final b = FakeBackend()..me = {...FakeBackend.meJson, 'childrenCount': 1, 'displayName': '$name $name'};
+  b.institutions[0] = {...b.institutions[0], 'name': '$name $name', 'roles': ['ADMIN', 'TEACHER']};
+  b.classes[0] = {...b.classes[0], 'name': '$name $name'};
+  b.members[0] = {...b.members[0], 'displayName': '$name $name', 'email': '${_longEn.toLowerCase()}@example.com'};
+  b.invitations.add({
+    'id': 'inv1',
+    'email': '${_longEn.toLowerCase()}.${_longEn.toLowerCase()}@example.com',
+    'role': 'ADMIN',
+    'expiresAt': '2027-01-01T00:00:00.000Z',
+  });
+  b.linkedParents.add({
+    'userId': 'u7',
+    'displayName': '$name $name',
+    'email': '${_longEn.toLowerCase()}@example.com',
+    'relation': 'GUARDIAN',
+    'createdAt': '2026-01-01T00:00:00.000Z',
+  });
+  return b;
+}
+
+/// A parent with a long-named child and a long notification.
+FakeBackend _longParent(String name) => parentBackend([childJson('s1', name, name)])
+  ..notifications = [
+    notificationJson('n1', createdAt: DateTime.utc(2026, 12, 21), title: '$name $name', body: '$name ' * 8),
+    notificationJson('n2', createdAt: DateTime.utc(2026, 12, 20), title: name, read: true),
+  ];
 
 Finder _in(String key, Finder f) => find.descendant(of: find.byKey(Key(key)), matching: f);
 
@@ -148,6 +183,42 @@ void main() {
     });
   });
 
+  group('lists', () {
+    testWidgets('notifications: large title, «mark all» in the bar, unread with a dot and bold', (tester) async {
+      await _open(tester, '/notifications', backend: _longParent('يوسف'));
+      expect(find.byType(LargeTitlePage), findsOneWidget);
+      expect(find.byKey(const Key('markAllRead')), findsOneWidget);
+      expect(find.byKey(const Key('unreadDot-n1')), findsOneWidget);
+      expect(find.byKey(const Key('unreadDot-n2')), findsNothing);
+      final unread = tester.widget<Text>(_in('notification-n1', find.text('يوسف يوسف')));
+      expect(unread.style?.fontWeight, FontWeight.bold);
+    });
+
+    testWidgets('classes: each class and its two actions share one card', (tester) async {
+      await _open(tester, '/i/i1/classes');
+      expect(find.byType(LargeTitlePage), findsOneWidget);
+      final card = find.ancestor(of: find.byKey(const Key('class-c1')), matching: find.byType(GroupedCard));
+      expect(find.descendant(of: card, matching: find.byKey(const Key('record-c1'))), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.byKey(const Key('overview-c1'))), findsOneWidget);
+      expect(tester.widget<AppListRow>(find.byKey(const Key('class-c1'))).avatarText, isNotNull);
+    });
+
+    testWidgets('children and parents under a large title', (tester) async {
+      await _open(tester, '/children', backend: _longParent('يوسف'));
+      expect(find.byType(LargeTitlePage), findsOneWidget);
+      expect(find.byKey(const Key('childCard-s1')), findsOneWidget);
+      expect(find.byType(BackButton), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await _open(tester, '/i/i1/students/s1/parents', backend: _longStaff('أحمد'));
+      expect(find.byType(LargeTitlePage), findsOneWidget);
+      expect(
+        find.ancestor(of: find.byKey(const Key('parent-u7')), matching: find.byType(GroupedCard)),
+        findsOneWidget,
+      );
+    });
+  });
+
   group('settings', () {
     testWidgets('the institution form and the prayer times are two cards', (tester) async {
       await _open(tester, '/i/i1/settings');
@@ -189,6 +260,66 @@ void main() {
         expect(contrastRatio(c.line, ground), greaterThanOrEqualTo(3));
       }
     });
+  });
+
+  group('every page of this task in four looks at 360 dp and 1.3 with long names', () {
+    for (final night in [false, true]) {
+      for (final en in [false, true]) {
+        final look = '${night ? 'night' : 'day'} ${en ? 'en' : 'ar'}';
+        testWidgets(look, (tester) async {
+          final name = en ? _longEn : _long;
+          Future<void> through(String path, FakeBackend? b, String shown, {bool signedIn = true}) async {
+            await tester.pumpWidget(const SizedBox());
+            await _open(
+              tester,
+              path,
+              backend: b,
+              night: night,
+              en: en,
+              size: const Size(360, 740),
+              scale: 1.3,
+              signedIn: signedIn,
+            );
+            expect(tester.takeException(), isNull, reason: path);
+            expect(find.byKey(Key(shown), skipOffstage: false), findsWidgets, reason: path);
+            final page = tester.element(find.byType(Scaffold).last);
+            expect(Theme.of(page).brightness, night ? Brightness.dark : Brightness.light, reason: path);
+            expect(Directionality.of(page), en ? TextDirection.ltr : TextDirection.rtl, reason: path);
+            for (var i = 0; i < 6; i++) {
+              await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+              await tester.pumpAndSettle();
+              expect(tester.takeException(), isNull, reason: '$path after ${i + 1} scrolls');
+            }
+          }
+
+          await through('/more', _longStaff(name), 'moreLogout');
+          await through('/institutions', _longStaff(name), 'institution-i1');
+          await through('/institutions/new', _longStaff(name), 'submit');
+          await through('/i/i1/settings', _longStaff(name), 'prayerSettings');
+          await through('/i/i1/members', _longStaff(name), 'invitation-inv1');
+          await through('/i/i1/classes', _longStaff(name), 'class-c1');
+          await through('/i/i1/students/s1/parents', _longStaff(name), 'parent-u7');
+          await through(
+            '/i/i1/follow-up',
+            staffBackend(home: homeJson(teacher: teacherSectionJson(followUp: [followUpJson('s1', name, name)]))),
+            'followUp-s1',
+          );
+          await through('/i/i1/classes/c1/students/new', _longStaff(name), 'studentSave');
+          await through('/children', _longParent(name), 'childCard-s1');
+          await through('/notifications', _longParent(name), 'unreadDot-n1');
+          for (final (path, shown) in [
+            ('/login', 'submit'),
+            ('/register', 'submit'),
+            ('/forgot', 'submit'),
+            ('/reset-password?token=t1', 'submit'),
+            ('/invitations/tok1', 'authCard'),
+          ]) {
+            await through(path, null, shown, signedIn: false);
+          }
+          await through('/offline', FakeBackend()..refreshNetworkError = true, 'offlineRetry');
+        });
+      }
+    }
   });
 
   group('error blocks grow to fit', () {

@@ -50,6 +50,12 @@ FakeBackend _staff(List<String> roles) {
       'relation': 'FATHER',
       'createdAt': '2026-01-01T00:00:00.000Z',
     });
+  b.invitations.add({
+    'id': 'inv1',
+    'email': 'new@example.com',
+    'role': 'TEACHER',
+    'expiresAt': '2027-01-01T00:00:00.000Z',
+  });
   b.prayerSettings = {...b.prayerSettings, 'wilaya': '16'};
   b.classes[0] = {
     ...b.classes[0],
@@ -106,6 +112,10 @@ const _taps = {
   'schedule sheet': ['scheduleEdit'],
   'slot choices': ['scheduleEdit', 'slotEnd-0'],
   'wilaya picker': ['wilaya'],
+  'theme sheet': ['moreTheme'],
+  'language sheet': ['moreLanguage'],
+  'member sheet': ['member-m1'],
+  'new class dialog': ['newClass'],
 };
 
 
@@ -138,6 +148,16 @@ final mainScreens = <(String, FakeBackend? Function(), String)>[
   ('/i/i1/settings', () => _staff(['ADMIN']), 'Save prayer times'),
   ('/i/i1/settings > wilaya picker', () => _staff(['ADMIN']), 'Search by name or number'),
   ('/i/i1/classes/c1 > slot choices', () => _staff(['ADMIN']), 'Clock time'),
+  ('/reset-password?token=t1', () => null, 'Set password'),
+  ('/verify-email?token=t1', FakeBackend.new, 'Your email is confirmed'),
+  ('/invitations/tok1', () => null, 'Invitation to join'),
+  ('/offline', () => FakeBackend()..refreshNetworkError = true, 'Try again now'),
+  ('/children', _parent, 'My children'),
+  ('/i/i1/members', () => _staff(['ADMIN']), 'Pending invitations'),
+  ('/more > theme sheet', () => _staff(['ADMIN']), 'Appearance'),
+  ('/more > language sheet', () => _staff(['ADMIN']), 'Language'),
+  ('/i/i1/members > member sheet', () => _staff(['ADMIN']), 'Member is active'),
+  ('/i/i1/classes > new class dialog', () => _staff(['ADMIN']), 'New class'),
 ];
 
 /// Opens a [mainScreens] entry in English on a 360 dp phone.
