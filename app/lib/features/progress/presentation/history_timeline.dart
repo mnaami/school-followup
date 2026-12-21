@@ -341,7 +341,12 @@ class _TimelineRow extends StatelessWidget {
                   Expanded(child: main),
                   if (trailing != null) ...[
                     const SizedBox(width: AppSpace.sm),
-                    Flexible(child: trailing!),
+                    // A long rating breaks its line rather than leave no room
+                    // for the range.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width / 3),
+                      child: trailing,
+                    ),
                   ],
                 ],
               ),

@@ -325,7 +325,10 @@ class _Fact extends StatelessWidget {
           ),
           if (tag != null) ...[
             const SizedBox(width: AppSpace.md),
-            Flexible(child: tag!),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width / 2),
+              child: tag,
+            ),
           ],
         ],
       ),

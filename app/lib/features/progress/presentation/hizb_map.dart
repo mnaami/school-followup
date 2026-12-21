@@ -35,6 +35,8 @@ class HizbMap extends StatelessWidget {
                   builder: (context, c) {
                     final columns = c.maxWidth >= 600 ? 10 : 6;
                     return GridView.count(
+                      // Not the status bar's inset: the grid does not scroll.
+                      padding: EdgeInsets.zero,
                       crossAxisCount: columns,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
