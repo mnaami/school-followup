@@ -6,12 +6,12 @@ import '../../../core/auth/auth_controller.dart';
 import '../../../core/ui/app_logo.dart';
 import '../../../core/ui/home_header.dart';
 import '../../../core/ui/states.dart';
+import '../../../core/ui/tokens.dart';
 import '../../institutions/data/institutions_repository.dart' show institutionsProvider;
 import '../../institutions/presentation/admin_gate.dart' show LoadError;
 import '../data/home_repository.dart';
 import '../domain/home_kind.dart';
 import 'admin_home.dart';
-import 'home_layout.dart';
 import 'parent_home.dart';
 import 'teacher_home.dart';
 
@@ -103,7 +103,14 @@ class _HomeLoading extends StatelessWidget {
     padding: EdgeInsets.zero,
     children: [
       const _PersonHeader(),
-      const HomeColumn(child: SkeletonList(shrinkWrap: true)),
+      // The rows bring the screen's margins themselves.
+      Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppSize.pageMaxWidth),
+          child: const SkeletonList(shrinkWrap: true),
+        ),
+      ),
     ],
   );
 }
