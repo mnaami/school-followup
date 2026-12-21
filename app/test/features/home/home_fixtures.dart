@@ -237,6 +237,7 @@ Future<HomeHarness> startHome(
   List<Override> overrides = const [],
   bool settle = true,
   Locale locale = const Locale('ar'),
+  bool night = false,
 }) async {
   final userId = backend.me['id']! as String;
   SharedPreferences.setMockInitialValues({
@@ -276,7 +277,7 @@ Future<HomeHarness> startHome(
       container: container,
       child: MaterialApp.router(
         routerConfig: router,
-        theme: buildTheme(AppPalette.day, Brightness.light),
+        theme: night ? buildTheme(AppPalette.night, Brightness.dark) : buildTheme(AppPalette.day, Brightness.light),
         locale: locale,
         supportedLocales: [locale],
         localizationsDelegates: const [
