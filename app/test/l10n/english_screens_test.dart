@@ -113,6 +113,8 @@ void main() {
     ('/i/i1/students/s1/parents', () => _staff(['ADMIN']), 'Parents'),
     ('/i/i1/classes/c1', () => _staff(['TEACHER']), 'After Maghrib to Isha'),
     ('/i/i1/classes/c1 > schedule sheet', () => _staff(['ADMIN']), 'Add a time'),
+    ('/i/i1/settings', () => _staff(['ADMIN']), 'Save prayer times'),
+    ('/i/i1/settings > wilaya picker', () => _staff(['ADMIN']), 'Search by name or number'),
     ('/i/i1/classes/c1 > slot choices', () => _staff(['ADMIN']), 'Clock time'),
   ];
 
