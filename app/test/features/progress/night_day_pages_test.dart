@@ -141,7 +141,7 @@ void main() {
       expect(find.descendant(of: attendance, matching: find.byType(StatusPill)), findsNothing);
     });
 
-    testWidgets('two missed sessions in a row tag the attendance «غياب»', (tester) async {
+    testWidgets('two missed sessions in a row add no tag: the figure alone', (tester) async {
       await _open(
         tester,
         '/i/i1/students/s1',
@@ -155,9 +155,8 @@ void main() {
       );
       final attendance = find.byKey(const Key('factAttendance'));
       expect(find.descendant(of: attendance, matching: find.text('33٪')), findsOneWidget);
-      final pill = tester.widget<StatusPill>(find.descendant(of: attendance, matching: find.byType(StatusPill)));
-      expect(pill.label, 'غياب');
-      expect(pill.tone, PillTone.bad);
+      expect(find.descendant(of: attendance, matching: find.byType(StatusPill)), findsNothing);
+      expect(find.text('غياب'), findsNothing);
     });
 
     testWidgets('recent sessions are grouped by day, a disc per topic', (tester) async {

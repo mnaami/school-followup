@@ -269,9 +269,6 @@ class _Facts extends StatelessWidget {
           fallback: attendance == null
               ? l.noValue
               : formatPercent(attendance, l, decimals: 0),
-          tag: h != null && absentLastTwo(h.attendance)
-              ? StatusPill(label: l.followUpPillAbsent, tone: PillTone.bad)
-              : null,
         ),
       ],
     );
@@ -279,7 +276,7 @@ class _Facts extends StatelessWidget {
 }
 
 /// One fact: its label over a Quranic [range] (in the Quran font), a [value]
-/// widget, or the plain [fallback]; a [tag] at the end.
+/// widget, or the plain [fallback].
 class _Fact extends StatelessWidget {
   const _Fact({
     super.key,
@@ -287,14 +284,12 @@ class _Fact extends StatelessWidget {
     this.range,
     this.value,
     this.fallback,
-    this.tag,
   });
 
   final String label;
   final String? range;
   final Widget? value;
   final String? fallback;
-  final Widget? tag;
 
   @override
   Widget build(BuildContext context) {
@@ -323,13 +318,6 @@ class _Fact extends StatelessWidget {
               ],
             ),
           ),
-          if (tag != null) ...[
-            const SizedBox(width: AppSpace.md),
-            ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width / 2),
-              child: tag,
-            ),
-          ],
         ],
       ),
     );
@@ -359,13 +347,6 @@ double? attendanceLast30(List<TimelineAttendance> all, DateTime today) {
     }
   }
   return counted == 0 ? null : attended / counted;
-}
-
-/// The two most recent sessions on record were both missed: the «غياب» tag.
-bool absentLastTwo(List<TimelineAttendance> all) {
-  final sorted = [...all]..sort((a, b) => b.date.compareTo(a.date));
-  return sorted.length >= 2 &&
-      sorted.take(2).every((a) => a.status == TimelineAttendanceStatus.absent);
 }
 
 class _Revision extends StatelessWidget {
