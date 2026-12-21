@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -165,10 +167,14 @@ void main() {
         child: lookHost(ar, LargeTitlePage(title: 'المزيد', back: true, children: _rows(30))),
       ),
     );
-    BorderSide line() => (tester
-            .widget<Material>(find.ancestor(of: find.byType(AppBackButton), matching: find.byType(Material)).first)
-            .shape! as Border)
-        .bottom;
+    BorderSide line() =>
+        (tester
+                    .widget<Material>(
+                      find.ancestor(of: find.byType(AppBackButton), matching: find.byType(Material)).first,
+                    )
+                    .shape!
+                as Border)
+            .bottom;
     expect(line(), BorderSide.none);
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
     await tester.pumpAndSettle();
@@ -219,11 +225,90 @@ void main() {
           final seen = tester.getRect(large).intersect(clip);
           expect(seen.isEmpty, isFalse, reason: '$title at $part');
           for (final button in find.byType(IconButton).evaluate()) {
-            final glyph = tester.getRect(find.descendant(of: find.byWidget(button.widget), matching: find.byType(Icon)));
+            final glyph = tester.getRect(
+              find.descendant(of: find.byWidget(button.widget), matching: find.byType(Icon)),
+            );
             expect(seen.overlaps(glyph), isFalse, reason: '$title at $part: $seen on $glyph');
           }
         }
       }
+    });
+  }
+
+  /// How strongly [text] shows: its opacity times the part of it not clipped away.
+  double strength(WidgetTester tester, Finder text) {
+    if (text.evaluate().isEmpty) return 0;
+    var opacity = 1.0;
+    for (final o in tester.widgetList<Opacity>(find.ancestor(of: text, matching: find.byType(Opacity)))) {
+      opacity *= o.opacity;
+    }
+    final rect = tester.getRect(text);
+    var seen = rect;
+    for (final clip in find.ancestor(of: text, matching: find.byType(ClipRect)).evaluate()) {
+      seen = seen.intersect(tester.getRect(find.byWidget(clip.widget)));
+    }
+    final part = seen.isEmpty || seen.height <= 0 ? 0.0 : seen.height / rect.height;
+    return opacity * part;
+  }
+
+  for (final look in looks) {
+    testWidgets('${look.name}: at every point of the scroll one title is read, and only one', (tester) async {
+      final handle = tester.ensureSemantics();
+      for (final (kind, title) in [
+        ('short', look.text('يوسف', 'Youcef')),
+        ('one line, not fitting', look.text('حلقة عمر بن الخطاب', 'Omar ibn al-Khattab')),
+        (
+          'two lines',
+          look.text('حلقة عبد الرحمن بن عبد العزيز للتحفيظ', 'Abdurrahman ibn Abdulaziz memorisation circle'),
+        ),
+      ]) {
+        smallPhone(tester, textScale: 1, inset: 40);
+        final scroll = ScrollController();
+        addTearDown(scroll.dispose);
+        await tester.pumpWidget(
+          lookHost(
+            look,
+            LargeTitlePage(
+              key: ValueKey(title),
+              title: title,
+              back: true,
+              controller: scroll,
+              actions: [
+                for (final icon in [Icons.edit_outlined, Icons.more_vert])
+                  IconButton(onPressed: () {}, icon: Icon(icon)),
+              ],
+              children: _rows(30),
+            ),
+          ),
+        );
+        final large = find.byWidgetPredicate((w) => w is Text && w.data == title && w.style!.fontSize == 30);
+        final bar = find.byWidgetPredicate((w) => w is Text && w.data == title && w.style!.fontSize == 18);
+        final lines = tester.getRect(large).height / 40;
+        expect(lines, kind == 'two lines' ? closeTo(2, 0.1) : closeTo(1, 0.1), reason: kind);
+        final range = tester.getRect(large).bottom + 16 - 96;
+        for (var step = 0; step <= 50; step++) {
+          final part = step / 50;
+          scroll.jumpTo(range * part);
+          await tester.pump();
+          final why = '$kind at $part';
+          final big = strength(tester, large);
+          final inBar = strength(tester, bar);
+          expect(math.max(big, inBar), greaterThanOrEqualTo(0.5), reason: '$why: $big, $inBar');
+          expect(big > 0.99 && inBar > 0.99, isFalse, reason: '$why: both at full strength');
+          // A node left behind by an excluded title is stale: not in the tree.
+          final spoken = find
+              .bySemanticsLabel(title)
+              .evaluate()
+              .where((e) => e.renderObject!.debugSemantics?.attached ?? false);
+          expect(spoken, hasLength(1), reason: why);
+          if (large.evaluate().isNotEmpty && big > 0) {
+            final rect = tester.getRect(large);
+            expect(rect.left, greaterThanOrEqualTo(0), reason: '$why: $rect');
+            expect(rect.right, lessThanOrEqualTo(360), reason: '$why: $rect');
+          }
+        }
+      }
+      handle.dispose();
     });
   }
 
@@ -235,24 +320,26 @@ void main() {
       return view.maxScrollExtent + view.viewportDimension;
     }
 
-    Widget page(Widget? bar) => lookHost(
-      ar,
-      LargeTitlePage(title: 'المزيد', bottomNavigationBar: bar, children: _rows(30)),
-    );
+    Widget page(Widget? bar) =>
+        lookHost(ar, LargeTitlePage(title: 'المزيد', bottomNavigationBar: bar, children: _rows(30)));
     await tester.pumpWidget(page(null));
     final plain = contentHeight();
     await tester.pumpWidget(page(const SizedBox(height: 80)));
     expect(contentHeight(), plain - 34);
   });
 
-  testWidgets('the way back is one chevron, mirrored, with its label on Android', (tester) async {
-    for (final look in looks) {
-      await tester.pumpWidget(lookHost(look, LargeTitlePage(title: 't', back: true, children: _rows(1))));
-      final icon = tester.widget<Icon>(find.descendant(of: find.byType(AppBackButton), matching: find.byType(Icon)));
-      expect(icon.icon, Icons.chevron_left);
-      expect(icon.icon!.matchTextDirection, isTrue);
-      final label = MaterialLocalizations.of(tester.element(find.byType(AppBackButton))).backButtonTooltip;
-      expect(icon.semanticLabel, defaultTargetPlatform == TargetPlatform.android ? label : isNull);
-    }
-  }, variant: const TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS}));
+  testWidgets(
+    'the way back is one chevron, mirrored, with its label on Android',
+    (tester) async {
+      for (final look in looks) {
+        await tester.pumpWidget(lookHost(look, LargeTitlePage(title: 't', back: true, children: _rows(1))));
+        final icon = tester.widget<Icon>(find.descendant(of: find.byType(AppBackButton), matching: find.byType(Icon)));
+        expect(icon.icon, Icons.chevron_left);
+        expect(icon.icon!.matchTextDirection, isTrue);
+        final label = MaterialLocalizations.of(tester.element(find.byType(AppBackButton))).backButtonTooltip;
+        expect(icon.semanticLabel, defaultTargetPlatform == TargetPlatform.android ? label : isNull);
+      }
+    },
+    variant: const TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS}),
+  );
 }

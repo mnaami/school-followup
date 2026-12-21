@@ -73,7 +73,8 @@ class LargeTitlePage extends StatelessWidget {
             sliver: SliverList.list(children: children!),
           ),
         // The phone's navigation bar, on a page without a bar of its own.
-        if (bottomNavigationBar == null) SliverPadding(padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom)),
+        if (bottomNavigationBar == null)
+          SliverPadding(padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom)),
       ],
     );
     if (onRefresh != null) {
@@ -140,6 +141,7 @@ class _LargeTitle extends StatelessWidget {
             bar: bar,
             gap: gap,
             fits: fits,
+            textHeight: height,
             open: math.max(bar, above + height + gap),
           ),
         );
@@ -159,6 +161,7 @@ class _TitleDelegate extends SliverPersistentHeaderDelegate {
     required this.bar,
     required this.gap,
     required this.fits,
+    required this.textHeight,
     required this.open,
   });
 
@@ -179,6 +182,9 @@ class _TitleDelegate extends SliverPersistentHeaderDelegate {
   /// The title has room between the bar's buttons on its way there.
   final bool fits;
 
+  /// The large title's height when open (one or two lines).
+  final double textHeight;
+
   /// Where the title starts in the bar.
   static double barStart(bool back) => back ? AppSpace.xs + AppSize.minTouch + AppSpace.xs : AppSpace.lg;
 
@@ -192,15 +198,31 @@ class _TitleDelegate extends SliverPersistentHeaderDelegate {
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     final range = maxExtent - minExtent;
     final t = range == 0 ? 1.0 : (shrinkOffset / range).clamp(0.0, 1.0);
-    // The large title travels to the place and size of the bar's, which takes
-    // over at the very end. Screen readers meet one of the two.
-    final swap = (4 * t - 3).clamp(0.0, 1.0);
     final small = AppType.barTitle.fontSize! / AppType.screenTitle.fontSize!;
     final barTitleStart = barStart(back);
-    // Sideways first, to be past the back button when it gets there.
-    final aside = math.min(1.0, 1.5 * t);
     final barLine = style.fontSize! * small * AppType.barTitle.height!;
     final landing = (bar - MediaQuery.textScalerOf(context).scale(barLine)) / 2;
+    final bottom = lerpDouble(gap, landing, t)!;
+    final scale = lerpDouble(1, small, t)!;
+    // How strongly the bar's title shows. One that fits travels into the bar,
+    // which takes over at the very end. Any other slides under the bar's lower
+    // edge: the bar's title comes in as much as the large one is hidden, so
+    // that one of the two can always be read.
+    final double swap;
+    if (fits) {
+      swap = (4 * t - 3).clamp(0.0, 1.0);
+    } else {
+      final extent = math.max(minExtent, maxExtent - shrinkOffset);
+      final lower = extent - bottom;
+      final drawn = textHeight * scale;
+      final seen = (lower - math.max(inset + bar, lower - drawn)).clamp(0.0, drawn);
+      swap = drawn == 0 ? 1.0 : 1 - seen / drawn;
+    }
+    // Screen readers meet one of the two: the one that shows more.
+    final barSpeaks = swap >= 0.5;
+    // Sideways first, to be past the back button when it gets there. One that
+    // stays under the bar keeps the screen's margins.
+    final aside = fits ? math.min(1.0, 1.5 * t) : 0.0;
     final header = Semantics(
       // As `AppBar` does: the title names the page when it opens.
       namesRoute: switch (defaultTargetPlatform) {
@@ -208,12 +230,7 @@ class _TitleDelegate extends SliverPersistentHeaderDelegate {
         _ => true,
       },
       header: true,
-      child: Text(
-        title,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: style,
-      ),
+      child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: style),
     );
     return Material(
       color: palette.page,
@@ -231,16 +248,17 @@ class _TitleDelegate extends SliverPersistentHeaderDelegate {
                         start: lerpDouble(AppSpace.lg, barTitleStart, aside),
                         // As wide as when open, so that its lines stay the same.
                         end: lerpDouble(AppSpace.lg, 2 * AppSpace.lg - barTitleStart, aside),
-                        bottom: lerpDouble(gap, landing, t),
+                        bottom: bottom,
                         child: ExcludeSemantics(
-                          excluding: swap > 0,
+                          excluding: barSpeaks,
                           child: Opacity(
-                            opacity: 1 - swap,
+                            // Under the bar it is hidden by the bar's edge.
+                            opacity: fits ? 1 - swap : 1,
                             child: Align(
                               alignment: AlignmentDirectional.bottomStart,
                               heightFactor: 1,
                               child: Transform.scale(
-                                scale: lerpDouble(1, small, t),
+                                scale: scale,
                                 alignment: AlignmentDirectional.bottomStart.resolve(Directionality.of(context)),
                                 child: header,
                               ),
@@ -261,7 +279,11 @@ class _TitleDelegate extends SliverPersistentHeaderDelegate {
                 data: IconButtonThemeData(style: IconButton.styleFrom(foregroundColor: palette.accent)),
                 child: Row(
                   children: [
-                    if (back) const Padding(padding: EdgeInsetsDirectional.only(start: AppSpace.xs), child: AppBackButton()),
+                    if (back)
+                      const Padding(
+                        padding: EdgeInsetsDirectional.only(start: AppSpace.xs),
+                        child: AppBackButton(),
+                      ),
                     Expanded(
                       child: swap == 0
                           ? const SizedBox.shrink()
@@ -272,13 +294,16 @@ class _TitleDelegate extends SliverPersistentHeaderDelegate {
                               ),
                               child: Opacity(
                                 opacity: swap,
-                                child: Semantics(
-                                  header: true,
-                                  child: Text(
-                                    title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppType.barTitle.copyWith(color: palette.ink),
+                                child: ExcludeSemantics(
+                                  excluding: !barSpeaks,
+                                  child: Semantics(
+                                    header: true,
+                                    child: Text(
+                                      title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppType.barTitle.copyWith(color: palette.ink),
+                                    ),
                                   ),
                                 ),
                               ),
