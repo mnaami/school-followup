@@ -53,6 +53,13 @@ void main() {
     expect(h.backend.callsTo('/api/v1/institutions'), hasLength(2), reason: 'the new membership must show up');
   });
 
+  testWidgets('accepting a membership reloads me', (tester) async {
+    final h = await startApp(tester, '/invitations/tok', refreshToken: 'r1');
+    final meCalls = h.backend.callsTo('/api/v1/me').length;
+    await tapAndWait(tester, find.byKey(const Key('accept')));
+    expect(h.backend.callsTo('/api/v1/me').length, meCalls + 1, reason: 'membershipCount must count the new one');
+  });
+
   testWidgets('a mismatched email (403) explains why', (tester) async {
     final backend = FakeBackend()..invitationAcceptStatus = 403;
     final h = await startApp(tester, '/invitations/tok', backend: backend, refreshToken: 'r1');

@@ -377,6 +377,39 @@ class ClassProgressIT {
     }
 
     @Test
+    void overviewCountsLast30DaysExcludingExcused() throws Exception {
+        Ctx ctx = seed("cp-30");
+        UUID a = student(ctx, ctx.cid(), "Aa", "Count", null);
+        UUID quran = BuiltInSubjects.QURAN_ID;
+        String[] days = {"PRESENT", "PRESENT", "LATE", "ABSENT", "EXCUSED", "EXCUSED"};
+        for (int i = 0; i < days.length; i++) {
+            session(ctx, ctx.cid(), quran, TODAY.minusDays(i + 1), List.of(row(a, days[i], List.of())));
+        }
+        // just outside the [today-29, today] window
+        session(ctx, ctx.cid(), quran, TODAY.minusDays(30), List.of(row(a, "ABSENT", List.of())));
+        // today is inside it
+        JsonNode oa = byStudent(overview(ctx, ctx.cid()), a);
+        assertThat(oa.get("presentLast30").asInt()).isEqualTo(3);
+        assertThat(oa.get("absentLast30").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    void overviewFlagsFollowUpLikeHome() throws Exception {
+        Ctx ctx = seed("cp-fu");
+        UUID absent = student(ctx, ctx.cid(), "Aa", "Flag", null);
+        UUID fine = student(ctx, ctx.cid(), "Bb", "Flag", null);
+        UUID quran = BuiltInSubjects.QURAN_ID;
+        session(ctx, ctx.cid(), quran, TODAY.minusDays(2),
+            List.of(row(absent, "ABSENT", List.of()), row(fine, "PRESENT", List.of())));
+        session(ctx, ctx.cid(), quran, TODAY.minusDays(1),
+            List.of(row(absent, "ABSENT", List.of()), row(fine, "PRESENT",
+                List.of(entry(ctx, "NEW", 1, 1, 5)))));
+        JsonNode ov = overview(ctx, ctx.cid());
+        assertThat(byStudent(ov, absent).get("followUp").asText()).isEqualTo("ABSENT_TWICE");
+        assertThat(byStudent(ov, fine).get("followUp").isNull()).isTrue();
+    }
+
+    @Test
     void unassignedTeacherTemplate403() throws Exception {
         Ctx ctx = seed("cp-403");
         TestUser stranger = TestUsers.register(api, "cp-403-teacher");

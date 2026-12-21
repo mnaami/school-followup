@@ -53,12 +53,13 @@ public class ClassProgressService {
     private final SessionStudentRepository sessionStudents;
     private final QuranEntryRepository entries;
     private final RatingLevelRepository levels;
+    private final FollowUpService followUps;
     private final Clock clock;
 
     public ClassProgressService(SessionService sessionService, SubjectService subjects, ProgressService progress,
                                 ClassService classes, StudentRepository students, SessionRepository sessions,
                                 SessionStudentRepository sessionStudents, QuranEntryRepository entries,
-                                RatingLevelRepository levels, Clock clock) {
+                                RatingLevelRepository levels, FollowUpService followUps, Clock clock) {
         this.sessionService = sessionService;
         this.subjects = subjects;
         this.progress = progress;
@@ -68,6 +69,7 @@ public class ClassProgressService {
         this.sessionStudents = sessionStudents;
         this.entries = entries;
         this.levels = levels;
+        this.followUps = followUps;
         this.clock = clock;
     }
 
@@ -82,7 +84,8 @@ public class ClassProgressService {
     public record LastResult(LocalDate date, String ratingLabel, EntryKind kind) {}
 
     public record OverviewRow(Student student, String riwaya, Progress progress, String reachedLabel,
-                              LastResult lastResult, int attendanceStreak, int absentStreak) {}
+                              LastResult lastResult, int attendanceStreak, int absentStreak,
+                              int presentLast30, int absentLast30, FollowUpReason followUp) {}
 
     @Transactional(readOnly = true)
     public Template template(Caller caller, UUID classId, UUID subjectId, LocalDate requestedDate) {
@@ -126,6 +129,14 @@ public class ClassProgressService {
         }
         List<UUID> ids = roster.stream().map(Student::getId).toList();
         Map<UUID, Progress> byStudent = progress.forStudents(inst, roster);
+        LocalDate today = today(inst);
+        Map<UUID, AttendanceTally> tallies = new HashMap<>();
+        for (var t : sessionStudents.tallyByStudentInClass(iid, classId, today.minusDays(29), today)) {
+            tallies.put(t.getStudentId(), t.tally());
+        }
+        Map<UUID, UUID> classOf = new HashMap<>();
+        ids.forEach(id -> classOf.put(id, classId));
+        Map<UUID, FollowUpReason> reasons = followUps.evaluate(iid, today, classOf, byStudent);
 
         Map<UUID, QuranEntry> last = entries.findLastResults(ids).stream()
             .collect(Collectors.toMap(QuranEntry::getStudentId, Function.identity(), (a, b) -> a));
@@ -172,8 +183,10 @@ public class ClassProgressService {
                     present++;
                 }
             }
+            AttendanceTally tally = tallies.getOrDefault(s.getId(), new AttendanceTally(0, 0));
             return new OverviewRow(s, EffectiveRiwaya.of(inst, s).name(), p,
-                p.reached() == null ? null : progress.label(inst, s, p.reached()), lr, present, absent);
+                p.reached() == null ? null : progress.label(inst, s, p.reached()), lr, present, absent,
+                (int) tally.present(), (int) tally.absent(), reasons.get(s.getId()));
         }).toList();
     }
 

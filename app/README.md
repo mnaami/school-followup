@@ -181,3 +181,11 @@ Failed sends are retried with backoff. The outbox lives in a sembast database na
 a file in the app support directory on Android and macOS, IndexedDB on Web.
 The refresh token is in secure storage on Android and macOS, and in `sessionStorage` on Web.
 To reset local state, clear the app's data (Web: clear site data for the origin).
+
+## Brand assets
+
+The logo SVGs live in `assets/brand/`. After changing one, run `tools/gen-brand-assets.sh`
+(needs `rsvg-convert`: `brew install librsvg`). It renders `assets/brand/png/`, then runs
+`flutter_launcher_icons` and `flutter_native_splash` to rewrite the Android icons and splash
+and the web favicon/icons. Commit the results: a fresh checkout builds without the generator.
+`web/index.html` carries its own inline splash, which `removeWebSplash()` removes after the first frame.

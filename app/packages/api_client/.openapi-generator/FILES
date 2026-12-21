@@ -7,6 +7,7 @@ lib/src/api.dart
 lib/src/api/auth_api.dart
 lib/src/api/children_api.dart
 lib/src/api/classes_api.dart
+lib/src/api/home_api.dart
 lib/src/api/institutions_api.dart
 lib/src/api/invitations_api.dart
 lib/src/api/members_api.dart
@@ -28,9 +29,11 @@ lib/src/date_serializer.dart
 lib/src/model/accept_invitation_result.dart
 lib/src/model/add_parent_request.dart
 lib/src/model/add_parent_result.dart
+lib/src/model/admin_home.dart
 lib/src/model/attendance_dto.dart
 lib/src/model/baseline_request.dart
 lib/src/model/baseline_response.dart
+lib/src/model/child_card_dto.dart
 lib/src/model/child_summary_dto.dart
 lib/src/model/class_request.dart
 lib/src/model/class_response.dart
@@ -41,10 +44,13 @@ lib/src/model/enrollment_response.dart
 lib/src/model/entry_dto.dart
 lib/src/model/entry_line.dart
 lib/src/model/entry_response.dart
+lib/src/model/follow_up_dto.dart
 lib/src/model/forgot_password_request.dart
 lib/src/model/google_sign_in_request.dart
 lib/src/model/history_response.dart
 lib/src/model/hizb_dto.dart
+lib/src/model/home_class_dto.dart
+lib/src/model/home_response.dart
 lib/src/model/institution_request.dart
 lib/src/model/institution_response.dart
 lib/src/model/institution_summary.dart
@@ -52,6 +58,7 @@ lib/src/model/invitation_preview.dart
 lib/src/model/invitation_response.dart
 lib/src/model/invite_request.dart
 lib/src/model/labeled_range.dart
+lib/src/model/last_new_dto.dart
 lib/src/model/last_result_dto.dart
 lib/src/model/linked_parent_dto.dart
 lib/src/model/login_request.dart
@@ -65,6 +72,7 @@ lib/src/model/overview_entry.dart
 lib/src/model/parent_attendance_dto.dart
 lib/src/model/parent_entry_dto.dart
 lib/src/model/parent_history_response.dart
+lib/src/model/parent_home_response.dart
 lib/src/model/pending_parent_dto.dart
 lib/src/model/problem.dart
 lib/src/model/progress_response.dart
@@ -83,6 +91,7 @@ lib/src/model/session_command.dart
 lib/src/model/session_response.dart
 lib/src/model/session_student_response.dart
 lib/src/model/session_summary_response.dart
+lib/src/model/stale_class_dto.dart
 lib/src/model/student_line.dart
 lib/src/model/student_parents_response.dart
 lib/src/model/student_request.dart
@@ -91,6 +100,7 @@ lib/src/model/subject_create_request.dart
 lib/src/model/subject_response.dart
 lib/src/model/subject_update_request.dart
 lib/src/model/surah_dto.dart
+lib/src/model/teacher_home.dart
 lib/src/model/teachers_request.dart
 lib/src/model/template_response.dart
 lib/src/model/template_student.dart

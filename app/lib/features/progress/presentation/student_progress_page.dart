@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/time/institution_today.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../institutions/presentation/admin_gate.dart' show LoadError;
 import '../../roster/data/roster_repository.dart' show studentProvider;
 import '../data/progress_repository.dart';
 import 'history_timeline.dart';
 import 'progress_view.dart';
+import '../../../core/ui/states.dart';
+import '../../../core/ui/app_back_button.dart';
 
 class StudentProgressPage extends ConsumerWidget {
   const StudentProgressPage({super.key, required this.iid, required this.sid});
@@ -37,6 +40,7 @@ class StudentProgressPage extends ConsumerWidget {
         : '${student.firstName} ${student.lastName}';
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(l.studentTitle),
         actions: [
           IconButton(
@@ -48,7 +52,7 @@ class StudentProgressPage extends ConsumerWidget {
         ],
       ),
       body: progress.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(),
         error: (e, _) => LoadError(
           error: e,
           onRetry: () => ref.invalidate(studentProgressProvider(iid, sid)),
@@ -63,6 +67,7 @@ class StudentProgressPage extends ConsumerWidget {
               ref.watch(progressRatingLevelsProvider(iid)).value ??
               const [],
           showPrivateNotes: true,
+          today: ref.watch(institutionTodayProvider(iid)).value,
           onRefresh: () => _refresh(ref),
           onRetryHistory: () =>
               ref.invalidate(studentHistoryProvider(iid, sid)),

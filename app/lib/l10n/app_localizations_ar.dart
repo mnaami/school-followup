@@ -12,7 +12,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appTitle => 'متابعة الحفظ';
 
   @override
-  String get loading => 'جارٍ التحميل…';
+  String get appTagline => 'لحلقات تحفيظ القرآن';
+
+  @override
+  String get loading => 'جارٍ التحميل';
 
   @override
   String get retry => 'إعادة المحاولة';
@@ -45,10 +48,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get institutionsTitle => 'المؤسسات';
 
   @override
-  String get classesTitle => 'الأقسام';
+  String get classesTitle => 'الحلقات';
 
   @override
-  String get classTitle => 'القسم';
+  String get classTitle => 'الحلقة';
 
   @override
   String get recordTitle => 'تسجيل الحصة';
@@ -407,22 +410,22 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر تحميل بيانات القرآن. تحقق من الاتصال ثم أعد المحاولة.';
 
   @override
-  String get classesEmpty => 'لا توجد أقسام بعد';
+  String get classesEmpty => 'لا حلقات بعد';
 
   @override
-  String get newClass => 'قسم جديد';
+  String get newClass => 'حلقة جديدة';
 
   @override
-  String get renameClass => 'تعديل اسم القسم';
+  String get renameClass => 'تعديل اسم الحلقة';
 
   @override
   String get assignTeachers => 'تعيين المعلّمين';
 
   @override
-  String get archiveClass => 'أرشفة القسم';
+  String get archiveClass => 'أرشفة الحلقة';
 
   @override
-  String get classNameLabel => 'اسم القسم';
+  String get classNameLabel => 'اسم الحلقة';
 
   @override
   String classStudentCount(int count) {
@@ -436,37 +439,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String get overviewAction => 'نظرة عامة';
 
   @override
-  String get archiveClassTitle => 'أرشفة القسم؟';
+  String get archiveClassTitle => 'أرشفة الحلقة؟';
 
   @override
   String archiveClassBody(String name) {
-    return 'سيتم إخفاء القسم «$name» من القائمة.';
+    return 'سيتم إخفاء الحلقة «$name» من القائمة.';
   }
 
   @override
   String get archiveClassYes => 'نعم، أرشِف';
 
   @override
-  String get teachersTitle => 'معلّمو القسم';
+  String get teachersTitle => 'معلّمو الحلقة';
 
   @override
   String get noTeachers => 'لا يوجد معلّمون نشطون في المؤسسة';
 
   @override
   String get errClassHasStudents =>
-      'لا يمكن أرشفة قسم ما زال فيه طلاب. انقل الطلاب أولًا.';
+      'لا يمكن أرشفة حلقة ما زال فيها طلاب. انقل الطلاب أولًا.';
 
   @override
-  String get errClassArchived => 'هذا القسم مؤرشف';
+  String get errClassArchived => 'هذه الحلقة مؤرشفة';
 
   @override
-  String get errClassNameTaken => 'يوجد قسم بهذا الاسم بالفعل';
+  String get errClassNameTaken => 'توجد حلقة بهذا الاسم بالفعل';
 
   @override
   String get errNotTeacher => 'هذا المستخدم ليس معلّمًا في المؤسسة';
 
   @override
-  String get studentsEmpty => 'لا يوجد طلاب في هذا القسم';
+  String get studentsEmpty => 'لا يوجد طلاب في هذه الحلقة';
 
   @override
   String get newStudent => 'طالب جديد';
@@ -475,7 +478,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editStudent => 'تعديل بيانات الطالب';
 
   @override
-  String get moveStudent => 'نقل إلى قسم آخر';
+  String get moveStudent => 'نقل إلى حلقة أخرى';
 
   @override
   String get deactivateStudent => 'إيقاف الطالب';
@@ -495,14 +498,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deactivateYes => 'نعم، أوقِف';
 
   @override
-  String get errAlreadyInClass => 'الطالب موجود في هذا القسم بالفعل';
+  String get errAlreadyInClass => 'الطالب موجود في هذه الحلقة بالفعل';
 
   @override
   String get errFutureDate => 'لا يجوز اختيار تاريخ في المستقبل';
 
   @override
   String get errBeforeEnrollment =>
-      'التاريخ سابق لبداية التسجيل الحالي في القسم';
+      'التاريخ سابق لبداية التسجيل الحالي في الحلقة';
 
   @override
   String get errStudentInactive => 'الطالب موقوف';
@@ -516,7 +519,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errBaselineForbidden =>
-      'لا يمكنك تعديل نقطة البداية إلا إذا كنت مشرفًا أو معلّم قسم الطالب';
+      'لا يمكنك تعديل نقطة البداية إلا إذا كنت مشرفًا أو معلّم حلقة الطالب';
 
   @override
   String get studentNewTitle => 'طالب جديد';
@@ -596,13 +599,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moveTitle => 'نقل الطالب';
 
   @override
-  String get moveClassLabel => 'القسم الجديد';
+  String get moveClassLabel => 'الحلقة الجديدة';
 
   @override
   String get moveDateLabel => 'تاريخ النقل';
 
   @override
-  String get moveNoClasses => 'لا توجد أقسام أخرى متاحة';
+  String get moveNoClasses => 'لا توجد حلقات أخرى متاحة';
 
   @override
   String get moveConfirm => 'نقل';
@@ -694,7 +697,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get outboxErrorNotFound =>
-      'لم يعد القسم أو أحد الطلاب موجودًا على الخادم.';
+      'لم تعد الحلقة أو أحد الطلاب موجودًا على الخادم.';
 
   @override
   String get outboxErrorConflict =>
@@ -847,10 +850,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recordForbidden =>
-      'لا يمكنك تسجيل حصص هذا القسم إلا إذا كنت مشرفًا أو معلّمًا له.';
+      'لا يمكنك تسجيل حصص هذه الحلقة إلا إذا كنت مشرفًا أو معلّمًا لها.';
 
   @override
-  String get recordNoStudents => 'لا يوجد طلاب في هذا القسم في هذا التاريخ.';
+  String get recordNoStudents => 'لا يوجد طلاب في هذه الحلقة في هذا التاريخ.';
 
   @override
   String get recordSubject => 'المادة';
@@ -869,7 +872,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String recordDroppedStudents(int count) {
-    return 'تمت إزالة $count من التلاميذ الذين لم يعودوا في هذا القسم';
+    return 'تمت إزالة $count من التلاميذ الذين لم يعودوا في هذه الحلقة';
   }
 
   @override
@@ -925,7 +928,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get legendPartial => 'محفوظ جزئيًا';
 
   @override
-  String get legendNone => 'غير محفوظ';
+  String get legendNone => 'لم يُحفظ';
 
   @override
   String get legendRevision => 'يحتاج مراجعة';
@@ -1089,7 +1092,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notificationsMarkAllRead => 'تحديد الكل كمقروء';
 
   @override
-  String get notificationsEmpty => 'لا توجد إشعارات';
+  String get notificationsEmpty => 'لا إشعارات بعد';
 
   @override
   String get notificationsBadgeCapped => '99+';
@@ -1104,4 +1107,413 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dateYesterday => 'أمس';
+
+  @override
+  String get weekdayMonday => 'الاثنين';
+
+  @override
+  String get weekdayTuesday => 'الثلاثاء';
+
+  @override
+  String get weekdayWednesday => 'الأربعاء';
+
+  @override
+  String get weekdayThursday => 'الخميس';
+
+  @override
+  String get weekdayFriday => 'الجمعة';
+
+  @override
+  String get weekdaySaturday => 'السبت';
+
+  @override
+  String get weekdaySunday => 'الأحد';
+
+  @override
+  String countOf(int done, int total) {
+    return '$done من $total';
+  }
+
+  @override
+  String hizbOfTotal(String count, int total) {
+    return '$count من $total حزبًا';
+  }
+
+  @override
+  String get noValue => '—';
+
+  @override
+  String get seeAll => 'عرض الكل';
+
+  @override
+  String get monthJanuary => 'يناير';
+
+  @override
+  String get monthFebruary => 'فبراير';
+
+  @override
+  String get monthMarch => 'مارس';
+
+  @override
+  String get monthApril => 'أبريل';
+
+  @override
+  String get monthMay => 'مايو';
+
+  @override
+  String get monthJune => 'يونيو';
+
+  @override
+  String get monthJuly => 'يوليو';
+
+  @override
+  String get monthAugust => 'أغسطس';
+
+  @override
+  String get monthSeptember => 'سبتمبر';
+
+  @override
+  String get monthOctober => 'أكتوبر';
+
+  @override
+  String get monthNovember => 'نوفمبر';
+
+  @override
+  String get monthDecember => 'ديسمبر';
+
+  @override
+  String homeDateLine(
+    String weekday,
+    int day,
+    String month,
+    String institution,
+  ) {
+    return '$weekday $day $month · $institution';
+  }
+
+  @override
+  String homeGreeting(String name) {
+    return 'مرحبًا، $name';
+  }
+
+  @override
+  String get homeKpiRecordedToday => 'حصص مسجّلة اليوم';
+
+  @override
+  String get homeKpiAttendance7d => 'الحضور (7 أيام)';
+
+  @override
+  String get homeKpiNewHizbMonth => 'أحزاب جديدة (الشهر)';
+
+  @override
+  String get homeFollowUp => 'يحتاجون متابعة';
+
+  @override
+  String get homeMyClasses => 'حلقاتي';
+
+  @override
+  String homeClassStudents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طالب',
+      many: '$count طالبًا',
+      few: '$count طلاب',
+      two: 'طالبان',
+      one: 'طالب واحد',
+      zero: 'لا طلاب',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String homeClassLine(int count, String date) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طالب',
+      many: '$count طالبًا',
+      few: '$count طلاب',
+      two: 'طالبان',
+      one: 'طالب واحد',
+      zero: 'لا طلاب',
+    );
+    return '$_temp0 · آخر حصة $date';
+  }
+
+  @override
+  String get homeRecordedToday => 'تمّ اليوم';
+
+  @override
+  String get homeNoSessionsYet => 'لا حصص بعد';
+
+  @override
+  String get homeNotRecordedToday => 'لم تُسجَّل اليوم';
+
+  @override
+  String get followUpAbsentTwice => 'غائب آخر حصتين';
+
+  @override
+  String get followUpWeakRevision => 'مراجعة ضعيفة تحتاج إعادة';
+
+  @override
+  String get followUpNoNewMemorization => 'لا حفظ جديد منذ 14 يومًا';
+
+  @override
+  String get followUpPillAbsent => 'غياب';
+
+  @override
+  String get followUpPillRevision => 'مراجعة';
+
+  @override
+  String get followUpPillMemorization => 'حفظ';
+
+  @override
+  String get followUpEmpty => 'لا أحد يحتاج متابعة الآن';
+
+  @override
+  String get teacherNoClasses => 'لا حلقات مسندة إليك بعد';
+
+  @override
+  String get teacherNoClassesHint =>
+      'عندما يسند إليك مدير المؤسسة حلقة ستظهر هنا.';
+
+  @override
+  String adminRoleLine(String institution) {
+    return 'مدير · $institution';
+  }
+
+  @override
+  String get adminOverviewTitle => 'نظرة عامة';
+
+  @override
+  String get adminKpiStudents => 'الطلاب';
+
+  @override
+  String get adminKpiClasses => 'الحلقات';
+
+  @override
+  String get adminKpiSessionsWeek => 'حصص هذا الأسبوع';
+
+  @override
+  String get adminClassesSection => 'الحلقات';
+
+  @override
+  String get adminManage => 'إدارة';
+
+  @override
+  String adminStaleDays(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'لا حصص منذ $n يوم',
+      many: 'لا حصص منذ $n يومًا',
+      few: 'لا حصص منذ $n أيام',
+      two: 'لا حصص منذ يومين',
+      one: 'لا حصص منذ يوم',
+      zero: 'لا حصص اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminPendingTitle => 'دعوات معلّقة';
+
+  @override
+  String adminPendingRow(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n دعوة لم تُقبل بعد',
+      many: '$n دعوة لم تُقبل بعد',
+      few: '$n دعوات لم تُقبل بعد',
+      two: 'دعوتان لم تُقبلا بعد',
+      one: 'دعوة واحدة لم تُقبل بعد',
+      zero: 'لا دعوات معلّقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get adminView => 'عرض';
+
+  @override
+  String get adminSummaryTitle => 'ملخص المؤسسة';
+
+  @override
+  String adminSummaryStale(int n) {
+    return 'حلقات بلا حصص حديثة: $n';
+  }
+
+  @override
+  String adminSummaryPending(int n) {
+    return 'دعوات لم تُقبل بعد: $n';
+  }
+
+  @override
+  String get parentRoleLine => 'ولي الأمر';
+
+  @override
+  String get parentHomeTitle => 'أبناؤكم';
+
+  @override
+  String get parentMemorized => 'الحفظ';
+
+  @override
+  String get parentLastSession => 'آخر حصة';
+
+  @override
+  String get parentLastNew => 'آخر حفظ';
+
+  @override
+  String get parentAttendance => 'الحضور';
+
+  @override
+  String get parentLatestNotifications => 'آخر الإشعارات';
+
+  @override
+  String get noChildrenTitle => 'لا يوجد أبناء مرتبطون بحسابك';
+
+  @override
+  String get noChildrenHint => 'يربط المعلّم حسابك بأبنائك، فيظهرون هنا.';
+
+  @override
+  String get recordSessionFab => 'تسجيل حصة';
+
+  @override
+  String get recordPickClass => 'اختر الحلقة';
+
+  @override
+  String get followUpOther => 'يحتاج متابعة';
+
+  @override
+  String get followUpPillOther => 'متابعة';
+
+  @override
+  String childCardPlace(String institution, String className, String riwaya) {
+    return '$institution · $className · $riwaya';
+  }
+
+  @override
+  String childCardPlaceNoClass(String institution, String riwaya) {
+    return '$institution · $riwaya';
+  }
+
+  @override
+  String get tabHome => 'الرئيسية';
+
+  @override
+  String get tabClasses => 'الحلقات';
+
+  @override
+  String get tabMembers => 'الأعضاء';
+
+  @override
+  String get tabNotifications => 'الإشعارات';
+
+  @override
+  String get tabMore => 'المزيد';
+
+  @override
+  String get moreTitle => 'المزيد';
+
+  @override
+  String saveWithCount(int done, int total) {
+    return 'حفظ الحصة · $done من $total';
+  }
+
+  @override
+  String recordSubtitle(String className, String day) {
+    return '$className · $day';
+  }
+
+  @override
+  String recordSuggested(String label) {
+    return 'مقترح: $label';
+  }
+
+  @override
+  String recordFilterAll(int n) {
+    return 'الكل $n';
+  }
+
+  @override
+  String recordFilterPending(int n) {
+    return 'لم يُسجَّل $n';
+  }
+
+  @override
+  String recordFilterAbsent(int n) {
+    return 'غائبون $n';
+  }
+
+  @override
+  String get recordFilterEmpty => 'لا أحد في هذا التصنيف';
+
+  @override
+  String get progressTotal => 'الحفظ الكلي';
+
+  @override
+  String get recentSessions => 'آخر الحصص';
+
+  @override
+  String get classAverageMemorized => 'متوسط الحفظ';
+
+  @override
+  String get classAttendance30 => 'الحضور (30 يومًا)';
+
+  @override
+  String hizbCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n حزب',
+      many: '$n حزبًا',
+      few: '$n أحزاب',
+      two: 'حزبان',
+      one: 'حزب واحد',
+      zero: '0 حزب',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hizbCountDecimal(String count) {
+    return '$count حزب';
+  }
+
+  @override
+  String get classTabStudents => 'الطلاب';
+
+  @override
+  String get classTabSessions => 'الحصص';
+
+  @override
+  String classSessionLine(String date, String subject) {
+    return '$date · $subject';
+  }
+
+  @override
+  String classSessionPresent(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n حاضر',
+      many: '$n حاضرًا',
+      few: '$n حاضرين',
+      two: 'حاضران',
+      one: 'حاضر واحد',
+      zero: 'لا حاضرين',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get classSessionsEmpty => 'لا حصص في آخر 30 يومًا';
+
+  @override
+  String get classesEmptyCreate => 'إنشاء حلقة';
+
+  @override
+  String get studentsEmptyAdd => 'إضافة طالب';
 }

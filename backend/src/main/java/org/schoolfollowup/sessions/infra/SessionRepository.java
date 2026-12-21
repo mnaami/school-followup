@@ -28,7 +28,22 @@ public interface SessionRepository extends JpaRepository<Session, UUID> {
         long getEntryCount();
     }
 
+    /** A class's newest session date. */
+    interface ClassDate {
+        UUID getClassId();
+        LocalDate getDate();
+    }
+
     Optional<Session> findByIdAndInstitutionId(UUID id, UUID institutionId);
+
+    /** {@code max(date)} per class; classes without a session are absent. */
+    @Query("select s.classId as classId, max(s.date) as date from Session s"
+        + " where s.institutionId = :iid and s.classId in :classIds group by s.classId")
+    List<ClassDate> lastSessionDates(@Param("iid") UUID institutionId, @Param("classIds") Collection<UUID> classIds);
+
+    /** Sessions of the classes dated in {@code [from, to]}. */
+    long countByInstitutionIdAndClassIdInAndDateBetween(UUID institutionId, Collection<UUID> classIds,
+                                                        LocalDate from, LocalDate to);
 
     @Query("select s.id as id, s.classId as classId, s.subjectId as subjectId, s.teacherId as teacherId,"
         + " s.date as date, s.note as note,"

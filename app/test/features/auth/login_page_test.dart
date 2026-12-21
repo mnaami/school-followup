@@ -1,11 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:school_followup/core/ui/tokens.dart';
 import 'package:school_followup/core/config.dart';
+import 'package:school_followup/core/ui/app_logo.dart';
 
 import '../../core/fake_backend.dart';
 import 'auth_harness.dart';
 
 void main() {
+  testWidgets('loginShowsLogoLockup', (tester) async {
+    await startApp(tester, '/login');
+
+    expect(find.byType(BrandLockup), findsOneWidget);
+    expect(find.text('لحلقات تحفيظ القرآن'), findsOneWidget);
+  });
+
+  testWidgets('the brand band is anchored at the top, full-bleed, with the card right under it', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(top: 24);
+    addTearDown(tester.view.reset);
+    await startApp(tester, '/login');
+
+    final band = tester.getRect(find.byKey(const Key('authBrandBand')));
+    expect(band.top, 0, reason: 'under the status bar, no empty band above');
+    expect(band.width, 400, reason: 'full-bleed');
+    // The lockup stays clear of the status bar.
+    expect(tester.getRect(find.byType(BrandLockup)).top, greaterThanOrEqualTo(24));
+    final card = tester.getRect(find.byKey(const Key('authCard')));
+    expect(card.top - band.bottom, lessThanOrEqualTo(AppSpace.lg));
+
+    // Still scrollable with the keyboard open.
+    tester.view.viewInsets = const FakeViewPadding(bottom: 500);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.scrollUntilVisible(find.byKey(const Key('submit')), 100, scrollable: find.byType(Scrollable).first);
+    expect(find.byKey(const Key('submit')).hitTestable(), findsOneWidget);
+  });
+
   testWidgets('loginShowsFieldErrors', (tester) async {
     final backend = FakeBackend()..loginFieldErrors = {'email': 'must be a well-formed email address'};
     await startApp(tester, '/login', backend: backend);

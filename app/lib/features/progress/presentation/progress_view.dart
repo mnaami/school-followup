@@ -2,8 +2,16 @@ import 'package:api_client/api_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme.dart';
+import '../../../core/ui/states.dart';
+import '../../../core/ui/format_number.dart';
 import '../../../core/ui/format_percent.dart';
+import '../../../core/ui/kpi_card.dart';
+import '../../../core/ui/progress_bars.dart';
 import '../../../core/ui/riwaya_badge.dart';
+import '../../../core/ui/section_header.dart';
+import '../../../core/ui/status_pill.dart';
+import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../institutions/presentation/admin_gate.dart' show LoadError;
 import '../../roster/data/roster_repository.dart' show isoDate;
@@ -24,6 +32,7 @@ class ProgressView extends StatelessWidget {
     required this.onRetryHistory,
     this.levels = const [],
     this.showPrivateNotes = false,
+    this.today,
   });
 
   final String name;
@@ -38,27 +47,40 @@ class ProgressView extends StatelessWidget {
   final List<RatingLevelResponse> levels;
   final bool showPrivateNotes;
 
+  /// Today's calendar day, for the history's relative day headers.
+  final DateTime? today;
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final p = progress;
+    final hizbCount = p.hizbs.length;
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpace.lg),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _Header(name: name, riwaya: p.riwaya.name),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.lg),
+            KpiCard(
+              key: const Key('totalHizbs'),
+              label: l.progressTotal,
+              value: l.hizbOfTotal(
+                formatHizb(p.percent.toDouble() * hizbCount),
+                hizbCount,
+              ),
+            ),
+            const SizedBox(height: AppSpace.lg),
             PercentBar(
               key: const Key('percentBar'),
               label: l.progressPercentLabel,
               value: p.percent.toDouble(),
             ),
             if (p.targetPercent != null) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.md),
               PercentBar(
                 key: const Key('targetBar'),
                 label: l.progressTargetLabel,
@@ -66,37 +88,34 @@ class ProgressView extends StatelessWidget {
                 secondary: true,
               ),
             ],
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.lg),
             _Labelled(
               l.progressReached,
-              p.reached?.label ?? l.progressNothingYet,
+              p.reached?.label,
+              fallback: l.progressNothingYet,
             ),
             _Labelled(
               l.progressNext,
-              p.nextNew?.label ?? l.progressNothingYet,
+              p.nextNew?.label,
+              fallback: l.progressNothingYet,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpace.xl),
             HizbMap(hizbs: p.hizbs.toList()),
-            const SizedBox(height: 24),
+            const SizedBox(height: AppSpace.xl),
             _Revision(items: weakFirst(p.needsRevision)),
-            const SizedBox(height: 24),
-            Text(
-              l.historyTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
+            const SizedBox(height: AppSpace.xl),
+            SectionHeader(title: l.recentSessions),
             history.when(
-              loading: () => const Padding(
-                padding: EdgeInsets.all(16),
-                child: Center(child: CircularProgressIndicator()),
-              ),
+              loading: () => const SkeletonList(itemCount: 3, shrinkWrap: true),
               error: (e, _) => SizedBox(
-                height: 160,
+                height: AppSize.errorBlock,
                 child: LoadError(error: e, onRetry: onRetryHistory),
               ),
               data: (h) => HistoryTimeline(
                 history: h,
                 levels: levels,
                 showPrivateNotes: showPrivateNotes,
+                today: today,
               ),
             ),
           ],
@@ -116,7 +135,10 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     children: [
       Expanded(
-        child: Text(name, style: Theme.of(context).textTheme.headlineSmall),
+        child: Text(
+          name,
+          style: AppType.titleLarge.copyWith(color: AppColors.textPrimary),
+        ),
       ),
       RiwayaBadge.fromApi(riwaya),
     ],
@@ -137,7 +159,6 @@ class PercentBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final l = AppLocalizations.of(context);
     return Semantics(
       container: true,
@@ -149,22 +170,26 @@ class PercentBar extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(label)),
+              Expanded(
+                child: Text(
+                  label,
+                  style: AppType.bodyMedium.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
               Text(
                 formatPercent(value, l),
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: AppType.labelLarge.copyWith(
+                  color: AppColors.textPrimary,
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 4),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: value.clamp(0.0, 1.0),
-              minHeight: 10,
-              color: secondary ? scheme.tertiary : scheme.primary,
-              backgroundColor: scheme.surfaceContainerHighest,
-            ),
+          const SizedBox(height: AppSpace.xs),
+          AppProgressBar(
+            value: value,
+            color: secondary ? AppColors.gold : AppColors.accent,
           ),
         ],
       ),
@@ -172,20 +197,33 @@ class PercentBar extends StatelessWidget {
   }
 }
 
+/// «title: range»; the range in the Quran font, [fallback] in the UI font
+/// when there is none.
 class _Labelled extends StatelessWidget {
-  const _Labelled(this.title, this.value);
+  const _Labelled(this.title, this.range, {required this.fallback});
 
   final String title;
-  final String value;
+  final String? range;
+  final String fallback;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4),
+    padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('$title: ', style: Theme.of(context).textTheme.labelLarge),
-        Expanded(child: Text(value)),
+        Text(
+          '$title: ',
+          style: AppType.labelLarge.copyWith(color: AppColors.textSecondary),
+        ),
+        Expanded(
+          child: range == null
+              ? Text(fallback)
+              : Text(
+                  range!,
+                  style: quranTextStyle(context).merge(AppType.quranLabel),
+                ),
+        ),
       ],
     ),
   );
@@ -199,30 +237,26 @@ class _Revision extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l.revisionTitle, style: theme.textTheme.titleMedium),
+        SectionHeader(title: l.revisionTitle),
         if (items.isEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.only(top: AppSpace.xs),
             child: Text(l.revisionEmpty),
           ),
         for (final r in items)
           ListTile(
             key: Key('revision-${r.fromIdx}'),
             contentPadding: EdgeInsets.zero,
-            title: Text(r.label),
+            title: Text(
+              r.label,
+              style: quranTextStyle(context).merge(AppType.quranLabel),
+            ),
             subtitle: Text(l.revisionSince(isoDate(r.since.toDateTime()))),
             trailing: r.weak
-                ? Chip(
-                    label: Text(l.weakMarker),
-                    backgroundColor: theme.colorScheme.errorContainer,
-                    labelStyle: TextStyle(
-                      color: theme.colorScheme.onErrorContainer,
-                    ),
-                  )
+                ? StatusPill(label: l.weakMarker, tone: PillTone.bad)
                 : null,
           ),
       ],

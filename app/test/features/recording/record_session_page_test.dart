@@ -199,6 +199,26 @@ Future<Database> _queuedDb(WidgetTester tester, {OutboxStatus status = OutboxSta
   return db!;
 }
 
+/// [n] Warsh students `s0`…, each with a suggested NEW range.
+FakeBackend _manyBackend(int n) {
+  final b = FakeBackend();
+  b.students
+    ..clear()
+    ..addAll([for (var i = 0; i < n; i++) _rosterStudent('s$i', 'طالب', 'رقم $i', 'WARSH')]);
+  b.templateStudents.addAll([
+    for (var i = 0; i < n; i++)
+      {
+        'studentId': 's$i',
+        'firstName': 'طالب',
+        'lastName': 'رقم $i',
+        'riwaya': 'WARSH',
+        'suggestedNew': _range(_warshNew, 'الحزب 59، الثمن 4'),
+        'suggestedRevision': null,
+      },
+  ]);
+  return b;
+}
+
 void main() {
   testWidgets('prefillsSuggestedNewPerStudent', (tester) async {
     await _open(tester);
@@ -598,7 +618,7 @@ void main() {
         detail: 'Not a teacher of this class',
       );
     await _open(tester, backend: b);
-    expect(find.text('لا يمكنك تسجيل حصص هذا القسم إلا إذا كنت مشرفًا أو معلّمًا له.'), findsOneWidget);
+    expect(find.text('لا يمكنك تسجيل حصص هذه الحلقة إلا إذا كنت مشرفًا أو معلّمًا لها.'), findsOneWidget);
   });
   testWidgets('a save still in the outbox is offered and reopened from it', (tester) async {
     final db = await _queuedDb(tester);
@@ -685,11 +705,118 @@ void main() {
     await tester.tap(find.byKey(const Key('openExisting')));
     await _settle(tester);
     expect(find.byKey(const Key('droppedStudents')), findsOneWidget);
-    expect(find.text('تمت إزالة 1 من التلاميذ الذين لم يعودوا في هذا القسم'), findsOneWidget);
+    expect(find.text('تمت إزالة 1 من التلاميذ الذين لم يعودوا في هذه الحلقة'), findsOneWidget);
 
     await _tap(tester, 'attendance-t2');
     await _save(tester);
     final ids = ((await r.body(tester))['students'] as List).map((l) => (l as Map)['studentId']);
     expect(ids, isNot(contains('moved-away')));
+  });
+
+  testWidgets('headerShowsClassAndToday', (tester) async {
+    await _open(tester);
+    expect(find.text('القسم الأول · اليوم'), findsOneWidget);
+    expect(find.text('تسجيل حصة'), findsOneWidget);
+  });
+
+  testWidgets('stickySaveShowsDoneOfTotal', (tester) async {
+    await _open(tester, backend: _manyBackend(14));
+    expect(find.text('حفظ الحصة · 0 من 14'), findsOneWidget);
+    for (var i = 0; i < 5; i++) {
+      await _tap(tester, 'rate-new-s$i-L1');
+    }
+    expect(find.text('حفظ الحصة · 5 من 14'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byKey(const Key('recordSave')), matching: find.text('حفظ الحصة · 5 من 14')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('saveBarVisibleWithoutScrollingFor40Students', (tester) async {
+    await _open(tester, backend: _manyBackend(40));
+    final screen = Offset.zero & (tester.view.physicalSize / tester.view.devicePixelRatio);
+    final save = tester.getRect(find.byKey(const Key('recordSave')));
+    expect(screen.contains(save.topLeft) && screen.contains(save.bottomRight - const Offset(1, 1)), isTrue,
+        reason: 'save at $save inside $screen');
+    expect(find.byKey(const Key('student-s39')), findsNothing, reason: 'the list is longer than the screen');
+  });
+
+  testWidgets('attendanceTargetsAtLeast48', (tester) async {
+    await _open(tester);
+    for (final sid in ['t1', 't2', 't3']) {
+      await tester.ensureVisible(find.byKey(Key('attendance-$sid')));
+      await tester.pumpAndSettle();
+      final size = tester.getSize(find.byKey(Key('attendance-$sid')));
+      expect(size.height, greaterThanOrEqualTo(48), reason: sid);
+      expect(size.width, greaterThanOrEqualTo(48), reason: sid);
+    }
+  });
+
+  testWidgets('filterPendingHidesDone', (tester) async {
+    await _open(tester);
+    expect(find.text('الكل 3'), findsOneWidget);
+    expect(find.text('لم يُسجَّل 3'), findsOneWidget);
+    expect(find.text('غائبون 0'), findsOneWidget);
+
+    await _tap(tester, 'rate-new-t1-L1'); // rated: done
+    await _tap(tester, 'attendance-t2'); // absent: done
+    expect(find.text('لم يُسجَّل 1'), findsOneWidget);
+    expect(find.text('غائبون 1'), findsOneWidget);
+
+    await _tap(tester, 'filter-pending');
+    expect(find.byKey(const Key('student-t1')), findsNothing);
+    expect(find.byKey(const Key('student-t2')), findsNothing);
+    expect(find.byKey(const Key('student-t3')), findsOneWidget);
+
+    await _tap(tester, 'filter-absent');
+    expect(find.byKey(const Key('student-t1')), findsNothing);
+    expect(find.byKey(const Key('student-t2')), findsOneWidget);
+    expect(find.byKey(const Key('student-t3')), findsNothing);
+
+    await _tap(tester, 'filter-all');
+    for (final sid in ['t1', 't2', 't3']) {
+      expect(find.byKey(Key('student-$sid')), findsOneWidget);
+    }
+  });
+
+  testWidgets('recordingTapsUnchanged', (tester) async {
+    final r = await _open(tester);
+    // One tap marks absent, one tap saves.
+    await tester.tap(find.byKey(const Key('attendance-t2')));
+    await tester.pumpAndSettle();
+    expect(_inRow('t2', find.text('غائب')), findsOneWidget);
+    await _save(tester);
+    expect(_line(await r.body(tester), 't2')['attendance'], 'ABSENT');
+  });
+  testWidgets('pendingFilterKeepsARowMidEntry', (tester) async {
+    await _open(tester);
+    await _tap(tester, 'filter-pending');
+    await _tap(tester, 'rate-new-t1-L1'); // t1 is now done…
+    expect(
+      find.byKey(const Key('student-t1')),
+      findsOneWidget,
+      reason: '…but stays while the filter is on',
+    );
+    expect(
+      find.text('لم يُسجَّل 2'),
+      findsOneWidget,
+      reason: 'the count is live',
+    );
+    await _tap(tester, 'addRevision-t1');
+    await _tap(tester, 'rate-rev-t1-0-L2');
+    expect(
+      tester
+          .widget<RatingChip>(find.byKey(const Key('rate-rev-t1-0-L2')))
+          .selected,
+      isTrue,
+    );
+
+    await _save(tester);
+    expect(
+      find.byKey(const Key('student-t1')),
+      findsNothing,
+      reason: 'saving takes the filter again',
+    );
+    expect(find.byKey(const Key('student-t2')), findsOneWidget);
   });
 }

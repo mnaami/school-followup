@@ -22,6 +22,8 @@ public interface StudentRepository extends JpaRepository<Student, UUID> {
 
     List<Student> findByInstitutionIdAndActiveOrderByLastNameAscFirstNameAscIdAsc(UUID institutionId, boolean active);
 
+    long countByInstitutionIdAndActive(UUID institutionId, boolean active);
+
     @Query("select s from Student s where s.institutionId = :iid and s.active = :active and exists ("
         + "select 1 from Enrollment e where e.studentId = s.id and e.classId = :classId and e.endDate is null)"
         + " order by s.lastName, s.firstName, s.id")

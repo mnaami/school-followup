@@ -41,7 +41,6 @@ class _PasswordFieldState extends State<PasswordField> {
       decoration: InputDecoration(
         labelText: widget.label,
         errorText: widget.errorText,
-        border: const OutlineInputBorder(),
         suffixIcon: IconButton(
           tooltip: _obscure ? l.showPassword : l.hidePassword,
           icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),

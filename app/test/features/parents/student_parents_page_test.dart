@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:school_followup/core/ui/states.dart';
+
 import '../../core/fake_backend.dart';
 import '../auth/auth_harness.dart';
 
@@ -71,6 +73,20 @@ void main() {
   testWidgets('empty state', (tester) async {
     await _open(tester);
     expect(find.text('لا يوجد أولياء أمور مرتبطون'), findsOneWidget);
+  });
+
+  testWidgets('parentsEmptyStateText', (tester) async {
+    await _open(tester);
+    expect(
+      find.descendant(
+        of: find.byType(EmptyState),
+        matching: find.text('لا يوجد أولياء أمور مرتبطون'),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const Key('emptyAddParent')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('parentEmail')), findsOneWidget);
   });
 
   testWidgets('addVerifiedShowsLinked', (tester) async {

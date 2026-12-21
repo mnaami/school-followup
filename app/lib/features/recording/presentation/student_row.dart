@@ -8,6 +8,9 @@ import '../../../core/quran/quran_repository.dart';
 import '../../../core/quran/quran_structure.dart';
 import '../../../core/quran/range_formatter.dart';
 import '../../../core/quran/range_picker.dart';
+import '../../../core/theme.dart';
+import '../../../core/ui/app_list_row.dart';
+import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/recording_draft.dart';
 import 'rating_chips.dart';
@@ -49,7 +52,6 @@ class StudentRow extends ConsumerWidget {
     final st = ref.watch(provider.select((a) => a.value?.draft?.students[sid]));
     if (st == null) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final notifier = ref.read(provider.notifier);
     final showQuran = quran && !st.attendance.collapsed;
     final q = showQuran ? ref.watch(quranStructureProvider(st.riwaya)).value : null;
@@ -82,117 +84,138 @@ class StudentRow extends ConsumerWidget {
       if (r != null) notifier.addRevision(sid, r.$1, r.$2);
     }
 
-    return Card(
-      key: Key('student-$sid'),
-      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(12, 4, 4, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(child: Text(st.name, style: theme.textTheme.titleMedium)),
-                _AttendanceChip(
-                  key: Key('attendance-$sid'),
-                  name: st.name,
-                  attendance: st.attendance,
-                  onTap: () => notifier.cycleAttendance(sid),
-                ),
-                IconButton(
-                  key: Key('note-$sid'),
-                  tooltip: l.recordNoteFor(st.name),
-                  onPressed: () => unawaited(_editNotes(context, notifier, st)),
-                  icon: Icon(hasNotes ? Icons.sticky_note_2 : Icons.edit_note),
-                ),
-              ],
-            ),
-            if (showQuran) ...[
-              _EntryLine(
-                title: l.recordNew,
-                rangeKey: Key('newRange-$sid'),
-                rangeLabel: _label(q, st, st.newEntry, l),
-                pickLabel: l.recordPickRangeFor(l.recordNew, st.name),
-                onPick: () async {
-                  final e = st.newEntry;
-                  final initial = e != null ? (e.fromIdx, e.toIdx) : _defaultRange(q);
-                  final r = await pick(initial?.$1 ?? 1, initial?.$2 ?? 1);
-                  if (r != null) notifier.setNewRange(sid, r.$1, r.$2);
-                },
-                mistakes: st.newEntry == null
-                    ? null
-                    : _MistakesButton(
-                        key: Key('mistakes-new-$sid'),
-                        tooltip: l.recordMistakesFor(l.recordNew, st.name),
-                        note: st.newEntry!.mistakesNote,
-                        onEdit: () async {
-                          final n = await _editMistakes(context, st.newEntry!.mistakesNote);
-                          if (n != null) notifier.setNewMistakesNote(sid, n);
-                        },
-                      ),
-                chips: st.newEntry == null
-                    ? null
-                    : RatingChips(
-                        levels: levels,
-                        selectedId: st.newEntry!.ratingLevelId,
-                        keyPrefix: 'rate-new-$sid',
-                        semanticLabel: (level) => l.recordRatingFor(level, st.name),
-                        onTap: (id) => notifier.toggleNewRating(sid, id),
-                      ),
+    final suggestion = showQuran ? _suggestionLabel(q, st) : null;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.xs),
+      child: AppListRow(
+        key: Key('student-$sid'),
+        title: st.name,
+        subtitleWidget: suggestion == null
+            ? null
+            : Text(
+                l.recordSuggested(suggestion),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: quranTextStyle(context, color: AppColors.primary).merge(AppType.quranLabel),
               ),
-              for (final (i, rev) in st.revisions.indexed)
-                _EntryLine(
-                  title: l.recordRevision,
-                  rangeKey: Key('revRange-$sid-$i'),
-                  rangeLabel: _label(q, st, rev, l),
-                  pickLabel: l.recordPickRangeFor(l.recordRevision, st.name),
-                  onPick: () async {
-                    final r = await pick(rev.fromIdx, rev.toIdx);
-                    if (r != null) notifier.setRevisionRange(sid, i, r.$1, r.$2);
-                  },
-                  mistakes: _MistakesButton(
-                    key: Key('mistakes-rev-$sid-$i'),
-                    tooltip: l.recordMistakesFor(l.recordRevision, st.name),
-                    note: rev.mistakesNote,
-                    onEdit: () async {
-                      final n = await _editMistakes(context, rev.mistakesNote);
-                      if (n != null) notifier.setRevisionMistakesNote(sid, i, n);
-                    },
-                  ),
-                  onRemove: () => notifier.removeRevision(sid, i),
-                  removeKey: Key('removeRev-$sid-$i'),
-                  removeLabel: l.recordRemoveRevision,
-                  chips: RatingChips(
-                    levels: levels,
-                    selectedId: rev.ratingLevelId,
-                    keyPrefix: 'rate-rev-$sid-$i',
-                    semanticLabel: (level) => l.recordRevisionRatingFor(level, st.name),
-                    onTap: (id) => notifier.toggleRevisionRating(sid, i, id),
-                  ),
-                ),
-              if (st.canAddRevision)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Semantics(
-                    label: l.recordAddRevisionFor(st.name),
-                    excludeSemantics: true,
-                    button: true,
-                    // excludeSemantics drops the button's own tap action: give it back.
-                    onTap: () => unawaited(addRevision()),
-                    child: TextButton.icon(
-                      key: Key('addRevision-$sid'),
-                      style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-                      onPressed: () => unawaited(addRevision()),
-                      icon: const Icon(Icons.add),
-                      label: Text(l.recordAddRevision),
-                    ),
-                  ),
-                ),
-            ],
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _AttendanceChip(
+              key: Key('attendance-$sid'),
+              name: st.name,
+              attendance: st.attendance,
+              onTap: () => notifier.cycleAttendance(sid),
+            ),
+            IconButton(
+              key: Key('note-$sid'),
+              tooltip: l.recordNoteFor(st.name),
+              onPressed: () => unawaited(_editNotes(context, notifier, st)),
+              icon: Icon(hasNotes ? Icons.sticky_note_2 : Icons.edit_note),
+            ),
           ],
         ),
+        below: !showQuran
+            ? null
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _EntryLine(
+                    title: l.recordNew,
+                    rangeKey: Key('newRange-$sid'),
+                    rangeLabel: _label(q, st, st.newEntry, l),
+                    pickLabel: l.recordPickRangeFor(l.recordNew, st.name),
+                    onPick: () async {
+                      final e = st.newEntry;
+                      final initial = e != null ? (e.fromIdx, e.toIdx) : _defaultRange(q);
+                      final r = await pick(initial?.$1 ?? 1, initial?.$2 ?? 1);
+                      if (r != null) notifier.setNewRange(sid, r.$1, r.$2);
+                    },
+                    mistakes: st.newEntry == null
+                        ? null
+                        : _MistakesButton(
+                            key: Key('mistakes-new-$sid'),
+                            tooltip: l.recordMistakesFor(l.recordNew, st.name),
+                            note: st.newEntry!.mistakesNote,
+                            onEdit: () async {
+                              final n = await _editMistakes(context, st.newEntry!.mistakesNote);
+                              if (n != null) notifier.setNewMistakesNote(sid, n);
+                            },
+                          ),
+                    chips: st.newEntry == null
+                        ? null
+                        : RatingChips(
+                            levels: levels,
+                            selectedId: st.newEntry!.ratingLevelId,
+                            keyPrefix: 'rate-new-$sid',
+                            semanticLabel: (level) => l.recordRatingFor(level, st.name),
+                            onTap: (id) => notifier.toggleNewRating(sid, id),
+                          ),
+                  ),
+                  for (final (i, rev) in st.revisions.indexed)
+                    _EntryLine(
+                      title: l.recordRevision,
+                      rangeKey: Key('revRange-$sid-$i'),
+                      rangeLabel: _label(q, st, rev, l),
+                      pickLabel: l.recordPickRangeFor(l.recordRevision, st.name),
+                      onPick: () async {
+                        final r = await pick(rev.fromIdx, rev.toIdx);
+                        if (r != null) notifier.setRevisionRange(sid, i, r.$1, r.$2);
+                      },
+                      mistakes: _MistakesButton(
+                        key: Key('mistakes-rev-$sid-$i'),
+                        tooltip: l.recordMistakesFor(l.recordRevision, st.name),
+                        note: rev.mistakesNote,
+                        onEdit: () async {
+                          final n = await _editMistakes(context, rev.mistakesNote);
+                          if (n != null) notifier.setRevisionMistakesNote(sid, i, n);
+                        },
+                      ),
+                      onRemove: () => notifier.removeRevision(sid, i),
+                      removeKey: Key('removeRev-$sid-$i'),
+                      removeLabel: l.recordRemoveRevision,
+                      chips: RatingChips(
+                        levels: levels,
+                        selectedId: rev.ratingLevelId,
+                        keyPrefix: 'rate-rev-$sid-$i',
+                        semanticLabel: (level) => l.recordRevisionRatingFor(level, st.name),
+                        onTap: (id) => notifier.toggleRevisionRating(sid, i, id),
+                      ),
+                    ),
+                  if (st.canAddRevision)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Semantics(
+                        label: l.recordAddRevisionFor(st.name),
+                        excludeSemantics: true,
+                        button: true,
+                        // excludeSemantics drops the button's own tap action: give it back.
+                        onTap: () => unawaited(addRevision()),
+                        child: TextButton.icon(
+                          key: Key('addRevision-$sid'),
+                          onPressed: () => unawaited(addRevision()),
+                          icon: const Icon(Icons.add),
+                          label: Text(l.recordAddRevision),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
       ),
     );
+  }
+
+  /// «مقترح: …» for the suggested NEW range, in the student's own riwaya and
+  /// unit (the server's label while the structure is unavailable).
+  static String? _suggestionLabel(QuranStructure? q, StudentDraft st) {
+    final s = st.suggestedNew;
+    if (s == null) return null;
+    if (q == null) return st.suggestedNewLabel;
+    try {
+      return RangeFormatter.format(q, st.unit, s.$1, s.$2);
+    } on ArgumentError {
+      return st.suggestedNewLabel;
+    }
   }
 
   /// The first unit of the student's riwaya: a start for picking a range
@@ -246,7 +269,7 @@ class _MistakesButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
         tooltip: tooltip,
-        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        constraints: const BoxConstraints(minWidth: AppSize.minTouch, minHeight: AppSize.minTouch),
         onPressed: onEdit,
         icon: Icon((note ?? '').isEmpty ? Icons.report_outlined : Icons.report),
       );
@@ -275,7 +298,7 @@ class _MistakesSheetState extends State<_MistakesSheet> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(AppSpace.lg, 0, AppSpace.lg, AppSpace.lg + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -289,10 +312,10 @@ class _MistakesSheetState extends State<_MistakesSheet> {
             maxLength: maxNoteLength,
             decoration: InputDecoration(labelText: l.recordMistakesNote, border: const OutlineInputBorder()),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.lg),
           FilledButton(
             key: const Key('mistakesSave'),
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(AppSize.minTouch)),
             onPressed: () => Navigator.of(context).pop(_controller.text),
             child: Text(l.save),
           ),
@@ -330,16 +353,15 @@ class _EntryLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.only(top: AppSpace.xs),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Text('$title:', style: theme.textTheme.labelLarge),
-              const SizedBox(width: 4),
+              Text('$title:', style: AppType.labelLarge.copyWith(color: AppColors.textSecondary)),
+              const SizedBox(width: AppSpace.xs),
               Expanded(
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -347,9 +369,11 @@ class _EntryLine extends StatelessWidget {
                     label: pickLabel,
                     child: TextButton(
                       key: rangeKey,
-                      style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
                       onPressed: onPick,
-                      child: Text(rangeLabel),
+                      child: Text(
+                        rangeLabel,
+                        style: quranTextStyle(context, color: AppColors.primary).merge(AppType.quranLabel),
+                      ),
                     ),
                   ),
                 ),
@@ -378,12 +402,11 @@ class _AttendanceChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
     final (icon, bg, fg) = switch (attendance) {
-      Attendance.present => (Icons.check, scheme.primaryContainer, scheme.onPrimaryContainer),
-      Attendance.absent => (Icons.close, scheme.errorContainer, scheme.onErrorContainer),
-      Attendance.late => (Icons.schedule, scheme.tertiaryContainer, scheme.onTertiaryContainer),
-      Attendance.excused => (Icons.event_busy, scheme.surfaceContainerHighest, scheme.onSurfaceVariant),
+      Attendance.present => (Icons.check, AppColors.primary, AppColors.surface),
+      Attendance.absent => (Icons.close, AppColors.badSoft, AppColors.bad),
+      Attendance.late => (Icons.schedule, AppColors.warnSoft, AppColors.warn),
+      Attendance.excused => (Icons.event_busy, AppColors.surfaceMuted, AppColors.textSecondary),
     };
     final text = attendanceLabel(attendance, l);
     return Semantics(
@@ -399,16 +422,16 @@ class _AttendanceChip extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48, minWidth: 96),
+            constraints: const BoxConstraints(minHeight: AppSize.minTouch, minWidth: 2 * AppSize.minTouch),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(icon, size: 18, color: fg),
-                  const SizedBox(width: 4),
-                  Text(text, style: TextStyle(color: fg, fontWeight: FontWeight.w600)),
+                  Icon(icon, size: AppSize.iconSm, color: fg),
+                  const SizedBox(width: AppSpace.xs),
+                  Text(text, style: AppType.labelLarge.copyWith(color: fg)),
                 ],
               ),
             ),
@@ -447,13 +470,13 @@ class _NotesSheetState extends State<_NotesSheet> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(AppSpace.lg, 0, AppSpace.lg, AppSpace.lg + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(l.recordNotesTitle(widget.name), style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
           TextField(
             key: const Key('teacherNote'),
             controller: _teacher,
@@ -462,7 +485,7 @@ class _NotesSheetState extends State<_NotesSheet> {
             maxLength: maxNoteLength,
             decoration: InputDecoration(labelText: l.recordTeacherNote, border: const OutlineInputBorder()),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: AppSpace.md),
           TextField(
             key: const Key('privateNote'),
             controller: _private,
@@ -475,10 +498,10 @@ class _NotesSheetState extends State<_NotesSheet> {
               prefixIcon: const Icon(Icons.lock_outline),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.lg),
           FilledButton(
             key: const Key('notesSave'),
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(AppSize.minTouch)),
             onPressed: () => Navigator.of(context).pop((_teacher.text, _private.text)),
             child: Text(l.save),
           ),

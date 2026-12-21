@@ -4,12 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/time/institution_today.dart';
+import '../../../core/ui/states.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../institutions/presentation/admin_gate.dart' show LoadError;
-import '../../notifications/presentation/notifications_bell.dart';
 import '../../progress/presentation/history_timeline.dart';
 import '../../progress/presentation/progress_view.dart';
 import '../data/children_repository.dart';
+import '../../home/data/home_repository.dart' show parentHomeProvider;
+import '../../../core/ui/app_back_button.dart';
 
 /// One child's progress for a parent: read-only, no private notes, no edit
 /// actions. A 404 means the link was removed (or never existed).
@@ -17,6 +20,11 @@ class ChildPage extends ConsumerWidget {
   const ChildPage({super.key, required this.sid});
 
   final String sid;
+
+  static DateTime _today(WidgetRef ref) {
+    final now = ref.watch(clockProvider)().toLocal();
+    return DateTime(now.year, now.month, now.day);
+  }
 
   Future<void> _refresh(WidgetRef ref) async {
     ref
@@ -35,24 +43,32 @@ class ChildPage extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final progress = ref.watch(childProgressProvider(sid));
     ChildSummaryDto? child;
-    for (final c in ref.watch(myChildrenProvider).value ?? const <ChildSummaryDto>[]) {
+    for (final c
+        in ref.watch(myChildrenProvider).value ?? const <ChildSummaryDto>[]) {
       if (c.studentId == sid) child = c;
     }
-    final name = child == null ? l.studentTitle : '${child.firstName} ${child.lastName}';
+    final name = child == null
+        ? l.studentTitle
+        : '${child.firstName} ${child.lastName}';
     return Scaffold(
-      appBar: AppBar(
-        title: Text(name),
-        actions: const [NotificationsBell()],
-      ),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(name)),
       body: progress.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(),
         error: (e, _) => _isNotFound(e)
             ? const _Unlinked()
-            : LoadError(error: e, onRetry: () => ref.invalidate(childProgressProvider(sid))),
+            : LoadError(
+                error: e,
+                onRetry: () => ref.invalidate(childProgressProvider(sid)),
+              ),
         data: (p) => ProgressView(
           name: name,
           progress: p,
-          history: _timeline(ref.watch(childHistoryProvider(sid)), ref.watch(childAttendanceProvider(sid))),
+          history: _timeline(
+            ref.watch(childHistoryProvider(sid)),
+            ref.watch(childAttendanceProvider(sid)),
+          ),
+          // A parent follows several institutions: the device's day.
+          today: _today(ref),
           onRefresh: () => _refresh(ref),
           onRetryHistory: () => ref
             ..invalidate(childHistoryProvider(sid))
@@ -63,14 +79,17 @@ class ChildPage extends ConsumerWidget {
   }
 }
 
-bool _isNotFound(Object e) => e is DioException && e.response?.statusCode == 404;
+bool _isNotFound(Object e) =>
+    e is DioException && e.response?.statusCode == 404;
 
 AsyncValue<TimelineHistory> _timeline(
   AsyncValue<List<ParentEntryDto>> entries,
   AsyncValue<List<ParentAttendanceDto>> attendance,
 ) {
   for (final v in [entries, attendance]) {
-    if (v.hasError) return AsyncError(v.error!, v.stackTrace ?? StackTrace.current);
+    if (v.hasError) {
+      return AsyncError(v.error!, v.stackTrace ?? StackTrace.current);
+    }
   }
   final e = entries.value;
   final a = attendance.value;
@@ -89,26 +108,20 @@ class _Unlinked extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(l.childUnlinked, key: const Key('childUnlinked'), textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            FilledButton(
-              key: const Key('backToChildren'),
-              style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
-              onPressed: () {
-                // The list must drop the child that is gone.
-                ref.invalidate(myChildrenProvider);
-                context.go('/children');
-              },
-              child: Text(l.backToChildren),
-            ),
-          ],
-        ),
+    return KeyedSubtree(
+      key: const Key('childUnlinked'),
+      child: EmptyState(
+        icon: Icons.link_off,
+        title: l.childUnlinked,
+        actionLabel: l.backToChildren,
+        actionKey: const Key('backToChildren'),
+        onAction: () {
+          // The list must drop the child that is gone.
+          ref
+            ..invalidate(myChildrenProvider)
+            ..invalidate(parentHomeProvider);
+          context.go('/children');
+        },
       ),
     );
   }

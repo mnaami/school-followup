@@ -7,6 +7,7 @@ import '../../../core/api.dart';
 import '../../../core/ui/problem_mapper.dart';
 import '../../../core/ui/submit_button.dart';
 import '../../../core/ui/validators.dart';
+import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import 'auth_scaffold.dart';
 import 'password_field.dart';
@@ -67,9 +68,9 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
           TextButton(onPressed: () => context.go('/forgot'), child: Text(l.forgotTitle)),
         ] else if (_done) ...[
           Text(l.resetDone, key: const Key('done')),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.lg),
           FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(AppSize.minTouch)),
             onPressed: () => context.go('/login'),
             child: Text(l.loginAction),
           ),
@@ -88,7 +89,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
                   textInputAction: TextInputAction.done,
                   onSubmitted: _submit,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpace.lg),
                 FormErrorText(_errors.general),
                 SubmitButton(key: const Key('submit'), label: l.resetAction, loading: _busy, onPressed: _submit),
               ],

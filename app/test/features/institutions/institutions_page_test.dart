@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:school_followup/core/ui/states.dart';
+import 'package:school_followup/core/ui/status_pill.dart';
+import 'package:school_followup/features/institutions/data/institutions_repository.dart';
+import 'package:api_client/api_client.dart';
+import 'dart:async';
 import 'package:school_followup/core/outbox/outbox_item.dart';
 import 'package:school_followup/core/outbox/outbox_providers.dart';
 import 'package:school_followup/core/outbox/outbox_store.dart';
@@ -17,13 +22,27 @@ class _UnreadableStore extends OutboxStore {
 }
 
 void main() {
+  testWidgets('institutionsLoadingShowsSkeleton', (tester) async {
+    final never = Completer<List<InstitutionSummary>>();
+    await startApp(
+      tester,
+      '/institutions',
+      refreshToken: 'r1',
+      settle: false,
+      overrides: [institutionsProvider.overrideWith((ref) => never.future)],
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(SkeletonList), findsOneWidget);
+  });
+
   testWidgets('listsInstitutionsWithRoles', (tester) async {
     await startApp(tester, '/institutions', refreshToken: 'r1');
 
     expect(find.text('مسجد النور'), findsOneWidget);
     expect(find.text('مدرسة الأمل'), findsOneWidget);
-    expect(find.widgetWithText(Chip, 'مشرف'), findsOneWidget);
-    expect(find.widgetWithText(Chip, 'معلّم'), findsOneWidget);
+    expect(find.widgetWithText(StatusPill, 'مشرف'), findsOneWidget);
+    expect(find.widgetWithText(StatusPill, 'معلّم'), findsOneWidget);
     expect(find.byKey(const Key('create')), findsOneWidget);
   });
 
@@ -51,6 +70,7 @@ void main() {
       backend: backend,
       refreshToken: 'r1',
     );
+    await waitForLoad(tester);
     expect(find.byKey(const Key('loadError')), findsOneWidget);
 
     backend.forcedProblems.clear();
@@ -58,14 +78,14 @@ void main() {
     expect(find.text('مسجد النور'), findsOneWidget);
   });
 
-  testWidgets('selectingOpensClasses', (tester) async {
+  testWidgets('selectingOpensHome', (tester) async {
     final h = await startApp(tester, '/institutions', refreshToken: 'r1');
 
     await tester.tap(find.text('مدرسة الأمل'));
     await tester.pumpAndSettle();
 
     expect(h.container.read(currentInstitutionProvider), 'i2');
-    expect(h.location, '/i/i2/classes');
+    expect(h.location, '/');
   });
 
   testWidgets('teacherDoesNotSeeAdminActions', (tester) async {
@@ -197,10 +217,20 @@ void main() {
     },
   );
 
+  testWidgets('creating an institution counts it in me.membershipCount', (tester) async {
+    final h = await startApp(tester, '/institutions/new', refreshToken: 'r1');
+    int count() => (h.container.read(authControllerProvider).value! as SignedIn).me.membershipCount;
+    expect(count(), 2);
+    await tester.enterText(find.byKey(const Key('name')), 'مسجد الهدى');
+    await tapAndWait(tester, find.byKey(const Key('submit')));
+    expect(count(), 3);
+  });
+
   testWidgets('settings are prefilled and saved as a full replacement', (
     tester,
   ) async {
     final h = await startApp(tester, '/i/i1/settings', refreshToken: 'r1');
+    await waitForLoad(tester);
 
     expect(find.widgetWithText(TextFormField, 'مسجد النور'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('name')), 'مسجد الفرقان');
@@ -230,6 +260,7 @@ void main() {
       backend: backend,
       refreshToken: 'r1',
     );
+    await waitForLoad(tester);
 
     await tapAndWait(tester, find.byKey(const Key('submit')));
 

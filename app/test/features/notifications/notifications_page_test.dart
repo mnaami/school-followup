@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/auth/auth_controller.dart';
+import 'package:school_followup/core/ui/states.dart';
 
 import '../auth/auth_harness.dart';
 import '../children/children_fixtures.dart';
@@ -70,6 +71,23 @@ void main() {
     expect(find.byKey(const Key('notificationsEmpty')), findsOneWidget);
   });
 
+  testWidgets('notificationsEmptyState', (tester) async {
+    await startApp(
+      tester,
+      '/notifications',
+      backend: notifiedParent([]),
+      refreshToken: 'r1',
+      overrides: fixedClock,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(EmptyState),
+        matching: find.text('لا إشعارات بعد'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('tapMarksReadAndOpensChild', (tester) async {
     final backend = notifiedParent([
       notificationJson('n1', createdAt: DateTime.utc(2026, 12, 19, 8)),
@@ -86,7 +104,7 @@ void main() {
 
     expect(h.backend.callsTo('/api/v1/me/notifications/n1/read'), hasLength(1));
     expect(h.backend.notifications.single['readAt'], isNotNull);
-    expect(h.location, '/children/s1');
+    expect(h.topLocation, '/children/s1');
     expect(find.byKey(const Key('percentBar')), findsOneWidget);
   });
 
@@ -112,6 +130,23 @@ void main() {
     );
     expect(find.byKey(const Key('unreadDot-n1')), findsNothing);
     expect(find.byKey(const Key('unreadDot-n2')), findsNothing);
+    expect(find.byKey(const Key('markAllRead')), findsNothing, reason: 'nothing left to mark');
+  });
+
+  testWidgets('no mark-all action without unread notifications', (tester) async {
+    await startApp(tester, '/notifications', backend: notifiedParent([]), refreshToken: 'r1', overrides: fixedClock);
+    expect(find.byKey(const Key('markAllRead')), findsNothing, reason: 'empty inbox');
+
+    await tester.pumpWidget(const SizedBox());
+    await startApp(
+      tester,
+      '/notifications',
+      backend: notifiedParent([notificationJson('n1', createdAt: DateTime.utc(2026, 12, 19, 8), read: true)]),
+      refreshToken: 'r1',
+      overrides: fixedClock,
+    );
+    expect(find.byKey(const Key('notification-n1')), findsOneWidget);
+    expect(find.byKey(const Key('markAllRead')), findsNothing, reason: 'all read');
   });
 
   testWidgets('loadsMoreOnScroll', (tester) async {
@@ -295,7 +330,7 @@ void main() {
       overrides: fixedClock,
     );
     await tapAndWait(tester, find.byKey(const Key('notification-n2')));
-    expect(h.location, '/children/s2');
+    expect(h.topLocation, '/children/s2');
     expect(backend.callsTo('/api/v1/me/children/s2/progress'), isNotEmpty);
     expect(backend.callsTo('/api/v1/me/children/s1/progress'), isEmpty);
   });

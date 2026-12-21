@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../ui/tokens.dart';
 import 'outbox_item.dart';
 import 'outbox_providers.dart';
 import 'outbox_store.dart';
@@ -19,9 +20,13 @@ class OutboxBadge extends ConsumerWidget {
     final pending = ref.watch(pendingCountProvider);
     final failed = ref.watch(failedItemsProvider).length;
     final snapshot = ref.watch(outboxProvider).value;
-    final unreadable = (snapshot?.unreadable ?? 0) > 0 || (snapshot?.readFailed ?? false);
-    if (pending == 0 && failed == 0 && !unreadable) return const SizedBox.shrink();
+    final unreadable =
+        (snapshot?.unreadable ?? 0) > 0 || (snapshot?.readFailed ?? false);
+    if (pending == 0 && failed == 0 && !unreadable) {
+      return const SizedBox.shrink();
+    }
     final l = AppLocalizations.of(context);
+    // The theme's scheme maps to the tokens (error = bad, primary = primary).
     final scheme = Theme.of(context).colorScheme;
     final warn = failed > 0 || unreadable;
     return IconButton(
@@ -32,13 +37,16 @@ class OutboxBadge extends ConsumerWidget {
         backgroundColor: warn ? scheme.error : scheme.primary,
         textColor: warn ? scheme.onError : scheme.onPrimary,
         label: Text(pending > 0 ? '$pending' : '!'),
-        child: Icon(warn ? Icons.cloud_off_outlined : Icons.cloud_upload_outlined),
+        child: Icon(
+          warn ? Icons.cloud_off_outlined : Icons.cloud_upload_outlined,
+        ),
       ),
     );
   }
 }
 
-Future<void> showOutboxSheet(BuildContext context) => showModalBottomSheet<void>(
+Future<void> showOutboxSheet(BuildContext context) =>
+    showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -47,7 +55,8 @@ Future<void> showOutboxSheet(BuildContext context) => showModalBottomSheet<void>
 
 /// Arabic explanation of why the server refused a save (the server's own
 /// English detail is kept in [OutboxItem.lastError] but never shown).
-String outboxFailureMessage(OutboxItem item, AppLocalizations l) => switch (item.lastStatus) {
+String outboxFailureMessage(OutboxItem item, AppLocalizations l) =>
+    switch (item.lastStatus) {
       410 => l.outboxErrorGone,
       400 || 422 => l.outboxErrorInvalid,
       403 => l.outboxErrorForbidden,
@@ -64,36 +73,85 @@ class _OutboxSheet extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final snapshot = ref.watch(outboxProvider).value ?? const OutboxSnapshot();
     final items = snapshot.items;
-    final pending = [for (final i in items) if (i.status != OutboxStatus.failed) i];
-    final failed = [for (final i in items) if (i.status == OutboxStatus.failed) i];
-    final theme = Theme.of(context);
+    final pending = [
+      for (final i in items)
+        if (i.status != OutboxStatus.failed) i,
+    ];
+    final failed = [
+      for (final i in items)
+        if (i.status == OutboxStatus.failed) i,
+    ];
     return SafeArea(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+        ),
         child: ListView(
           shrinkWrap: true,
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.lg,
+            0,
+            AppSpace.lg,
+            AppSpace.lg,
+          ),
           children: [
-            Text(l.outboxSheetTitle, style: theme.textTheme.titleLarge),
-            const SizedBox(height: 8),
+            Text(
+              l.outboxSheetTitle,
+              style: AppType.titleLarge.copyWith(color: AppColors.textPrimary),
+            ),
+            const SizedBox(height: AppSpace.sm),
             if (snapshot.readFailed)
-              _Warning(key: const Key('outboxReadFailed'), text: l.outboxReadFailed),
+              _Warning(
+                key: const Key('outboxReadFailed'),
+                text: l.outboxReadFailed,
+              ),
             if (snapshot.unreadable > 0)
-              _Warning(key: const Key('outboxUnreadable'), text: l.outboxUnreadable(snapshot.unreadable)),
-            if (items.isEmpty && snapshot.unreadable == 0 && !snapshot.readFailed) Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: Text(l.outboxEmpty)),
+              _Warning(
+                key: const Key('outboxUnreadable'),
+                text: l.outboxUnreadable(snapshot.unreadable),
+              ),
+            if (items.isEmpty &&
+                snapshot.unreadable == 0 &&
+                !snapshot.readFailed)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.xl),
+                child: Text(
+                  l.outboxEmpty,
+                  style: AppType.bodyMedium.copyWith(
+                    color: AppColors.textMuted,
+                  ),
+                ),
+              ),
             if (pending.isNotEmpty) ...[
               _Header(l.outboxPendingSection),
               for (final i in pending)
                 ListTile(
                   key: Key('outboxItem-${i.sessionId}'),
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(i.status == OutboxStatus.sending ? Icons.sync : Icons.schedule),
-                  title: Text(_title(i, l)),
-                  subtitle: Text(i.status == OutboxStatus.sending ? l.outboxSending : l.outboxWaiting),
+                  leading: Icon(
+                    i.status == OutboxStatus.sending
+                        ? Icons.sync
+                        : Icons.schedule,
+                    color: AppColors.textSecondary,
+                  ),
+                  title: Text(
+                    _title(i, l),
+                    style: AppType.titleMedium.copyWith(
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  subtitle: Text(
+                    i.status == OutboxStatus.sending
+                        ? l.outboxSending
+                        : l.outboxWaiting,
+                    style: AppType.bodySmall.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                 ),
             ],
             if (failed.isNotEmpty) ...[
-              _Header(l.outboxFailedSection, color: theme.colorScheme.error),
+              _Header(l.outboxFailedSection, color: AppColors.bad),
               for (final i in failed) _FailedTile(item: i),
             ],
           ],
@@ -107,7 +165,9 @@ String _title(OutboxItem i, AppLocalizations l) {
   if (i.label != null && i.label!.isNotEmpty) return i.label!;
   final t = i.updatedAt.toLocal();
   String two(int n) => n.toString().padLeft(2, '0');
-  return l.outboxUntitled('${t.year}-${two(t.month)}-${two(t.day)} ${two(t.hour)}:${two(t.minute)}');
+  return l.outboxUntitled(
+    '${t.year}-${two(t.month)}-${two(t.day)} ${two(t.hour)}:${two(t.minute)}',
+  );
 }
 
 class _Warning extends StatelessWidget {
@@ -117,15 +177,24 @@ class _Warning extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: AppSpace.xs),
+      padding: const EdgeInsets.all(AppSpace.md),
+      decoration: const BoxDecoration(
+        color: AppColors.badSoft,
+        borderRadius: AppRadius.inputAll,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.warning_amber_outlined, color: scheme.error),
-          const SizedBox(width: 12),
-          Expanded(child: Text(text)),
+          const Icon(Icons.warning_amber_outlined, color: AppColors.bad),
+          const SizedBox(width: AppSpace.md),
+          Expanded(
+            child: Text(
+              text,
+              style: AppType.bodyMedium.copyWith(color: AppColors.textPrimary),
+            ),
+          ),
         ],
       ),
     );
@@ -140,9 +209,17 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(top: 12, bottom: 4),
-        child: Text(text, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: color)),
-      );
+    padding: const EdgeInsets.only(top: AppSpace.md, bottom: AppSpace.xs),
+    child: Semantics(
+      header: true,
+      child: Text(
+        text,
+        style: AppType.labelLarge.copyWith(
+          color: color ?? AppColors.textSecondary,
+        ),
+      ),
+    ),
+  );
 }
 
 class _FailedTile extends ConsumerWidget {
@@ -165,52 +242,77 @@ class _FailedTile extends ConsumerWidget {
           ),
           TextButton(
             key: const Key('outboxDiscardYes'),
-            style: TextButton.styleFrom(foregroundColor: Theme.of(ctx).colorScheme.error),
+            style: TextButton.styleFrom(foregroundColor: AppColors.bad),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l.outboxDiscardYes),
           ),
         ],
       ),
     );
-    if (ok == true) await ref.read(syncEngineProvider).discard(item.sessionId, revision: item.revision);
+    if (ok == true) {
+      await ref
+          .read(syncEngineProvider)
+          .discard(item.sessionId, revision: item.revision);
+    }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
     return Padding(
       key: Key('outboxItem-${item.sessionId}'),
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.error_outline, color: scheme.error),
-              const SizedBox(width: 12),
-              Expanded(child: Text(_title(item, l), style: Theme.of(context).textTheme.titleMedium)),
+              const Icon(Icons.error_outline, color: AppColors.bad),
+              const SizedBox(width: AppSpace.md),
+              Expanded(
+                child: Text(
+                  _title(item, l),
+                  style: AppType.titleMedium.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
             ],
           ),
           Padding(
-            padding: const EdgeInsetsDirectional.only(start: 36, top: 4),
-            child: Text(outboxFailureMessage(item, l)),
+            padding: const EdgeInsetsDirectional.only(
+              start: AppSpace.xxl + AppSpace.xs,
+              top: AppSpace.xs,
+            ),
+            child: Text(
+              outboxFailureMessage(item, l),
+              style: AppType.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               TextButton.icon(
                 key: Key('outboxDiscard-${item.sessionId}'),
-                style: TextButton.styleFrom(foregroundColor: scheme.error, minimumSize: const Size(48, 48)),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.bad,
+                  minimumSize: const Size(AppSize.minTouch, AppSize.minTouch),
+                ),
                 onPressed: () => unawaited(_discard(context, ref)),
                 icon: const Icon(Icons.delete_outline),
                 label: Text(l.outboxDiscard),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpace.sm),
               FilledButton.tonalIcon(
                 key: Key('outboxRetry-${item.sessionId}'),
-                style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
-                onPressed: () => unawaited(ref.read(syncEngineProvider).retry(item.sessionId)),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(AppSize.minTouch, AppSize.minTouch),
+                ),
+                onPressed: () => unawaited(
+                  ref.read(syncEngineProvider).retry(item.sessionId),
+                ),
                 icon: const Icon(Icons.refresh),
                 label: Text(l.retry),
               ),

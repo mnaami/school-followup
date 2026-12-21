@@ -86,6 +86,8 @@ Class | Method | HTTP request | Description
 [*ClassesApi*](doc/ClassesApi.md) | [**listClasses**](doc/ClassesApi.md#listclasses) | **GET** /api/v1/institutions/{iid}/classes | 
 [*ClassesApi*](doc/ClassesApi.md) | [**setClassTeachers**](doc/ClassesApi.md#setclassteachers) | **PUT** /api/v1/institutions/{iid}/classes/{cid}/teachers | 
 [*ClassesApi*](doc/ClassesApi.md) | [**updateClass**](doc/ClassesApi.md#updateclass) | **PUT** /api/v1/institutions/{iid}/classes/{cid} | 
+[*HomeApi*](doc/HomeApi.md) | [**getInstitutionHome**](doc/HomeApi.md#getinstitutionhome) | **GET** /api/v1/institutions/{iid}/home | 
+[*HomeApi*](doc/HomeApi.md) | [**getMyHome**](doc/HomeApi.md#getmyhome) | **GET** /api/v1/me/home | 
 [*InstitutionsApi*](doc/InstitutionsApi.md) | [**createInstitution**](doc/InstitutionsApi.md#createinstitution) | **POST** /api/v1/institutions | 
 [*InstitutionsApi*](doc/InstitutionsApi.md) | [**getInstitution**](doc/InstitutionsApi.md#getinstitution) | **GET** /api/v1/institutions/{iid} | 
 [*InstitutionsApi*](doc/InstitutionsApi.md) | [**listInstitutions**](doc/InstitutionsApi.md#listinstitutions) | **GET** /api/v1/institutions | 
@@ -136,9 +138,11 @@ Class | Method | HTTP request | Description
  - [AcceptInvitationResult](doc/AcceptInvitationResult.md)
  - [AddParentRequest](doc/AddParentRequest.md)
  - [AddParentResult](doc/AddParentResult.md)
+ - [AdminHome](doc/AdminHome.md)
  - [AttendanceDto](doc/AttendanceDto.md)
  - [BaselineRequest](doc/BaselineRequest.md)
  - [BaselineResponse](doc/BaselineResponse.md)
+ - [ChildCardDto](doc/ChildCardDto.md)
  - [ChildSummaryDto](doc/ChildSummaryDto.md)
  - [ClassRequest](doc/ClassRequest.md)
  - [ClassResponse](doc/ClassResponse.md)
@@ -148,10 +152,13 @@ Class | Method | HTTP request | Description
  - [EntryDto](doc/EntryDto.md)
  - [EntryLine](doc/EntryLine.md)
  - [EntryResponse](doc/EntryResponse.md)
+ - [FollowUpDto](doc/FollowUpDto.md)
  - [ForgotPasswordRequest](doc/ForgotPasswordRequest.md)
  - [GoogleSignInRequest](doc/GoogleSignInRequest.md)
  - [HistoryResponse](doc/HistoryResponse.md)
  - [HizbDto](doc/HizbDto.md)
+ - [HomeClassDto](doc/HomeClassDto.md)
+ - [HomeResponse](doc/HomeResponse.md)
  - [InstitutionRequest](doc/InstitutionRequest.md)
  - [InstitutionResponse](doc/InstitutionResponse.md)
  - [InstitutionSummary](doc/InstitutionSummary.md)
@@ -159,6 +166,7 @@ Class | Method | HTTP request | Description
  - [InvitationResponse](doc/InvitationResponse.md)
  - [InviteRequest](doc/InviteRequest.md)
  - [LabeledRange](doc/LabeledRange.md)
+ - [LastNewDto](doc/LastNewDto.md)
  - [LastResultDto](doc/LastResultDto.md)
  - [LinkedParentDto](doc/LinkedParentDto.md)
  - [LoginRequest](doc/LoginRequest.md)
@@ -172,6 +180,7 @@ Class | Method | HTTP request | Description
  - [ParentAttendanceDto](doc/ParentAttendanceDto.md)
  - [ParentEntryDto](doc/ParentEntryDto.md)
  - [ParentHistoryResponse](doc/ParentHistoryResponse.md)
+ - [ParentHomeResponse](doc/ParentHomeResponse.md)
  - [PendingParentDto](doc/PendingParentDto.md)
  - [Problem](doc/Problem.md)
  - [ProgressResponse](doc/ProgressResponse.md)
@@ -190,6 +199,7 @@ Class | Method | HTTP request | Description
  - [SessionResponse](doc/SessionResponse.md)
  - [SessionStudentResponse](doc/SessionStudentResponse.md)
  - [SessionSummaryResponse](doc/SessionSummaryResponse.md)
+ - [StaleClassDto](doc/StaleClassDto.md)
  - [StudentLine](doc/StudentLine.md)
  - [StudentParentsResponse](doc/StudentParentsResponse.md)
  - [StudentRequest](doc/StudentRequest.md)
@@ -198,6 +208,7 @@ Class | Method | HTTP request | Description
  - [SubjectResponse](doc/SubjectResponse.md)
  - [SubjectUpdateRequest](doc/SubjectUpdateRequest.md)
  - [SurahDto](doc/SurahDto.md)
+ - [TeacherHome](doc/TeacherHome.md)
  - [TeachersRequest](doc/TeachersRequest.md)
  - [TemplateResponse](doc/TemplateResponse.md)
  - [TemplateStudent](doc/TemplateStudent.md)

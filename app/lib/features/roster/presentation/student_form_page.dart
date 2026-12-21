@@ -8,7 +8,10 @@ import '../../../core/quran/quran_structure.dart';
 import '../../../core/quran/range_formatter.dart';
 import '../../../core/quran/range_picker.dart';
 import '../../../core/time/institution_today.dart';
+import '../../../core/ui/form_card.dart';
+import '../../../core/ui/states.dart';
 import '../../../core/ui/submit_button.dart';
+import '../../../core/ui/tokens.dart';
 import '../../../core/ui/validators.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/auth_scaffold.dart' show FormErrorText;
@@ -17,6 +20,7 @@ import '../../institutions/presentation/admin_gate.dart' show LoadError;
 import '../data/roster_errors.dart';
 import '../data/roster_repository.dart';
 import 'baseline_sheet.dart' show firstUnitRange;
+import '../../../core/ui/app_back_button.dart';
 
 /// Creates a student in class [cid] (when [sid] is null) or edits [sid].
 class StudentFormPage extends ConsumerWidget {
@@ -47,14 +51,16 @@ class StudentFormPage extends ConsumerWidget {
         onRetry: () => ref.invalidate(studentProvider(iid, sid!)),
       );
     } else if (!institution.hasValue || !existing.hasValue) {
-      body = const Center(child: CircularProgressIndicator());
+      body = const SkeletonList();
     } else {
       body = SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(AppSpace.lg),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
+              constraints: const BoxConstraints(
+                maxWidth: AppSize.contentMaxWidth,
+              ),
               child: _StudentForm(
                 iid: iid,
                 classId: cid ?? existing.value?.classId,
@@ -69,7 +75,7 @@ class StudentFormPage extends ConsumerWidget {
       );
     }
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: AppBar(leading: const AppBackButton(), title: Text(title)),
       body: body,
     );
   }
@@ -266,179 +272,196 @@ class _StudentFormState extends ConsumerState<_StudentForm> {
               )
         : null;
 
+    final label = AppType.labelLarge.copyWith(color: AppColors.textSecondary);
     return Form(
       key: _form,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TextFormField(
-            key: const Key('firstName'),
-            controller: _first,
-            textInputAction: TextInputAction.next,
-            decoration: InputDecoration(
-              labelText: l.firstNameLabel,
-              errorText: _fieldErrors['firstName'],
-            ),
-            validator: (v) => _nameValidator(l, v),
-          ),
-          const SizedBox(height: 16),
-          TextFormField(
-            key: const Key('lastName'),
-            controller: _last,
-            textInputAction: TextInputAction.next,
-            decoration: InputDecoration(
-              labelText: l.lastNameLabel,
-              errorText: _fieldErrors['lastName'],
-            ),
-            validator: (v) => _nameValidator(l, v),
-          ),
-          const SizedBox(height: 16),
-          Text(l.genderLabel, style: Theme.of(context).textTheme.labelLarge),
-          const SizedBox(height: 8),
-          SegmentedButton<StudentRequestGenderEnum>(
-            key: const Key('gender'),
-            showSelectedIcon: false,
-            style: const ButtonStyle(
-              minimumSize: WidgetStatePropertyAll(Size(48, 48)),
-            ),
-            segments: [
-              ButtonSegment(
-                value: StudentRequestGenderEnum.MALE,
-                label: Text(l.genderMale),
-              ),
-              ButtonSegment(
-                value: StudentRequestGenderEnum.FEMALE,
-                label: Text(l.genderFemale),
-              ),
-            ],
-            selected: {_gender},
-            onSelectionChanged: (s) => setState(() => _gender = s.single),
-          ),
-          const SizedBox(height: 16),
-          Row(
+          FormCard(
             children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  key: const Key('birthDate'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(48, 48),
-                    alignment: AlignmentDirectional.centerStart,
-                  ),
-                  onPressed: _pickBirth,
-                  icon: const Icon(Icons.cake_outlined),
-                  label: Text(
-                    _birth == null ? l.birthDateLabel : isoDate(_birth!),
-                  ),
+              TextFormField(
+                key: const Key('firstName'),
+                controller: _first,
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(
+                  labelText: l.firstNameLabel,
+                  errorText: _fieldErrors['firstName'],
                 ),
+                validator: (v) => _nameValidator(l, v),
               ),
-              if (_birth != null)
-                IconButton(
-                  key: const Key('birthDateClear'),
-                  tooltip: l.clearField,
-                  icon: const Icon(Icons.clear),
-                  onPressed: () => setState(() => _birth = null),
+              const SizedBox(height: AppSpace.lg),
+              TextFormField(
+                key: const Key('lastName'),
+                controller: _last,
+                textInputAction: TextInputAction.next,
+                decoration: InputDecoration(
+                  labelText: l.lastNameLabel,
+                  errorText: _fieldErrors['lastName'],
                 ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          DropdownButtonFormField<StudentRequestRiwayaEnum?>(
-            key: const Key('riwaya'),
-            initialValue: _riwaya,
-            decoration: InputDecoration(
-              labelText: l.riwayaLabel,
-              errorText: _fieldErrors['riwaya'],
-            ),
-            items: [
-              DropdownMenuItem(
-                value: null,
-                child: Text(
-                  l.riwayaInstitutionDefault(
-                    _riwayaName(l, widget.institutionRiwaya),
+                validator: (v) => _nameValidator(l, v),
+              ),
+              const SizedBox(height: AppSpace.lg),
+              Text(l.genderLabel, style: label),
+              const SizedBox(height: AppSpace.sm),
+              SegmentedButton<StudentRequestGenderEnum>(
+                key: const Key('gender'),
+                showSelectedIcon: false,
+                style: const ButtonStyle(
+                  minimumSize: WidgetStatePropertyAll(
+                    Size(AppSize.minTouch, AppSize.minTouch),
                   ),
                 ),
+                segments: [
+                  ButtonSegment(
+                    value: StudentRequestGenderEnum.MALE,
+                    label: Text(l.genderMale),
+                  ),
+                  ButtonSegment(
+                    value: StudentRequestGenderEnum.FEMALE,
+                    label: Text(l.genderFemale),
+                  ),
+                ],
+                selected: {_gender},
+                onSelectionChanged: (s) => setState(() => _gender = s.single),
               ),
-              DropdownMenuItem(
-                value: StudentRequestRiwayaEnum.WARSH,
-                child: Text(l.riwayaWarsh),
-              ),
-              DropdownMenuItem(
-                value: StudentRequestRiwayaEnum.HAFS,
-                child: Text(l.riwayaHafs),
+              const SizedBox(height: AppSpace.lg),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const Key('birthDate'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(
+                          AppSize.minTouch,
+                          AppSize.minTouch,
+                        ),
+                        alignment: AlignmentDirectional.centerStart,
+                      ),
+                      onPressed: _pickBirth,
+                      icon: const Icon(Icons.cake_outlined),
+                      label: Text(
+                        _birth == null ? l.birthDateLabel : isoDate(_birth!),
+                      ),
+                    ),
+                  ),
+                  if (_birth != null)
+                    IconButton(
+                      key: const Key('birthDateClear'),
+                      tooltip: l.clearField,
+                      icon: const Icon(Icons.clear),
+                      onPressed: () => setState(() => _birth = null),
+                    ),
+                ],
               ),
             ],
-            onChanged: (v) => setState(() {
-              if (v != _riwaya) _clearTarget();
-              _riwaya = v;
-            }),
           ),
-          const SizedBox(height: 16),
-          DropdownButtonFormField<StudentRequestDirectionEnum>(
-            key: const Key('direction'),
-            initialValue: _direction,
-            decoration: InputDecoration(labelText: l.directionLabel),
-            items: [
-              DropdownMenuItem(
-                value: StudentRequestDirectionEnum.BACKWARD,
-                child: Text(l.directionBackward),
-              ),
-              DropdownMenuItem(
-                value: StudentRequestDirectionEnum.FORWARD,
-                child: Text(l.directionForward),
-              ),
-            ],
-            onChanged: (v) => setState(() => _direction = v ?? _direction),
-          ),
-          const SizedBox(height: 16),
-          DropdownButtonFormField<StudentRequestTrackingUnitEnum>(
-            key: const Key('trackingUnit'),
-            initialValue: _unit,
-            decoration: InputDecoration(
-              labelText: l.trackingUnitLabel,
-              errorText: _fieldErrors['trackingUnit'],
-            ),
-            items: [
-              for (final u in StudentRequestTrackingUnitEnum.values)
-                DropdownMenuItem(value: u, child: Text(_unitName(l, u))),
-            ],
-            onChanged: (v) => setState(() {
-              if (v != _unit) _clearTarget();
-              _unit = v ?? _unit;
-            }),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            l.targetRangeLabel,
-            style: Theme.of(context).textTheme.labelLarge,
-          ),
-          const SizedBox(height: 8),
-          Row(
+          const SizedBox(height: AppSpace.lg),
+          FormCard(
             children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  key: const Key('targetPick'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(48, 48),
-                    alignment: AlignmentDirectional.centerStart,
-                  ),
-                  onPressed: _pickTarget,
-                  icon: const Icon(Icons.flag_outlined),
-                  label: Text(
-                    hasTarget
-                        ? (targetLabel ?? l.targetRangePick)
-                        : l.targetRangeNone,
-                  ),
+              DropdownButtonFormField<StudentRequestRiwayaEnum?>(
+                key: const Key('riwaya'),
+                isExpanded: true,
+                initialValue: _riwaya,
+                decoration: InputDecoration(
+                  labelText: l.riwayaLabel,
+                  errorText: _fieldErrors['riwaya'],
                 ),
+                items: [
+                  DropdownMenuItem(
+                    value: null,
+                    child: Text(
+                      l.riwayaInstitutionDefault(
+                        _riwayaName(l, widget.institutionRiwaya),
+                      ),
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: StudentRequestRiwayaEnum.WARSH,
+                    child: Text(l.riwayaWarsh),
+                  ),
+                  DropdownMenuItem(
+                    value: StudentRequestRiwayaEnum.HAFS,
+                    child: Text(l.riwayaHafs),
+                  ),
+                ],
+                onChanged: (v) => setState(() {
+                  if (v != _riwaya) _clearTarget();
+                  _riwaya = v;
+                }),
               ),
-              if (hasTarget)
-                IconButton(
-                  key: const Key('targetClear'),
-                  tooltip: l.clearField,
-                  icon: const Icon(Icons.clear),
-                  onPressed: () => setState(_clearTarget),
+              const SizedBox(height: AppSpace.lg),
+              DropdownButtonFormField<StudentRequestDirectionEnum>(
+                key: const Key('direction'),
+                isExpanded: true,
+                initialValue: _direction,
+                decoration: InputDecoration(labelText: l.directionLabel),
+                items: [
+                  DropdownMenuItem(
+                    value: StudentRequestDirectionEnum.BACKWARD,
+                    child: Text(l.directionBackward),
+                  ),
+                  DropdownMenuItem(
+                    value: StudentRequestDirectionEnum.FORWARD,
+                    child: Text(l.directionForward),
+                  ),
+                ],
+                onChanged: (v) => setState(() => _direction = v ?? _direction),
+              ),
+              const SizedBox(height: AppSpace.lg),
+              DropdownButtonFormField<StudentRequestTrackingUnitEnum>(
+                key: const Key('trackingUnit'),
+                isExpanded: true,
+                initialValue: _unit,
+                decoration: InputDecoration(
+                  labelText: l.trackingUnitLabel,
+                  errorText: _fieldErrors['trackingUnit'],
                 ),
+                items: [
+                  for (final u in StudentRequestTrackingUnitEnum.values)
+                    DropdownMenuItem(value: u, child: Text(_unitName(l, u))),
+                ],
+                onChanged: (v) => setState(() {
+                  if (v != _unit) _clearTarget();
+                  _unit = v ?? _unit;
+                }),
+              ),
+              const SizedBox(height: AppSpace.lg),
+              Text(l.targetRangeLabel, style: label),
+              const SizedBox(height: AppSpace.sm),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const Key('targetPick'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(
+                          AppSize.minTouch,
+                          AppSize.minTouch,
+                        ),
+                        alignment: AlignmentDirectional.centerStart,
+                      ),
+                      onPressed: _pickTarget,
+                      icon: const Icon(Icons.flag_outlined),
+                      label: Text(
+                        hasTarget
+                            ? (targetLabel ?? l.targetRangePick)
+                            : l.targetRangeNone,
+                      ),
+                    ),
+                  ),
+                  if (hasTarget)
+                    IconButton(
+                      key: const Key('targetClear'),
+                      tooltip: l.clearField,
+                      icon: const Icon(Icons.clear),
+                      onPressed: () => setState(_clearTarget),
+                    ),
+                ],
+              ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSpace.xl),
           FormErrorText(_error),
           SubmitButton(
             key: const Key('studentSave'),

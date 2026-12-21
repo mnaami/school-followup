@@ -92,4 +92,25 @@ void main() {
     expect(d.droppedLines.single['studentId'], 'gone');
     expect(lines.map((l) => l['studentId']), ['a', 'b'], reason: 'the server would refuse the whole session');
   });
+
+  test('doneCountRules', () {
+    final d = _draft();
+    expect(d.doneCount, 0, reason: 'present without a rated entry on QURAN is not done');
+    final absent = d.updateStudent('b', (s) => s.copyWith(attendance: Attendance.absent));
+    expect(absent.doneCount, 1, reason: 'absent is done');
+    final excused = d.updateStudent('b', (s) => s.copyWith(attendance: Attendance.excused));
+    expect(excused.doneCount, 1, reason: 'excused is done');
+    final late = d.updateStudent('b', (s) => s.copyWith(attendance: Attendance.late));
+    expect(late.doneCount, 0, reason: 'late still recites');
+    final rated = d.updateStudent('a', (s) => s.copyWith(newEntry: s.newEntry!.toggleRating('L1')));
+    expect(rated.doneCount, 1, reason: 'a rated NEW entry is done');
+    final revision = d.updateStudent(
+      'b',
+      (s) => s.copyWith(revisions: [
+        const DraftEntry(id: 'r', kind: EntryKind.revision, fromIdx: 1, toIdx: 2, ratingLevelId: 'L2'),
+      ]),
+    );
+    expect(revision.doneCount, 1, reason: 'a rated REVISION entry is done');
+    expect(_draft(quran: false).doneCount, 2, reason: 'a GENERAL subject: everyone is done');
+  });
 }

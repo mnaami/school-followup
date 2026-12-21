@@ -45,7 +45,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('الأعضاء'), findsWidgets);
     expect(find.byKey(const Key('menu')), findsNothing, reason: 'classes page is covered');
-    h.router.pop();
+    // Members is a tab now (reached with go): back to the classes tab.
+    h.router.go('/i/i1/classes');
     await tester.pumpAndSettle();
     await _openMenu(tester);
     await tester.tap(find.byKey(const Key('menuSettings')));
@@ -81,6 +82,8 @@ void main() {
       refreshToken: 'r1',
       prefs: {'current_institution_id': 'i1', 'current_institution_user': 'u1'},
     );
-    expect(h.location, '/i/i1/classes');
+    // `/` is the home of the kept institution (it used to redirect to its classes).
+    expect(h.location, '/');
+    expect(h.container.read(currentInstitutionProvider), 'i1');
   });
 }

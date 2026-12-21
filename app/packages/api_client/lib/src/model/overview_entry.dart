@@ -14,18 +14,24 @@ part 'overview_entry.g.dart';
 /// OverviewEntry
 ///
 /// Properties:
+/// * [absentLast30] 
 /// * [absentStreak] 
 /// * [attendanceStreak] 
 /// * [firstName] 
+/// * [followUp] 
 /// * [lastName] 
 /// * [lastResult] 
 /// * [needsRevisionCount] 
 /// * [percent] 
+/// * [presentLast30] 
 /// * [reached] 
 /// * [riwaya] 
 /// * [studentId] 
 @BuiltValue()
 abstract class OverviewEntry implements Built<OverviewEntry, OverviewEntryBuilder> {
+  @BuiltValueField(wireName: r'absentLast30')
+  int get absentLast30;
+
   @BuiltValueField(wireName: r'absentStreak')
   int get absentStreak;
 
@@ -34,6 +40,10 @@ abstract class OverviewEntry implements Built<OverviewEntry, OverviewEntryBuilde
 
   @BuiltValueField(wireName: r'firstName')
   String get firstName;
+
+  @BuiltValueField(wireName: r'followUp')
+  OverviewEntryFollowUpEnum? get followUp;
+  // enum followUpEnum {  ABSENT_TWICE,  WEAK_REVISION,  NO_NEW_MEMORIZATION,  };
 
   @BuiltValueField(wireName: r'lastName')
   String get lastName;
@@ -46,6 +56,9 @@ abstract class OverviewEntry implements Built<OverviewEntry, OverviewEntryBuilde
 
   @BuiltValueField(wireName: r'percent')
   num get percent;
+
+  @BuiltValueField(wireName: r'presentLast30')
+  int get presentLast30;
 
   @BuiltValueField(wireName: r'reached')
   Reached? get reached;
@@ -80,6 +93,11 @@ class _$OverviewEntrySerializer implements PrimitiveSerializer<OverviewEntry> {
     OverviewEntry object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
+    yield r'absentLast30';
+    yield serializers.serialize(
+      object.absentLast30,
+      specifiedType: const FullType(int),
+    );
     yield r'absentStreak';
     yield serializers.serialize(
       object.absentStreak,
@@ -95,6 +113,13 @@ class _$OverviewEntrySerializer implements PrimitiveSerializer<OverviewEntry> {
       object.firstName,
       specifiedType: const FullType(String),
     );
+    if (object.followUp != null) {
+      yield r'followUp';
+      yield serializers.serialize(
+        object.followUp,
+        specifiedType: const FullType.nullable(OverviewEntryFollowUpEnum),
+      );
+    }
     yield r'lastName';
     yield serializers.serialize(
       object.lastName,
@@ -116,6 +141,11 @@ class _$OverviewEntrySerializer implements PrimitiveSerializer<OverviewEntry> {
     yield serializers.serialize(
       object.percent,
       specifiedType: const FullType(num),
+    );
+    yield r'presentLast30';
+    yield serializers.serialize(
+      object.presentLast30,
+      specifiedType: const FullType(int),
     );
     if (object.reached != null) {
       yield r'reached';
@@ -157,6 +187,13 @@ class _$OverviewEntrySerializer implements PrimitiveSerializer<OverviewEntry> {
       final key = serializedList[i] as String;
       final value = serializedList[i + 1];
       switch (key) {
+        case r'absentLast30':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.absentLast30 = valueDes;
+          break;
         case r'absentStreak':
           final valueDes = serializers.deserialize(
             value,
@@ -177,6 +214,14 @@ class _$OverviewEntrySerializer implements PrimitiveSerializer<OverviewEntry> {
             specifiedType: const FullType(String),
           ) as String;
           result.firstName = valueDes;
+          break;
+        case r'followUp':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(OverviewEntryFollowUpEnum),
+          ) as OverviewEntryFollowUpEnum?;
+          if (valueDes == null) continue;
+          result.followUp = valueDes;
           break;
         case r'lastName':
           final valueDes = serializers.deserialize(
@@ -205,6 +250,13 @@ class _$OverviewEntrySerializer implements PrimitiveSerializer<OverviewEntry> {
             specifiedType: const FullType(num),
           ) as num;
           result.percent = valueDes;
+          break;
+        case r'presentLast30':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(int),
+          ) as int;
+          result.presentLast30 = valueDes;
           break;
         case r'reached':
           final valueDes = serializers.deserialize(
@@ -254,6 +306,23 @@ class _$OverviewEntrySerializer implements PrimitiveSerializer<OverviewEntry> {
     );
     return result.build();
   }
+}
+
+class OverviewEntryFollowUpEnum extends EnumClass {
+
+  @BuiltValueEnumConst(wireName: r'ABSENT_TWICE')
+  static const OverviewEntryFollowUpEnum ABSENT_TWICE = _$overviewEntryFollowUpEnum_ABSENT_TWICE;
+  @BuiltValueEnumConst(wireName: r'WEAK_REVISION')
+  static const OverviewEntryFollowUpEnum WEAK_REVISION = _$overviewEntryFollowUpEnum_WEAK_REVISION;
+  @BuiltValueEnumConst(wireName: r'NO_NEW_MEMORIZATION')
+  static const OverviewEntryFollowUpEnum NO_NEW_MEMORIZATION = _$overviewEntryFollowUpEnum_NO_NEW_MEMORIZATION;
+
+  static Serializer<OverviewEntryFollowUpEnum> get serializer => _$overviewEntryFollowUpEnumSerializer;
+
+  const OverviewEntryFollowUpEnum._(String name): super(name);
+
+  static BuiltSet<OverviewEntryFollowUpEnum> get values => _$overviewEntryFollowUpEnumValues;
+  static OverviewEntryFollowUpEnum valueOf(String name) => _$overviewEntryFollowUpEnumValueOf(name);
 }
 
 class OverviewEntryRiwayaEnum extends EnumClass {

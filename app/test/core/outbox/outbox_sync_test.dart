@@ -39,7 +39,17 @@ OutboxItem _item(String id) {
   );
 }
 
+/// For "nothing was sent" checks: a short real wait (a positive check polls).
 Future<void> _tick() => Future<void>.delayed(const Duration(milliseconds: 30));
+
+/// Polls [done] every 10 ms, at most 50 times; the caller's expect then
+/// reports what is missing.
+Future<void> _until(FutureOr<bool> Function() done) async {
+  for (var i = 0; i < 50; i++) {
+    if (await done()) return;
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+}
 
 void main() {
   testWidgets('sign-in, connectivity regained and app resume each send at once', (tester) async {
@@ -64,7 +74,7 @@ void main() {
       expect(api.puts, isEmpty, reason: 'signed out: paused');
 
       container.read(_userProvider.notifier).set('u1');
-      await _tick();
+      await _until(() => api.puts.isNotEmpty);
       expect(api.puts.map((p) => p.body['n']), ['s1'], reason: 'sign-in triggers a run');
 
       await store.put(_item('s2'));
@@ -72,13 +82,13 @@ void main() {
       await _tick();
       expect(api.puts, hasLength(1), reason: 'still offline');
       connectivity.add([ConnectivityResult.wifi]);
-      await _tick();
+      await _until(() => api.puts.length >= 2);
       expect(api.puts.map((p) => p.body['n']), ['s1', 's2']);
 
       await store.put(_item('s3'));
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await _tick();
+      await _until(() async => api.puts.length >= 3 && (await store.all()).isEmpty);
       expect(api.puts.map((p) => p.body['n']), ['s1', 's2', 's3']);
       expect(await store.all(), isEmpty);
     });
@@ -100,7 +110,7 @@ void main() {
       addTearDown(container.dispose);
 
       container.listen(outboxSyncProvider, (_, _) {});
-      await _tick();
+      await _until(() async => api.puts.isNotEmpty && (await store.all()).isEmpty);
       expect(api.puts.single.body['n'], 's1');
       expect(await store.all(), isEmpty);
     });

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:school_followup/core/ui/states.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -127,7 +128,9 @@ void main() {
     expect(h.location, startsWith('/offline'));
     backend.refreshNetworkError = false;
     await tapAndWait(tester, find.byKey(const Key('offlineRetry')));
-    expect(h.location, '/i/i1/classes', reason: 'not the institutions list');
+    // `/` is the home now: the stored institution's home, not the list.
+    expect(h.location, '/', reason: 'not the institutions list');
+    expect(h.container.read(currentInstitutionProvider), 'i1');
   });
 
   testWidgets('invitationPathRouteResolves', (tester) async {
@@ -137,6 +140,15 @@ void main() {
     h.router.go('/reset-password?token=abc');
     await tester.pumpAndSettle();
     expect(h.location, '/reset-password?token=abc');
+  });
+
+  testWidgets('offlinePageKeepsRetryAndSignOut', (tester) async {
+    final backend = FakeBackend()..refreshNetworkError = true;
+    await startApp(tester, '/', refreshToken: 'r1', backend: backend);
+
+    expect(find.byType(EmptyState), findsOneWidget);
+    expect(find.byKey(const Key('offlineRetry')), findsOneWidget);
+    expect(find.byKey(const Key('offlineLogout')), findsOneWidget);
   });
 
   testWidgets('offlinePageOffersSignOut', (tester) async {

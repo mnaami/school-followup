@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>School Follow-up — logo concepts</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri:wght@700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Tajawal',sans-serif;background:#eef0f2;color:#111827;padding:28px 24px 60px}
+  .intro{max-width:1200px;margin:0 auto 22px;direction:ltr;font-family:-apple-system,system-ui,sans-serif}
+  .intro h1{font-size:22px;margin-bottom:6px}.intro p{color:#555;font-size:14px;line-height:1.5}
+  .c{max-width:1200px;margin:0 auto 30px;background:#fff;border-radius:18px;padding:22px;border:3px solid transparent;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .c:hover{border-color:#cfd6dc}.c.selected{border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.15)}
+  .head{direction:ltr;font-family:-apple-system,system-ui,sans-serif;display:flex;gap:14px;align-items:baseline;margin-bottom:18px}
+  .head .l{background:#111827;color:#fff;border-radius:8px;padding:2px 10px;font-weight:700}
+  .head h2{font-size:19px}.head span{color:#666;font-size:13.5px}
+  .row{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap}
+  .cell{text-align:center;font-size:11.5px;color:#6b7280;direction:ltr;font-family:system-ui}
+  .cell>div{margin-bottom:8px}
+  .mark{width:150px;height:150px;display:flex;align-items:center;justify-content:center}
+  .icon{width:96px;height:96px;border-radius:22px;background:#0d9488;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(13,148,136,.35)}
+  .icon.sm{width:48px;height:48px;border-radius:12px}
+  .phone{width:170px;height:340px;border-radius:24px;border:6px solid #15181b;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;direction:rtl}
+  .splash{background:#0d9488;color:#fff}
+  .splash b{font-size:20px;font-weight:800;margin-top:10px;font-family:'Tajawal'}
+  .login{background:#f7f8fa;justify-content:flex-start;padding-top:28px}
+  .login b{font-size:16px;font-weight:800;margin-top:8px}
+  .login .f{width:130px;height:24px;border-radius:8px;background:#fff;border:1px solid #e5e7eb;margin-top:9px}
+  .login .btn{width:130px;height:26px;border-radius:9px;background:#0d9488;margin-top:12px}
+  .lock{display:flex;align-items:center;gap:10px;direction:rtl}
+  .lock b{font-size:22px;font-weight:800;color:#111827}
+  .lock small{display:block;font-size:11px;color:#6b7280;font-weight:500}
+  .notes{direction:ltr;font-family:-apple-system,system-ui,sans-serif;margin-top:16px;font-size:13px;line-height:1.5;background:#f7f8f9;border-radius:10px;padding:10px 14px}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Three logo concepts for «متابعة الحفظ»</h1>
+  <p>All three use the direction-B teal (#0D9488). Each concept is shown as the mark, the app icon, the splash screen, the login header and the name lockup. These are first drafts to choose a direction; the chosen one gets refined (proportions, small sizes, a monochrome version). Click the closest one, or tell me what to change.</p>
+</div>
+
+<!-- 1: open mushaf -->
+<div class="c" data-choice="1" onclick="toggleSelect(this)">
+  <div class="head"><span class="l">1</span><h2>Open mushaf</h2><span>An open book on a stand (rahla), with a progress ribbon. Directly says "Quran" and "following progress".</span></div>
+  <div class="row">
+    <div class="cell"><div class="mark">
+      <svg viewBox="0 0 120 120" width="140" height="140"><g fill="none" stroke="#0d9488" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M60 34 C48 26 32 24 16 27 V83 C32 80 48 82 60 90 C72 82 88 80 104 83 V27 C88 24 72 26 60 34 Z"/>
+        <path d="M60 34 V90"/>
+        <path d="M34 98 L60 86 L86 98"/></g>
+        <path d="M76 26 V52 L82 46 L88 52 V25" fill="#f59e0b"/></svg>
+    </div>mark</div>
+    <div class="cell"><div class="icon"><svg viewBox="0 0 120 120" width="70" height="70"><g fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M60 34 C48 26 32 24 16 27 V83 C32 80 48 82 60 90 C72 82 88 80 104 83 V27 C88 24 72 26 60 34 Z"/><path d="M60 34 V90"/></g><path d="M76 26 V52 L82 46 L88 52 V25" fill="#fcd34d"/></svg></div>app icon</div>
+    <div class="cell"><div class="phone splash"><svg viewBox="0 0 120 120" width="74" height="74"><g fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M60 34 C48 26 32 24 16 27 V83 C32 80 48 82 60 90 C72 82 88 80 104 83 V27 C88 24 72 26 60 34 Z"/><path d="M60 34 V90"/><path d="M34 98 L60 86 L86 98"/></g><path d="M76 26 V52 L82 46 L88 52 V25" fill="#fcd34d"/></svg><b>متابعة الحفظ</b></div>splash</div>
+    <div class="cell"><div class="phone login"><div class="icon sm"><svg viewBox="0 0 120 120" width="34" height="34"><g fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"><path d="M60 34 C48 26 32 24 16 27 V83 C32 80 48 82 60 90 C72 82 88 80 104 83 V27 C88 24 72 26 60 34 Z"/></g></svg></div><b>متابعة الحفظ</b><div class="f"></div><div class="f"></div><div class="btn"></div></div>login</div>
+    <div class="cell"><div class="lock"><div class="icon sm"><svg viewBox="0 0 120 120" width="34" height="34"><g fill="none" stroke="#fff" stroke-width="9" stroke-linejoin="round"><path d="M60 34 C48 26 32 24 16 27 V83 C32 80 48 82 60 90 C72 82 88 80 104 83 V27 C88 24 72 26 60 34 Z"/></g></svg></div><div><b>متابعة الحفظ</b><small>لحلقات تحفيظ القرآن</small></div></div>name lockup</div>
+  </div>
+  <div class="notes"><b>Strength:</b> instantly readable, even at small sizes. <b>Risk:</b> an open book is a common symbol, so it is less distinctive.</div>
+</div>
+
+<!-- 2: mihrab + progress -->
+<div class="c" data-choice="2" onclick="toggleSelect(this)">
+  <div class="head"><span class="l">2</span><h2>Mihrab of progress</h2><span>A mihrab arch whose inside rises in steps, like a progress chart climbing towards completion. Mosque + tracking in one shape.</span></div>
+  <div class="row">
+    <div class="cell"><div class="mark">
+      <svg viewBox="0 0 120 120" width="140" height="140"><path d="M22 104 V58 C22 36 40 22 60 10 C80 22 98 36 98 58 V104 Z" fill="none" stroke="#0d9488" stroke-width="7" stroke-linejoin="round"/>
+        <rect x="36" y="80" width="12" height="18" rx="3" fill="#99f6e4"/><rect x="54" y="66" width="12" height="32" rx="3" fill="#2dd4bf"/><rect x="72" y="50" width="12" height="48" rx="3" fill="#0d9488"/>
+        <circle cx="60" cy="34" r="5" fill="#f59e0b"/></svg>
+    </div>mark</div>
+    <div class="cell"><div class="icon"><svg viewBox="0 0 120 120" width="72" height="72"><path d="M22 104 V58 C22 36 40 22 60 10 C80 22 98 36 98 58 V104 Z" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><rect x="36" y="80" width="12" height="18" rx="3" fill="#ccfbf1"/><rect x="54" y="66" width="12" height="32" rx="3" fill="#99f6e4"/><rect x="72" y="50" width="12" height="48" rx="3" fill="#fff"/><circle cx="60" cy="34" r="5.5" fill="#fcd34d"/></svg></div>app icon</div>
+    <div class="cell"><div class="phone splash"><svg viewBox="0 0 120 120" width="78" height="78"><path d="M22 104 V58 C22 36 40 22 60 10 C80 22 98 36 98 58 V104 Z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><rect x="36" y="80" width="12" height="18" rx="3" fill="#ccfbf1"/><rect x="54" y="66" width="12" height="32" rx="3" fill="#99f6e4"/><rect x="72" y="50" width="12" height="48" rx="3" fill="#fff"/><circle cx="60" cy="34" r="5" fill="#fcd34d"/></svg><b>متابعة الحفظ</b></div>splash</div>
+    <div class="cell"><div class="phone login"><div class="icon sm"><svg viewBox="0 0 120 120" width="36" height="36"><path d="M22 104 V58 C22 36 40 22 60 10 C80 22 98 36 98 58 V104 Z" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><rect x="52" y="56" width="16" height="42" rx="4" fill="#fff"/></svg></div><b>متابعة الحفظ</b><div class="f"></div><div class="f"></div><div class="btn"></div></div>login</div>
+    <div class="cell"><div class="lock"><div class="icon sm"><svg viewBox="0 0 120 120" width="36" height="36"><path d="M22 104 V58 C22 36 40 22 60 10 C80 22 98 36 98 58 V104 Z" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><rect x="52" y="56" width="16" height="42" rx="4" fill="#fff"/></svg></div><div><b>متابعة الحفظ</b><small>لحلقات تحفيظ القرآن</small></div></div>name lockup</div>
+  </div>
+  <div class="notes"><b>Strength:</b> the most distinctive of the three; tells the whole story (mosque, Quran school, progress). <b>Risk:</b> the bars need simplifying at very small sizes (the small icon above already drops to one bar).</div>
+</div>
+
+<!-- 3: calligraphic monogram -->
+<div class="c" data-choice="3" onclick="toggleSelect(this)">
+  <div class="head"><span class="l">3</span><h2>Kufic monogram «ح»</h2><span>The letter ح (for حفظ) in geometric Kufic style, with a small dot as a star. Elegant and typographic.</span></div>
+  <div class="row">
+    <div class="cell"><div class="mark"><div style="font-family:'Reem Kufi';font-size:120px;font-weight:700;color:#0d9488;line-height:1;position:relative">ح<span style="position:absolute;width:14px;height:14px;background:#f59e0b;transform:rotate(45deg);top:20px;left:-8px"></span></div></div>mark</div>
+    <div class="cell"><div class="icon"><div style="font-family:'Reem Kufi';font-size:72px;font-weight:700;color:#fff;line-height:1;margin-top:-6px">ح</div></div>app icon</div>
+    <div class="cell"><div class="phone splash"><div style="font-family:'Reem Kufi';font-size:84px;font-weight:700;line-height:1">ح</div><b>متابعة الحفظ</b></div>splash</div>
+    <div class="cell"><div class="phone login"><div class="icon sm"><div style="font-family:'Reem Kufi';font-size:36px;font-weight:700;color:#fff;line-height:1;margin-top:-4px">ح</div></div><b>متابعة الحفظ</b><div class="f"></div><div class="f"></div><div class="btn"></div></div>login</div>
+    <div class="cell"><div class="lock"><div class="icon sm"><div style="font-family:'Reem Kufi';font-size:36px;font-weight:700;color:#fff;line-height:1;margin-top:-4px">ح</div></div><div><b>متابعة الحفظ</b><small>لحلقات تحفيظ القرآن</small></div></div>name lockup</div>
+  </div>
+  <div class="notes"><b>Strength:</b> refined, calligraphic, very "Arabic brand". <b>Risk:</b> only Arabic readers get the meaning; a single letter says less about what the app does.</div>
+</div>
+</body>
+</html>

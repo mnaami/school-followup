@@ -18,7 +18,7 @@ public final class NotificationDtos {
 
     public record NotificationDto(UUID id, NotificationType type, UUID studentId, UUID sessionId, String title,
                                   String body, @Nullable Instant readAt, Instant createdAt) {
-        static NotificationDto from(Notification n) {
+        public static NotificationDto from(Notification n) {
             return new NotificationDto(n.getId(), n.getType(), n.getStudentId(), n.getSessionId(), n.getTitleAr(),
                 n.getBodyAr(), n.getReadAt(), n.getCreatedAt());
         }

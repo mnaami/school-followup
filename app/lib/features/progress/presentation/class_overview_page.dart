@@ -3,14 +3,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme.dart';
+import '../../../core/ui/states.dart';
 import '../../../core/ui/format_percent.dart';
+import '../../../core/ui/progress_bars.dart';
 import '../../../core/ui/riwaya_badge.dart';
-import '../../../core/ui/warning_colors.dart';
+import '../../../core/ui/status_pill.dart';
+import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../institutions/presentation/admin_gate.dart' show LoadError;
 import '../../roster/data/roster_repository.dart' show classesProvider, isoDate;
 import '../data/progress_repository.dart';
 import 'rating_pill.dart';
+import '../../../core/ui/app_back_button.dart';
 
 class ClassOverviewPage extends ConsumerWidget {
   const ClassOverviewPage({super.key, required this.iid, required this.cid});
@@ -33,6 +38,7 @@ class ClassOverviewPage extends ConsumerWidget {
         ?.name;
     return Scaffold(
       appBar: AppBar(
+        leading: const AppBackButton(),
         title: Text(
           className == null
               ? l.overviewTitle
@@ -40,7 +46,7 @@ class ClassOverviewPage extends ConsumerWidget {
         ),
       ),
       body: rows.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(),
         error: (e, _) => LoadError(
           error: e,
           onRetry: () => ref.invalidate(classOverviewProvider(iid, cid)),
@@ -59,7 +65,7 @@ class ClassOverviewPage extends ConsumerWidget {
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
                     Padding(
-                      padding: const EdgeInsets.all(48),
+                      padding: const EdgeInsets.all(AppSpace.xxl),
                       child: Center(
                         child: Text(
                           l.studentsEmpty,
@@ -71,9 +77,10 @@ class ClassOverviewPage extends ConsumerWidget {
                 )
               : ListView.separated(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(AppSpace.md),
                   itemCount: list.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: AppSpace.sm),
                   itemBuilder: (_, i) =>
                       _OverviewRow(iid: iid, entry: list[i], levels: levels),
                 ),
@@ -97,22 +104,26 @@ class _OverviewRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final warn = entry.absentStreak >= 2;
     final streakText = warn
         ? l.overviewStreakAbsent(entry.absentStreak)
         : l.overviewStreakPresent(entry.attendanceStreak);
     final last = entry.lastResult;
-    return Card(
-      margin: EdgeInsets.zero,
+    final small = AppType.bodySmall.copyWith(color: AppColors.textSecondary);
+    return Material(
+      color: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: AppRadius.rowAll,
+        side: BorderSide(color: AppColors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: Key('overviewRow-${entry.studentId}'),
-        borderRadius: BorderRadius.circular(12),
         onTap: () => context.push('/i/$iid/students/${entry.studentId}'),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
+          constraints: const BoxConstraints(minHeight: AppSize.minTouch),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(AppSpace.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -121,49 +132,50 @@ class _OverviewRow extends StatelessWidget {
                     Expanded(
                       child: Text(
                         '${entry.firstName} ${entry.lastName}',
-                        style: theme.textTheme.titleMedium,
+                        style: AppType.titleMedium.copyWith(
+                          color: AppColors.textPrimary,
+                        ),
                       ),
                     ),
                     RiwayaBadge.fromApi(entry.riwaya.name),
                     if (entry.needsRevisionCount > 0) ...[
-                      const SizedBox(width: 8),
-                      Badge(
+                      const SizedBox(width: AppSpace.sm),
+                      StatusPill(
                         key: Key('revisionBadge-${entry.studentId}'),
-                        label: Text(
-                          l.overviewRevisionCount(entry.needsRevisionCount),
+                        label: l.overviewRevisionCount(
+                          entry.needsRevisionCount,
                         ),
-                        backgroundColor: warningStrongColor,
-                        textColor: Colors.white,
+                        tone: PillTone.warn,
                       ),
                     ],
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.sm),
                 Row(
                   children: [
                     Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
-                        child: LinearProgressIndicator(
-                          value: entry.percent.toDouble().clamp(0.0, 1.0),
-                          minHeight: 8,
-                          backgroundColor:
-                              theme.colorScheme.surfaceContainerHighest,
-                        ),
+                      child: AppProgressBar(value: entry.percent.toDouble()),
+                    ),
+                    const SizedBox(width: AppSpace.sm),
+                    Text(
+                      formatPercent(entry.percent.toDouble(), l),
+                      style: AppType.labelLarge.copyWith(
+                        color: AppColors.textPrimary,
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    Text(formatPercent(entry.percent.toDouble(), l)),
                   ],
                 ),
                 if (entry.reached != null) ...[
-                  const SizedBox(height: 6),
-                  Text(entry.reached!.label, style: theme.textTheme.bodyMedium),
+                  const SizedBox(height: AppSpace.xs),
+                  Text(
+                    entry.reached!.label,
+                    style: quranTextStyle(context).merge(AppType.quranLabel),
+                  ),
                 ],
-                const SizedBox(height: 6),
+                const SizedBox(height: AppSpace.xs),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
+                  spacing: AppSpace.sm,
+                  runSpacing: AppSpace.xs,
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     if (last?.ratingLabel != null)
@@ -171,24 +183,17 @@ class _OverviewRow extends StatelessWidget {
                         label: last!.ratingLabel!,
                         level: findLevel(levels, label: last.ratingLabel),
                       ),
-                    if (last != null)
-                      Text(
-                        isoDate(last.date.toDateTime()),
-                        style: theme.textTheme.bodySmall,
-                      )
-                    else
-                      Text(
-                        l.overviewNoResult,
-                        style: theme.textTheme.bodySmall,
-                      ),
+                    Text(
+                      last != null
+                          ? isoDate(last.date.toDateTime())
+                          : l.overviewNoResult,
+                      style: small,
+                    ),
                     Text(
                       streakText,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: warn
-                            ? warningStrongColor
-                            : theme.colorScheme.onSurfaceVariant,
-                        fontWeight: warn ? FontWeight.w600 : null,
-                      ),
+                      style: warn
+                          ? AppType.labelMedium.copyWith(color: AppColors.warn)
+                          : small,
                     ),
                   ],
                 ),

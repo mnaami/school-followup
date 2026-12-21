@@ -1,10 +1,12 @@
 import 'package:api_client/api_client.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/tokens.dart';
+
 /// `#RRGGBB` from the rating scale, or [fallback] if it is malformed.
 Color levelColor(String hex, Color fallback) {
   final v = int.tryParse(hex.replaceFirst('#', ''), radix: 16);
-  return hex.length == 7 && v != null ? Color(0xFF000000 | v) : fallback;
+  return hex.length == 7 && v != null ? Color(v).withAlpha(0xFF) : fallback;
 }
 
 /// One rating level: outlined in the level's colour, filled when [selected].
@@ -28,8 +30,8 @@ class RatingChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final onColor = ThemeData.estimateBrightnessForColor(color) == Brightness.dark ? Colors.white : Colors.black;
-    final shape = StadiumBorder(side: BorderSide(color: color, width: 2));
+    final onColor = ThemeData.estimateBrightnessForColor(color) == Brightness.dark ? AppColors.surface : AppColors.textPrimary;
+    final shape = StadiumBorder(side: BorderSide(color: color, width: AppSize.chipBorder));
     return Semantics(
       button: true,
       selected: selected,
@@ -44,13 +46,13 @@ class RatingChip extends StatelessWidget {
           customBorder: shape,
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+            constraints: const BoxConstraints(minHeight: AppSize.minTouch, minWidth: AppSize.minTouch),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              padding: const EdgeInsets.symmetric(horizontal: AppSize.chipPadding),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (selected) ...[Icon(Icons.check, size: 18, color: onColor), const SizedBox(width: 4)],
+                  if (selected) ...[Icon(Icons.check, size: AppSize.chipCheck, color: onColor), const SizedBox(width: AppSpace.xs)],
                   Text(
                     label,
                     style: TextStyle(
@@ -90,8 +92,8 @@ class RatingChips extends StatelessWidget {
   Widget build(BuildContext context) {
     final fallback = Theme.of(context).colorScheme.primary;
     return Wrap(
-      spacing: 6,
-      runSpacing: 6,
+      spacing: AppSpace.sm,
+      runSpacing: AppSpace.sm,
       children: [
         for (final level in levels)
           RatingChip(

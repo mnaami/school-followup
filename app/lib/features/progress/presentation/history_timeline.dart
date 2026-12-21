@@ -1,7 +1,9 @@
 import 'package:api_client/api_client.dart';
 import 'package:flutter/material.dart';
 
-import '../../../core/ui/warning_colors.dart';
+import '../../../core/theme.dart';
+import '../../../core/ui/format_date.dart';
+import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../roster/data/roster_repository.dart' show isoDate;
 import 'rating_pill.dart';
@@ -88,17 +90,21 @@ class TimelineAttendance {
     privateNote: a.privateNote,
   );
 
-  factory TimelineAttendance.fromParent(ParentAttendanceDto a) => TimelineAttendance(
-    sessionId: a.sessionId,
-    date: a.date,
-    status: switch (a.attendance) {
-      ParentAttendanceDtoAttendanceEnum.PRESENT => TimelineAttendanceStatus.present,
-      ParentAttendanceDtoAttendanceEnum.ABSENT => TimelineAttendanceStatus.absent,
-      ParentAttendanceDtoAttendanceEnum.LATE => TimelineAttendanceStatus.late,
-      _ => TimelineAttendanceStatus.excused,
-    },
-    teacherNote: a.teacherNote,
-  );
+  factory TimelineAttendance.fromParent(ParentAttendanceDto a) =>
+      TimelineAttendance(
+        sessionId: a.sessionId,
+        date: a.date,
+        status: switch (a.attendance) {
+          ParentAttendanceDtoAttendanceEnum.PRESENT =>
+            TimelineAttendanceStatus.present,
+          ParentAttendanceDtoAttendanceEnum.ABSENT =>
+            TimelineAttendanceStatus.absent,
+          ParentAttendanceDtoAttendanceEnum.LATE =>
+            TimelineAttendanceStatus.late,
+          _ => TimelineAttendanceStatus.excused,
+        },
+        teacherNote: a.teacherNote,
+      );
 
   final String sessionId;
   final Date date;
@@ -135,7 +141,7 @@ class _AttendanceItem extends _Item {
   final TimelineAttendance att;
 }
 
-String _day(Date d) => isoDate(d.toDateTime());
+String _isoDay(Date d) => isoDate(d.toDateTime());
 
 /// Entries and attendance merged by date, newest first, 100 at a time.
 /// Staff-only private notes are shown only when [showPrivateNotes] is set.
@@ -145,11 +151,16 @@ class HistoryTimeline extends StatefulWidget {
     required this.history,
     required this.levels,
     this.showPrivateNotes = false,
+    this.today,
   });
 
   final TimelineHistory history;
   final List<RatingLevelResponse> levels;
   final bool showPrivateNotes;
+
+  /// Today's calendar day, for «اليوم» / «أمس» / weekday headers; until it is
+  /// known the headers show the date.
+  final DateTime? today;
 
   @override
   State<HistoryTimeline> createState() => _HistoryTimelineState();
@@ -175,7 +186,6 @@ class _HistoryTimelineState extends State<HistoryTimeline> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final all = _merged();
     if (all.isEmpty) {
       return Text(l.historyEmpty, key: const Key('historyEmpty'));
@@ -183,18 +193,21 @@ class _HistoryTimelineState extends State<HistoryTimeline> {
     final shown = all.take(_shown).toList();
     final children = <Widget>[];
     String? lastDay;
+    final today = widget.today;
     for (final it in shown) {
-      final day = _day(it.date);
+      final day = _isoDay(it.date);
       if (day != lastDay) {
         lastDay = day;
+        final header = today == null ? day : formatRelativeDate(it.date.toDateTime(), today, l);
         children.add(
           Padding(
-            padding: const EdgeInsets.only(top: 12, bottom: 4),
+            padding: const EdgeInsets.only(
+              top: AppSpace.md,
+              bottom: AppSpace.xs,
+            ),
             child: Text(
-              day,
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: theme.colorScheme.primary,
-              ),
+              header,
+              style: AppType.labelLarge.copyWith(color: AppColors.primary),
             ),
           ),
         );
@@ -217,13 +230,10 @@ class _HistoryTimelineState extends State<HistoryTimeline> {
         ...children,
         if (all.length > shown.length)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: AppSpace.sm),
             child: Center(
               child: OutlinedButton(
                 key: const Key('historyMore'),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(48, 48),
-                ),
                 onPressed: () => setState(() => _shown += historyPageSize),
                 child: Text(l.historyShowMore),
               ),
@@ -248,50 +258,78 @@ class _EntryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final kind = switch (entry.kind) {
       TimelineKind.newPart => l.kindNew,
       TimelineKind.revision => l.kindRevision,
       TimelineKind.baseline => l.kindBaseline,
     };
     final rating = entry.ratingLabel;
-    return Card(
-      key: Key('historyItem-${entry.id}'),
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(kind, style: theme.textTheme.labelLarge),
-                if (rating != null)
-                  RatingPill(
-                    label: rating,
-                    level: findLevel(
-                      levels,
-                      id: entry.ratingLevelId,
-                      label: rating,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
+      child: DecoratedBox(
+        key: Key('historyItem-${entry.id}'),
+        decoration: const ShapeDecoration(
+          color: AppColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: AppRadius.rowAll,
+            side: BorderSide(color: AppColors.border),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.md,
+            vertical: AppSpace.sm,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          entry.label,
+                          style: quranTextStyle(
+                            context,
+                          ).merge(AppType.quranLabel),
+                        ),
+                        Text(
+                          kind,
+                          style: AppType.bodySmall.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(entry.label),
-            if (entry.mistakesNote != null && entry.mistakesNote!.isNotEmpty)
-              Text(
-                l.noteMistakes(entry.mistakesNote!),
-                style: theme.textTheme.bodySmall,
+                  if (rating != null) ...[
+                    const SizedBox(width: AppSpace.sm),
+                    RatingPill(
+                      label: rating,
+                      level: findLevel(
+                        levels,
+                        id: entry.ratingLevelId,
+                        label: rating,
+                      ),
+                    ),
+                  ],
+                ],
               ),
-            if (showPrivateNotes &&
-                entry.privateNote != null &&
-                entry.privateNote!.isNotEmpty)
-              _PrivateNote(id: entry.id, note: entry.privateNote!),
-          ],
+              if (entry.mistakesNote != null && entry.mistakesNote!.isNotEmpty)
+                Text(
+                  l.noteMistakes(entry.mistakesNote!),
+                  style: AppType.bodySmall.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              if (showPrivateNotes &&
+                  entry.privateNote != null &&
+                  entry.privateNote!.isNotEmpty)
+                _PrivateNote(id: entry.id, note: entry.privateNote!),
+            ],
+          ),
         ),
       ),
     );
@@ -307,7 +345,6 @@ class _PrivateNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return Row(
       key: Key('staffOnly-$id'),
       children: [
@@ -315,14 +352,17 @@ class _PrivateNote extends StatelessWidget {
           message: l.staffOnly,
           child: Icon(
             Icons.lock_outline,
-            size: 16,
-            color: theme.colorScheme.tertiary,
+            size: AppSize.iconSm,
+            color: AppColors.warnStrong,
             semanticLabel: l.staffOnly,
           ),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: AppSpace.xs),
         Expanded(
-          child: Text(l.notePrivate(note), style: theme.textTheme.bodySmall),
+          child: Text(
+            l.notePrivate(note),
+            style: AppType.bodySmall.copyWith(color: AppColors.textSecondary),
+          ),
         ),
       ],
     );
@@ -338,48 +378,44 @@ class _AttendanceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final (text, icon, color) = switch (att.status) {
       TimelineAttendanceStatus.present => (
         l.attendancePresent,
         Icons.check_circle_outline,
-        theme.colorScheme.primary,
+        AppColors.ok,
       ),
       TimelineAttendanceStatus.absent => (
         l.attendanceAbsent,
         Icons.cancel_outlined,
-        theme.colorScheme.error,
+        AppColors.bad,
       ),
       TimelineAttendanceStatus.late => (
         l.attendanceLate,
         Icons.schedule,
-        warningStrongColor,
+        AppColors.warn,
       ),
       TimelineAttendanceStatus.excused => (
         l.attendanceExcused,
         Icons.info_outline,
-        theme.colorScheme.outline,
+        AppColors.textSecondary,
       ),
     };
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+      padding: const EdgeInsets.all(AppSpace.xs),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, size: 18, color: color),
-              const SizedBox(width: 6),
-              Text(
-                text,
-                style: theme.textTheme.labelLarge?.copyWith(color: color),
-              ),
+              Icon(icon, size: AppSize.iconSm, color: color),
+              const SizedBox(width: AppSpace.xs),
+              Text(text, style: AppType.labelLarge.copyWith(color: color)),
             ],
           ),
           if (att.teacherNote != null && att.teacherNote!.isNotEmpty)
             Text(
               l.noteTeacher(att.teacherNote!),
-              style: theme.textTheme.bodySmall,
+              style: AppType.bodySmall.copyWith(color: AppColors.textSecondary),
             ),
           if (showPrivateNotes &&
               att.privateNote != null &&

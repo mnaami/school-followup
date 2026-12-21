@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>School Follow-up — key screens in direction B</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Amiri+Quran&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Tajawal',sans-serif;background:#eef0f2;color:#111827;padding:28px 24px 60px}
+  .intro{max-width:1250px;margin:0 auto 20px;direction:ltr;font-family:-apple-system,system-ui,sans-serif}
+  .intro h1{font-size:22px;margin-bottom:6px}.intro p{color:#555;font-size:14px;line-height:1.55}
+  .group{max-width:1250px;margin:0 auto 26px;background:#fff;border-radius:18px;padding:20px 20px 24px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+  .group h2{direction:ltr;font-family:-apple-system,system-ui,sans-serif;font-size:17px;margin-bottom:4px}
+  .group .sub{direction:ltr;font-family:-apple-system,system-ui,sans-serif;font-size:13px;color:#666;margin-bottom:16px;line-height:1.5}
+  .phones{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
+  .wrap{text-align:center}.cap{direction:ltr;font-family:system-ui;font-size:12px;color:#6b7280;margin-top:8px;max-width:300px;line-height:1.45}
+  .phone{width:300px;height:620px;border-radius:34px;overflow:hidden;direction:rtl;position:relative;border:8px solid #15181b;box-shadow:0 10px 28px rgba(0,0,0,.16);display:flex;flex-direction:column;background:#f7f8fa;text-align:right}
+  .status{height:24px;font-size:11px;display:flex;justify-content:space-between;padding:6px 18px 0;direction:ltr;font-family:system-ui;color:#111}
+  .scroll{flex:1;overflow:hidden;padding-bottom:6px}
+  .tabbar{height:58px;display:flex;justify-content:space-around;align-items:center;font-size:10.5px;background:#fff;color:#9ca3af;border-top:1px solid #eef0f3}
+  .tabbar div{text-align:center}.tabbar i{display:block;font-style:normal;font-size:17px;margin-bottom:1px}.tabbar .on{color:#0d9488;font-weight:700}
+  .top{padding:6px 16px 10px;display:flex;justify-content:space-between;align-items:center}
+  .top h3{font-size:21px;font-weight:800}.top small{color:#6b7280;font-size:11.5px;display:block}
+  .logo{width:36px;height:36px;border-radius:10px;background:#0d9488;display:flex;align-items:center;justify-content:center}
+  .back{font-size:20px;color:#374151}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 14px}
+  .kpi{background:#fff;border-radius:16px;padding:11px 12px;box-shadow:0 1px 3px rgba(16,24,40,.06)}
+  .kpi span{font-size:11px;color:#6b7280}.kpi b{display:block;font-size:23px;font-weight:800;margin-top:2px}
+  .kpi.hi{background:#0d9488;color:#fff}.kpi.hi span{color:#ccfbf1}
+  .kpi em{font-style:normal;font-size:10.5px;color:#059669}
+  h4{font-size:14.5px;font-weight:700;margin:14px 16px 8px;display:flex;justify-content:space-between;align-items:center}
+  h4 a{font-size:11.5px;color:#0d9488;font-weight:500}
+  .row{background:#fff;margin:0 14px 7px;border-radius:14px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+  .row .t{flex:1;min-width:0}.row b{font-size:13.5px;display:block}.row span{font-size:11px;color:#6b7280}
+  .av{width:34px;height:34px;border-radius:50%;background:#e0f2f1;color:#0f766e;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+  .pill{font-size:10.5px;border-radius:20px;padding:3px 9px;font-weight:700;white-space:nowrap}
+  .ok{background:#ccfbf1;color:#0f766e}.warn{background:#fef3c7;color:#92400e}.bad{background:#fee2e2;color:#b91c1c}.mute{background:#f3f4f6;color:#4b5563}
+  .fab{position:absolute;bottom:70px;left:16px;background:#0d9488;color:#fff;border-radius:16px;padding:11px 15px;font-weight:700;font-size:13px;box-shadow:0 6px 16px rgba(13,148,136,.35)}
+  .bar{height:7px;border-radius:9px;background:#e5e7eb;overflow:hidden}.bar b{display:block;height:100%;background:#0d9488;border-radius:9px}
+  .seg{display:flex;gap:3px;margin-top:9px}.seg i{flex:1;height:20px;border-radius:5px;background:#e5e7eb}.seg i.d{background:#0d9488}.seg i.r{background:#5eead4}
+  .big{font-size:38px;font-weight:800;line-height:1}
+  .chips{display:flex;gap:6px;padding:0 14px;flex-wrap:wrap}
+  .chip{font-size:11.5px;border-radius:20px;padding:5px 11px;background:#fff;border:1px solid #e5e7eb;color:#374151}
+  .chip.on{background:#0d9488;color:#fff;border-color:#0d9488}
+  .att{display:flex;gap:4px}.att span{font-size:10.5px;border-radius:8px;padding:4px 7px;background:#f3f4f6;color:#6b7280;font-weight:700}
+  .att span.p{background:#0d9488;color:#fff}.att span.a{background:#fee2e2;color:#b91c1c}
+  .quran{font-family:'Amiri Quran',serif;font-size:14px;color:#111827}
+  .sug{font-size:10.5px;color:#0d9488}
+  .map{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;padding:0 14px}
+  .map i{height:18px;border-radius:4px;background:#e5e7eb}.map i.d{background:#0d9488}.map i.h{background:linear-gradient(90deg,#e5e7eb 50%,#0d9488 50%)}.map i.r{background:#fbbf24}
+  .legend{display:flex;gap:12px;font-size:10.5px;color:#6b7280;padding:6px 16px 0}
+  .child{background:#fff;border-radius:18px;margin:0 14px 10px;padding:13px;box-shadow:0 1px 3px rgba(16,24,40,.06)}
+  .child .hd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .child .hd b{font-size:15px}.child .hd span{font-size:11px;color:#6b7280;display:block}
+  .mini{display:flex;gap:8px;margin-top:10px}.mini div{flex:1;background:#f7f8fa;border-radius:10px;padding:7px 8px}
+  .mini span{font-size:10px;color:#6b7280;display:block}.mini b{font-size:13px}
+  .note{direction:ltr;font-family:system-ui;font-size:12px;color:#6b7280;margin:10px 16px 0;line-height:1.4}
+  .save{margin:10px 14px;background:#0d9488;color:#fff;border-radius:14px;text-align:center;padding:12px;font-weight:800;font-size:14px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="mihrab" viewBox="0 0 120 120"><path d="M22 104 V58 C22 36 40 22 60 10 C80 22 98 36 98 58 V104 Z" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><rect x="52" y="56" width="16" height="42" rx="4" fill="#fff"/></symbol>
+</defs></svg>
+
+<div class="intro">
+  <h1>Key screens in direction B, with the mihrab logo</h1>
+  <p>These are layout mockups to agree on before coding. Numbers only use data the app already records (sessions, attendance, Quran entries, ratings); one new backend summary feeds the home screens. Classes have <b>no timetable</b> in the app today, so the home shows "recorded today / last session" instead of "after Asr". Tell me what to change on any screen, e.g. "remove the 4th number", "show today's date", "bigger buttons when recording".</p>
+</div>
+
+<!-- ============ HOMES ============ -->
+<div class="group">
+  <h2>1 · Home screens (new) — one per role</h2>
+  <p class="sub">Opened right after sign-in. A user with several roles (e.g. teacher who is also a parent) gets the teacher home with a "my children" card.</p>
+  <div class="phones">
+
+    <div class="wrap"><div class="phone">
+      <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+      <div class="scroll">
+        <div class="top"><div><small>الثلاثاء 22 ديسمبر · مسجد الإمام مالك</small><h3>مرحبًا، يوسف</h3></div><div class="logo"><svg width="22" height="22"><use href="#mihrab"/></svg></div></div>
+        <div class="kpis">
+          <div class="kpi hi"><span>حصص مسجّلة اليوم</span><b>1 من 3</b></div>
+          <div class="kpi"><span>الحضور (7 أيام)</span><b>91%</b><em>▲ 4%</em></div>
+          <div class="kpi"><span>أحزاب جديدة (الشهر)</span><b>24</b></div>
+          <div class="kpi"><span>يحتاجون متابعة</span><b style="color:#b45309">3</b></div>
+        </div>
+        <h4>حلقاتي <a>عرض الكل</a></h4>
+        <div class="row"><div class="t"><b>حلقة عمر بن الخطاب</b><span>14 طالبًا · آخر حصة أمس</span></div><span class="pill warn">لم تُسجَّل اليوم</span></div>
+        <div class="row"><div class="t"><b>حلقة البراعم</b><span>16 طالبًا · سُجّلت 10:15</span></div><span class="pill ok">تمّ اليوم</span></div>
+        <div class="row"><div class="t"><b>حلقة النور (كبار)</b><span>12 طالبًا · آخر حصة السبت</span></div><span class="pill mute">منذ 3 أيام</span></div>
+        <h4>يحتاجون متابعة</h4>
+        <div class="row"><div class="av">أ</div><div class="t"><b>أنس بن مالك</b><span>غائب آخر حصتين</span></div><span class="pill bad">غياب</span></div>
+      </div>
+      <div class="fab">+ تسجيل حصة</div>
+      <div class="tabbar"><div class="on"><i>◉</i>الرئيسية</div><div><i>▦</i>الحلقات</div><div><i>🔔</i>الإشعارات</div><div><i>☰</i>المزيد</div></div>
+    </div><div class="cap"><b>Teacher.</b> "Needs follow-up" = absent in the last 2 sessions, or no new memorization for 14 days, or revision flagged weak.</div></div>
+
+    <div class="wrap"><div class="phone">
+      <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+      <div class="scroll">
+        <div class="top"><div><small>ولي الأمر</small><h3>أبناؤكم</h3></div><div class="logo"><svg width="22" height="22"><use href="#mihrab"/></svg></div></div>
+        <div class="child">
+          <div class="hd"><div class="av">م</div><div><b>محمد الأمين</b><span>حلقة عمر بن الخطاب · ورش</span></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span>الحفظ</span><b>37 / 60 حزبًا</b></div>
+          <div class="bar"><b style="width:62%"></b></div>
+          <div class="mini"><div><span>آخر حصة</span><b>أمس</b></div><div><span>آخر حفظ</span><b>يس ١–٢٧</b></div><div><span>الحضور</span><b>95%</b></div></div>
+        </div>
+        <div class="child">
+          <div class="hd"><div class="av" style="background:#fef3c7;color:#92400e">س</div><div><b>سارة</b><span>حلقة البراعم · ورش</span></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span>الحفظ</span><b>4 / 60 حزبًا</b></div>
+          <div class="bar"><b style="width:7%"></b></div>
+          <div class="mini"><div><span>آخر حصة</span><b>اليوم</b></div><div><span>آخر حفظ</span><b>النبأ</b></div><div><span>الحضور</span><b>100%</b></div></div>
+        </div>
+        <h4>آخر الإشعارات</h4>
+        <div class="row"><div class="t"><b>حصة جديدة لسارة</b><span>حفظ: سورة النبأ · ممتاز</span></div><span class="pill mute">10:20</span></div>
+      </div>
+      <div class="tabbar"><div class="on"><i>◉</i>الرئيسية</div><div><i>🔔</i>الإشعارات</div><div><i>☰</i>المزيد</div></div>
+    </div><div class="cap"><b>Parent.</b> One card per child; tapping opens the child's full progress.</div></div>
+
+    <div class="wrap"><div class="phone">
+      <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+      <div class="scroll">
+        <div class="top"><div><small>مدير · مسجد الإمام مالك</small><h3>نظرة عامة</h3></div><div class="logo"><svg width="22" height="22"><use href="#mihrab"/></svg></div></div>
+        <div class="kpis">
+          <div class="kpi hi"><span>الطلاب</span><b>128</b></div>
+          <div class="kpi"><span>الحلقات</span><b>9</b></div>
+          <div class="kpi"><span>حصص هذا الأسبوع</span><b>31</b></div>
+          <div class="kpi"><span>الحضور (7 أيام)</span><b>88%</b></div>
+        </div>
+        <h4>الحلقات <a>إدارة</a></h4>
+        <div class="row"><div class="t"><b>حلقة عمر بن الخطاب</b><span>الأستاذ يوسف · 14 طالبًا</span></div><span class="pill ok">نشطة</span></div>
+        <div class="row"><div class="t"><b>حلقة الفرقان</b><span>الأستاذ إبراهيم · 11 طالبًا</span></div><span class="pill warn">لا حصص منذ 8 أيام</span></div>
+        <h4>دعوات معلّقة</h4>
+        <div class="row"><div class="av">✉</div><div class="t"><b>2 دعوة لم تُقبل بعد</b><span>معلّم واحد، ولي أمر واحد</span></div><span class="pill mute">عرض</span></div>
+      </div>
+      <div class="tabbar"><div class="on"><i>◉</i>الرئيسية</div><div><i>▦</i>الحلقات</div><div><i>👥</i>الأعضاء</div><div><i>☰</i>المزيد</div></div>
+    </div><div class="cap"><b>Admin.</b> Mosque totals, inactive classes, pending invitations.</div></div>
+  </div>
+</div>
+
+<!-- ============ WORK SCREENS ============ -->
+<div class="group">
+  <h2>2 · The screens used most</h2>
+  <p class="sub">Recording a session (in class, one hand, fast), a student's progress, and the class overview.</p>
+  <div class="phones">
+
+    <div class="wrap"><div class="phone">
+      <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+      <div class="scroll">
+        <div class="top"><div><small>حلقة عمر بن الخطاب · اليوم</small><h3>تسجيل حصة</h3></div><span class="back">‹</span></div>
+        <div class="chips"><span class="chip on">الكل 14</span><span class="chip">لم يُسجَّل 9</span><span class="chip">غائبون 1</span></div>
+        <div style="height:8px"></div>
+        <div class="row" style="flex-wrap:wrap"><div class="av">م</div><div class="t"><b>محمد الأمين</b><span class="sug">مقترح: يس ٢٨–٥٠ · مراجعة: فاطر</span></div><div class="att"><span class="p">حاضر</span><span>غائب</span></div>
+          <div style="width:100%;display:flex;gap:6px;margin-top:8px"><span class="chip on" style="font-size:11px">حفظ ✓</span><span class="chip" style="font-size:11px">مراجعة</span><span class="pill ok" style="margin-inline-start:auto">ممتاز</span></div></div>
+        <div class="row"><div class="av">أ</div><div class="t"><b>أنس بن مالك</b><span>غائب آخر حصتين</span></div><div class="att"><span>حاضر</span><span class="a">غائب</span></div></div>
+        <div class="row"><div class="av">ع</div><div class="t"><b>عبد الرحمن</b><span class="sug">مقترح: الملك ١–١٥</span></div><div class="att"><span>حاضر</span><span>غائب</span></div></div>
+        <div class="row"><div class="av">ي</div><div class="t"><b>يوسف بن علي</b><span class="sug">مقترح: القلم</span></div><div class="att"><span>حاضر</span><span>غائب</span></div></div>
+        <div class="save">حفظ الحصة · 5 من 14</div>
+      </div>
+      <div class="tabbar"><div><i>◉</i>الرئيسية</div><div class="on"><i>▦</i>الحلقات</div><div><i>🔔</i>الإشعارات</div><div><i>☰</i>المزيد</div></div>
+    </div><div class="cap"><b>Record session.</b> Big attendance toggles, the suggested range one tap away, a sticky save showing how many are done. Works offline as today.</div></div>
+
+    <div class="wrap"><div class="phone">
+      <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+      <div class="scroll">
+        <div class="top"><div><small>حلقة عمر بن الخطاب · ورش</small><h3>محمد الأمين</h3></div><span class="back">‹</span></div>
+        <div class="kpi" style="margin:0 14px">
+          <span>الحفظ الكلي</span>
+          <div style="display:flex;align-items:baseline;gap:6px;margin-top:3px"><span class="big">37</span><span style="color:#6b7280">/ 60 حزبًا</span></div>
+          <div class="seg"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="r"></i><i></i><i></i><i></i></div>
+        </div>
+        <h4>خريطة الأحزاب</h4>
+        <div class="map">
+          <i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="r"></i><i class="d"></i>
+          <i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i>
+          <i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="r"></i><i class="d"></i><i class="d"></i><i class="d"></i>
+          <i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="h"></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="legend"><span style="color:#0d9488">■ محفوظ</span><span style="color:#f59e0b">■ يحتاج مراجعة</span><span>■ لم يُحفظ</span></div>
+        <h4>آخر الحصص <a>السجل</a></h4>
+        <div class="row"><div class="t"><b class="quran">سورة يس ١ – ٢٧</b><span>حفظ جديد · أمس</span></div><span class="pill ok">ممتاز</span></div>
+        <div class="row"><div class="t"><b class="quran">سورة فاطر</b><span>مراجعة · الأحد</span></div><span class="pill warn">جيد</span></div>
+      </div>
+      <div class="tabbar"><div><i>◉</i>الرئيسية</div><div class="on"><i>▦</i>الحلقات</div><div><i>🔔</i>الإشعارات</div><div><i>☰</i>المزيد</div></div>
+    </div><div class="cap"><b>Student progress</b> (also what parents see). Big number, the 60-hizb map, recent sessions in Quranic script.</div></div>
+
+    <div class="wrap"><div class="phone">
+      <div class="status"><span>9:41</span><span>●●● 100%</span></div>
+      <div class="scroll">
+        <div class="top"><div><small>14 طالبًا · ورش</small><h3>حلقة عمر بن الخطاب</h3></div><span class="back">‹</span></div>
+        <div class="kpis">
+          <div class="kpi"><span>متوسط الحفظ</span><b>21 حزبًا</b></div>
+          <div class="kpi"><span>الحضور (30 يومًا)</span><b>89%</b></div>
+        </div>
+        <div style="height:6px"></div>
+        <div class="chips"><span class="chip on">الطلاب</span><span class="chip">الحصص</span><span class="chip">الأولياء</span></div>
+        <div style="height:8px"></div>
+        <div class="row"><div class="av">م</div><div class="t"><b>محمد الأمين</b><div class="bar" style="margin-top:5px"><b style="width:62%"></b></div></div><span style="font-size:12px;font-weight:700">37</span></div>
+        <div class="row"><div class="av">ع</div><div class="t"><b>عبد الرحمن</b><div class="bar" style="margin-top:5px"><b style="width:40%"></b></div></div><span style="font-size:12px;font-weight:700">24</span></div>
+        <div class="row"><div class="av">ي</div><div class="t"><b>يوسف بن علي</b><div class="bar" style="margin-top:5px"><b style="width:25%"></b></div></div><span style="font-size:12px;font-weight:700">15</span></div>
+        <div class="row"><div class="av">أ</div><div class="t"><b>أنس بن مالك</b><div class="bar" style="margin-top:5px"><b style="width:12%;background:#f59e0b"></b></div></div><span class="pill bad">متابعة</span></div>
+      </div>
+      <div class="fab">+ تسجيل حصة</div>
+      <div class="tabbar"><div><i>◉</i>الرئيسية</div><div class="on"><i>▦</i>الحلقات</div><div><i>🔔</i>الإشعارات</div><div><i>☰</i>المزيد</div></div>
+    </div><div class="cap"><b>Class.</b> Class numbers on top, students ranked with a progress bar; sessions and parents in tabs.</div></div>
+  </div>
+</div>
+</body>
+</html>

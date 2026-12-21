@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/api.dart';
 import '../../../core/auth/auth_controller.dart';
+import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import 'auth_scaffold.dart';
 
@@ -56,16 +57,16 @@ class _VerifyEmailPageState extends ConsumerState<VerifyEmailPage> {
         switch (_status) {
           _Status.working => Column(children: [
               const CircularProgressIndicator(),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.lg),
               Text(l.verifyInProgress),
             ]),
           _Status.done => Text(l.verifyDone, key: const Key('verified')),
           _Status.failed => Text(l.verifyFailed, key: const Key('verifyFailed')),
         },
         if (_status != _Status.working) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.lg),
           FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(AppSize.minTouch)),
             onPressed: () => context.go('/'),
             child: Text(l.continueAction),
           ),

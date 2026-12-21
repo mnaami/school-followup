@@ -3,7 +3,9 @@ import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/api.dart';
+import '../../../core/auth/auth_controller.dart' show currentInstitutionProvider;
 import '../../../core/outbox/outbox_providers.dart' show currentUserIdProvider;
+import '../../home/data/home_repository.dart';
 
 part 'notifications_repository.g.dart';
 
@@ -33,18 +35,28 @@ class NotificationsListState {
   );
 }
 
-/// The unread badge count. Both providers below watch the signed-in user's
-/// id, so they are rebuilt — and never show the previous user's rows — when
-/// the user changes on a shared device. There is no timer: they are refreshed
-/// on app resume, on opening the inbox and on pull-to-refresh.
+/// The unread badge count, which comes with the home call: the current
+/// institution's staff home, else the parent home. It watches the signed-in
+/// user's id (and so do the homes), so it is rebuilt — and never shows the
+/// previous user's count — when the user changes on a shared device. There is
+/// no timer: app resume, opening the inbox and pull-to-refresh invalidate the
+/// home it reads ([refreshUnreadCount]).
 @Riverpod(keepAlive: true)
 Future<int> unreadCount(Ref ref) async {
   if (ref.watch(currentUserIdProvider) == null) return 0;
-  final res = await ref
-      .watch(apiClientProvider)
-      .getNotificationsApi()
-      .listMyNotifications(limit: 1);
-  return res.data!.unreadCount;
+  final iid = ref.watch(currentInstitutionProvider);
+  if (iid != null) {
+    return (await ref.watch(staffHomeProvider(iid).future)).unreadNotifications;
+  }
+  return (await ref.watch(parentHomeProvider.future)).unreadNotifications;
+}
+
+/// Refetches the homes (only those in use are fetched again) and so the
+/// unread count read from them.
+void refreshUnreadCount(void Function(ProviderOrFamily provider) invalidate) {
+  invalidate(staffHomeProvider);
+  invalidate(parentHomeProvider);
+  invalidate(unreadCountProvider);
 }
 
 /// The first page of notifications plus [loadMore].
@@ -128,7 +140,7 @@ class Notifications extends _$Notifications {
     } catch (e) {
       debugPrint('Notifications: marking $id read failed: $e');
     }
-    if (ref.mounted) ref.invalidate(unreadCountProvider);
+    if (ref.mounted) refreshUnreadCount(ref.invalidate);
   }
 
   Future<void> markAllRead() async {
@@ -141,7 +153,7 @@ class Notifications extends _$Notifications {
     } catch (e) {
       debugPrint('Notifications: marking all read failed: $e');
     }
-    if (ref.mounted) ref.invalidate(unreadCountProvider);
+    if (ref.mounted) refreshUnreadCount(ref.invalidate);
   }
 
   void _setReadLocally(bool Function(NotificationDto) test) {

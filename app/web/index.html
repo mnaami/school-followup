@@ -29,10 +29,46 @@
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
+  <meta name="theme-color" content="#0D9488">
+
   <title>متابعة الحفظ</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; background: #0D9488; }
+    #splash {
+      position: fixed; inset: 0; z-index: 10; background: #0D9488; color: #FFFFFF;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px; font-family: sans-serif; font-size: 20px; font-weight: 600;
+    }
+  </style>
 </head>
 <body>
+  <div id="splash" dir="rtl">
+    <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 120 120"><path d="M22 104 V58 C22 36 40 22 60 10 C80 22 98 36 98 58 V104 Z" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round"/><rect x="36" y="80" width="12" height="18" rx="3" fill="#CCFBF1"/><rect x="54" y="66" width="12" height="32" rx="3" fill="#99F6E4"/><rect x="72" y="50" width="12" height="48" rx="3" fill="#FFFFFF"/><circle cx="60" cy="34" r="5.5" fill="#FCD34D"/></svg>
+    <div>متابعة الحفظ</div>
+  </div>
+  <script>
+    // Google Identity Services words its sign-in button from the language of
+    // the script URL (`hl`), not only from the button's `locale`, else from
+    // Google's guess (e.g. French). google_identity_services_web injects the
+    // script without `hl`: add it, once, as the script is appended.
+    (function () {
+      var gsi = 'https://accounts.google.com/gsi/client';
+      var append = Node.prototype.appendChild;
+      Node.prototype.appendChild = function (child) {
+        if (child instanceof HTMLScriptElement && child.src === gsi) {
+          // Restore first: whatever happens below, the hook runs once.
+          Node.prototype.appendChild = append;
+          try {
+            child.src = gsi + '?hl=ar';
+          } catch (e) {
+            // Trusted Types enforced: keep the package's URL (Google's language).
+          }
+        }
+        return append.call(this, child);
+      };
+    })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

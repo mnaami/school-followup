@@ -22,6 +22,9 @@ Map<String, Object?> _row(
   'attendanceStreak': streak,
   'absentStreak': absent,
   'needsRevisionCount': revs,
+  'presentLast30': 0,
+  'absentLast30': 0,
+  'followUp': null,
 };
 
 Future<(FakeBackend, Harness)> _open(WidgetTester tester) async {
@@ -107,6 +110,7 @@ void main() {
       backend: backend,
       refreshToken: 'r1',
     );
+    await waitForLoad(tester);
     expect(find.byKey(const Key('loadError')), findsOneWidget);
     backend.forcedProblems.clear();
     await tester.tap(find.byKey(const Key('retry')));

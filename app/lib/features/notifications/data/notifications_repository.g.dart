@@ -8,26 +8,32 @@ part of 'notifications_repository.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The unread badge count. Both providers below watch the signed-in user's
-/// id, so they are rebuilt — and never show the previous user's rows — when
-/// the user changes on a shared device. There is no timer: they are refreshed
-/// on app resume, on opening the inbox and on pull-to-refresh.
+/// The unread badge count, which comes with the home call: the current
+/// institution's staff home, else the parent home. It watches the signed-in
+/// user's id (and so do the homes), so it is rebuilt — and never shows the
+/// previous user's count — when the user changes on a shared device. There is
+/// no timer: app resume, opening the inbox and pull-to-refresh invalidate the
+/// home it reads ([refreshUnreadCount]).
 
 @ProviderFor(unreadCount)
 const unreadCountProvider = UnreadCountProvider._();
 
-/// The unread badge count. Both providers below watch the signed-in user's
-/// id, so they are rebuilt — and never show the previous user's rows — when
-/// the user changes on a shared device. There is no timer: they are refreshed
-/// on app resume, on opening the inbox and on pull-to-refresh.
+/// The unread badge count, which comes with the home call: the current
+/// institution's staff home, else the parent home. It watches the signed-in
+/// user's id (and so do the homes), so it is rebuilt — and never shows the
+/// previous user's count — when the user changes on a shared device. There is
+/// no timer: app resume, opening the inbox and pull-to-refresh invalidate the
+/// home it reads ([refreshUnreadCount]).
 
 final class UnreadCountProvider
     extends $FunctionalProvider<AsyncValue<int>, int, FutureOr<int>>
     with $FutureModifier<int>, $FutureProvider<int> {
-  /// The unread badge count. Both providers below watch the signed-in user's
-  /// id, so they are rebuilt — and never show the previous user's rows — when
-  /// the user changes on a shared device. There is no timer: they are refreshed
-  /// on app resume, on opening the inbox and on pull-to-refresh.
+  /// The unread badge count, which comes with the home call: the current
+  /// institution's staff home, else the parent home. It watches the signed-in
+  /// user's id (and so do the homes), so it is rebuilt — and never shows the
+  /// previous user's count — when the user changes on a shared device. There is
+  /// no timer: app resume, opening the inbox and pull-to-refresh invalidate the
+  /// home it reads ([refreshUnreadCount]).
   const UnreadCountProvider._()
     : super(
         from: null,
@@ -53,7 +59,7 @@ final class UnreadCountProvider
   }
 }
 
-String _$unreadCountHash() => r'aa7d15a40811e57aee28672ff7191f71af6c7e15';
+String _$unreadCountHash() => r'5b7c2398ed17f4738208cf054b31a31ba9435c53';
 
 /// The first page of notifications plus [loadMore].
 
@@ -83,7 +89,7 @@ final class NotificationsProvider
   Notifications create() => Notifications();
 }
 
-String _$notificationsHash() => r'3cae092e4eabecbab67567c944b8e7d53061b1c8';
+String _$notificationsHash() => r'39704c25308ddc4b3c1a607ed381ce782cb99413';
 
 /// The first page of notifications plus [loadMore].
 
