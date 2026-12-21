@@ -1,8 +1,18 @@
+# Day: the logo's teal. Night: the deep teal of the night header (palette
+# `headerFrom`), the same white mark. Android only follows the PHONE's night
+# mode (values-night), not the in-app choice: a user who chose night on a day
+# phone (or the reverse) sees the other splash for a moment. Accepted; the
+# first Flutter frame has the chosen theme. The web splash does follow the
+# choice (web/index.html).
 flutter_native_splash:
   color: "#0D9488"
+  color_dark: "#115E59"
   image: assets/brand/png/mark_on_teal_512.png
+  image_dark: assets/brand/png/mark_on_teal_512.png
   android_12:
     color: "#0D9488"
+    color_dark: "#115E59"
     image: assets/brand/png/splash_android12_288.png
+    image_dark: assets/brand/png/splash_android12_288.png
   web: false
   ios: false
