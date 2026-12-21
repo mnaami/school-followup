@@ -120,33 +120,27 @@ class _GoogleSignInSectionState extends ConsumerState<GoogleSignInSection> {
                   ),
           )
         else
-          OutlinedButton.icon(
-            key: const Key('google'),
-            style: googleButtonStyle(Theme.of(context).brightness),
-            onPressed: _busy ? null : _signIn,
-            icon: const Icon(Icons.account_circle_outlined),
-            label: Text(l.signInWithGoogle),
-          ),
+          GoogleNativeButton(onPressed: _busy ? null : _signIn),
       ],
     );
   }
 }
 
-/// Google's colors for its button in [brightness] ([GoogleButtonColors]).
-({Color fill, Color line, Color text}) googleButtonColors(Brightness brightness) =>
-    brightness == Brightness.dark
-    ? (fill: GoogleButtonColors.darkFill, line: GoogleButtonColors.darkLine, text: GoogleButtonColors.darkText)
-    : (fill: GoogleButtonColors.lightFill, line: GoogleButtonColors.lightLine, text: GoogleButtonColors.lightText);
+/// «Continue with Google» on Android: the app's own outlined button from the
+/// theme (no Google colours or logo: Google's branding rules allow those only
+/// together, as its web button draws them).
+class GoogleNativeButton extends StatelessWidget {
+  const GoogleNativeButton({super.key, required this.onPressed});
 
-/// The native «continue with Google» button in Google's colors.
-ButtonStyle googleButtonStyle(Brightness brightness) {
-  final c = googleButtonColors(brightness);
-  return OutlinedButton.styleFrom(
-    minimumSize: const Size.fromHeight(AppSize.minTouch),
-    backgroundColor: c.fill,
-    foregroundColor: c.text,
-    iconColor: c.text,
-    side: BorderSide(color: c.line),
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+    key: const Key('google'),
+    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(AppSize.minTouch)),
+    onPressed: onPressed,
+    icon: const Icon(Icons.account_circle_outlined),
+    label: Text(AppLocalizations.of(context).signInWithGoogle),
   );
 }
 

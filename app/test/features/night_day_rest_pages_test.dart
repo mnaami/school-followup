@@ -14,6 +14,7 @@ import 'package:school_followup/core/time/institution_today.dart';
 import 'package:school_followup/features/roster/data/roster_repository.dart';
 
 import '../core/fake_backend.dart';
+import '../core/ui/ui_matrix.dart';
 import 'children/children_fixtures.dart';
 import 'home/home_fixtures.dart' hide settleHome;
 import 'notifications/notifications_fixtures.dart' show notificationJson;
@@ -250,16 +251,24 @@ void main() {
       expect(find.byKey(const Key('submit')).hitTestable(), findsOneWidget);
     });
 
-    test("Google's button: its light colors by day, its dark ones at night, all readable", () {
-      final day = googleButtonColors(Brightness.light);
-      final night = googleButtonColors(Brightness.dark);
-      expect(day.fill, const Color(0xFFFFFFFF));
-      expect(night.fill, const Color(0xFF131314));
-      for (final (c, ground) in [(day, AppPalette.day.card), (night, AppPalette.night.card)]) {
-        expect(contrastRatio(c.text, c.fill), greaterThanOrEqualTo(4.5));
-        expect(contrastRatio(c.line, ground), greaterThanOrEqualTo(3));
-      }
-    });
+    for (final look in looks) {
+      testWidgets("${look.name}: the native Google button wears the app's outlined style, no Google colours", (
+        tester,
+      ) async {
+        await tester.pumpWidget(lookHost(look, Scaffold(body: Center(child: GoogleNativeButton(onPressed: () {})))));
+        final button = tester.widget<OutlinedButton>(find.byKey(const Key('google')));
+        final style = button.style!;
+        expect(style.backgroundColor, isNull);
+        expect(style.foregroundColor, isNull);
+        expect(style.side, isNull);
+        final material = tester.widget<Material>(
+          find.descendant(of: find.byKey(const Key('google')), matching: find.byType(Material)),
+        );
+        expect(material.color, anyOf(isNull, Colors.transparent));
+        expect(material.shape, isA<StadiumBorder>().having((b) => b.side.color, 'outline', look.palette.controlLine));
+        expect(tester.getSize(find.byKey(const Key('google'))).height, greaterThanOrEqualTo(AppSize.minTouch));
+      });
+    }
   });
 
   group('every page of this task in four looks at 360 dp and 1.3 with long names', () {

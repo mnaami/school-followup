@@ -393,15 +393,3 @@ double contrastRatio(Color a, Color b) {
   final lb = b.computeLuminance();
   return la > lb ? (la + 0.05) / (lb + 0.05) : (lb + 0.05) / (la + 0.05);
 }
-
-/// Google's own colors for its sign-in button (its branding guidelines): the
-/// light button by day, the dark one at night. Not the app's tokens: Google
-/// asks for these.
-abstract final class GoogleButtonColors {
-  static const lightFill = Color(0xFFFFFFFF);
-  static const lightLine = Color(0xFF747775);
-  static const lightText = Color(0xFF1F1F1F);
-  static const darkFill = Color(0xFF131314);
-  static const darkLine = Color(0xFF8E918F);
-  static const darkText = Color(0xFFE3E3E3);
-}
