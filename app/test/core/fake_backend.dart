@@ -244,6 +244,59 @@ class FakeBackend implements HttpClientAdapter {
     'timezone': 'Africa/Algiers',
   };
 
+  /// Served and stored by `/institutions/{iid}/prayer-settings`.
+  Map<String, Object?> prayerSettings = {
+    'wilaya': null,
+    'corrections': {'FAJR': 0, 'DHUHR': 0, 'ASR': 0, 'MAGHRIB': 0, 'ISHA': 0},
+  };
+
+  /// Served by `GET /wilayas`.
+  final List<Map<String, Object?>> wilayas = [
+    for (final (code, ar, latin) in const [
+      ('01', 'أدرار', 'Adrar'),
+      ('06', 'بجاية', 'Béjaïa'),
+      ('16', 'الجزائر', 'Alger'),
+      ('31', 'وهران', 'Oran'),
+    ])
+      {'code': code, 'nameAr': ar, 'nameLatin': latin},
+  ];
+
+  /// The hours the fake calculates once a wilaya is set.
+  static const prayerHours = {
+    'FAJR': '06:23',
+    'DHUHR': '12:47',
+    'ASR': '15:21',
+    'MAGHRIB': '17:39',
+    'ISHA': '19:03',
+  };
+
+  /// Set while a `PUT …/schedule` should wait for it.
+  Completer<void>? scheduleGate;
+
+  /// [slots] of a request as the server returns them: Monday to Sunday, with
+  /// the hours of the next occurrence (null for a prayer without a wilaya).
+  List<Map<String, Object?>> scheduled(List<Object?> slots) {
+    String? hour(Object? point) {
+      if (point == null) return null;
+      final p = point as Map;
+      if (p['time'] != null) return p['time'] as String;
+      return prayerSettings['wilaya'] == null ? null : prayerHours[p['prayer']];
+    }
+
+    final rows = [
+      for (final s in slots.cast<Map<Object?, Object?>>())
+        {
+          'weekday': s['weekday'],
+          'start': s['start'],
+          'end': s['end'],
+          'nextDate': '2026-12-21',
+          'startsAt': hour(s['start']),
+          'endsAt': hour(s['end']),
+        },
+    ];
+    return rows..sort((a, b) => (a['weekday']! as int).compareTo(b['weekday']! as int));
+  }
+
   final Duration refreshDelay;
   final List<RecordedCall> calls = [];
   int _rotations = 1;
@@ -355,12 +408,14 @@ class FakeBackend implements HttpClientAdapter {
       case '/api/v1/me':
       default:
         if (auth != 'Bearer $validAccess') return _json({'status': 401}, 401);
+        if (options.path.endsWith('/schedule')) await scheduleGate?.future;
         if (options.path.startsWith('/api/v1/institutions')) return _institutions(options);
         if (options.path.startsWith('/api/v1/quran/')) {
           if (quranUnavailable) return _problem(503, 'Unavailable');
           final r = options.path.toLowerCase().contains('/hafs/') ? 'hafs' : 'warsh';
           return _json(jsonDecode(File('test/fixtures/$r-structure.json').readAsStringSync()) as Object);
         }
+        if (options.path == '/api/v1/wilayas') return _json(wilayas);
         if (options.path == '/api/v1/me/home') return _myHome();
         if (options.path.startsWith('/api/v1/me/children')) return _children(options);
         if (options.path.startsWith('/api/v1/me/notifications')) return _notifications(options);
@@ -464,6 +519,12 @@ class FakeBackend implements HttpClientAdapter {
               'today': '2026-12-20',
               'unreadNotifications': notifications.where((n) => n['readAt'] == null).length,
             });
+      case ('GET', 2) when parts[1] == 'prayer-settings':
+        return _json(prayerSettings);
+      case ('PUT', 2) when parts[1] == 'prayer-settings':
+        // A full replacement: a missing wilaya clears it.
+        prayerSettings = {'wilaya': body['wilaya'], 'corrections': body['corrections']};
+        return _json(prayerSettings);
       case ('GET', 2) when parts[1] == 'members':
         return _json(members);
       case ('PUT', 3) when parts[1] == 'members':
@@ -589,6 +650,9 @@ class FakeBackend implements HttpClientAdapter {
         return ResponseBody.fromString('', 204);
       case ('PUT', 4, 'teachers'):
         list[idx()] = {...list[idx()], 'teacherIds': body['userIds']};
+        return _json(list[idx()]);
+      case ('PUT', 4, 'schedule'):
+        list[idx()] = {...list[idx()], 'schedule': scheduled(body['slots']! as List)};
         return _json(list[idx()]);
       case ('POST', 4, 'move-class'):
         list[idx()] = {...list[idx()], 'classId': body['classId']};

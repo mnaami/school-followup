@@ -51,6 +51,14 @@ FakeBackend _staff(List<String> roles) {
       'relation': 'FATHER',
       'createdAt': '2026-01-01T00:00:00.000Z',
     });
+  b.prayerSettings = {...b.prayerSettings, 'wilaya': '16'};
+  b.classes[0] = {
+    ...b.classes[0],
+    'schedule': b.scheduled([
+      {'weekday': 7, 'start': {'prayer': 'MAGHRIB'}, 'end': {'prayer': 'ISHA'}},
+      {'weekday': 2, 'start': {'time': '18:00'}, 'end': {'time': '19:00'}},
+    ]),
+  };
   b.templateStudents.add({
     'studentId': 's1',
     'firstName': 'Name',
@@ -74,6 +82,13 @@ void main() {
     await loader.load();
   });
 
+  /// Keys to tap once the screen is open, to reach a sheet over it.
+  const taps = {
+    'schedule sheet': ['scheduleEdit'],
+    'slot choices': ['scheduleEdit', 'slotEnd-0'],
+    'wilaya picker': ['wilaya'],
+  };
+
   final screens = <(String, FakeBackend? Function(), String)>[
     ('/login', () => null, 'Sign in'),
     ('/register', () => null, 'Create account'),
@@ -96,6 +111,9 @@ void main() {
     ('/i/i1/classes/c1/students/new', () => _staff(['ADMIN']), 'New student'),
     ('/i/i1/students/s1', () => _staff(['ADMIN']), 'Hizb map'),
     ('/i/i1/students/s1/parents', () => _staff(['ADMIN']), 'Parents'),
+    ('/i/i1/classes/c1', () => _staff(['TEACHER']), 'After Maghrib to Isha'),
+    ('/i/i1/classes/c1 > schedule sheet', () => _staff(['ADMIN']), 'Add a time'),
+    ('/i/i1/classes/c1 > slot choices', () => _staff(['ADMIN']), 'Clock time'),
   ];
 
   for (final (i, (path, backend, expected)) in screens.indexed) {
@@ -108,7 +126,7 @@ void main() {
       if (b != null) b.me = {...b.me, 'locale': 'en'};
       await startApp(
         tester,
-        path,
+        path.split(' > ').first,
         backend: fake,
         adapter: _LatinData(fake),
         refreshToken: b == null ? null : 'r1',
@@ -124,6 +142,12 @@ void main() {
         ],
       );
       await waitForLoad(tester);
+      for (final key in taps[path.split(' > ').last] ?? const <String>[]) {
+        await tester.ensureVisible(find.byKey(Key(key)));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(Key(key)));
+        await tester.pumpAndSettle();
+      }
 
       expect(Directionality.of(tester.element(find.byType(Scaffold).last)), TextDirection.ltr);
       expect(find.textContaining(expected, skipOffstage: false), findsWidgets);

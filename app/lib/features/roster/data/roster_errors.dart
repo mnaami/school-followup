@@ -48,6 +48,15 @@ String? _knownDetail(String detail, AppLocalizations l) {
   if (d.contains('not a teacher of this institution')) {
     return l.errNotTeacher;
   }
+  if (d.contains('end must be after start')) {
+    return l.slotErrOrder;
+  }
+  if (d.contains('same slot is listed twice')) {
+    return l.slotErrDuplicate;
+  }
+  if (d.contains('at most 14 slots')) {
+    return l.scheduleMax;
+  }
   return null;
 }
 
