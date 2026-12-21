@@ -342,4 +342,30 @@ void main() {
     },
     variant: const TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS}),
   );
+
+  testWidgets('scrolling measures the title once and keeps its header delegate', (tester) async {
+    final look = looks.first;
+    smallPhone(tester, inset: 40);
+    final actions = [IconButton(tooltip: 'act', onPressed: () {}, icon: const Icon(Icons.edit_outlined))];
+    Widget page(String title) =>
+        lookHost(look, LargeTitlePage(title: title, back: true, actions: actions, children: _rows(30)));
+    await tester.pumpWidget(page('يوسف بن علي'));
+    await tester.pumpAndSettle();
+    SliverPersistentHeaderDelegate delegate() =>
+        tester.widget<SliverPersistentHeader>(find.byType(SliverPersistentHeader)).delegate;
+    final first = delegate();
+    final measures = LargeTitlePage.debugMeasures;
+    for (var i = 0; i < 8; i++) {
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -12));
+      await tester.pump();
+      expect(identical(delegate(), first), isTrue, reason: 'frame ${i + 1}: the same delegate');
+    }
+    expect(LargeTitlePage.debugMeasures, measures, reason: 'no new measure while scrolling');
+
+    await tester.pumpWidget(page('عبد الرحمن'));
+    await tester.pump();
+    expect(LargeTitlePage.debugMeasures, greaterThan(measures), reason: 'a new title is measured');
+    expect(identical(delegate(), first), isFalse, reason: 'and gets a new delegate');
+  });
 }
+

@@ -29,6 +29,10 @@ class LargeTitlePage extends StatelessWidget {
     this.bottomNavigationBar,
   }) : assert((children == null) != (slivers == null), 'children or slivers');
 
+  /// How many times a title was laid out to measure it, for tests.
+  @visibleForTesting
+  static int debugMeasures = 0;
+
   final String title;
 
   /// A quiet line under the large title; it scrolls away.
@@ -135,46 +139,78 @@ class _LargeTitleState extends State<_LargeTitle> {
     if (bold) style = style.copyWith(fontWeight: FontWeight.bold);
     final bar = math.max(AppSize.titleBar, scaler.scale(AppType.barTitle.fontSize!) * AppType.barTitle.height!);
     final above = back || actions.isNotEmpty ? bar + AppSpace.sm : AppSpace.xxl;
+    final direction = Directionality.of(context);
+    final locale = Localizations.maybeLocaleOf(context);
     return SliverLayoutBuilder(
+      // Runs on every scroll frame: the measure and the delegate are kept
+      // until what they depend on changes.
       builder: (context, constraints) {
-        final painter = TextPainter(
-          text: TextSpan(text: title, style: style),
-          textDirection: Directionality.of(context),
-          textScaler: scaler,
-          locale: Localizations.maybeLocaleOf(context),
-          maxLines: 2,
-          ellipsis: '…',
-        )..layout(maxWidth: math.max(0, constraints.crossAxisExtent - 2 * AppSpace.lg));
-        final height = painter.height;
-        final lines = painter.computeLineMetrics();
-        final widest = lines.fold(0.0, (w, line) => math.max(w, line.width));
+        final width = constraints.crossAxisExtent;
+        final m = _measureTitle(title, width, scaler, style, direction, locale);
         // One short line has room between the buttons and travels there; any
         // other slides under the bar's lower edge.
         final fits =
             !(back || actions.isNotEmpty) ||
-            lines.length == 1 &&
-                _TitleDelegate.barStart(back) + widest <=
-                    constraints.crossAxisExtent - actionsWidth;
-        painter.dispose();
-        return SliverPersistentHeader(
-          pinned: true,
-          delegate: _TitleDelegate(
-            title: title,
-            style: style,
-            back: back,
-            actions: actions,
-            actionsKey: _actionsKey,
-            palette: p,
-            inset: inset,
-            bar: bar,
-            gap: gap,
-            fits: fits,
-            textHeight: height,
-            open: math.max(bar, above + height + gap),
-          ),
+            m.lines == 1 && _TitleDelegate.barStart(back) + m.widest <= width - actionsWidth;
+        final delegate = _TitleDelegate(
+          title: title,
+          style: style,
+          back: back,
+          actions: actions,
+          actionsKey: _actionsKey,
+          palette: p,
+          inset: inset,
+          bar: bar,
+          gap: gap,
+          fits: fits,
+          textHeight: m.height,
+          open: math.max(bar, above + m.height + gap),
         );
+        final kept = _delegate;
+        if (kept == null || !kept.sameAs(delegate)) _delegate = delegate;
+        return SliverPersistentHeader(pinned: true, delegate: _delegate!);
       },
     );
+  }
+
+  /// The last measure of the title and what it was measured for.
+  ({String title, double width, TextScaler scaler, TextStyle style, TextDirection direction, Locale? locale})? _measuredFor;
+  ({double height, int lines, double widest})? _measured;
+
+  /// The last delegate handed to the header.
+  _TitleDelegate? _delegate;
+
+  /// The title's height, line count and widest line at [width]: laid out
+  /// again only when one of its inputs changed.
+  ({double height, int lines, double widest}) _measureTitle(
+    String title,
+    double width,
+    TextScaler scaler,
+    TextStyle style,
+    TextDirection direction,
+    Locale? locale,
+  ) {
+    final key = (title: title, width: width, scaler: scaler, style: style, direction: direction, locale: locale);
+    final kept = _measured;
+    if (kept != null && _measuredFor == key) return kept;
+    LargeTitlePage.debugMeasures++;
+    final painter = TextPainter(
+      text: TextSpan(text: title, style: style),
+      textDirection: direction,
+      textScaler: scaler,
+      locale: locale,
+      maxLines: 2,
+      ellipsis: '…',
+    )..layout(maxWidth: math.max(0, width - 2 * AppSpace.lg));
+    final lines = painter.computeLineMetrics();
+    final m = (
+      height: painter.height,
+      lines: lines.length,
+      widest: lines.fold(0.0, (w, line) => math.max(w, line.width)),
+    );
+    painter.dispose();
+    _measuredFor = key;
+    return _measured = m;
   }
 }
 
@@ -351,7 +387,23 @@ class _TitleDelegate extends SliverPersistentHeaderDelegate {
     );
   }
 
-  // The actions may be new widgets with every build of the page.
+  /// Whether [other] would draw the same header: then it is not swapped in.
+  /// The actions count by identity, as the page builds new ones each time.
+  bool sameAs(_TitleDelegate other) =>
+      title == other.title &&
+      style == other.style &&
+      back == other.back &&
+      identical(actions, other.actions) &&
+      actionsKey == other.actionsKey &&
+      palette == other.palette &&
+      inset == other.inset &&
+      bar == other.bar &&
+      gap == other.gap &&
+      fits == other.fits &&
+      textHeight == other.textHeight &&
+      open == other.open;
+
+  // A new delegate is only made when something changed (see `sameAs`).
   @override
   bool shouldRebuild(_TitleDelegate old) => true;
 }
