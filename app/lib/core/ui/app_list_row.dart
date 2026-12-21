@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import 'grouped_card.dart';
@@ -68,51 +70,11 @@ class AppListRow extends StatelessWidget {
           vertical: dense ? AppSpace.sm : AppSpace.lg,
         ),
         child: _withBelow(
-          Row(
-            children: [
-              if (lead != null) ...[lead, SizedBox(width: gap)],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1 + more,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppType.rowTitle.copyWith(color: p.ink),
-                    ),
-                    if (subtitleWidget != null)
-                      subtitleWidget!
-                    else if (subtitle != null)
-                      Text(
-                        subtitle!,
-                        maxLines: subtitleMaxLines + more,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppType.rowText.copyWith(color: p.inkSoft),
-                      ),
-                  ],
-                ),
-              ),
-              if (trailing != null) ...[
-                const SizedBox(width: AppSpace.md),
-                // A long tag breaks its line rather than leave nothing of the
-                // title. Controls keep the width they need.
-                if (trailing is StatusPill)
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width / 2),
-                    child: trailing,
-                  )
-                else
-                  trailing!,
-              ],
-              if (chevron) ...[
-                const SizedBox(width: AppSpace.sm),
-                // Mirrored by direction: the icon does so itself.
-                Icon(Icons.chevron_right, color: p.inkMuted),
-              ],
-            ],
-          ),
+          trailing is StatusPill
+              ? LayoutBuilder(
+                  builder: (context, box) => _row(context, lead, gap, more, crowded: _crowded(context, box.maxWidth, lead != null, gap, more)),
+                )
+              : _row(context, lead, gap, more, crowded: false),
         ),
       ),
     );
@@ -129,6 +91,97 @@ class AppListRow extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: content,
     );
+  }
+
+  /// The title and the lines under it, with the tag under them when
+  /// [crowded].
+  Widget _row(BuildContext context, Widget? lead, double gap, int more, {required bool crowded}) {
+    final p = context.colors;
+    return Row(
+      children: [
+        if (lead != null) ...[lead, SizedBox(width: gap)],
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title,
+                maxLines: 1 + more,
+                overflow: TextOverflow.ellipsis,
+                style: AppType.rowTitle.copyWith(color: p.ink),
+              ),
+              if (subtitleWidget != null)
+                subtitleWidget!
+              else if (subtitle != null)
+                Text(
+                  subtitle!,
+                  maxLines: subtitleMaxLines + more,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppType.rowText.copyWith(color: p.inkSoft),
+                ),
+              if (crowded) ...[const SizedBox(height: AppSpace.xs), trailing!],
+            ],
+          ),
+        ),
+        if (trailing != null && !crowded) ...[
+          const SizedBox(width: AppSpace.md),
+          // A long tag breaks its line rather than leave nothing of the
+          // title. Controls keep the width they need.
+          if (trailing is StatusPill)
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width / 2),
+              child: trailing,
+            )
+          else
+            trailing!,
+        ],
+        if (chevron) ...[
+          const SizedBox(width: AppSpace.sm),
+          // Mirrored by direction: the icon does so itself.
+          Icon(Icons.chevron_right, color: p.inkMuted),
+        ],
+      ],
+    );
+  }
+
+  /// Whether the title or the lines under it would be cut beside the tag:
+  /// then the tag goes under them, rather than cut what they say.
+  bool _crowded(BuildContext context, double width, bool hasLead, double gap, int more) {
+    final pill = trailing! as StatusPill;
+    final scaler = MediaQuery.textScalerOf(context);
+    final direction = Directionality.of(context);
+    final locale = Localizations.maybeLocaleOf(context);
+    // As `Text` does: over the inherited style (letter spacing, …).
+    final inherited = DefaultTextStyle.of(context).style;
+    TextPainter paint(String text, TextStyle style, {int? maxLines, double room = double.infinity}) => TextPainter(
+      text: TextSpan(text: text, style: inherited.merge(style)),
+      textDirection: direction,
+      textScaler: scaler,
+      locale: locale,
+      maxLines: maxLines,
+      ellipsis: maxLines == null ? null : '…',
+    )..layout(maxWidth: room);
+    final label = paint(pill.label, AppType.small);
+    final tag = math.min(label.width + 2 * AppSpace.sm, MediaQuery.sizeOf(context).width / 2);
+    label.dispose();
+    final room =
+        width -
+        (hasLead ? AppSize.avatar + gap : 0) -
+        AppSpace.md -
+        tag -
+        (chevron ? AppSpace.sm + (IconTheme.of(context).size ?? AppSize.minTouch / 2) : 0);
+    if (room <= 0) return true;
+    final lines = [
+      paint(title, AppType.rowTitle, maxLines: 1 + more, room: room),
+      if (subtitleWidget == null && subtitle != null)
+        paint(subtitle!, AppType.rowText, maxLines: subtitleMaxLines + more, room: room),
+    ];
+    final cut = lines.any((l) => l.didExceedMaxLines);
+    for (final l in lines) {
+      l.dispose();
+    }
+    return cut;
   }
 
   Widget _withBelow(Widget row) => below == null
