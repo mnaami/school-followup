@@ -55,6 +55,7 @@ Map<String, Object?> homeClassJson(
   'studentCount': studentCount,
   'recordedToday': recordedToday,
   'lastSessionDate': lastSessionDate,
+  'today': <Object?>[],
 };
 
 /// A flagged student of the teacher home.
@@ -70,6 +71,7 @@ Map<String, Object?> followUpJson(String sid, String first, String last, {String
 Map<String, Object?> teacherSectionJson({
   int recordedTodayCount = 1,
   int? classCount,
+  int? expectedTodayCount,
   num? rate = 0.91,
   num? previous = 0.87,
   num newHizbThisMonth = 24.0,
@@ -88,6 +90,7 @@ Map<String, Object?> teacherSectionJson({
   return {
     'classCount': classCount ?? cs.length,
     'recordedTodayCount': recordedTodayCount,
+    'expectedTodayCount': expectedTodayCount ?? cs.length,
     'attendanceRate7d': rate,
     'attendanceRatePrevious7d': previous,
     'newHizbThisMonth': newHizbThisMonth,

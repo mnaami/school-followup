@@ -56,6 +56,7 @@ import 'package:api_client/src/model/member_update_request.dart';
 import 'package:api_client/src/model/move_request.dart';
 import 'package:api_client/src/model/notification_dto.dart';
 import 'package:api_client/src/model/notifications_page.dart';
+import 'package:api_client/src/model/occurrence_dto.dart';
 import 'package:api_client/src/model/overview_entry.dart';
 import 'package:api_client/src/model/parent_attendance_dto.dart';
 import 'package:api_client/src/model/parent_entry_dto.dart';
@@ -79,6 +80,7 @@ import 'package:api_client/src/model/reset_password_request.dart';
 import 'package:api_client/src/model/revision_dto.dart';
 import 'package:api_client/src/model/role.dart';
 import 'package:api_client/src/model/schedule_request.dart';
+import 'package:api_client/src/model/scheduled_slot_dto.dart';
 import 'package:api_client/src/model/session_command.dart';
 import 'package:api_client/src/model/session_response.dart';
 import 'package:api_client/src/model/session_student_response.dart';
@@ -147,6 +149,7 @@ part 'serializers.g.dart';
   MoveRequest,
   NotificationDto,
   NotificationsPage,
+  OccurrenceDto,
   OverviewEntry,
   ParentAttendanceDto,
   ParentEntryDto,
@@ -170,6 +173,7 @@ part 'serializers.g.dart';
   RevisionDto,
   Role,
   ScheduleRequest,
+  ScheduledSlotDto,
   SessionCommand,
   SessionResponse,
   SessionStudentResponse,

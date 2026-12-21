@@ -14,7 +14,7 @@ class _$ClassResponse extends ClassResponse {
   @override
   final String name;
   @override
-  final BuiltList<SlotDto> schedule;
+  final BuiltList<ScheduledSlotDto> schedule;
   @override
   final int studentCount;
   @override
@@ -98,10 +98,11 @@ class ClassResponseBuilder
   String? get name => _$this._name;
   set name(String? name) => _$this._name = name;
 
-  ListBuilder<SlotDto>? _schedule;
-  ListBuilder<SlotDto> get schedule =>
-      _$this._schedule ??= ListBuilder<SlotDto>();
-  set schedule(ListBuilder<SlotDto>? schedule) => _$this._schedule = schedule;
+  ListBuilder<ScheduledSlotDto>? _schedule;
+  ListBuilder<ScheduledSlotDto> get schedule =>
+      _$this._schedule ??= ListBuilder<ScheduledSlotDto>();
+  set schedule(ListBuilder<ScheduledSlotDto>? schedule) =>
+      _$this._schedule = schedule;
 
   int? _studentCount;
   int? get studentCount => _$this._studentCount;

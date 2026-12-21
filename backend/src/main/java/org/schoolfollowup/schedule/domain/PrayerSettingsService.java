@@ -1,5 +1,6 @@
 package org.schoolfollowup.schedule.domain;
 
+import java.time.ZoneId;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.UUID;
@@ -53,6 +54,17 @@ public class PrayerSettingsService {
             parsed.getOrDefault(Prayer.ASR, 0), parsed.getOrDefault(Prayer.MAGHRIB, 0),
             parsed.getOrDefault(Prayer.ISHA, 0));
         return of(institution);
+    }
+
+    /** The institution's prayer hours for one request: its settings and time zone, with the hours cached per date. */
+    @Transactional(readOnly = true)
+    public PrayerCalendar calendar(UUID institutionId) {
+        return calendar(institutions.findById(institutionId)
+            .orElseThrow(() -> new NotFoundException("Institution not found")));
+    }
+
+    public static PrayerCalendar calendar(Institution i) {
+        return new PrayerCalendar(of(i), ZoneId.of(i.getTimezone()));
     }
 
     private static PrayerSettings of(Institution i) {

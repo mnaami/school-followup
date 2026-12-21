@@ -172,6 +172,9 @@
             "format" : "date",
             "type" : [ "null", "string" ]
           },
+          "nextClass" : {
+            "$ref" : "#/components/schemas/OccurrenceDto"
+          },
           "percent" : {
             "type" : "number"
           },
@@ -254,7 +257,7 @@
           },
           "schedule" : {
             "items" : {
-              "$ref" : "#/components/schemas/SlotDto"
+              "$ref" : "#/components/schemas/ScheduledSlotDto"
             },
             "type" : "array"
           },
@@ -537,15 +540,24 @@
           "name" : {
             "type" : "string"
           },
+          "next" : {
+            "$ref" : "#/components/schemas/OccurrenceDto"
+          },
           "recordedToday" : {
             "type" : "boolean"
           },
           "studentCount" : {
             "format" : "int32",
             "type" : "integer"
+          },
+          "today" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OccurrenceDto"
+            },
+            "type" : "array"
           }
         },
-        "required" : [ "classId", "name", "recordedToday", "studentCount" ],
+        "required" : [ "classId", "name", "recordedToday", "studentCount", "today" ],
         "type" : "object"
       },
       "HomeResponse" : {
@@ -943,6 +955,33 @@
           }
         },
         "required" : [ "items", "unreadCount" ],
+        "type" : "object"
+      },
+      "OccurrenceDto" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "end" : {
+            "$ref" : "#/components/schemas/PointDto"
+          },
+          "endsAt" : {
+            "type" : [ "null", "string" ]
+          },
+          "start" : {
+            "$ref" : "#/components/schemas/PointDto"
+          },
+          "startsAt" : {
+            "type" : [ "null", "string" ]
+          },
+          "weekday" : {
+            "description" : "1 = Monday .. 7 = Sunday",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "date", "start", "weekday" ],
         "type" : "object"
       },
       "OverviewEntry" : {
@@ -1460,6 +1499,36 @@
         "required" : [ "slots" ],
         "type" : "object"
       },
+      "ScheduledSlotDto" : {
+        "properties" : {
+          "end" : {
+            "$ref" : "#/components/schemas/PointDto"
+          },
+          "endsAt" : {
+            "description" : "Calculated or clock end on nextDate, \"HH:mm\"",
+            "type" : [ "null", "string" ]
+          },
+          "nextDate" : {
+            "description" : "The slot's next date, today included",
+            "format" : "date",
+            "type" : "string"
+          },
+          "start" : {
+            "$ref" : "#/components/schemas/PointDto"
+          },
+          "startsAt" : {
+            "description" : "Calculated or clock start on nextDate, \"HH:mm\"",
+            "type" : [ "null", "string" ]
+          },
+          "weekday" : {
+            "description" : "1 = Monday .. 7 = Sunday",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "nextDate", "start", "weekday" ],
+        "type" : "object"
+      },
       "SessionCommand" : {
         "properties" : {
           "classId" : {
@@ -1875,6 +1944,10 @@
             },
             "type" : "array"
           },
+          "expectedTodayCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
           "followUp" : {
             "items" : {
               "$ref" : "#/components/schemas/FollowUpDto"
@@ -1893,7 +1966,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "classCount", "classes", "followUp", "followUpCount", "newHizbThisMonth", "recordedTodayCount" ],
+        "required" : [ "classCount", "classes", "expectedTodayCount", "followUp", "followUpCount", "newHizbThisMonth", "recordedTodayCount" ],
         "type" : "object"
       },
       "TeachersRequest" : {

@@ -3,7 +3,7 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:api_client/src/model/slot_dto.dart';
+import 'package:api_client/src/model/scheduled_slot_dto.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
@@ -32,7 +32,7 @@ abstract class ClassResponse implements Built<ClassResponse, ClassResponseBuilde
   String get name;
 
   @BuiltValueField(wireName: r'schedule')
-  BuiltList<SlotDto> get schedule;
+  BuiltList<ScheduledSlotDto> get schedule;
 
   @BuiltValueField(wireName: r'studentCount')
   int get studentCount;
@@ -84,7 +84,7 @@ class _$ClassResponseSerializer implements PrimitiveSerializer<ClassResponse> {
     yield r'schedule';
     yield serializers.serialize(
       object.schedule,
-      specifiedType: const FullType(BuiltList, [FullType(SlotDto)]),
+      specifiedType: const FullType(BuiltList, [FullType(ScheduledSlotDto)]),
     );
     yield r'studentCount';
     yield serializers.serialize(
@@ -150,8 +150,8 @@ class _$ClassResponseSerializer implements PrimitiveSerializer<ClassResponse> {
         case r'schedule':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType(BuiltList, [FullType(SlotDto)]),
-          ) as BuiltList<SlotDto>;
+            specifiedType: const FullType(BuiltList, [FullType(ScheduledSlotDto)]),
+          ) as BuiltList<ScheduledSlotDto>;
           result.schedule.replace(valueDes);
           break;
         case r'studentCount':

@@ -20,14 +20,9 @@ public class ScheduleService {
 
     public static final int MAX_SLOTS = 14;
 
-    /** Display order only, used to keep a day's slots in a stable order. Real hours come from the prayer settings. */
-    private static final Map<Prayer, LocalTime> NOMINAL = Map.of(
-        Prayer.FAJR, LocalTime.of(5, 0), Prayer.DHUHR, LocalTime.of(12, 30), Prayer.ASR, LocalTime.of(15, 45),
-        Prayer.MAGHRIB, LocalTime.of(18, 45), Prayer.ISHA, LocalTime.of(20, 15));
-
     private static final Comparator<Slot> ORDER = Comparator.comparingInt(Slot::weekday)
-        .thenComparing(s -> nominal(s.start()))
-        .thenComparing(s -> s.end() == null ? LocalTime.MAX : nominal(s.end()));
+        .thenComparing(s -> s.start().nominal())
+        .thenComparing(s -> s.end() == null ? LocalTime.MAX : s.end().nominal());
 
     private final ClassSlotRepository slots;
     private final ClassService classes;
@@ -100,9 +95,5 @@ public class ScheduleService {
         if (start.prayer() != null && end.prayer() != null && end.prayer().ordinal() <= start.prayer().ordinal()) {
             throw new BadRequestException("end must be after start");
         }
-    }
-
-    private static LocalTime nominal(Point p) {
-        return p.time() != null ? p.time() : NOMINAL.get(p.prayer());
     }
 }

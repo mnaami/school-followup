@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 import org.schoolfollowup.notifications.api.NotificationDtos.NotificationDto;
 import org.schoolfollowup.progress.domain.FollowUpReason;
 import org.schoolfollowup.quran.domain.Riwaya;
+import org.schoolfollowup.schedule.api.ScheduleDtos.OccurrenceDto;
 
 public final class HomeDtos {
 
@@ -17,13 +18,15 @@ public final class HomeDtos {
     public record HomeResponse(UUID institutionId, String institutionName, LocalDate today,
                                @Nullable TeacherHome teacher, @Nullable AdminHome admin, int unreadNotifications) {}
 
-    /** Rates are 0..1 fractions at 4 dp, null without any present or absent row; new hizb at 1 dp. */
-    public record TeacherHome(int classCount, int recordedTodayCount, @Nullable BigDecimal attendanceRate7d,
+    /** {@code expectedTodayCount}: classes on today, without a schedule, or recorded today. Rates are 0..1 fractions at 4 dp, null without any present or absent row; new hizb at 1 dp. */
+    public record TeacherHome(int classCount, int recordedTodayCount, int expectedTodayCount, @Nullable BigDecimal attendanceRate7d,
                               @Nullable BigDecimal attendanceRatePrevious7d, BigDecimal newHizbThisMonth,
                               int followUpCount, List<HomeClassDto> classes, List<FollowUpDto> followUp) {}
 
+    /** {@code today}: every occurrence today in time order; {@code next}: the first one from today on, if any. */
     public record HomeClassDto(UUID classId, String name, int studentCount, boolean recordedToday,
-                               @Nullable LocalDate lastSessionDate) {}
+                               @Nullable LocalDate lastSessionDate, List<OccurrenceDto> today,
+                               @Nullable OccurrenceDto next) {}
 
     public record FollowUpDto(UUID studentId, String firstName, String lastName, UUID classId, String className,
                               FollowUpReason reason) {}
@@ -46,7 +49,7 @@ public final class HomeDtos {
                                String institutionName, @Nullable String className, Riwaya riwaya,
                                BigDecimal hizbMemorized, int hizbTotal, BigDecimal percent,
                                @Nullable LocalDate lastSessionDate, @Nullable LastNewDto lastNew,
-                               @Nullable BigDecimal attendanceRate30d) {}
+                               @Nullable BigDecimal attendanceRate30d, @Nullable OccurrenceDto nextClass) {}
 
     public record LastNewDto(LocalDate date, String label) {}
 }

@@ -81,6 +81,8 @@ class _$ChildCardDto extends ChildCardDto {
   @override
   final Date? lastSessionDate;
   @override
+  final OccurrenceDto? nextClass;
+  @override
   final num percent;
   @override
   final ChildCardDtoRiwayaEnum riwaya;
@@ -101,6 +103,7 @@ class _$ChildCardDto extends ChildCardDto {
       required this.lastName,
       this.lastNew,
       this.lastSessionDate,
+      this.nextClass,
       required this.percent,
       required this.riwaya,
       required this.studentId})
@@ -126,6 +129,7 @@ class _$ChildCardDto extends ChildCardDto {
         lastName == other.lastName &&
         lastNew == other.lastNew &&
         lastSessionDate == other.lastSessionDate &&
+        nextClass == other.nextClass &&
         percent == other.percent &&
         riwaya == other.riwaya &&
         studentId == other.studentId;
@@ -144,6 +148,7 @@ class _$ChildCardDto extends ChildCardDto {
     _$hash = $jc(_$hash, lastName.hashCode);
     _$hash = $jc(_$hash, lastNew.hashCode);
     _$hash = $jc(_$hash, lastSessionDate.hashCode);
+    _$hash = $jc(_$hash, nextClass.hashCode);
     _$hash = $jc(_$hash, percent.hashCode);
     _$hash = $jc(_$hash, riwaya.hashCode);
     _$hash = $jc(_$hash, studentId.hashCode);
@@ -164,6 +169,7 @@ class _$ChildCardDto extends ChildCardDto {
           ..add('lastName', lastName)
           ..add('lastNew', lastNew)
           ..add('lastSessionDate', lastSessionDate)
+          ..add('nextClass', nextClass)
           ..add('percent', percent)
           ..add('riwaya', riwaya)
           ..add('studentId', studentId))
@@ -220,6 +226,12 @@ class ChildCardDtoBuilder
   set lastSessionDate(Date? lastSessionDate) =>
       _$this._lastSessionDate = lastSessionDate;
 
+  OccurrenceDtoBuilder? _nextClass;
+  OccurrenceDtoBuilder get nextClass =>
+      _$this._nextClass ??= OccurrenceDtoBuilder();
+  set nextClass(OccurrenceDtoBuilder? nextClass) =>
+      _$this._nextClass = nextClass;
+
   num? _percent;
   num? get percent => _$this._percent;
   set percent(num? percent) => _$this._percent = percent;
@@ -249,6 +261,7 @@ class ChildCardDtoBuilder
       _lastName = $v.lastName;
       _lastNew = $v.lastNew?.toBuilder();
       _lastSessionDate = $v.lastSessionDate;
+      _nextClass = $v.nextClass?.toBuilder();
       _percent = $v.percent;
       _riwaya = $v.riwaya;
       _studentId = $v.studentId;
@@ -291,6 +304,7 @@ class ChildCardDtoBuilder
                 lastName, r'ChildCardDto', 'lastName'),
             lastNew: _lastNew?.build(),
             lastSessionDate: lastSessionDate,
+            nextClass: _nextClass?.build(),
             percent: BuiltValueNullFieldError.checkNotNull(
                 percent, r'ChildCardDto', 'percent'),
             riwaya: BuiltValueNullFieldError.checkNotNull(
@@ -303,6 +317,9 @@ class ChildCardDtoBuilder
       try {
         _$failedField = 'lastNew';
         _lastNew?.build();
+
+        _$failedField = 'nextClass';
+        _nextClass?.build();
       } catch (e) {
         throw BuiltValueNestedFieldError(
             r'ChildCardDto', _$failedField, e.toString());

@@ -70,6 +70,7 @@ lib/src/model/member_update_request.dart
 lib/src/model/move_request.dart
 lib/src/model/notification_dto.dart
 lib/src/model/notifications_page.dart
+lib/src/model/occurrence_dto.dart
 lib/src/model/overview_entry.dart
 lib/src/model/parent_attendance_dto.dart
 lib/src/model/parent_entry_dto.dart
@@ -93,6 +94,7 @@ lib/src/model/reset_password_request.dart
 lib/src/model/revision_dto.dart
 lib/src/model/role.dart
 lib/src/model/schedule_request.dart
+lib/src/model/scheduled_slot_dto.dart
 lib/src/model/session_command.dart
 lib/src/model/session_response.dart
 lib/src/model/session_student_response.dart

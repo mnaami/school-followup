@@ -16,6 +16,8 @@ class _$TeacherHome extends TeacherHome {
   @override
   final BuiltList<HomeClassDto> classes;
   @override
+  final int expectedTodayCount;
+  @override
   final BuiltList<FollowUpDto> followUp;
   @override
   final int followUpCount;
@@ -32,6 +34,7 @@ class _$TeacherHome extends TeacherHome {
       this.attendanceRatePrevious7d,
       required this.classCount,
       required this.classes,
+      required this.expectedTodayCount,
       required this.followUp,
       required this.followUpCount,
       required this.newHizbThisMonth,
@@ -52,6 +55,7 @@ class _$TeacherHome extends TeacherHome {
         attendanceRatePrevious7d == other.attendanceRatePrevious7d &&
         classCount == other.classCount &&
         classes == other.classes &&
+        expectedTodayCount == other.expectedTodayCount &&
         followUp == other.followUp &&
         followUpCount == other.followUpCount &&
         newHizbThisMonth == other.newHizbThisMonth &&
@@ -65,6 +69,7 @@ class _$TeacherHome extends TeacherHome {
     _$hash = $jc(_$hash, attendanceRatePrevious7d.hashCode);
     _$hash = $jc(_$hash, classCount.hashCode);
     _$hash = $jc(_$hash, classes.hashCode);
+    _$hash = $jc(_$hash, expectedTodayCount.hashCode);
     _$hash = $jc(_$hash, followUp.hashCode);
     _$hash = $jc(_$hash, followUpCount.hashCode);
     _$hash = $jc(_$hash, newHizbThisMonth.hashCode);
@@ -80,6 +85,7 @@ class _$TeacherHome extends TeacherHome {
           ..add('attendanceRatePrevious7d', attendanceRatePrevious7d)
           ..add('classCount', classCount)
           ..add('classes', classes)
+          ..add('expectedTodayCount', expectedTodayCount)
           ..add('followUp', followUp)
           ..add('followUpCount', followUpCount)
           ..add('newHizbThisMonth', newHizbThisMonth)
@@ -109,6 +115,11 @@ class TeacherHomeBuilder implements Builder<TeacherHome, TeacherHomeBuilder> {
   ListBuilder<HomeClassDto> get classes =>
       _$this._classes ??= ListBuilder<HomeClassDto>();
   set classes(ListBuilder<HomeClassDto>? classes) => _$this._classes = classes;
+
+  int? _expectedTodayCount;
+  int? get expectedTodayCount => _$this._expectedTodayCount;
+  set expectedTodayCount(int? expectedTodayCount) =>
+      _$this._expectedTodayCount = expectedTodayCount;
 
   ListBuilder<FollowUpDto>? _followUp;
   ListBuilder<FollowUpDto> get followUp =>
@@ -142,6 +153,7 @@ class TeacherHomeBuilder implements Builder<TeacherHome, TeacherHomeBuilder> {
       _attendanceRatePrevious7d = $v.attendanceRatePrevious7d;
       _classCount = $v.classCount;
       _classes = $v.classes.toBuilder();
+      _expectedTodayCount = $v.expectedTodayCount;
       _followUp = $v.followUp.toBuilder();
       _followUpCount = $v.followUpCount;
       _newHizbThisMonth = $v.newHizbThisMonth;
@@ -174,6 +186,8 @@ class TeacherHomeBuilder implements Builder<TeacherHome, TeacherHomeBuilder> {
             classCount: BuiltValueNullFieldError.checkNotNull(
                 classCount, r'TeacherHome', 'classCount'),
             classes: classes.build(),
+            expectedTodayCount: BuiltValueNullFieldError.checkNotNull(
+                expectedTodayCount, r'TeacherHome', 'expectedTodayCount'),
             followUp: followUp.build(),
             followUpCount: BuiltValueNullFieldError.checkNotNull(
                 followUpCount, r'TeacherHome', 'followUpCount'),
@@ -187,6 +201,7 @@ class TeacherHomeBuilder implements Builder<TeacherHome, TeacherHomeBuilder> {
       try {
         _$failedField = 'classes';
         classes.build();
+
         _$failedField = 'followUp';
         followUp.build();
       } catch (e) {

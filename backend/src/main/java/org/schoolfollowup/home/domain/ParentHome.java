@@ -7,6 +7,7 @@ import org.schoolfollowup.notifications.domain.NotificationService;
 import org.schoolfollowup.parents.domain.MyChildrenService.ChildOverview;
 import org.schoolfollowup.progress.domain.AttendanceTally;
 import org.schoolfollowup.quran.domain.Riwaya;
+import org.schoolfollowup.schedule.domain.Occurrence;
 
 /** What a parent's home shows: the linked children across institutions and the latest notifications. */
 public record ParentHome(List<ChildLine> children, NotificationService.Page notifications) {
@@ -16,5 +17,5 @@ public record ParentHome(List<ChildLine> children, NotificationService.Page noti
 
     public record ChildLine(ChildOverview overview, Riwaya riwaya, int hizbTotal,
                             @Nullable LocalDate lastSessionDate, @Nullable LastNew lastNew,
-                            AttendanceTally attendance30d) {}
+                            AttendanceTally attendance30d, @Nullable Occurrence nextClass) {}
 }

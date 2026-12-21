@@ -75,6 +75,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(NotificationDto.serializer)
       ..add(NotificationDtoTypeEnum.serializer)
       ..add(NotificationsPage.serializer)
+      ..add(OccurrenceDto.serializer)
       ..add(OverviewEntry.serializer)
       ..add(OverviewEntryFollowUpEnum.serializer)
       ..add(OverviewEntryRiwayaEnum.serializer)
@@ -109,6 +110,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(RevisionDto.serializer)
       ..add(Role.serializer)
       ..add(ScheduleRequest.serializer)
+      ..add(ScheduledSlotDto.serializer)
       ..add(SessionCommand.serializer)
       ..add(SessionResponse.serializer)
       ..add(SessionStudentResponse.serializer)
@@ -188,6 +190,9 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(NotificationDto)]),
           () => ListBuilder<NotificationDto>())
       ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(OccurrenceDto)]),
+          () => ListBuilder<OccurrenceDto>())
+      ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(ParentEntryDto)]),
           () => ListBuilder<ParentEntryDto>())
       ..addBuilderFactory(
@@ -206,18 +211,18 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(Role)]),
           () => ListBuilder<Role>())
       ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(ScheduledSlotDto)]),
+          () => ListBuilder<ScheduledSlotDto>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
           const FullType(
               BuiltList, const [const FullType(SessionStudentResponse)]),
           () => ListBuilder<SessionStudentResponse>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(SlotDto)]),
           () => ListBuilder<SlotDto>())
-      ..addBuilderFactory(
-          const FullType(BuiltList, const [const FullType(SlotDto)]),
-          () => ListBuilder<SlotDto>())
-      ..addBuilderFactory(
-          const FullType(BuiltList, const [const FullType(String)]),
-          () => ListBuilder<String>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(StaleClassDto)]),
           () => ListBuilder<StaleClassDto>())

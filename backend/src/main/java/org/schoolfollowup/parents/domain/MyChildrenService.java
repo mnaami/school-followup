@@ -34,8 +34,11 @@ public class MyChildrenService {
     private static final String STUDENT_NOT_FOUND = "Student not found";
 
     /** One linked, active student with what the parent's home shows. */
-    public record ChildOverview(Student student, Institution institution, @Nullable String className, Relation relation,
-                                Progress progress) {}
+    public record ChildOverview(Student student, Institution institution, @Nullable String className,
+                                @Nullable UUID classId, boolean classArchived, Relation relation, Progress progress) {}
+
+    /** A child's current class (open enrolment). */
+    private record CurrentClass(UUID id, String name, boolean archived) {}
 
     /** A linked, active student, resolved through the link. */
     public record Child(Student student, Institution institution) {}
@@ -74,10 +77,12 @@ public class MyChildrenService {
             }
             Institution inst = progress.institution(iid);
             Map<UUID, Progress> progressOf = progress.forStudents(inst, active);
-            Map<UUID, String> classNameOf = classNames(active.stream().map(Student::getId).toList());
+            Map<UUID, CurrentClass> classOf = currentClasses(active.stream().map(Student::getId).toList());
             for (Student s : active) {
-                out.add(new ChildOverview(s, inst, classNameOf.get(s.getId()), relationOf.get(s.getId()),
-                    progressOf.get(s.getId())));
+                CurrentClass current = classOf.get(s.getId());
+                out.add(new ChildOverview(s, inst, current == null ? null : current.name(),
+                    current == null ? null : current.id(), current != null && current.archived(),
+                    relationOf.get(s.getId()), progressOf.get(s.getId())));
             }
         });
         out.sort(Comparator.comparing((ChildOverview c) -> c.student().getFirstName())
@@ -103,13 +108,15 @@ public class MyChildrenService {
             .collect(Collectors.toMap(Subject::getId, s -> s.name(RequestLanguage.current())));
     }
 
-    /** The name of each student's current class (open enrolment); students without one are absent. */
-    private Map<UUID, String> classNames(List<UUID> studentIds) {
+    /** The current class (open enrolment) of each student; students without one are absent. */
+    private Map<UUID, CurrentClass> currentClasses(List<UUID> studentIds) {
         List<Enrollment> open = enrollments.findByStudentIdInAndEndDateIsNull(studentIds);
-        Map<UUID, String> nameOfClass = classes.findAllById(open.stream().map(Enrollment::getClassId).toList())
-            .stream().collect(Collectors.toMap(ClassGroup::getId, ClassGroup::getName));
-        return open.stream().filter(e -> nameOfClass.containsKey(e.getClassId()))
-            .collect(Collectors.toMap(Enrollment::getStudentId, e -> nameOfClass.get(e.getClassId()),
-                (a, b) -> a));
+        Map<UUID, ClassGroup> groupOf = classes.findAllById(open.stream().map(Enrollment::getClassId).toList())
+            .stream().collect(Collectors.toMap(ClassGroup::getId, g -> g));
+        return open.stream().filter(e -> groupOf.containsKey(e.getClassId()))
+            .collect(Collectors.toMap(Enrollment::getStudentId, e -> {
+                ClassGroup g = groupOf.get(e.getClassId());
+                return new CurrentClass(g.getId(), g.getName(), g.isArchived());
+            }, (a, b) -> a));
     }
 }
