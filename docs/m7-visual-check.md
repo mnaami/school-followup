@@ -16,4 +16,4 @@ This is a walkthrough of the design-system milestone on an Android emulator (API
 | Parent home (child cards, last memorization line, latest notifications, unread badge) | parent | OK. The last memorization has its own line in Amiri Quran. |
 | Web, wide window | admin+teacher | Content is centered at a 720 px maximum width. |
 
-Timing: the institution home answered with a median of 52–58 ms locally (`HomeTimingIT`). The production reading is taken after deploy.
+Timing: the institution home answered with a median of 52–58 ms locally (`HomeTimingIT`). In production (v0.2.1, 2026-12-21) the first two requests averaged 182 ms on the server: about 305 ms for the slower one and 59 ms for the other. Two requests are only a first reading; `/me/home` (parents) has no production reading yet.
