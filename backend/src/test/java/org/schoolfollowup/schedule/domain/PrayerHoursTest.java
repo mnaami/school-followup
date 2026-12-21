@@ -101,4 +101,12 @@ class PrayerHoursTest {
             }
         }
     }
+
+    @Test
+    void noCalculatedTimeIsEmptyNotAnError() {
+        // The library leaves a prayer null when the sun never reaches the angle; no wilaya is that far north.
+        assertThat(PrayerHours.localMinute(null, ALGIERS, 4)).isEmpty();
+        assertThat(PrayerHours.localMinute(java.util.Date.from(java.time.Instant.parse("2026-02-19T05:23:40.789Z")), ALGIERS, 4))
+            .contains(LocalTime.of(6, 27));
+    }
 }

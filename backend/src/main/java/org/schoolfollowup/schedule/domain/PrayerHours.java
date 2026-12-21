@@ -11,6 +11,7 @@ import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 
 /** Prayer hours from the wilaya's coordinates: Fajr 18°, Isha 17°, Asr shadow 1; whole minutes in the given zone. */
 public final class PrayerHours {
@@ -26,7 +27,7 @@ public final class PrayerHours {
     private PrayerHours() {}
 
     public static Optional<LocalTime> at(PrayerSettings s, ZoneId zone, LocalDate day, Prayer p) {
-        return Wilayas.find(s.wilaya()).map(w -> {
+        return Wilayas.find(s.wilaya()).flatMap(w -> {
             CalculationParameters params = new CalculationParameters(18.0, 17.0);
             params.madhab = Madhab.SHAFI;
             // Explicit date components: DateComponents.from(Date) would read the server's default time zone.
@@ -39,10 +40,21 @@ public final class PrayerHours {
                 case MAGHRIB -> times.maghrib;
                 case ISHA -> times.isha;
             };
-            // The library rounds to the minute but leaves milliseconds behind; cut them off.
-            LocalTime t = raw.toInstant().atZone(zone).toLocalTime().truncatedTo(ChronoUnit.MINUTES);
             int offset = (p == Prayer.MAGHRIB ? MAGHRIB_OFFSET_MINUTES : 0) + s.correction(p);
-            return t.plusMinutes(offset);
+            return localMinute(raw, zone, offset);
         });
+    }
+
+    /**
+     * The calculated instant as a local whole minute plus {@code offsetMinutes}; empty when the library produced none
+     * (it leaves a prayer null where the sun never reaches the angle).
+     */
+    static Optional<LocalTime> localMinute(@Nullable Date raw, ZoneId zone, int offsetMinutes) {
+        if (raw == null) {
+            return Optional.empty();
+        }
+        // The library rounds to the minute but leaves milliseconds behind; cut them off.
+        return Optional.of(raw.toInstant().atZone(zone).toLocalTime().truncatedTo(ChronoUnit.MINUTES)
+            .plusMinutes(offsetMinutes));
     }
 }
