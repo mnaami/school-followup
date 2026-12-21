@@ -295,6 +295,27 @@ void main() {
     expect(entry['kind'], 'NEW');
   });
 
+  testWidgets('the bar sits on the page ground with an accent back, as on every other page', (tester) async {
+    final r = await _open(tester);
+    for (final night in [false, true]) {
+      if (night) {
+        await r.h.container.read(appThemeModeProvider.notifier).choose(ThemeMode.dark);
+        await tester.pumpAndSettle();
+      }
+      final p = tester.element(find.byKey(const Key('recordPage'))).colors;
+      final bar = find.byType(AppBar);
+      final ground = tester.widget<Material>(find.descendant(of: bar, matching: find.byType(Material)).first);
+      expect(ground.color, p.page, reason: night ? 'night' : 'day');
+      Color iconColor(Finder button) => tester
+          .widget<RichText>(find.descendant(of: button, matching: find.byType(RichText)).first)
+          .text
+          .style!
+          .color!;
+      expect(iconColor(find.byType(BackButton)), p.accent, reason: 'back, ${night ? 'night' : 'day'}');
+      expect(iconColor(find.byKey(const Key('recordMenu'))), p.accent, reason: 'menu, ${night ? 'night' : 'day'}');
+    }
+  });
+
   testWidgets('attendanceCyclesAndAbsentCollapses', (tester) async {
     final r = await _open(tester);
     await _tap(tester, 'rate-new-t1-L2');

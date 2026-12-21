@@ -62,7 +62,8 @@ void main() {
     Material materialOf(Finder f) => tester.widget<Material>(
       find.descendant(of: f, matching: find.byType(Material)).first,
     );
-    expect(materialOf(find.byType(AppBar)).color, AppPalette.day.card);
+    // Bars sit on the page ground, as the large-title bar does.
+    expect(materialOf(find.byType(AppBar)).color, AppPalette.day.page);
     expect(materialOf(find.byType(Card)).color, AppPalette.day.card);
     expect(
       tester.getSize(find.byType(NavigationBar)).height,

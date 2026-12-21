@@ -99,8 +99,11 @@ ThemeData buildTheme(AppPalette p, Brightness b) {
     scaffoldBackgroundColor: p.page,
     canvasColor: p.dropdown,
     textTheme: textTheme,
+    // As the bar of `LargeTitlePage`: page ground, accent icons.
     appBarTheme: AppBarTheme(
-      backgroundColor: p.card,
+      backgroundColor: p.page,
+      iconTheme: IconThemeData(color: p.accent),
+      actionsIconTheme: IconThemeData(color: p.accent),
       surfaceTintColor: Colors.transparent,
       elevation: AppElevation.flat,
       scrolledUnderElevation: 0,
