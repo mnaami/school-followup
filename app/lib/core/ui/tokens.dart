@@ -109,6 +109,12 @@ abstract final class AppSize {
   /// The widest the sign-in card grows: narrower than a form page.
   static const authCardMaxWidth = 420.0;
 
+  /// The width of a dialog holding a list (e.g. a class's teachers).
+  static const dialogMaxWidth = 360.0;
+
+  /// The label column beside a stepper row (the range picker's start/end).
+  static const stepperLabel = 72.0;
+
   /// The icon above an empty or error state's title.
   static const stateIcon = 48.0;
 }

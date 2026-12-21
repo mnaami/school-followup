@@ -420,7 +420,7 @@ class _TeachersDialogState extends ConsumerState<_TeachersDialog> {
     return AlertDialog(
       title: Text(l.teachersTitle),
       content: SizedBox(
-        width: 360,
+        width: AppSize.dialogMaxWidth,
         child: members.when(
           loading: () => const SkeletonList(itemCount: 3, shrinkWrap: true),
           error: (e, _) => LoadError(

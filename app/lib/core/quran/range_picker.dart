@@ -271,7 +271,7 @@ class _RangePickerSheetState extends State<_RangePickerSheet>
     return Row(
       children: [
         SizedBox(
-          width: 72,
+          width: AppSize.stepperLabel,
           child: Text(
             title,
             style: AppType.labelLarge.copyWith(color: AppColors.textSecondary),
