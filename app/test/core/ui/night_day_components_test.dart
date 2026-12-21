@@ -51,7 +51,6 @@ void main() {
                       ),
                   ],
                 ),
-                KpiCard(label: long, value: '128', delta: '+4', deltaTone: KpiTone.up),
                 for (final n in [3, 4])
                   KpiRow(
                     figures: [

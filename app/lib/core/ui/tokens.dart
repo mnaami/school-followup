@@ -191,12 +191,6 @@ abstract final class AppType {
     fontWeight: FontWeight.w400,
   );
 
-  static const kpiValue = TextStyle(
-    fontFamily: uiFontFamily,
-    fontSize: 28,
-    fontWeight: FontWeight.w600,
-    height: 1.1,
-  );
   static const titleLarge = TextStyle(
     fontFamily: uiFontFamily,
     fontSize: 20,

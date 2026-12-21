@@ -5,7 +5,6 @@ import 'package:school_followup/core/ui/app_list_row.dart';
 import 'package:school_followup/core/ui/format_date.dart';
 import 'package:school_followup/core/ui/format_number.dart';
 import 'package:school_followup/core/ui/initial_avatar.dart';
-import 'package:school_followup/core/ui/kpi_card.dart';
 import 'package:school_followup/core/ui/progress_bars.dart';
 import 'package:school_followup/core/ui/section_header.dart';
 import 'package:school_followup/core/ui/states.dart';
@@ -31,51 +30,6 @@ Widget host(Widget child, {Widget? bottom}) => MaterialApp(
 );
 
 void main() {
-  testWidgets('kpiCardShowsLabelValueDelta', (t) async {
-    await t.pumpWidget(host(const KpiCard(
-      label: 'حصص',
-      value: '128',
-      delta: '+4',
-      deltaTone: KpiTone.up,
-    )));
-    expect(find.text('حصص'), findsOneWidget);
-    expect(find.text('128'), findsOneWidget);
-    expect(find.text('▲ +4'), findsOneWidget);
-    final delta = t.widget<Text>(find.text('▲ +4'));
-    expect(delta.style?.color, AppPalette.day.ok);
-  });
-
-  testWidgets('highlightedKpiIsPrimaryWithWhiteText', (t) async {
-    await t.pumpWidget(host(const KpiCard(
-      label: 'حصص',
-      value: '128',
-      highlighted: true,
-    )));
-    final box = t.widget<Material>(
-      find.descendant(of: find.byType(KpiCard), matching: find.byType(Material)).first,
-    );
-    expect(box.color, AppPalette.day.accent);
-    expect(t.widget<Text>(find.text('128')).style?.color, Colors.white);
-  });
-
-  testWidgets('kpiCardFitsAt360', (t) async {
-    t.view.physicalSize = const Size(360, 640);
-    t.view.devicePixelRatio = 1;
-    addTearDown(t.view.reset);
-    await t.pumpWidget(host(GridView.count(
-      crossAxisCount: 2,
-      padding: const EdgeInsets.all(AppSpace.lg),
-      mainAxisSpacing: AppSpace.md,
-      crossAxisSpacing: AppSpace.md,
-      childAspectRatio: 1.6,
-      children: List.generate(
-        4,
-        (_) => const KpiCard(label: 'حصص مسجّلة اليوم', value: '128'),
-      ),
-    )));
-    expect(t.takeException(), isNull);
-  });
-
   testWidgets('pillTonesUseTokenPairs', (t) async {
     final pairs = {
       PillTone.ok: (AppPalette.day.ok, AppPalette.day.okSoft),

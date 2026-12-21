@@ -27,7 +27,7 @@ Widget _host(Widget child) => MaterialApp(
 void main() {
   testWidgets('countOfReadsDoneThenTotalInRtl', (t) async {
     final text = l.countOf(1, 3);
-    await t.pumpWidget(_host(KpiCard(label: 'x', value: text)));
+    await t.pumpWidget(_host(KpiFigure(label: 'x', value: text)));
     expect(text, '1 من 3');
     final p = t.renderObject<RenderParagraph>(find.text(text));
     final one = p
