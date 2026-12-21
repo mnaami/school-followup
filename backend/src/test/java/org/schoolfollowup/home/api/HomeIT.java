@@ -422,6 +422,28 @@ class HomeIT {
         assertThat(ad.get("attendanceRate7d").asDouble()).isEqualTo(0.75);
     }
 
+    @Test
+    void adminWeekTotalsLeaveArchivedClassesOut() throws Exception {
+        Ctx ctx = seed("home-archived-week");
+        UUID kept = newClass(ctx, "Kept");
+        UUID old = newClass(ctx, "Old");
+        UUID k1 = student(ctx, kept, "Amy", "Alaoui");
+        UUID o1 = student(ctx, old, "Omar", "Ouali");
+        session(ctx, kept, TODAY.minusDays(1), List.of(row(k1, "PRESENT")));
+        session(ctx, old, TODAY.minusDays(2), List.of(row(o1, "ABSENT")));
+        session(ctx, old, TODAY, List.of(row(o1, "ABSENT")));
+        // A class is archived once empty.
+        var off = api.delete(ctx.base() + "/students/" + o1, ctx.admin().accessToken());
+        assertThat(off.statusCode()).as(off.body()).isIn(200, 204);
+        var del = api.delete(ctx.base() + "/classes/" + old, ctx.admin().accessToken());
+        assertThat(del.statusCode()).as(del.body()).isIn(200, 204);
+
+        JsonNode ad = home(ctx.iid(), ctx.admin()).get("admin");
+        assertThat(ad.get("classCount").asInt()).isEqualTo(1);
+        assertThat(ad.get("sessionsLast7Days").asInt()).isEqualTo(1);
+        assertThat(ad.get("attendanceRate7d").asDouble()).isEqualTo(1.0);
+    }
+
     // --- empty and unread ---
 
     @Test

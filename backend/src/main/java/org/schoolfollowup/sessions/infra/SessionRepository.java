@@ -41,8 +41,9 @@ public interface SessionRepository extends JpaRepository<Session, UUID> {
         + " where s.institutionId = :iid and s.classId in :classIds group by s.classId")
     List<ClassDate> lastSessionDates(@Param("iid") UUID institutionId, @Param("classIds") Collection<UUID> classIds);
 
-    /** Sessions dated in {@code [from, to]}. */
-    long countByInstitutionIdAndDateBetween(UUID institutionId, LocalDate from, LocalDate to);
+    /** Sessions of the classes dated in {@code [from, to]}. */
+    long countByInstitutionIdAndClassIdInAndDateBetween(UUID institutionId, Collection<UUID> classIds,
+                                                        LocalDate from, LocalDate to);
 
     @Query("select s.id as id, s.classId as classId, s.subjectId as subjectId, s.teacherId as teacherId,"
         + " s.date as date, s.note as note,"

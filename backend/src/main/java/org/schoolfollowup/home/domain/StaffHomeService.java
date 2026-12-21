@@ -207,11 +207,18 @@ public class StaffHomeService {
             .filter(c -> c.lastSessionDate() == null || !c.lastSessionDate().isAfter(staleOn))
             .sorted(Comparator.comparing(StaleClass::lastSessionDate, Comparator.nullsFirst(Comparator.naturalOrder())))
             .toList();
+        // The week's sessions and attendance, like the class total, leave archived classes out.
+        LocalDate weekStart = today.minusDays(WEEK - 1);
+        List<UUID> classIds = ids(active);
+        long weekSessions = classIds.isEmpty() ? 0
+            : sessions.countByInstitutionIdAndClassIdInAndDateBetween(iid, classIds, weekStart, today);
+        AttendanceTally week = classIds.isEmpty() ? new AttendanceTally(0, 0)
+            : sessionStudents.tallyForClasses(iid, classIds, weekStart, today);
         return new AdminPart(
             students.countByInstitutionIdAndActive(iid, true),
             active.size(),
-            sessions.countByInstitutionIdAndDateBetween(iid, today.minusDays(WEEK - 1), today),
-            sessionStudents.tallyForInstitution(iid, today.minusDays(WEEK - 1), today),
+            weekSessions,
+            week,
             stale,
             invitations.findPending(iid, clock.instant()).size());
     }
