@@ -86,6 +86,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ParentHomeResponse.serializer)
       ..add(PendingParentDto.serializer)
       ..add(PendingParentDtoRelationEnum.serializer)
+      ..add(PrayerSettingsRequest.serializer)
+      ..add(PrayerSettingsResponse.serializer)
       ..add(Problem.serializer)
       ..add(ProgressResponse.serializer)
       ..add(ProgressResponseDirectionEnum.serializer)
@@ -138,6 +140,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(TokenPair.serializer)
       ..add(TokenRequest.serializer)
       ..add(ValidationProblem.serializer)
+      ..add(WilayaDto.serializer)
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(AttendanceDto)]),
           () => ListBuilder<AttendanceDto>())
@@ -232,7 +235,11 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(
               BuiltMap, const [const FullType(String), const FullType(String)]),
-          () => MapBuilder<String, String>()))
+          () => MapBuilder<String, String>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltMap, const [const FullType(String), const FullType(int)]),
+          () => MapBuilder<String, int>()))
     .build();
 
 // ignore_for_file: deprecated_member_use_from_same_package,type=lint

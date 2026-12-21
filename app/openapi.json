@@ -1114,6 +1114,40 @@
         "required" : [ "email", "expiresAt", "invitationId", "relation" ],
         "type" : "object"
       },
+      "PrayerSettingsRequest" : {
+        "properties" : {
+          "corrections" : {
+            "additionalProperties" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "description" : "Minutes -15..15 per FAJR, DHUHR, ASR, MAGHRIB, ISHA; a missing key is 0",
+            "type" : [ "null", "object" ]
+          },
+          "wilaya" : {
+            "description" : "Wilaya code \"01\"..\"69\"; null clears it",
+            "type" : [ "null", "string" ]
+          }
+        },
+        "type" : "object"
+      },
+      "PrayerSettingsResponse" : {
+        "properties" : {
+          "corrections" : {
+            "additionalProperties" : {
+              "format" : "int32",
+              "type" : "integer"
+            },
+            "description" : "All five prayers, minutes -15..15",
+            "type" : "object"
+          },
+          "wilaya" : {
+            "type" : [ "null", "string" ]
+          }
+        },
+        "required" : [ "corrections" ],
+        "type" : "object"
+      },
       "Problem" : {
         "description" : "RFC 9457 problem details",
         "properties" : {
@@ -1938,6 +1972,21 @@
           }
         },
         "required" : [ "detail", "errors", "status", "title" ],
+        "type" : "object"
+      },
+      "WilayaDto" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "nameAr" : {
+            "type" : "string"
+          },
+          "nameLatin" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "nameAr", "nameLatin" ],
         "type" : "object"
       }
     },
@@ -3846,6 +3895,158 @@
           }
         },
         "tags" : [ "members" ]
+      }
+    },
+    "/api/v1/institutions/{iid}/prayer-settings" : {
+      "get" : {
+        "operationId" : "getPrayerSettings",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "iid",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PrayerSettingsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed for this role"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not found"
+          }
+        },
+        "tags" : [ "schedule" ]
+      },
+      "put" : {
+        "operationId" : "updatePrayerSettings",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "iid",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PrayerSettingsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PrayerSettingsResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed for this role"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not found"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Conflict"
+          }
+        },
+        "tags" : [ "schedule" ]
       }
     },
     "/api/v1/institutions/{iid}/rating-scale" : {
@@ -6848,6 +7049,47 @@
         "security" : [ ],
         "summary" : "Quran structure (surahs and division starts) for a riwaya",
         "tags" : [ "quran" ]
+      }
+    },
+    "/api/v1/wilayas" : {
+      "get" : {
+        "operationId" : "listWilayas",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/WilayaDto"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          }
+        },
+        "tags" : [ "schedule" ]
       }
     }
   },

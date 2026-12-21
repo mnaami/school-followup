@@ -116,6 +116,9 @@ Class | Method | HTTP request | Description
 [*RatingScaleApi*](doc/RatingScaleApi.md) | [**createRatingLevel**](doc/RatingScaleApi.md#createratinglevel) | **POST** /api/v1/institutions/{iid}/rating-scale | 
 [*RatingScaleApi*](doc/RatingScaleApi.md) | [**listRatingLevels**](doc/RatingScaleApi.md#listratinglevels) | **GET** /api/v1/institutions/{iid}/rating-scale | 
 [*RatingScaleApi*](doc/RatingScaleApi.md) | [**updateRatingLevel**](doc/RatingScaleApi.md#updateratinglevel) | **PUT** /api/v1/institutions/{iid}/rating-scale/{id} | 
+[*ScheduleApi*](doc/ScheduleApi.md) | [**getPrayerSettings**](doc/ScheduleApi.md#getprayersettings) | **GET** /api/v1/institutions/{iid}/prayer-settings | 
+[*ScheduleApi*](doc/ScheduleApi.md) | [**listWilayas**](doc/ScheduleApi.md#listwilayas) | **GET** /api/v1/wilayas | 
+[*ScheduleApi*](doc/ScheduleApi.md) | [**updatePrayerSettings**](doc/ScheduleApi.md#updateprayersettings) | **PUT** /api/v1/institutions/{iid}/prayer-settings | 
 [*SessionsApi*](doc/SessionsApi.md) | [**deleteSession**](doc/SessionsApi.md#deletesession) | **DELETE** /api/v1/institutions/{iid}/sessions/{id} | 
 [*SessionsApi*](doc/SessionsApi.md) | [**getSession**](doc/SessionsApi.md#getsession) | **GET** /api/v1/institutions/{iid}/sessions/{id} | 
 [*SessionsApi*](doc/SessionsApi.md) | [**listSessions**](doc/SessionsApi.md#listsessions) | **GET** /api/v1/institutions/{iid}/sessions | 
@@ -184,6 +187,8 @@ Class | Method | HTTP request | Description
  - [ParentHistoryResponse](doc/ParentHistoryResponse.md)
  - [ParentHomeResponse](doc/ParentHomeResponse.md)
  - [PendingParentDto](doc/PendingParentDto.md)
+ - [PrayerSettingsRequest](doc/PrayerSettingsRequest.md)
+ - [PrayerSettingsResponse](doc/PrayerSettingsResponse.md)
  - [Problem](doc/Problem.md)
  - [ProgressResponse](doc/ProgressResponse.md)
  - [QuranStructureDto](doc/QuranStructureDto.md)
@@ -217,6 +222,7 @@ Class | Method | HTTP request | Description
  - [TokenPair](doc/TokenPair.md)
  - [TokenRequest](doc/TokenRequest.md)
  - [ValidationProblem](doc/ValidationProblem.md)
+ - [WilayaDto](doc/WilayaDto.md)
 
 
 ## Documentation For Authorization

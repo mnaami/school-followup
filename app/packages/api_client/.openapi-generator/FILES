@@ -16,6 +16,7 @@ lib/src/api/parents_api.dart
 lib/src/api/progress_api.dart
 lib/src/api/quran_api.dart
 lib/src/api/rating_scale_api.dart
+lib/src/api/schedule_api.dart
 lib/src/api/sessions_api.dart
 lib/src/api/students_api.dart
 lib/src/api/subjects_api.dart
@@ -75,6 +76,8 @@ lib/src/model/parent_entry_dto.dart
 lib/src/model/parent_history_response.dart
 lib/src/model/parent_home_response.dart
 lib/src/model/pending_parent_dto.dart
+lib/src/model/prayer_settings_request.dart
+lib/src/model/prayer_settings_response.dart
 lib/src/model/problem.dart
 lib/src/model/progress_response.dart
 lib/src/model/quran_structure_dto.dart
@@ -108,5 +111,6 @@ lib/src/model/template_student.dart
 lib/src/model/token_pair.dart
 lib/src/model/token_request.dart
 lib/src/model/validation_problem.dart
+lib/src/model/wilaya_dto.dart
 lib/src/serializers.dart
 pubspec.yaml

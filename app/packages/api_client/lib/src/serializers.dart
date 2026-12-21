@@ -62,6 +62,8 @@ import 'package:api_client/src/model/parent_entry_dto.dart';
 import 'package:api_client/src/model/parent_history_response.dart';
 import 'package:api_client/src/model/parent_home_response.dart';
 import 'package:api_client/src/model/pending_parent_dto.dart';
+import 'package:api_client/src/model/prayer_settings_request.dart';
+import 'package:api_client/src/model/prayer_settings_response.dart';
 import 'package:api_client/src/model/problem.dart';
 import 'package:api_client/src/model/progress_response.dart';
 import 'package:api_client/src/model/quran_structure_dto.dart';
@@ -95,6 +97,7 @@ import 'package:api_client/src/model/template_student.dart';
 import 'package:api_client/src/model/token_pair.dart';
 import 'package:api_client/src/model/token_request.dart';
 import 'package:api_client/src/model/validation_problem.dart';
+import 'package:api_client/src/model/wilaya_dto.dart';
 
 part 'serializers.g.dart';
 
@@ -147,6 +150,8 @@ part 'serializers.g.dart';
   ParentHistoryResponse,
   ParentHomeResponse,
   PendingParentDto,
+  PrayerSettingsRequest,
+  PrayerSettingsResponse,
   Problem,
   ProgressResponse,
   QuranStructureDto,
@@ -180,6 +185,7 @@ part 'serializers.g.dart';
   TokenPair,
   TokenRequest,
   ValidationProblem,
+  WilayaDto,
 ])
 Serializers serializers = (_$serializers.toBuilder()
       ..addBuilderFactory(
@@ -195,12 +201,24 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<ChildSummaryDto>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(RatingLevelResponse)]),
-        () => ListBuilder<RatingLevelResponse>(),
-      )
-      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(SessionSummaryResponse)]),
         () => ListBuilder<SessionSummaryResponse>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(ParentAttendanceDto)]),
+        () => ListBuilder<ParentAttendanceDto>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(MemberResponse)]),
+        () => ListBuilder<MemberResponse>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(SubjectResponse)]),
+        () => ListBuilder<SubjectResponse>(),
+      )
+      ..addBuilderFactory(
+        const FullType(BuiltList, [FullType(RatingLevelResponse)]),
+        () => ListBuilder<RatingLevelResponse>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(StudentResponse)]),
@@ -211,24 +229,16 @@ Serializers serializers = (_$serializers.toBuilder()
         () => ListBuilder<OverviewEntry>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(ParentAttendanceDto)]),
-        () => ListBuilder<ParentAttendanceDto>(),
-      )
-      ..addBuilderFactory(
         const FullType(BuiltList, [FullType(ClassResponse)]),
         () => ListBuilder<ClassResponse>(),
-      )
-      ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(MemberResponse)]),
-        () => ListBuilder<MemberResponse>(),
       )
       ..addBuilderFactory(
         const FullType(BuiltList, [FullType(InstitutionSummary)]),
         () => ListBuilder<InstitutionSummary>(),
       )
       ..addBuilderFactory(
-        const FullType(BuiltList, [FullType(SubjectResponse)]),
-        () => ListBuilder<SubjectResponse>(),
+        const FullType(BuiltList, [FullType(WilayaDto)]),
+        () => ListBuilder<WilayaDto>(),
       )
       ..add(const OneOfSerializer())
       ..add(const AnyOfSerializer())

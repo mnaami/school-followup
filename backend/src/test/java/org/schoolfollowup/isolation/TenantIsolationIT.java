@@ -67,6 +67,8 @@ class TenantIsolationIT {
     static final List<Row> ROWS = List.of(
         new Row("GET", "/api/v1/institutions/{iid}", null),
         new Row("PUT", "/api/v1/institutions/{iid}", INSTITUTION),
+        new Row("GET", "/api/v1/institutions/{iid}/prayer-settings", null),
+        new Row("PUT", "/api/v1/institutions/{iid}/prayer-settings", "{\"wilaya\":\"16\",\"corrections\":{}}"),
         new Row("GET", "/api/v1/institutions/{iid}/members", null),
         new Row("PUT", "/api/v1/institutions/{iid}/members/{mid}", MEMBER),
         new Row("POST", "/api/v1/institutions/{iid}/invitations", "{\"email\":\"probe@example.com\",\"role\":\"TEACHER\"}"),
