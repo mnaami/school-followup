@@ -1602,6 +1602,74 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String slotSummaryPrayerHour(String day, String start, String hour) {
+    return '$day بعد $start ($hour)';
+  }
+
+  @override
+  String slotSummaryPrayerHourToPrayer(
+    String day,
+    String start,
+    String hour,
+    String end,
+  ) {
+    return '$day بعد $start ($hour) إلى $end';
+  }
+
+  @override
+  String slotSummaryPrayerHourToClock(
+    String day,
+    String start,
+    String hour,
+    String end,
+  ) {
+    return '$day بعد $start ($hour) إلى $end';
+  }
+
+  @override
+  String slotSummaryPrayer(String day, String start) {
+    return '$day بعد $start';
+  }
+
+  @override
+  String slotSummaryPrayerToPrayer(String day, String start, String end) {
+    return '$day بعد $start إلى $end';
+  }
+
+  @override
+  String slotSummaryPrayerToClock(String day, String start, String end) {
+    return '$day بعد $start إلى $end';
+  }
+
+  @override
+  String slotSummaryClock(String day, String start) {
+    return '$day $start';
+  }
+
+  @override
+  String slotSummaryClockToPrayer(String day, String start, String end) {
+    return '$day من $start إلى $end';
+  }
+
+  @override
+  String slotSummaryClockToClock(String day, String start, String end) {
+    return '$day من $start إلى $end';
+  }
+
+  @override
+  String homeSlotMore(String line, int count) {
+    return '$line · +$count';
+  }
+
+  @override
+  String parentNextClass(String slot) {
+    return 'الحلقة القادمة: $slot';
+  }
+
+  @override
+  String get homeKpiNoClassesToday => 'لا حلقات اليوم';
+
+  @override
   String get scheduleTitle => 'مواعيد الحلقة';
 
   @override

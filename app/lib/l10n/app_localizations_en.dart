@@ -1590,6 +1590,74 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String slotSummaryPrayerHour(String day, String start, String hour) {
+    return '$day after $start ($hour)';
+  }
+
+  @override
+  String slotSummaryPrayerHourToPrayer(
+    String day,
+    String start,
+    String hour,
+    String end,
+  ) {
+    return '$day after $start ($hour) to $end';
+  }
+
+  @override
+  String slotSummaryPrayerHourToClock(
+    String day,
+    String start,
+    String hour,
+    String end,
+  ) {
+    return '$day after $start ($hour) to $end';
+  }
+
+  @override
+  String slotSummaryPrayer(String day, String start) {
+    return '$day after $start';
+  }
+
+  @override
+  String slotSummaryPrayerToPrayer(String day, String start, String end) {
+    return '$day after $start to $end';
+  }
+
+  @override
+  String slotSummaryPrayerToClock(String day, String start, String end) {
+    return '$day after $start to $end';
+  }
+
+  @override
+  String slotSummaryClock(String day, String start) {
+    return '$day $start';
+  }
+
+  @override
+  String slotSummaryClockToPrayer(String day, String start, String end) {
+    return '$day $start to $end';
+  }
+
+  @override
+  String slotSummaryClockToClock(String day, String start, String end) {
+    return '$day $start to $end';
+  }
+
+  @override
+  String homeSlotMore(String line, int count) {
+    return '$line · +$count';
+  }
+
+  @override
+  String parentNextClass(String slot) {
+    return 'Next class: $slot';
+  }
+
+  @override
+  String get homeKpiNoClassesToday => 'No classes today';
+
+  @override
   String get scheduleTitle => 'Class schedule';
 
   @override

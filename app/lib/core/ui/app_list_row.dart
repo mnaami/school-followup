@@ -16,6 +16,7 @@ class AppListRow extends StatelessWidget {
     this.subtitleWidget,
     this.trailing,
     this.below,
+    this.subtitleMaxLines = 1,
     this.onTap,
   });
 
@@ -26,6 +27,9 @@ class AppListRow extends StatelessWidget {
   final Widget? subtitleWidget;
   final Widget? trailing;
   final Widget? below;
+
+  /// Lines the plain [subtitle] may take before it is cut.
+  final int subtitleMaxLines;
   final VoidCallback? onTap;
 
   @override
@@ -73,7 +77,7 @@ class AppListRow extends StatelessWidget {
                         else if (subtitle != null)
                           Text(
                             subtitle!,
-                            maxLines: 1,
+                            maxLines: subtitleMaxLines,
                             overflow: TextOverflow.ellipsis,
                             style: AppType.bodySmall.copyWith(
                               color: AppColors.textSecondary,

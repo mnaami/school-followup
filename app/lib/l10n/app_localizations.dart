@@ -2803,6 +2803,88 @@ abstract class AppLocalizations {
   /// **'{start} – {end}'**
   String slotHoursRange(String start, String end);
 
+  /// No description provided for @slotSummaryPrayerHour.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} بعد {start} ({hour})'**
+  String slotSummaryPrayerHour(String day, String start, String hour);
+
+  /// No description provided for @slotSummaryPrayerHourToPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} بعد {start} ({hour}) إلى {end}'**
+  String slotSummaryPrayerHourToPrayer(
+    String day,
+    String start,
+    String hour,
+    String end,
+  );
+
+  /// No description provided for @slotSummaryPrayerHourToClock.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} بعد {start} ({hour}) إلى {end}'**
+  String slotSummaryPrayerHourToClock(
+    String day,
+    String start,
+    String hour,
+    String end,
+  );
+
+  /// No description provided for @slotSummaryPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} بعد {start}'**
+  String slotSummaryPrayer(String day, String start);
+
+  /// No description provided for @slotSummaryPrayerToPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} بعد {start} إلى {end}'**
+  String slotSummaryPrayerToPrayer(String day, String start, String end);
+
+  /// No description provided for @slotSummaryPrayerToClock.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} بعد {start} إلى {end}'**
+  String slotSummaryPrayerToClock(String day, String start, String end);
+
+  /// No description provided for @slotSummaryClock.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} {start}'**
+  String slotSummaryClock(String day, String start);
+
+  /// No description provided for @slotSummaryClockToPrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} من {start} إلى {end}'**
+  String slotSummaryClockToPrayer(String day, String start, String end);
+
+  /// No description provided for @slotSummaryClockToClock.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} من {start} إلى {end}'**
+  String slotSummaryClockToClock(String day, String start, String end);
+
+  /// No description provided for @homeSlotMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'{line} · +{count}'**
+  String homeSlotMore(String line, int count);
+
+  /// No description provided for @parentNextClass.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحلقة القادمة: {slot}'**
+  String parentNextClass(String slot);
+
+  /// No description provided for @homeKpiNoClassesToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا حلقات اليوم'**
+  String get homeKpiNoClassesToday;
+
   /// No description provided for @scheduleTitle.
   ///
   /// In ar, this message translates to:

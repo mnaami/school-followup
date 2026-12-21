@@ -7,6 +7,7 @@ import '../../../core/auth/auth_controller.dart';
 import '../../../core/ui/app_list_row.dart';
 import '../../../core/ui/format_date.dart';
 import '../../../core/ui/format_number.dart';
+import '../../../core/ui/format_slot.dart';
 import '../../../core/ui/kpi_card.dart';
 import '../../../core/ui/section_header.dart';
 import '../../../core/ui/states.dart';
@@ -89,7 +90,8 @@ class TeacherHomeView extends ConsumerWidget {
         cards: [
           KpiCard(
             label: l.homeKpiRecordedToday,
-            value: l.countOf(t.recordedTodayCount, t.classCount),
+            value: t.expectedTodayCount == 0 ? l.homeKpiNoClassesToday : l.countOf(t.recordedTodayCount, t.expectedTodayCount),
+            compactValue: t.expectedTodayCount == 0,
             highlighted: true,
           ),
           attendanceKpi(l, rate, previous: t.attendanceRatePrevious7d, withDelta: true),
@@ -125,18 +127,38 @@ class _ClassRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final last = item.lastSessionDate;
+    final today = this.today;
+    final onToday = item.today.isNotEmpty;
+    final next = item.next;
+    // The count and the last session: what the row says without a slot line.
+    final asBefore = last == null
+        ? l.homeClassStudents(item.studentCount)
+        : l.homeClassLine(item.studentCount, formatRelativeDate(dayOf(last), today, l));
+    final String subtitle;
+    if (onToday) {
+      final line = occurrenceSummary(item.today.first, today, l);
+      final more = item.today.length - 1;
+      subtitle = more > 0 ? l.homeSlotMore(line, more) : line;
+    } else if (!item.recordedToday && next != null) {
+      subtitle = occurrenceSummary(next, today, l);
+    } else {
+      subtitle = asBefore;
+    }
+    // A class with a slot but none today says nothing until it is recorded.
+    final hasSchedule = onToday || next != null;
     final (label, tone) = item.recordedToday
         ? (l.homeRecordedToday, PillTone.ok)
-        : last == null
+        : hasSchedule && !onToday
+        ? (null, PillTone.muted)
+        : last == null && !onToday
         ? (l.homeNoSessionsYet, PillTone.muted)
         : (l.homeNotRecordedToday, PillTone.warn);
     return AppListRow(
       key: Key('homeClass-${item.classId}'),
       title: item.name,
-      subtitle: last == null
-          ? l.homeClassStudents(item.studentCount)
-          : l.homeClassLine(item.studentCount, formatRelativeDate(dayOf(last), today, l)),
-      trailing: StatusPill(label: label, tone: tone),
+      subtitle: subtitle,
+      subtitleMaxLines: hasSchedule ? 2 : 1,
+      trailing: label == null ? null : StatusPill(label: label, tone: tone),
       onTap: () => context.push('/i/$iid/classes/${item.classId}'),
     );
   }
