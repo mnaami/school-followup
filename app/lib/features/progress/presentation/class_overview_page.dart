@@ -15,7 +15,7 @@ import '../../institutions/presentation/admin_gate.dart' show LoadError;
 import '../../roster/data/roster_repository.dart' show classesProvider, isoDate;
 import '../data/progress_repository.dart';
 import 'rating_pill.dart';
-import '../../../core/ui/app_back_button.dart';
+import '../../../core/ui/large_title_page.dart';
 
 class ClassOverviewPage extends ConsumerWidget {
   const ClassOverviewPage({super.key, required this.iid, required this.cid});
@@ -36,55 +36,50 @@ class ClassOverviewPage extends ConsumerWidget {
         ?.where((c) => c.id == cid)
         .firstOrNull
         ?.name;
-    return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(
-          className == null
-              ? l.overviewTitle
-              : '${l.overviewTitle} — $className',
-        ),
-      ),
-      body: rows.when(
-        loading: () => const SkeletonList(),
-        error: (e, _) => LoadError(
-          error: e,
-          onRetry: () => ref.invalidate(classOverviewProvider(iid, cid)),
-        ),
-        data: (list) => RefreshIndicator(
-          onRefresh: () async {
-            ref.invalidate(classOverviewProvider(iid, cid));
-            try {
-              await ref.read(classOverviewProvider(iid, cid).future);
-            } catch (_) {
-              // the page shows the error state itself
-            }
-          },
-          child: list.isEmpty
-              ? ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(AppSpace.xxl),
-                      child: Center(
-                        child: Text(
-                          l.studentsEmpty,
-                          key: const Key('overviewEmpty'),
-                        ),
-                      ),
-                    ),
-                  ],
-                )
-              : ListView.separated(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(AppSpace.md),
-                  itemCount: list.length,
-                  separatorBuilder: (_, _) =>
-                      const SizedBox(height: AppSpace.sm),
-                  itemBuilder: (_, i) =>
-                      _OverviewRow(iid: iid, entry: list[i], levels: levels),
+    Future<void> refresh() async {
+      ref.invalidate(classOverviewProvider(iid, cid));
+      try {
+        await ref.read(classOverviewProvider(iid, cid).future);
+      } catch (_) {
+        // the page shows the error state itself
+      }
+    }
+
+    return LargeTitlePage(
+      title: className == null ? l.overviewTitle : '${l.overviewTitle} — $className',
+      back: true,
+      onRefresh: refresh,
+      slivers: rows.when(
+        loading: () => const [SliverToBoxAdapter(child: SkeletonList(shrinkWrap: true))],
+        error: (e, _) => [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: LoadError(
+              error: e,
+              onRetry: () => ref.invalidate(classOverviewProvider(iid, cid)),
+            ),
+          ),
+        ],
+        data: (list) => [
+          if (list.isEmpty)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpace.xxl),
+                child: Center(
+                  child: Text(l.studentsEmpty, key: const Key('overviewEmpty')),
                 ),
-        ),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(AppSpace.lg, 0, AppSpace.lg, AppSpace.xl),
+              sliver: SliverList.separated(
+                itemCount: list.length,
+                separatorBuilder: (_, _) => const SizedBox(height: AppSpace.sm),
+                itemBuilder: (_, i) => _OverviewRow(iid: iid, entry: list[i], levels: levels),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -109,7 +104,7 @@ class _OverviewRow extends StatelessWidget {
         ? l.overviewStreakAbsent(entry.absentStreak)
         : l.overviewStreakPresent(entry.attendanceStreak);
     final last = entry.lastResult;
-    final small = AppType.bodySmall.copyWith(color: context.colors.inkSoft);
+    final small = AppType.small.copyWith(color: context.colors.inkSoft);
     return Material(
       color: context.colors.card,
       shape: RoundedRectangleBorder(
@@ -123,7 +118,7 @@ class _OverviewRow extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: AppSize.minTouch),
           child: Padding(
-            padding: const EdgeInsets.all(AppSpace.md),
+            padding: const EdgeInsets.all(AppSpace.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -132,7 +127,7 @@ class _OverviewRow extends StatelessWidget {
                     Expanded(
                       child: Text(
                         '${entry.firstName} ${entry.lastName}',
-                        style: AppType.titleMedium.copyWith(
+                        style: AppType.rowTitle.copyWith(
                           color: context.colors.ink,
                         ),
                       ),

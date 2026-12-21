@@ -29,7 +29,7 @@ class ScheduleCard extends StatelessWidget {
     if (slots.isEmpty && !mayEdit) return const SizedBox.shrink();
     final secondary = AppType.bodyMedium.copyWith(color: context.colors.inkSoft);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpace.md, 0, AppSpace.md, AppSpace.md),
+      padding: const EdgeInsets.only(bottom: AppSpace.lg),
       child: FormCard(
         key: const Key('scheduleCard'),
         children: [
