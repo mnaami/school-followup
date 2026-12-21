@@ -39,5 +39,5 @@ IconData tabIcon(ShellTab t) => switch (t) {
   ShellTab.classes => Icons.menu_book_outlined,
   ShellTab.members => Icons.group_outlined,
   ShellTab.notifications => Icons.notifications_outlined,
-  ShellTab.more => Icons.menu,
+  ShellTab.more => Icons.more_horiz,
 };

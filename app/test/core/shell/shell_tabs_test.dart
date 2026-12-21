@@ -85,7 +85,7 @@ void main() {
     );
     expect(
       [for (final t in ShellTab.values) tabIcon(t)],
-      [Icons.home_outlined, Icons.menu_book_outlined, Icons.group_outlined, Icons.notifications_outlined, Icons.menu],
+      [Icons.home_outlined, Icons.menu_book_outlined, Icons.group_outlined, Icons.notifications_outlined, Icons.more_horiz],
     );
   });
 }

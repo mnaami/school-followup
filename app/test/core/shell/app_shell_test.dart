@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:school_followup/core/ui/app_theme_mode.dart';
+import 'package:school_followup/core/ui/tokens.dart';
 
 import '../../features/auth/auth_harness.dart';
 import '../../features/children/children_fixtures.dart';
 import '../../features/home/home_fixtures.dart';
 import '../../features/notifications/notifications_fixtures.dart';
+import '../../l10n/main_screens.dart';
 import '../fake_backend.dart';
 
 List<Map<String, Object?>> _unread(int n) => [
@@ -152,5 +156,46 @@ void main() {
     expect(h.location, '/more');
     await tapAndWait(tester, _tab('home'));
     expect(h.location, '/');
+  });
+
+  testWidgets('the active tab is known by its color alone, in both themes', (tester) async {
+    final h = await _start(tester, staffBackend(), prefs: _staffPrefs);
+    for (final (mode, p) in [(ThemeMode.light, AppPalette.day), (ThemeMode.dark, AppPalette.night)]) {
+      await h.container.read(appThemeModeProvider.notifier).choose(mode);
+      await tester.pumpAndSettle();
+      Color? iconOf(String tab) {
+        final icon = find.descendant(of: _tab(tab), matching: find.byType(Icon)).first;
+        return IconTheme.of(tester.element(icon)).color;
+      }
+
+      Color? labelOf(String text) => tester
+          .renderObject<RenderParagraph>(find.descendant(of: find.byType(NavigationBar), matching: find.text(text)))
+          .text
+          .style!
+          .color;
+      expect(iconOf('home'), p.accent);
+      expect(labelOf('الرئيسية'), p.accent);
+      expect(iconOf('more'), p.inkMuted);
+      expect(labelOf('المزيد'), p.inkMuted);
+      expect(
+        Theme.of(tester.element(find.byType(NavigationBar))).navigationBarTheme.indicatorColor,
+        Colors.transparent,
+      );
+      final edge = tester.widget<DecoratedBox>(find.byKey(const Key('bottomBarEdge')));
+      expect(((edge.decoration as BoxDecoration).border! as Border).top, p.cardSide);
+      expect(tester.getSize(_tab('home')).height, greaterThanOrEqualTo(48));
+    }
+  });
+
+  testWidgets('five English labels stay on one line at 360 dp and 1.3', (tester) async {
+    await loadUiFont();
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final (path, backend, _) = mainScreens.firstWhere((s) => s.$1 == '/more');
+    await openScreen(tester, path, backend);
+    for (final label in ['Home', 'Classes', 'Members', 'Notifications', 'More']) {
+      final text = find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
+      expect(tester.getSize(text).height, lessThan(22), reason: label);
+    }
   });
 }
