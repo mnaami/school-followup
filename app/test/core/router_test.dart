@@ -493,5 +493,25 @@ void main() {
       expect(_loc(parentRouter), '/');
       expect(find.byType(ParentHomeView), findsOneWidget);
     });
+  
+    testWidgets('aRevokedStaffParentLandsOnTheParentHome', (tester) async {
+      // A teacher of i1 who is also a parent.
+      final backend = staffBackend()
+        ..me = {...FakeBackend.meJson, 'childrenCount': 1}
+        ..children = [childJson('s1', 'يوسف', 'بن علي')];
+      final container = await _container(refreshToken: 'r1', backend: backend, prefs: _chosenI1);
+      await tester.runAsync(() => container.read(authControllerProvider.future));
+      expect((container.read(authControllerProvider).value! as SignedIn).me.membershipCount, 1);
+
+      // Then the membership is revoked: no institution left, the home is a 404.
+      backend.institutions.clear();
+      backend.forcedProblems['GET /api/v1/institutions/i1/home'] = (status: 404, detail: 'Not found');
+      final router = await _start(tester, container, '/');
+      await _settle(tester);
+      expect(container.read(currentInstitutionProvider), isNull);
+      expect(_loc(router), '/', reason: 'not the institutions list');
+      expect(find.byType(ParentHomeView), findsOneWidget);
+      expect((container.read(authControllerProvider).value! as SignedIn).me.membershipCount, 0);
+    });
   });
 }

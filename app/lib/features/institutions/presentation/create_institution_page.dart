@@ -27,6 +27,8 @@ class CreateInstitutionPage extends ConsumerWidget {
                 submitLabel: l.createInstitution,
                 onSubmit: (request) async {
                   final created = await ref.read(institutionsRepositoryProvider).create(request);
+                  // The router reads `me.membershipCount`: count the new one.
+                  await ref.read(authControllerProvider.notifier).refreshMe();
                   await ref.read(currentInstitutionProvider.notifier).select(created.id);
                   if (context.mounted) context.go('/i/${created.id}/classes');
                 },

@@ -217,6 +217,15 @@ void main() {
     },
   );
 
+  testWidgets('creating an institution counts it in me.membershipCount', (tester) async {
+    final h = await startApp(tester, '/institutions/new', refreshToken: 'r1');
+    int count() => (h.container.read(authControllerProvider).value! as SignedIn).me.membershipCount;
+    expect(count(), 2);
+    await tester.enterText(find.byKey(const Key('name')), 'مسجد الهدى');
+    await tapAndWait(tester, find.byKey(const Key('submit')));
+    expect(count(), 3);
+  });
+
   testWidgets('settings are prefilled and saved as a full replacement', (
     tester,
   ) async {

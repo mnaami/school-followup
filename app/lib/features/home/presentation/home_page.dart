@@ -16,14 +16,26 @@ import 'teacher_home.dart';
 
 bool _isNotFound(Object? e) => e is DioException && e.response?.statusCode == 404;
 
+/// The institution being forgotten, so rebuilds meanwhile do not start again.
+String? _forgetting;
+
 /// Forgets the stored institution [iid] after this frame (its membership was
 /// revoked or disabled); the router then sends the user to the picker, or a
-/// pure parent to the parent home.
+/// user with no membership left but children to the parent home. `/me` is
+/// reloaded first: the router decides from its `membershipCount`.
 void _forget(BuildContext context, WidgetRef ref, String iid) {
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!context.mounted || ref.read(currentInstitutionProvider) != iid) return;
-    ref.invalidate(institutionsProvider);
-    ref.read(currentInstitutionProvider.notifier).clear();
+  if (_forgetting == iid) return;
+  _forgetting = iid;
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
+    try {
+      if (!context.mounted || ref.read(currentInstitutionProvider) != iid) return;
+      ref.invalidate(institutionsProvider);
+      await ref.read(authControllerProvider.notifier).refreshMe();
+      if (!context.mounted || ref.read(currentInstitutionProvider) != iid) return;
+      await ref.read(currentInstitutionProvider.notifier).clear();
+    } finally {
+      _forgetting = null;
+    }
   });
 }
 

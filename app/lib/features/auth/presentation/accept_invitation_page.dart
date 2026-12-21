@@ -57,7 +57,9 @@ class _AcceptInvitationPageState extends ConsumerState<AcceptInvitationPage> {
         return;
       }
       final iid = res.data!.institutionId;
-      // The new membership must appear in the cached list (and the roles).
+      // The new membership must appear in the cached list (and the roles),
+      // and in `me.membershipCount`, which the router reads.
+      await ref.read(authControllerProvider.notifier).refreshMe();
       ref.invalidate(institutionsProvider);
       await ref.read(currentInstitutionProvider.notifier).select(iid);
       if (mounted) context.go('/i/$iid/classes');
