@@ -94,8 +94,7 @@ class _SlotRow extends StatelessWidget {
             const SizedBox(width: AppSpace.sm),
             Expanded(
               child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                spacing: AppSpace.sm,
+                spacing: AppSpace.md,
                 children: [
                   Text(
                     slotLine(slot.start, slot.end, l),

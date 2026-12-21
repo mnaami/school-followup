@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart' show kMinFlingVelocity;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme.dart' show uiFontFamily;
 import '../../../core/ui/confirm_discard.dart';
 import '../../../core/ui/format_date.dart';
 import '../../../core/ui/format_slot.dart';
@@ -269,6 +270,7 @@ class _SlotEditor extends StatelessWidget {
                   key: Key('slotDay-$index'),
                   initialValue: weekday,
                   isExpanded: true,
+                  style: AppType.bodyLarge.copyWith(fontFamily: uiFontFamily, color: AppColors.textPrimary),
                   decoration: InputDecoration(labelText: l.slotDay),
                   items: [
                     for (final day in weekdaysFromSunday)

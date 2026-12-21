@@ -119,7 +119,7 @@ abstract final class AppSize {
   static const stepperLabel = 72.0;
 
   /// The day column of a weekly schedule («Wednesday»), before text scaling.
-  static const weekdayLabel = 80.0;
+  static const weekdayLabel = 84.0;
 
   /// The icon above an empty or error state's title.
   static const stateIcon = 48.0;
