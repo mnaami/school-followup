@@ -170,9 +170,10 @@ class _HizbCell extends StatelessWidget {
             ),
           ),
           if (hizb.needsRevision)
+            // Just inside the revision outline, which every such cell has.
             PositionedDirectional(
-              top: 2,
-              end: 2,
+              top: _revisionBorder,
+              end: _revisionBorder,
               child: _RevisionMark(color: textColor, size: _markSize),
             ),
           // Above the painted fill so the splash is visible.

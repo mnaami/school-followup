@@ -157,7 +157,7 @@ ThemeData buildTheme(AppPalette p, Brightness b) {
     actionIconTheme: ActionIconThemeData(
       backButtonIconBuilder: (context) => Icon(
         Icons.chevron_left,
-        size: 28,
+        size: AppSize.backIcon,
         // As the SDK's own icon does: Android wants it beside the tooltip.
         semanticLabel: defaultTargetPlatform == TargetPlatform.android
             ? MaterialLocalizations.of(context).backButtonTooltip

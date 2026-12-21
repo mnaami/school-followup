@@ -21,6 +21,9 @@ void main() {
   final sizeLiteral = RegExp(r'\b(?:size|width|height):\s*(?!0(?:\.0+)?(?![\d.]))\d');
   // A non-zero number given as a Wrap/Row gap: `spacing: 6`, `runSpacing: 6`.
   final spacingLiteral = RegExp(r'\b(?:spacing|runSpacing):\s*(?!0(?:\.0+)?(?![\d.]))\d');
+  // A non-zero number placing a child: `top: 2`, `end: 4.5` (Positioned,
+  // PositionedDirectional). Paddings are caught by the EdgeInsets rule.
+  final positionLiteral = RegExp(r'\b(?:top|bottom|left|right|start|end):\s*(?!0(?:\.0+)?(?![\d.]))\d');
   final edgeInsetsCall = RegExp(r'EdgeInsets(?:Directional)?\.\w+\(');
   final nonZeroNumber = RegExp(r'(?<![\w.$])(?!0(?:\.0+)?(?![\w.]))\d+(?:\.\d+)?(?![\w.])');
 
@@ -38,6 +41,12 @@ void main() {
 
   /// Whether the `EdgeInsets.…(` call at [m] has a non-zero numeric literal.
   bool edgeInsetsHasLiteral(String text, Match m) => nonZeroNumber.hasMatch(argsOf(text, m.end));
+
+  /// Whether [m] lies inside the arguments of an `EdgeInsets.…(` call.
+  bool isInEdgeInsets(String text, Match m) => edgeInsetsCall.allMatches(text).any((call) {
+    final args = argsOf(text, call.end);
+    return m.start >= call.end && m.start < call.end + args.length;
+  });
 
   Iterable<File> featureFiles() => Directory('lib/features')
       .listSync(recursive: true)
@@ -98,6 +107,10 @@ void main() {
 
   test('noRawSpacingInFeatures', () {
     expect(offenders(spacingLiteral), isEmpty);
+  });
+
+  test('noRawPositionsInFeatures', () {
+    expect(offenders(positionLiteral, keep: (text, m) => !isInEdgeInsets(text, m)), isEmpty);
   });
 
   test('noRawPaddingInFeatures', () {
@@ -163,6 +176,18 @@ void main() {
     expect(sizeLiteral.hasMatch('SizedBox(height: 0)'), isFalse);
     expect(sizeLiteral.hasMatch('width: 0.0'), isFalse);
     expect(sizeLiteral.hasMatch('strokeWidth: 2'), isFalse, reason: 'not a size');
+  });
+
+  test('the guard sees a raw position but not a token or 0', () {
+    bool flagged(String code) =>
+        positionLiteral.allMatches(code).any((m) => !isInEdgeInsets(code, m));
+    expect(flagged('PositionedDirectional(top: 2, end: 2, child: x)'), isTrue);
+    expect(flagged('Positioned(\n  left:\n    4.5,\n)'), isTrue);
+    expect(flagged('Positioned(bottom: 12, child: x)'), isTrue);
+    expect(flagged('PositionedDirectional(top: _border, end: AppSpace.xs)'), isFalse);
+    expect(flagged('Positioned(top: 0, left: 0.0)'), isFalse);
+    expect(flagged('EdgeInsetsDirectional.only(start: 2)'), isFalse, reason: 'a padding, the other rule');
+    expect(flagged('mainAxisAlignment: MainAxisAlignment.end'), isFalse);
   });
 
   bool paddingFlagged(String code) => edgeInsetsCall.allMatches(code).any((m) => edgeInsetsHasLiteral(code, m));

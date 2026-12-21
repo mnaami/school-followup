@@ -69,6 +69,9 @@ abstract final class AppSize {
   /// The person's pill on the home header, before text scaling.
   static const headerPill = 56.0;
 
+  /// The back chevron of every bar: larger than other icons, as drawn.
+  static const backIcon = 28.0;
+
   /// The bar a large title shrinks into.
   static const titleBar = 56.0;
 
