@@ -227,6 +227,26 @@ void main() {
       });
     }
 
+    testWidgets('a typical scheduled row at 360 and 1.0 in Arabic keeps its tag at the end', (tester) async {
+      await _small(tester, scale: 1);
+      await startHome(
+        tester,
+        _teacher([
+          homeClassJson('c1', 'حلقة عمر بن الخطاب', today: [_maghrib()], next: _maghrib()),
+        ]),
+      );
+      await tester.scrollUntilVisible(_row('c1'), 200);
+      final pill = find.descendant(of: _row('c1'), matching: find.text('لم تُسجَّل اليوم'));
+      final title = find.descendant(of: _row('c1'), matching: find.text('حلقة عمر بن الخطاب'));
+      final subtitle = find.descendant(of: _row('c1'), matching: find.textContaining('إلى العشاء'));
+      expect(pill, findsOneWidget);
+      expect(tester.renderObject<RenderParagraph>(subtitle).didExceedMaxLines, isFalse, reason: 'slot cut');
+      // Beside the lines, at the end (left in RTL), not under them.
+      expect(tester.getRect(pill).right, lessThan(tester.getRect(title).left));
+      expect(tester.getRect(pill).right, lessThan(tester.getRect(subtitle).left));
+      expect(tester.getRect(pill).top, lessThan(tester.getRect(subtitle).bottom));
+    });
+
     testWidgets('a short row keeps its tag at the end', (tester) async {
       await _small(tester, scale: 1);
       await startHome(tester, _teacher([homeClassJson('c1', 'حلقة أ', lastSessionDate: null)]));
