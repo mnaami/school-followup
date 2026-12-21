@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/outbox/outbox_badge.dart';
 import '../../../core/ui/app_logo.dart';
+import '../../../core/ui/format_date.dart';
 import '../../../core/ui/format_percent.dart';
 import '../../../core/ui/kpi_card.dart';
 import '../../../core/ui/tokens.dart';
@@ -106,15 +107,7 @@ KpiCard attendanceKpi(AppLocalizations l, num? rate, {num? previous, bool withDe
 DateTime dayOf(Date d) => d.toDateTime();
 
 /// «الثلاثاء» for [d].
-String weekdayName(DateTime d, AppLocalizations l) => switch (d.weekday) {
-  DateTime.monday => l.weekdayMonday,
-  DateTime.tuesday => l.weekdayTuesday,
-  DateTime.wednesday => l.weekdayWednesday,
-  DateTime.thursday => l.weekdayThursday,
-  DateTime.friday => l.weekdayFriday,
-  DateTime.saturday => l.weekdaySaturday,
-  _ => l.weekdaySunday,
-};
+String weekdayName(DateTime d, AppLocalizations l) => weekdayLabel(d.weekday, l);
 
 /// «ديسمبر» for [d].
 String monthName(DateTime d, AppLocalizations l) => switch (d.month) {

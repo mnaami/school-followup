@@ -2,6 +2,7 @@ package org.schoolfollowup.home.domain;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -31,6 +32,11 @@ import org.schoolfollowup.quran.infra.QuranReference;
 import org.schoolfollowup.roster.domain.ClassService;
 import org.schoolfollowup.roster.domain.ClassService.ClassView;
 import org.schoolfollowup.roster.domain.Student;
+import org.schoolfollowup.schedule.domain.Occurrences;
+import org.schoolfollowup.schedule.domain.PrayerCalendar;
+import org.schoolfollowup.schedule.domain.PrayerSettingsService;
+import org.schoolfollowup.schedule.domain.ScheduleService;
+import org.schoolfollowup.schedule.domain.Slot;
 import org.schoolfollowup.roster.infra.StudentRepository;
 import org.schoolfollowup.sessions.infra.QuranEntryRepository;
 import org.schoolfollowup.sessions.infra.QuranEntryRepository.NewSlice;
@@ -66,12 +72,13 @@ public class StaffHomeService {
     private final NotificationService notifications;
     private final QuranReference quran;
     private final Clock clock;
+    private final ScheduleService schedule;
 
     public StaffHomeService(ProgressService progress, FollowUpService followUps, ClassService classes,
                             StudentRepository students, SessionRepository sessions,
                             SessionStudentRepository sessionStudents, QuranEntryRepository entries,
                             SegmentRepository segments, InvitationRepository invitations,
-                            NotificationService notifications, QuranReference quran, Clock clock) {
+                            NotificationService notifications, QuranReference quran, Clock clock, ScheduleService schedule) {
         this.progress = progress;
         this.followUps = followUps;
         this.classes = classes;
@@ -84,6 +91,7 @@ public class StaffHomeService {
         this.notifications = notifications;
         this.quran = quran;
         this.clock = clock;
+        this.schedule = schedule;
     }
 
     @Transactional(readOnly = true)
@@ -116,11 +124,17 @@ public class StaffHomeService {
 
     private TeacherPart teacherPart(Institution inst, LocalDate today, List<ClassView> mine,
                                     Map<UUID, LocalDate> lastDates) {
+        PrayerCalendar calendar = PrayerSettingsService.calendar(inst);
+        Map<UUID, List<Slot>> slotsOf = schedule.slotsOf(ids(mine));
         List<ClassLine> lines = mine.stream().map(c -> {
-            LocalDate last = lastDates.get(c.group().getId());
-            return new ClassLine(c.group().getId(), c.group().getName(), c.studentCount(),
-                last != null && !last.isBefore(today), last);
-        }).toList();
+            UUID id = c.group().getId();
+            LocalDate last = lastDates.get(id);
+            List<Slot> slots = slotsOf.getOrDefault(id, List.of());
+            return new ClassLine(id, c.group().getName(), c.studentCount(), last != null && !last.isBefore(today), last,
+                Occurrences.today(slots, calendar, today), Occurrences.next(slots, calendar, today).orElse(null),
+                !slots.isEmpty());
+        }).sorted(Comparator.comparing((ClassLine l) -> l.today().isEmpty())
+            .thenComparing(l -> l.today().isEmpty() ? LocalTime.MIN : l.today().get(0).sortStart())).toList();
         AttendanceTally none = new AttendanceTally(0, 0);
         if (mine.isEmpty()) {
             return new TeacherPart(lines, none, none, 0, List.of());

@@ -75,6 +75,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(NotificationDto.serializer)
       ..add(NotificationDtoTypeEnum.serializer)
       ..add(NotificationsPage.serializer)
+      ..add(OccurrenceDto.serializer)
       ..add(OverviewEntry.serializer)
       ..add(OverviewEntryFollowUpEnum.serializer)
       ..add(OverviewEntryRiwayaEnum.serializer)
@@ -86,6 +87,10 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ParentHomeResponse.serializer)
       ..add(PendingParentDto.serializer)
       ..add(PendingParentDtoRelationEnum.serializer)
+      ..add(PointDto.serializer)
+      ..add(PointDtoPrayerEnum.serializer)
+      ..add(PrayerSettingsRequest.serializer)
+      ..add(PrayerSettingsResponse.serializer)
       ..add(Problem.serializer)
       ..add(ProgressResponse.serializer)
       ..add(ProgressResponseDirectionEnum.serializer)
@@ -104,11 +109,14 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ResetPasswordRequest.serializer)
       ..add(RevisionDto.serializer)
       ..add(Role.serializer)
+      ..add(ScheduleRequest.serializer)
+      ..add(ScheduledSlotDto.serializer)
       ..add(SessionCommand.serializer)
       ..add(SessionResponse.serializer)
       ..add(SessionStudentResponse.serializer)
       ..add(SessionStudentResponseAttendanceEnum.serializer)
       ..add(SessionSummaryResponse.serializer)
+      ..add(SlotDto.serializer)
       ..add(StaleClassDto.serializer)
       ..add(StudentLine.serializer)
       ..add(StudentLineAttendanceEnum.serializer)
@@ -138,6 +146,7 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(TokenPair.serializer)
       ..add(TokenRequest.serializer)
       ..add(ValidationProblem.serializer)
+      ..add(WilayaDto.serializer)
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(AttendanceDto)]),
           () => ListBuilder<AttendanceDto>())
@@ -181,6 +190,9 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(NotificationDto)]),
           () => ListBuilder<NotificationDto>())
       ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(OccurrenceDto)]),
+          () => ListBuilder<OccurrenceDto>())
+      ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(ParentEntryDto)]),
           () => ListBuilder<ParentEntryDto>())
       ..addBuilderFactory(
@@ -199,15 +211,21 @@ Serializers _$serializers = (Serializers().toBuilder()
           const FullType(BuiltList, const [const FullType(Role)]),
           () => ListBuilder<Role>())
       ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(ScheduledSlotDto)]),
+          () => ListBuilder<ScheduledSlotDto>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(String)]),
+          () => ListBuilder<String>())
+      ..addBuilderFactory(
           const FullType(
               BuiltList, const [const FullType(SessionStudentResponse)]),
           () => ListBuilder<SessionStudentResponse>())
       ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(SlotDto)]),
+          () => ListBuilder<SlotDto>())
+      ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(StaleClassDto)]),
           () => ListBuilder<StaleClassDto>())
-      ..addBuilderFactory(
-          const FullType(BuiltList, const [const FullType(String)]),
-          () => ListBuilder<String>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(String)]),
           () => ListBuilder<String>())
@@ -232,7 +250,15 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..addBuilderFactory(
           const FullType(
               BuiltMap, const [const FullType(String), const FullType(String)]),
-          () => MapBuilder<String, String>()))
+          () => MapBuilder<String, String>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltMap, const [const FullType(String), const FullType(int)]),
+          () => MapBuilder<String, int>())
+      ..addBuilderFactory(
+          const FullType(
+              BuiltMap, const [const FullType(String), const FullType(int)]),
+          () => MapBuilder<String, int>()))
     .build();
 
 // ignore_for_file: deprecated_member_use_from_same_package,type=lint

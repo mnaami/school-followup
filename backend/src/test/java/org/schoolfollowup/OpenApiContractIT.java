@@ -65,6 +65,9 @@ class OpenApiContractIT {
             .doesNotContain("note");
         assertThat(required(schemas, "EntryLine")).contains("id", "kind", "ratingLevelId")
             .doesNotContain("mistakesNote", "privateNote");
+        // A 0.3.0 server (a backend rollback) has no expectedTodayCount: the contract must not require it.
+        assertThat(required(schemas, "TeacherHome")).contains("classCount", "classes")
+            .doesNotContain("expectedTodayCount");
         assertThat(schemas.get("ProgressResponse").get("properties").get("targetPercent").get("type").toString())
             .contains("null");
         assertThat(schemas.get("StudentRequest").get("properties").get("gender").get("enum").toString())

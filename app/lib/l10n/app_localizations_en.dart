@@ -1538,4 +1538,232 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listSeparator => ', ';
+
+  @override
+  String get prayerFajr => 'Fajr';
+
+  @override
+  String get prayerDhuhr => 'Dhuhr';
+
+  @override
+  String get prayerAsr => 'Asr';
+
+  @override
+  String get prayerMaghrib => 'Maghrib';
+
+  @override
+  String get prayerIsha => 'Isha';
+
+  @override
+  String slotPrayer(String start) {
+    return 'After $start';
+  }
+
+  @override
+  String slotPrayerToPrayer(String start, String end) {
+    return 'After $start to $end';
+  }
+
+  @override
+  String slotPrayerToClock(String start, String end) {
+    return 'After $start to $end';
+  }
+
+  @override
+  String slotClock(String start) {
+    return '$start';
+  }
+
+  @override
+  String slotClockToClock(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String slotClockToPrayer(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String slotHoursRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String slotSummaryPrayerHour(String day, String start, String hour) {
+    return '$day after $start ($hour)';
+  }
+
+  @override
+  String slotSummaryPrayerHourToPrayer(
+    String day,
+    String start,
+    String hour,
+    String end,
+  ) {
+    return '$day after $start ($hour) to $end';
+  }
+
+  @override
+  String slotSummaryPrayerHourToClock(
+    String day,
+    String start,
+    String hour,
+    String end,
+  ) {
+    return '$day after $start ($hour) to $end';
+  }
+
+  @override
+  String slotSummaryPrayer(String day, String start) {
+    return '$day after $start';
+  }
+
+  @override
+  String slotSummaryPrayerToPrayer(String day, String start, String end) {
+    return '$day after $start to $end';
+  }
+
+  @override
+  String slotSummaryPrayerToClock(String day, String start, String end) {
+    return '$day after $start to $end';
+  }
+
+  @override
+  String slotSummaryClock(String day, String start) {
+    return '$day $start';
+  }
+
+  @override
+  String slotSummaryClockToPrayer(String day, String start, String end) {
+    return '$day $start to $end';
+  }
+
+  @override
+  String slotSummaryClockToClock(String day, String start, String end) {
+    return '$day $start to $end';
+  }
+
+  @override
+  String homeSlotMore(String line, String count) {
+    return '$line · $count';
+  }
+
+  @override
+  String parentNextClass(String slot) {
+    return 'Next class: $slot';
+  }
+
+  @override
+  String get homeKpiNoClassesToday => 'No classes today';
+
+  @override
+  String get scheduleTitle => 'Class schedule';
+
+  @override
+  String get scheduleEdit => 'Edit';
+
+  @override
+  String get scheduleNone => 'No times set';
+
+  @override
+  String get scheduleAdd => 'Add';
+
+  @override
+  String get scheduleNeedsWilaya => 'Choose the wilaya to show prayer times';
+
+  @override
+  String get scheduleAddSlot => 'Add a time';
+
+  @override
+  String scheduleRemoveSlot(int n) {
+    return 'Remove time $n';
+  }
+
+  @override
+  String get scheduleMax => 'At most 14 times';
+
+  @override
+  String get slotDay => 'Day';
+
+  @override
+  String get slotStart => 'Start';
+
+  @override
+  String get slotEnd => 'End';
+
+  @override
+  String get slotNoEnd => 'No end';
+
+  @override
+  String get slotClearEnd => 'Clear the end';
+
+  @override
+  String get slotClockChoice => 'Clock time';
+
+  @override
+  String get slotErrOrder => 'The end must be after the start';
+
+  @override
+  String get slotErrDuplicate => 'This time is listed twice';
+
+  @override
+  String get scheduleUnsavedBody =>
+      'You have not saved your changes to the schedule. Do you want to leave it?';
+
+  @override
+  String get scheduleUnsavedStay => 'Keep editing';
+
+  @override
+  String get prayerSettingsTitle => 'Prayer times';
+
+  @override
+  String get prayerSettingsHint =>
+      'Times are calculated for the wilaya and shown beside the class schedules.';
+
+  @override
+  String get prayerSettingsSaved => 'Prayer times saved';
+
+  @override
+  String get prayerSettingsSave => 'Save prayer times';
+
+  @override
+  String get wilayaLabel => 'Wilaya';
+
+  @override
+  String get wilayaNone => 'Not set';
+
+  @override
+  String get wilayaClear => 'Clear the wilaya';
+
+  @override
+  String get wilayaSearch => 'Search by name or number';
+
+  @override
+  String get wilayaNoMatch => 'No matching wilaya';
+
+  @override
+  String get wilayaCredit => 'Location data: © OpenStreetMap contributors';
+
+  @override
+  String get correctionsTitle => 'Adjust the times';
+
+  @override
+  String get correctionsHint =>
+      'Move each prayer up to 15 minutes either way to match the mosque\'s timetable.';
+
+  @override
+  String correctionEarlier(String prayer) {
+    return '$prayer: one minute earlier';
+  }
+
+  @override
+  String correctionLater(String prayer) {
+    return '$prayer: one minute later';
+  }
+
+  @override
+  String correctionMinutes(String value) {
+    return '$value min';
+  }
 }

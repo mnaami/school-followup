@@ -18,6 +18,7 @@ part 'teacher_home.g.dart';
 /// * [attendanceRatePrevious7d] 
 /// * [classCount] 
 /// * [classes] 
+/// * [expectedTodayCount] 
 /// * [followUp] 
 /// * [followUpCount] 
 /// * [newHizbThisMonth] 
@@ -35,6 +36,9 @@ abstract class TeacherHome implements Built<TeacherHome, TeacherHomeBuilder> {
 
   @BuiltValueField(wireName: r'classes')
   BuiltList<HomeClassDto> get classes;
+
+  @BuiltValueField(wireName: r'expectedTodayCount')
+  int? get expectedTodayCount;
 
   @BuiltValueField(wireName: r'followUp')
   BuiltList<FollowUpDto> get followUp;
@@ -95,6 +99,13 @@ class _$TeacherHomeSerializer implements PrimitiveSerializer<TeacherHome> {
       object.classes,
       specifiedType: const FullType(BuiltList, [FullType(HomeClassDto)]),
     );
+    if (object.expectedTodayCount != null) {
+      yield r'expectedTodayCount';
+      yield serializers.serialize(
+        object.expectedTodayCount,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
     yield r'followUp';
     yield serializers.serialize(
       object.followUp,
@@ -167,6 +178,14 @@ class _$TeacherHomeSerializer implements PrimitiveSerializer<TeacherHome> {
             specifiedType: const FullType(BuiltList, [FullType(HomeClassDto)]),
           ) as BuiltList<HomeClassDto>;
           result.classes.replace(valueDes);
+          break;
+        case r'expectedTodayCount':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
+          result.expectedTodayCount = valueDes;
           break;
         case r'followUp':
           final valueDes = serializers.deserialize(

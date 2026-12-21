@@ -22,6 +22,12 @@ import org.schoolfollowup.quran.domain.AyahRange;
 import org.schoolfollowup.quran.domain.DivisionKind;
 import org.schoolfollowup.quran.domain.Riwaya;
 import org.schoolfollowup.quran.infra.QuranReference;
+import org.schoolfollowup.schedule.domain.Occurrence;
+import org.schoolfollowup.schedule.domain.Occurrences;
+import org.schoolfollowup.schedule.domain.PrayerCalendar;
+import org.schoolfollowup.schedule.domain.PrayerSettingsService;
+import org.schoolfollowup.schedule.domain.ScheduleService;
+import org.schoolfollowup.schedule.domain.Slot;
 import org.schoolfollowup.sessions.domain.QuranEntry;
 import org.schoolfollowup.sessions.infra.QuranEntryRepository;
 import org.schoolfollowup.sessions.infra.SessionStudentRepository;
@@ -50,10 +56,11 @@ public class ParentHomeService {
     private final QuranEntryRepository entries;
     private final QuranReference quran;
     private final Clock clock;
+    private final ScheduleService schedule;
 
     public ParentHomeService(MyChildrenService children, NotificationService notifications, ProgressService progress,
                              SessionStudentRepository sessionStudents, QuranEntryRepository entries,
-                             QuranReference quran, Clock clock) {
+                             QuranReference quran, Clock clock, ScheduleService schedule) {
         this.children = children;
         this.notifications = notifications;
         this.progress = progress;
@@ -61,6 +68,7 @@ public class ParentHomeService {
         this.entries = entries;
         this.quran = quran;
         this.clock = clock;
+        this.schedule = schedule;
     }
 
     @Transactional(readOnly = true)
@@ -88,6 +96,11 @@ public class ParentHomeService {
         Map<UUID, QuranEntry> lastNew = entries.latestNew(ids).stream()
             .collect(Collectors.toMap(QuranEntry::getStudentId, Function.identity()));
 
+        // One slot read per institution; an archived class gives no next class.
+        PrayerCalendar calendar = PrayerSettingsService.calendar(inst);
+        Map<UUID, List<Slot>> slotsOf = schedule.slotsOf(group.stream()
+            .filter(c -> c.classId() != null && !c.classArchived()).map(ChildOverview::classId).distinct().toList());
+
         Map<UUID, ChildLine> out = new HashMap<>();
         for (ChildOverview c : group) {
             UUID sid = c.student().getId();
@@ -95,8 +108,10 @@ public class ParentHomeService {
             QuranEntry n = lastNew.get(sid);
             LastNew last = n == null ? null : new LastNew(n.getEntryDate(),
                 progress.label(inst, c.student(), new AyahRange(n.getFromIdx(), n.getToIdx())));
+            Occurrence next = c.classId() == null || c.classArchived() ? null
+                : Occurrences.next(slotsOf.getOrDefault(c.classId(), List.of()), calendar, today).orElse(null);
             out.put(sid, new ChildLine(c, riwaya, quran.structure(riwaya).divisions(DivisionKind.HIZB).size(),
-                lastSession.get(sid), last, tally.getOrDefault(sid, new AttendanceTally(0, 0))));
+                lastSession.get(sid), last, tally.getOrDefault(sid, new AttendanceTally(0, 0)), next));
         }
         return out;
     }

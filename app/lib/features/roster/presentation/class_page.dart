@@ -23,6 +23,7 @@ import '../data/roster_errors.dart';
 import '../data/roster_repository.dart';
 import 'baseline_sheet.dart';
 import 'move_class_sheet.dart';
+import 'schedule_card.dart';
 
 /// Hizbs in a whole mushaf: the class averages are in hizbs of 60.
 const _mushafHizbs = 60;
@@ -50,12 +51,11 @@ class _ClassPageState extends ConsumerState<ClassPage> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final name = ref
+    final group = ref
         .watch(classesProvider(iid))
         .value
         ?.where((c) => c.id == cid)
-        .firstOrNull
-        ?.name;
+        .firstOrNull;
     final roles = ref.watch(rolesForProvider(iid)).value ?? const <Role>{};
     // The same people the classes page offers «تسجيل حصة» to: staff.
     final mayRecord =
@@ -68,7 +68,7 @@ class _ClassPageState extends ConsumerState<ClassPage> {
     return Scaffold(
       appBar: AppBar(
         leading: const AppBackButton(),
-        title: Text(name ?? l.classTitle),
+        title: Text(group?.name ?? l.classTitle),
         actions: [
           IconButton(
             key: const Key('newStudent'),
@@ -99,6 +99,12 @@ class _ClassPageState extends ConsumerState<ClassPage> {
           ),
           children: [
             _Header(entries: entries),
+            if (group != null)
+              ScheduleCard(
+                iid: iid,
+                group: group,
+                mayEdit: roles.contains(Role.ADMIN),
+              ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
               child: Wrap(

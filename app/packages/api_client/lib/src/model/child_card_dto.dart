@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:api_client/src/model/occurrence_dto.dart';
 import 'package:built_collection/built_collection.dart';
 import 'package:api_client/src/model/last_new_dto.dart';
 import 'package:api_client/src/model/date.dart';
@@ -24,6 +25,7 @@ part 'child_card_dto.g.dart';
 /// * [lastName] 
 /// * [lastNew] 
 /// * [lastSessionDate] 
+/// * [nextClass] 
 /// * [percent] 
 /// * [riwaya] 
 /// * [studentId] 
@@ -58,6 +60,9 @@ abstract class ChildCardDto implements Built<ChildCardDto, ChildCardDtoBuilder> 
 
   @BuiltValueField(wireName: r'lastSessionDate')
   Date? get lastSessionDate;
+
+  @BuiltValueField(wireName: r'nextClass')
+  OccurrenceDto? get nextClass;
 
   @BuiltValueField(wireName: r'percent')
   num get percent;
@@ -148,6 +153,13 @@ class _$ChildCardDtoSerializer implements PrimitiveSerializer<ChildCardDto> {
       yield serializers.serialize(
         object.lastSessionDate,
         specifiedType: const FullType.nullable(Date),
+      );
+    }
+    if (object.nextClass != null) {
+      yield r'nextClass';
+      yield serializers.serialize(
+        object.nextClass,
+        specifiedType: const FullType(OccurrenceDto),
       );
     }
     yield r'percent';
@@ -260,6 +272,13 @@ class _$ChildCardDtoSerializer implements PrimitiveSerializer<ChildCardDto> {
           ) as Date?;
           if (valueDes == null) continue;
           result.lastSessionDate = valueDes;
+          break;
+        case r'nextClass':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(OccurrenceDto),
+          ) as OccurrenceDto;
+          result.nextClass.replace(valueDes);
           break;
         case r'percent':
           final valueDes = serializers.deserialize(

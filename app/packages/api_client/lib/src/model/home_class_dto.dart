@@ -3,6 +3,8 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:api_client/src/model/occurrence_dto.dart';
+import 'package:built_collection/built_collection.dart';
 import 'package:api_client/src/model/date.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
@@ -15,8 +17,10 @@ part 'home_class_dto.g.dart';
 /// * [classId] 
 /// * [lastSessionDate] 
 /// * [name] 
+/// * [next] 
 /// * [recordedToday] 
 /// * [studentCount] 
+/// * [today] 
 @BuiltValue()
 abstract class HomeClassDto implements Built<HomeClassDto, HomeClassDtoBuilder> {
   @BuiltValueField(wireName: r'classId')
@@ -28,11 +32,17 @@ abstract class HomeClassDto implements Built<HomeClassDto, HomeClassDtoBuilder> 
   @BuiltValueField(wireName: r'name')
   String get name;
 
+  @BuiltValueField(wireName: r'next')
+  OccurrenceDto? get next;
+
   @BuiltValueField(wireName: r'recordedToday')
   bool get recordedToday;
 
   @BuiltValueField(wireName: r'studentCount')
   int get studentCount;
+
+  @BuiltValueField(wireName: r'today')
+  BuiltList<OccurrenceDto> get today;
 
   HomeClassDto._();
 
@@ -74,6 +84,13 @@ class _$HomeClassDtoSerializer implements PrimitiveSerializer<HomeClassDto> {
       object.name,
       specifiedType: const FullType(String),
     );
+    if (object.next != null) {
+      yield r'next';
+      yield serializers.serialize(
+        object.next,
+        specifiedType: const FullType(OccurrenceDto),
+      );
+    }
     yield r'recordedToday';
     yield serializers.serialize(
       object.recordedToday,
@@ -83,6 +100,11 @@ class _$HomeClassDtoSerializer implements PrimitiveSerializer<HomeClassDto> {
     yield serializers.serialize(
       object.studentCount,
       specifiedType: const FullType(int),
+    );
+    yield r'today';
+    yield serializers.serialize(
+      object.today,
+      specifiedType: const FullType(BuiltList, [FullType(OccurrenceDto)]),
     );
   }
 
@@ -129,6 +151,13 @@ class _$HomeClassDtoSerializer implements PrimitiveSerializer<HomeClassDto> {
           ) as String;
           result.name = valueDes;
           break;
+        case r'next':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(OccurrenceDto),
+          ) as OccurrenceDto;
+          result.next.replace(valueDes);
+          break;
         case r'recordedToday':
           final valueDes = serializers.deserialize(
             value,
@@ -142,6 +171,13 @@ class _$HomeClassDtoSerializer implements PrimitiveSerializer<HomeClassDto> {
             specifiedType: const FullType(int),
           ) as int;
           result.studentCount = valueDes;
+          break;
+        case r'today':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(BuiltList, [FullType(OccurrenceDto)]),
+          ) as BuiltList<OccurrenceDto>;
+          result.today.replace(valueDes);
           break;
         default:
           unhandled.add(key);

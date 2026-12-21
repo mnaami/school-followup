@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/outbox/outbox_badge.dart';
+import '../../../core/ui/confirm_discard.dart';
 import '../../../core/ui/states.dart';
 import '../../../core/ui/problem_mapper.dart';
 import '../../../core/ui/select_chip.dart';
@@ -58,29 +59,9 @@ class RecordSessionPage extends ConsumerWidget {
 }
 
 /// Asks before throwing away unsaved changes. True to go ahead.
-Future<bool> _confirmDiscard(BuildContext context) async {
+Future<bool> _confirmDiscard(BuildContext context) {
   final l = AppLocalizations.of(context);
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(l.recordUnsavedTitle),
-      content: Text(l.recordUnsavedBody),
-      actions: [
-        TextButton(
-          key: const Key('unsavedStay'),
-          onPressed: () => Navigator.pop(ctx, false),
-          child: Text(l.recordUnsavedStay),
-        ),
-        TextButton(
-          key: const Key('unsavedDiscard'),
-          style: TextButton.styleFrom(foregroundColor: Theme.of(ctx).colorScheme.error),
-          onPressed: () => Navigator.pop(ctx, true),
-          child: Text(l.recordUnsavedDiscard),
-        ),
-      ],
-    ),
-  );
-  return ok ?? false;
+  return confirmDiscard(context, body: l.recordUnsavedBody, stay: l.recordUnsavedStay);
 }
 
 bool _dirty(WidgetRef ref, String iid, String cid) => ref.read(recordSessionProvider(iid, cid)).value?.dirty ?? false;
