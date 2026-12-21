@@ -6,6 +6,7 @@ import '../../../core/auth/auth_controller.dart';
 import '../../../core/ui/problem_mapper.dart';
 import '../../../core/ui/submit_button.dart';
 import '../../../core/ui/validators.dart';
+import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import 'auth_scaffold.dart';
 import 'google_button.dart';
@@ -76,10 +77,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 decoration: InputDecoration(
                   labelText: l.displayNameLabel,
                   errorText: _errors.fields['displayName'],
-                  border: const OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.lg),
               TextFormField(
                 key: const Key('email'),
                 controller: _email,
@@ -90,10 +90,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 decoration: InputDecoration(
                   labelText: l.emailLabel,
                   errorText: _errors.fields['email'],
-                  border: const OutlineInputBorder(),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.lg),
               PasswordField(
                 key: const Key('password'),
                 controller: _password,
@@ -103,16 +102,17 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 textInputAction: TextInputAction.done,
                 onSubmitted: _submit,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.lg),
               FormErrorText(_errors.general),
               SubmitButton(key: const Key('submit'), label: l.registerAction, loading: _busy, onPressed: _submit),
             ],
           ),
         ),
         GoogleSignInSection(onError: (m) => setState(() => _errors = FormErrors(general: m))),
-        const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        const SizedBox(height: AppSpace.sm),
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(l.haveAccountPrompt),
             TextButton(

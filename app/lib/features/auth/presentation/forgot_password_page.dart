@@ -7,6 +7,7 @@ import '../../../core/api.dart';
 import '../../../core/ui/problem_mapper.dart';
 import '../../../core/ui/submit_button.dart';
 import '../../../core/ui/validators.dart';
+import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import 'auth_scaffold.dart';
 
@@ -59,7 +60,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
       children: [
         if (_sent) ...[
           Text(l.forgotSent, key: const Key('sent')),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpace.lg),
           TextButton(onPressed: () => context.go('/login'), child: Text(l.backToLogin)),
         ] else
           Form(
@@ -68,7 +69,7 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(l.forgotIntro),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpace.lg),
                 TextFormField(
                   key: const Key('email'),
                   controller: _email,
@@ -78,10 +79,9 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
                   decoration: InputDecoration(
                     labelText: l.emailLabel,
                     errorText: _errors.fields['email'],
-                    border: const OutlineInputBorder(),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppSpace.lg),
                 FormErrorText(_errors.general),
                 SubmitButton(key: const Key('submit'), label: l.forgotSend, loading: _busy, onPressed: _submit),
                 TextButton(onPressed: () => context.go('/login'), child: Text(l.backToLogin)),

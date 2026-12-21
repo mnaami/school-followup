@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:school_followup/core/ui/states.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -137,6 +138,15 @@ void main() {
     h.router.go('/reset-password?token=abc');
     await tester.pumpAndSettle();
     expect(h.location, '/reset-password?token=abc');
+  });
+
+  testWidgets('offlinePageKeepsRetryAndSignOut', (tester) async {
+    final backend = FakeBackend()..refreshNetworkError = true;
+    await startApp(tester, '/', refreshToken: 'r1', backend: backend);
+
+    expect(find.byType(EmptyState), findsOneWidget);
+    expect(find.byKey(const Key('offlineRetry')), findsOneWidget);
+    expect(find.byKey(const Key('offlineLogout')), findsOneWidget);
   });
 
   testWidgets('offlinePageOffersSignOut', (tester) async {

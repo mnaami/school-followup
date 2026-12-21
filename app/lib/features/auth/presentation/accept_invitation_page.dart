@@ -11,6 +11,7 @@ import '../../../core/ui/submit_button.dart';
 import '../../children/data/children_repository.dart' show myChildrenProvider;
 import '../../home/data/home_repository.dart' show parentHomeProvider;
 import '../../institutions/data/institutions_repository.dart' show institutionsProvider;
+import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import 'auth_scaffold.dart';
 import 'login_page.dart' show withFrom;
@@ -99,26 +100,26 @@ class _AcceptInvitationPageState extends ConsumerState<AcceptInvitationPage> {
                 Text(l.invitationParentFor(p.institutionName), style: Theme.of(context).textTheme.titleLarge)
               else ...[
                 Text(l.invitationFor(p.institutionName), style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.sm),
                 Text(l.invitationRoleLine(p.role == InvitationPreviewRoleEnum.ADMIN ? l.roleAdmin : l.roleTeacher)),
               ],
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.sm),
               Text(l.invitationEmailLine(p.email)),
-              const SizedBox(height: 24),
+              const SizedBox(height: AppSpace.xl),
               FormErrorText(_error),
               if (signedIn)
                 SubmitButton(key: const Key('accept'), label: l.invitationAccept, loading: _busy, onPressed: _accept)
               else ...[
                 FilledButton(
                   key: const Key('signIn'),
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(AppSize.minTouch)),
                   onPressed: () => context.go(withFrom('/login', back)),
                   child: Text(l.invitationSignIn),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.md),
                 OutlinedButton(
                   key: const Key('register'),
-                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(AppSize.minTouch)),
                   onPressed: () => context.go(withFrom('/register', back)),
                   child: Text(l.invitationRegister),
                 ),

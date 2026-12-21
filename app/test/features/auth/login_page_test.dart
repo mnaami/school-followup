@@ -1,11 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/config.dart';
+import 'package:school_followup/core/ui/app_logo.dart';
 
 import '../../core/fake_backend.dart';
 import 'auth_harness.dart';
 
 void main() {
+  testWidgets('loginShowsLogoLockup', (tester) async {
+    await startApp(tester, '/login');
+
+    expect(find.byType(BrandLockup), findsOneWidget);
+    expect(find.text('لحلقات تحفيظ القرآن'), findsOneWidget);
+  });
+
   testWidgets('loginShowsFieldErrors', (tester) async {
     final backend = FakeBackend()..loginFieldErrors = {'email': 'must be a well-formed email address'};
     await startApp(tester, '/login', backend: backend);

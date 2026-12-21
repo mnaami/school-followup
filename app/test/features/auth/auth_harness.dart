@@ -75,3 +75,14 @@ Future<void> tapAndWait(WidgetTester tester, Finder finder) async {
   await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
   await tester.pumpAndSettle();
 }
+
+/// Lets in-flight real-async Dio work and the provider retries finish, then
+/// settles the UI. A static skeleton settles at once, unlike the spinner it
+/// replaced, so fake time is advanced by hand.
+Future<void> waitForLoad(WidgetTester tester) async {
+  for (var i = 0; i < 6; i++) {
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    await tester.pump(const Duration(seconds: 30));
+  }
+  await tester.pumpAndSettle();
+}
