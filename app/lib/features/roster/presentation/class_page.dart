@@ -52,13 +52,20 @@ class _ClassPageState extends ConsumerState<ClassPage> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final group = ref.watch(classesProvider(iid)).value?.where((c) => c.id == cid).firstOrNull;
+    final group = ref
+        .watch(classesProvider(iid))
+        .value
+        ?.where((c) => c.id == cid)
+        .firstOrNull;
     final roles = ref.watch(rolesForProvider(iid)).value ?? const <Role>{};
     // The same people the classes page offers «تسجيل حصة» to: staff.
-    final mayRecord = roles.contains(Role.ADMIN) || roles.contains(Role.TEACHER);
+    final mayRecord =
+        roles.contains(Role.ADMIN) || roles.contains(Role.TEACHER);
     final students = ref.watch(classStudentsProvider(iid, cid));
     // Progress only ranks and decorates the roster: without it the roster stays.
-    final entries = ref.watch(classOverviewProvider(iid, cid)).value ?? const <OverviewEntry>[];
+    final entries =
+        ref.watch(classOverviewProvider(iid, cid)).value ??
+        const <OverviewEntry>[];
     return LargeTitlePage(
       title: group?.name ?? l.classTitle,
       back: true,
@@ -79,21 +86,36 @@ class _ClassPageState extends ConsumerState<ClassPage> {
             )
           : null,
       slivers: students.when(
-        loading: () => const [SliverToBoxAdapter(child: SkeletonList(shrinkWrap: true))],
+        loading: () => const [
+          SliverToBoxAdapter(child: SkeletonList(shrinkWrap: true)),
+        ],
         error: (e, _) => [
           SliverFillRemaining(
             hasScrollBody: false,
-            child: LoadError(error: e, onRetry: () => ref.invalidate(classStudentsProvider(iid, cid))),
+            child: LoadError(
+              error: e,
+              onRetry: () => ref.invalidate(classStudentsProvider(iid, cid)),
+            ),
           ),
         ],
         data: (all) => [
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(AppSpace.lg, 0, AppSpace.lg, AppSize.fabClearance),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.lg,
+              0,
+              AppSpace.lg,
+              AppSize.fabClearance,
+            ),
             sliver: SliverList.list(
               children: [
                 _Header(entries: entries),
                 const SizedBox(height: AppSpace.lg),
-                if (group != null) ScheduleCard(iid: iid, group: group, mayEdit: roles.contains(Role.ADMIN)),
+                if (group != null)
+                  ScheduleCard(
+                    iid: iid,
+                    group: group,
+                    mayEdit: roles.contains(Role.ADMIN),
+                  ),
                 Wrap(
                   spacing: AppSpace.sm,
                   children: [
@@ -101,20 +123,26 @@ class _ClassPageState extends ConsumerState<ClassPage> {
                       key: const Key('classTab-students'),
                       label: l.classTabStudents,
                       selected: _tab == _ClassTab.students,
-                      onSelected: () => setState(() => _tab = _ClassTab.students),
+                      onSelected: () =>
+                          setState(() => _tab = _ClassTab.students),
                     ),
                     SelectChip(
                       key: const Key('classTab-sessions'),
                       label: l.classTabSessions,
                       selected: _tab == _ClassTab.sessions,
-                      onSelected: () => setState(() => _tab = _ClassTab.sessions),
+                      onSelected: () =>
+                          setState(() => _tab = _ClassTab.sessions),
                     ),
                   ],
                 ),
                 const SizedBox(height: AppSpace.md),
                 switch (_tab) {
                   _ClassTab.students => _studentRows(l, all, entries),
-                  _ClassTab.sessions => _Sessions(iid: iid, cid: cid, mayRecord: mayRecord),
+                  _ClassTab.sessions => _Sessions(
+                    iid: iid,
+                    cid: cid,
+                    mayRecord: mayRecord,
+                  ),
                 },
               ],
             ),
@@ -126,7 +154,11 @@ class _ClassPageState extends ConsumerState<ClassPage> {
 
   /// Active students, best progress first (those without progress last, in
   /// roster order).
-  Widget _studentRows(AppLocalizations l, List<StudentResponse> all, List<OverviewEntry> entries) {
+  Widget _studentRows(
+    AppLocalizations l,
+    List<StudentResponse> all,
+    List<OverviewEntry> entries,
+  ) {
     final byId = {for (final e in entries) e.studentId: e};
     final items = all.where((s) => s.active).toList();
     if (items.isEmpty) {
@@ -148,7 +180,10 @@ class _ClassPageState extends ConsumerState<ClassPage> {
         return c != 0 ? c : a.$1.compareTo(b.$1);
       });
     return GroupedCard(
-      children: [for (final (_, s) in ranked) _StudentTile(iid: iid, cid: cid, student: s, entry: byId[s.id])],
+      children: [
+        for (final (_, s) in ranked)
+          _StudentTile(iid: iid, cid: cid, student: s, entry: byId[s.id]),
+      ],
     );
   }
 }
@@ -165,16 +200,33 @@ class _Header extends StatelessWidget {
     final average = entries.isEmpty
         ? l.noValue
         : formatHizbCount(
-            entries.fold<double>(0, (sum, e) => sum + e.percent.toDouble() * _mushafHizbs) / entries.length,
+            entries.fold<double>(
+                  0,
+                  (sum, e) => sum + e.percent.toDouble() * _mushafHizbs,
+                ) /
+                entries.length,
             l,
           );
     final present = entries.fold<int>(0, (sum, e) => sum + e.presentLast30);
-    final counted = entries.fold<int>(0, (sum, e) => sum + e.presentLast30 + e.absentLast30);
-    final attendance = counted == 0 ? l.noValue : formatPercent(present / counted, l, decimals: 0);
+    final counted = entries.fold<int>(
+      0,
+      (sum, e) => sum + e.presentLast30 + e.absentLast30,
+    );
+    final attendance = counted == 0
+        ? l.noValue
+        : formatPercent(present / counted, l, decimals: 0);
     return KpiRow(
       figures: [
-        KpiFigure(key: const Key('classAverage'), label: l.classAverageMemorized, value: average),
-        KpiFigure(key: const Key('classAttendance'), label: l.classAttendance30, value: attendance),
+        KpiFigure(
+          key: const Key('classAverage'),
+          label: l.classAverageMemorized,
+          value: average,
+        ),
+        KpiFigure(
+          key: const Key('classAttendance'),
+          label: l.classAttendance30,
+          value: attendance,
+        ),
       ],
     );
   }
@@ -182,7 +234,11 @@ class _Header extends StatelessWidget {
 
 /// The last 30 days' sessions, newest first: date · subject, «n حاضر».
 class _Sessions extends ConsumerWidget {
-  const _Sessions({required this.iid, required this.cid, required this.mayRecord});
+  const _Sessions({
+    required this.iid,
+    required this.cid,
+    required this.mayRecord,
+  });
 
   final String iid;
   final String cid;
@@ -201,7 +257,10 @@ class _Sessions extends ConsumerWidget {
       // At least the block's height; taller when its text needs it.
       error: (e, _) => ConstrainedBox(
         constraints: const BoxConstraints(minHeight: AppSize.errorBlock),
-        child: LoadError(error: e, onRetry: () => ref.invalidate(classSessionsProvider(iid, cid))),
+        child: LoadError(
+          error: e,
+          onRetry: () => ref.invalidate(classSessionsProvider(iid, cid)),
+        ),
       ),
       data: (list) {
         if (list.isEmpty) {
@@ -212,7 +271,9 @@ class _Sessions extends ConsumerWidget {
               title: l.classSessionsEmpty,
               actionLabel: mayRecord ? l.recordAction : null,
               actionKey: const Key('emptyRecord'),
-              onAction: mayRecord ? () => context.push('/i/$iid/classes/$cid/record') : null,
+              onAction: mayRecord
+                  ? () => context.push('/i/$iid/classes/$cid/record')
+                  : null,
             ),
           );
         }
@@ -223,10 +284,15 @@ class _Sessions extends ConsumerWidget {
               AppListRow(
                 key: Key('session-${s.id}'),
                 title: l.classSessionLine(
-                  today == null ? isoDate(s.date.toDateTime()) : formatRelativeDate(s.date.toDateTime(), today, l),
+                  today == null
+                      ? isoDate(s.date.toDateTime())
+                      : formatRelativeDate(s.date.toDateTime(), today, l),
                   names[s.subjectId] ?? '',
                 ),
-                trailing: StatusPill(label: l.classSessionPresent(s.presentCount), tone: PillTone.ok),
+                trailing: StatusPill(
+                  label: l.classSessionPresent(s.presentCount),
+                  tone: PillTone.ok,
+                ),
               ),
           ],
         );
@@ -236,7 +302,12 @@ class _Sessions extends ConsumerWidget {
 }
 
 class _StudentTile extends ConsumerWidget {
-  const _StudentTile({required this.iid, required this.cid, required this.student, required this.entry});
+  const _StudentTile({
+    required this.iid,
+    required this.cid,
+    required this.student,
+    required this.entry,
+  });
 
   final String iid;
   final String cid;
@@ -254,7 +325,11 @@ class _StudentTile extends ConsumerWidget {
         title: Text(l.deactivateTitle),
         content: Text(l.deactivateBody(fullName)),
         actions: [
-          TextButton(key: const Key('deactivateNo'), onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),
+          TextButton(
+            key: const Key('deactivateNo'),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l.cancel),
+          ),
           FilledButton(
             key: const Key('deactivateYes'),
             onPressed: () => Navigator.pop(ctx, true),
@@ -265,7 +340,9 @@ class _StudentTile extends ConsumerWidget {
     );
     if (ok != true) return;
     try {
-      await ref.read(rosterRepositoryProvider).deactivateStudent(iid, student.id);
+      await ref
+          .read(rosterRepositoryProvider)
+          .deactivateStudent(iid, student.id);
     } catch (e) {
       if (!context.mounted) return;
       final msg = mapRosterProblem(e, l).general ?? l.genericError;
@@ -302,7 +379,9 @@ class _StudentTile extends ConsumerWidget {
                 ? StatusPill(label: l.followUpPillOther, tone: PillTone.warn)
                 : Text(
                     formatHizb(e.percent.toDouble() * _mushafHizbs),
-                    style: AppType.labelLarge.copyWith(color: context.colors.ink),
+                    style: AppType.labelLarge.copyWith(
+                      color: context.colors.ink,
+                    ),
                   ),
           PopupMenuButton<String>(
             key: Key('studentMenu-${student.id}'),
@@ -319,9 +398,21 @@ class _StudentTile extends ConsumerWidget {
               }
             },
             itemBuilder: (_) => [
-              PopupMenuItem(value: 'edit', key: Key('edit-${student.id}'), child: Text(l.editStudent)),
-              PopupMenuItem(value: 'move', key: Key('move-${student.id}'), child: Text(l.moveStudent)),
-              PopupMenuItem(value: 'baseline', key: Key('baseline-${student.id}'), child: Text(l.setBaseline)),
+              PopupMenuItem(
+                value: 'edit',
+                key: Key('edit-${student.id}'),
+                child: Text(l.editStudent),
+              ),
+              PopupMenuItem(
+                value: 'move',
+                key: Key('move-${student.id}'),
+                child: Text(l.moveStudent),
+              ),
+              PopupMenuItem(
+                value: 'baseline',
+                key: Key('baseline-${student.id}'),
+                child: Text(l.setBaseline),
+              ),
               PopupMenuItem(
                 value: 'deactivate',
                 key: Key('deactivate-${student.id}'),

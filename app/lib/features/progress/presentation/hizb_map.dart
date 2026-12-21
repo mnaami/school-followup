@@ -42,7 +42,9 @@ class HizbMap extends StatelessWidget {
                       physics: const NeverScrollableScrollPhysics(),
                       mainAxisSpacing: AppSpace.sm,
                       crossAxisSpacing: AppSpace.sm,
-                      children: [for (final h in sorted) _HizbCell(hizb: h)],
+                      children: [
+                        for (final h in sorted) _HizbCell(hizb: h),
+                      ],
                     );
                   },
                 ),
@@ -133,7 +135,11 @@ class _HizbCell extends StatelessWidget {
     final textColor = colors.onFill(seen);
     final percent = formatPercent(hizb.memorizedFraction, l);
     final label = hizb.needsRevision
-        ? l.hizbCellSemanticsRevision(l.hizbCellLabel(hizb.number), percent, l.hizbNeedsRevisionNote)
+        ? l.hizbCellSemanticsRevision(
+            l.hizbCellLabel(hizb.number),
+            percent,
+            l.hizbNeedsRevisionNote,
+          )
         : l.hizbCellSemantics(l.hizbCellLabel(hizb.number), percent);
     return Semantics(
       button: true,
@@ -150,9 +156,17 @@ class _HizbCell extends StatelessWidget {
               decoration: BoxDecoration(
                 color: fill,
                 borderRadius: AppRadius.tileAll,
-                border: hizb.needsRevision ? Border.all(color: colors.warnStrong, width: _revisionBorder) : null,
+                border: hizb.needsRevision
+                    ? Border.all(
+                        color: colors.warnStrong,
+                        width: _revisionBorder,
+                      )
+                    : null,
               ),
-              child: Text('${hizb.number}', style: AppType.labelLarge.copyWith(color: textColor)),
+              child: Text(
+                '${hizb.number}',
+                style: AppType.labelLarge.copyWith(color: textColor),
+              ),
             ),
           ),
           if (hizb.needsRevision)
@@ -165,7 +179,10 @@ class _HizbCell extends StatelessWidget {
           Positioned.fill(
             child: Material(
               type: MaterialType.transparency,
-              child: InkWell(borderRadius: AppRadius.tileAll, onTap: () => _show(context)),
+              child: InkWell(
+                borderRadius: AppRadius.tileAll,
+                onTap: () => _show(context),
+              ),
             ),
           ),
         ],
@@ -184,9 +201,14 @@ class _HizbCell extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                l.hizbInfo(hizb.number, formatPercent(hizb.memorizedFraction, l)),
+                l.hizbInfo(
+                  hizb.number,
+                  formatPercent(hizb.memorizedFraction, l),
+                ),
                 key: const Key('hizbInfo'),
-                style: AppType.titleMedium.copyWith(color: context.colors.ink),
+                style: AppType.titleMedium.copyWith(
+                  color: context.colors.ink,
+                ),
               ),
               if (hizb.needsRevision) Text(l.hizbNeedsRevisionNote),
             ],
@@ -228,7 +250,9 @@ class _Legend extends StatelessWidget {
         decoration: BoxDecoration(
           color: color,
           borderRadius: AppRadius.swatchAll,
-          border: border == null ? null : Border.all(color: border!, width: borderWidth),
+          border: border == null
+              ? null
+              : Border.all(color: border!, width: borderWidth),
         ),
         child: mark
             ? _RevisionMark(
@@ -238,7 +262,10 @@ class _Legend extends StatelessWidget {
             : null,
       ),
       const SizedBox(width: AppSpace.xs),
-      Text(label, style: AppType.bodySmall.copyWith(color: context.colors.inkSoft)),
+      Text(
+        label,
+        style: AppType.bodySmall.copyWith(color: context.colors.inkSoft),
+      ),
     ],
   );
 }
