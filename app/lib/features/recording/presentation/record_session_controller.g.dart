@@ -56,7 +56,7 @@ final class RecordSessionProvider
   }
 }
 
-String _$recordSessionHash() => r'2461fde6b76bc31cdd0e6abd767f4271d58a9f3e';
+String _$recordSessionHash() => r'624270e1c7c04792985adf10b17c55a9be8be8c1';
 
 /// The recording page's state and actions for one class. The draft lives
 /// here, so its session and entry ids survive rebuilds and every save.

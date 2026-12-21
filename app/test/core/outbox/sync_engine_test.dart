@@ -91,6 +91,25 @@ void main() {
     expect(time.active, isEmpty, reason: 'nothing pending, no wake-up timer');
   });
 
+  test('an accepted save is announced with its institution; a failed one is not', () async {
+    final sent = <String>[];
+    final sub = engine.sent.listen(sent.add);
+    api.script.addAll(const [Answer.network(), Answer.status(422, detail: 'bad')]);
+    await engine.enqueue('i1', 's1', _body('v1'));
+    await engine.run();
+    await engine.enqueue('i1', 's2', _body('v2'));
+    await engine.run();
+    await Future<void>.delayed(Duration.zero);
+    expect(sent, isEmpty, reason: 'a retry and a refusal are not accepted saves');
+
+    time.advance(const Duration(seconds: 2));
+    time.active.single.fire();
+    await engine.run();
+    await Future<void>.delayed(Duration.zero);
+    expect(sent, ['i1']);
+    await sub.cancel();
+  });
+
   test('networkErrorBacksOffAndRetries', () async {
     api.script.addAll(const [Answer.network(), Answer.network(), Answer.network()]);
     final t0 = time.now;

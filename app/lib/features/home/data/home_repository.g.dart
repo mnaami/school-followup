@@ -16,17 +16,24 @@ const staffHomeProvider = StaffHomeFamily._();
 /// The teacher and admin home of institution [iid], with the unread count.
 
 final class StaffHomeProvider
-    extends $FunctionalProvider<AsyncValue<HomeResponse>, HomeResponse, FutureOr<HomeResponse>>
+    extends
+        $FunctionalProvider<
+          AsyncValue<HomeResponse>,
+          HomeResponse,
+          FutureOr<HomeResponse>
+        >
     with $FutureModifier<HomeResponse>, $FutureProvider<HomeResponse> {
   /// The teacher and admin home of institution [iid], with the unread count.
-  const StaffHomeProvider._({required StaffHomeFamily super.from, required String super.argument})
-    : super(
-        retry: null,
-        name: r'staffHomeProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
+  const StaffHomeProvider._({
+    required StaffHomeFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'staffHomeProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
   String debugGetCreateSourceHash() => _$staffHomeHash();
@@ -40,7 +47,9 @@ final class StaffHomeProvider
 
   @$internal
   @override
-  $FutureProviderElement<HomeResponse> $createElement($ProviderPointer pointer) => $FutureProviderElement(pointer);
+  $FutureProviderElement<HomeResponse> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
 
   @override
   FutureOr<HomeResponse> create(Ref ref) {
@@ -59,11 +68,12 @@ final class StaffHomeProvider
   }
 }
 
-String _$staffHomeHash() => r'6bdd55757ff7ade3e491ca21e2912c1a9ecf4497';
+String _$staffHomeHash() => r'15974eb7a76a673ec869a448141651b857cc41dc';
 
 /// The teacher and admin home of institution [iid], with the unread count.
 
-final class StaffHomeFamily extends $Family with $FunctionalFamilyOverride<FutureOr<HomeResponse>, String> {
+final class StaffHomeFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<HomeResponse>, String> {
   const StaffHomeFamily._()
     : super(
         retry: null,
@@ -75,7 +85,8 @@ final class StaffHomeFamily extends $Family with $FunctionalFamilyOverride<Futur
 
   /// The teacher and admin home of institution [iid], with the unread count.
 
-  StaffHomeProvider call(String iid) => StaffHomeProvider._(argument: iid, from: this);
+  StaffHomeProvider call(String iid) =>
+      StaffHomeProvider._(argument: iid, from: this);
 
   @override
   String toString() => r'staffHomeProvider';
@@ -91,8 +102,15 @@ const parentHomeProvider = ParentHomeProvider._();
 /// the unread count.
 
 final class ParentHomeProvider
-    extends $FunctionalProvider<AsyncValue<ParentHomeResponse>, ParentHomeResponse, FutureOr<ParentHomeResponse>>
-    with $FutureModifier<ParentHomeResponse>, $FutureProvider<ParentHomeResponse> {
+    extends
+        $FunctionalProvider<
+          AsyncValue<ParentHomeResponse>,
+          ParentHomeResponse,
+          FutureOr<ParentHomeResponse>
+        >
+    with
+        $FutureModifier<ParentHomeResponse>,
+        $FutureProvider<ParentHomeResponse> {
   /// The parent home: one card per linked child, the latest notifications and
   /// the unread count.
   const ParentHomeProvider._()
@@ -111,8 +129,9 @@ final class ParentHomeProvider
 
   @$internal
   @override
-  $FutureProviderElement<ParentHomeResponse> $createElement($ProviderPointer pointer) =>
-      $FutureProviderElement(pointer);
+  $FutureProviderElement<ParentHomeResponse> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
 
   @override
   FutureOr<ParentHomeResponse> create(Ref ref) {

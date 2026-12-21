@@ -10,6 +10,7 @@ import '../../../core/outbox/outbox_item.dart';
 import '../../../core/outbox/outbox_providers.dart';
 import '../../../core/quran/quran_structure.dart';
 import '../../../core/time/institution_today.dart';
+import '../../home/data/home_repository.dart';
 import '../../roster/data/roster_repository.dart';
 import '../data/recording_repository.dart';
 import '../domain/recording_draft.dart';
@@ -361,6 +362,9 @@ class RecordSession extends _$RecordSession {
     try {
       await ref.read(syncEngineProvider).enqueue(iid, draft.sessionId, body, label: label);
       outcome = SaveOutcome.saved;
+      // The home is kept alive under the unread badge: refetch it now (and
+      // again when the outbox delivers the save).
+      ref.invalidate(staffHomeProvider(iid));
     } on StateError catch (e) {
       debugPrint('Recording: not saved, signed out: $e');
       outcome = SaveOutcome.signedOut;

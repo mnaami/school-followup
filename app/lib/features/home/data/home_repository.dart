@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/api.dart';
 import '../../../core/auth/auth_controller.dart';
+import '../../../core/outbox/outbox_providers.dart';
 import '../../children/data/children_repository.dart' show NotSignedIn;
 
 part 'home_repository.g.dart';
@@ -21,6 +22,11 @@ String? _watchUserId(Ref ref) => ref.watch(
 @riverpod
 Future<HomeResponse> staffHome(Ref ref, String iid) async {
   if (_watchUserId(ref) == null) throw const NotSignedIn();
+  // A session of this institution reached the server: «تمّ اليوم» and the
+  // counts changed. (The home stays alive under the unread badge, so it would
+  // otherwise never refetch.)
+  final sent = ref.watch(syncEngineProvider).sent.where((id) => id == iid).listen((_) => ref.invalidateSelf());
+  ref.onDispose(sent.cancel);
   final res = await ref.watch(apiClientProvider).getHomeApi().getInstitutionHome(iid: iid);
   return res.data!;
 }

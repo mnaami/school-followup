@@ -47,6 +47,12 @@ class SyncEngine {
   final DateTime Function() _now;
   final Timer Function(Duration, void Function()) _createTimer;
 
+  final StreamController<String> _sent = StreamController<String>.broadcast();
+
+  /// The institution id of every save the server accepted, so screens built
+  /// from server data (the staff home) can refetch.
+  Stream<String> get sent => _sent.stream;
+
   Completer<void>? _running;
   bool _again = false;
   Timer? _wake;
@@ -146,6 +152,7 @@ class SyncEngine {
 
   void dispose() {
     _disposed = true;
+    unawaited(_sent.close());
     _wake?.cancel();
     _wake = null;
   }
@@ -201,6 +208,7 @@ class SyncEngine {
 
     try {
       await _applyOutcome(item.sessionId, rev, outcome);
+      if (outcome.kind == _Kind.sent && !_sent.isClosed) _sent.add(item.institutionId);
     } catch (e) {
       // Recording the result failed: don't leave the item stuck `sending`
       // until the next start. Resending is harmless (the PUT is idempotent).
