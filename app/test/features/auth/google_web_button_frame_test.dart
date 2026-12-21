@@ -34,5 +34,10 @@ void main() {
       lessThan(html.indexOf('flutter_bootstrap.js')),
       reason: 'hooked before the app can inject the script',
     );
+    // Restored before the rewrite, which may throw (Trusted Types enforced).
+    final hook = html.substring(html.indexOf('instanceof HTMLScriptElement'));
+    expect(hook.indexOf('Node.prototype.appendChild = append'), lessThan(hook.indexOf("child.src = gsi + '?hl=ar'")));
+    expect(hook, contains('try {'));
+    expect(hook, contains('catch (e)'));
   });
 }

@@ -57,8 +57,13 @@
       var append = Node.prototype.appendChild;
       Node.prototype.appendChild = function (child) {
         if (child instanceof HTMLScriptElement && child.src === gsi) {
-          child.src = gsi + '?hl=ar';
+          // Restore first: whatever happens below, the hook runs once.
           Node.prototype.appendChild = append;
+          try {
+            child.src = gsi + '?hl=ar';
+          } catch (e) {
+            // Trusted Types enforced: keep the package's URL (Google's language).
+          }
         }
         return append.call(this, child);
       };
