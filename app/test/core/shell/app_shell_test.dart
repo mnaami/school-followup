@@ -118,7 +118,7 @@ void main() {
     // A signs out on the shared device…
     await tapAndWait(tester, _tab('more'));
     await tapAndWait(tester, find.byKey(const Key('moreLogout')));
-    expect(h.location, startsWith('/login'));
+    expect(h.location, '/login');
     expect(find.byType(NavigationBar), findsNothing);
 
     // …and B, with one unread, signs in: never a frame of A's count.
@@ -134,7 +134,9 @@ void main() {
       expect(_badgeText('3'), findsNothing, reason: 'frame $i shows the previous user\'s count');
     }
     await tester.pumpAndSettle();
-    expect(h.location, '/more', reason: 'back where the sign-out happened');
+    // Walkthrough fix 1: the next user may be someone else, so any sign-in
+    // lands on the home, never on the tab where the sign-out happened.
+    expect(h.location, '/', reason: 'a sign-in after a sign-out lands on the home');
     expect(_badgeText('1'), findsOneWidget);
   });
 

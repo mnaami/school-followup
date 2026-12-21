@@ -66,6 +66,9 @@ String? _redirect(Ref ref, GoRouterState state) {
 
   if (auth.value is! SignedIn) {
     if (_isPublic(path)) return null;
+    // After a logout or an expiry the next user may be someone else: they
+    // start on the home, not on the previous user's tab or screen.
+    if (auth.value case SignedOut(endedSession: true)) return '/login';
     // A cold-start link (e.g. an App Link) parked on the splash while the
     // session was restored: go back to it when it is a public screen.
     if (path == '/' && _isSafeFrom(from) && _isPublic(Uri.parse(from!).path)) return from;

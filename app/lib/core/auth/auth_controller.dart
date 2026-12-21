@@ -19,7 +19,12 @@ sealed class AuthState {
 }
 
 class SignedOut extends AuthState {
-  const SignedOut();
+  const SignedOut({this.endedSession = false});
+
+  /// A session of this app ended (logout or expiry), as opposed to none
+  /// being restored at start. The next sign-in may be another user, so the
+  /// router does not carry the old location over to the login page.
+  final bool endedSession;
 }
 
 /// A refresh token is stored but the session could not be restored (no
@@ -249,7 +254,7 @@ class AuthController extends _$AuthController {
 
   Future<void> _signOutLocally() async {
     // Flip the state first so listeners (router, callers) see it at once.
-    state = const AsyncData(SignedOut());
+    state = const AsyncData(SignedOut(endedSession: true));
     await ref.read(sessionProvider).clear();
   }
 }

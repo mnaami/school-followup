@@ -514,4 +514,28 @@ void main() {
       expect((container.read(authControllerProvider).value! as SignedIn).me.membershipCount, 0);
     });
   });
+
+  testWidgets('a different user signing in after a sign-out from More lands on the home tab', (tester) async {
+    final backend = staffBackend(roles: ['ADMIN'], home: homeJson(admin: adminSectionJson()));
+    final container = await _container(refreshToken: 'r1', backend: backend, prefs: _chosenI1);
+    final router = await _start(tester, container, '/more');
+    await _settle(tester);
+    expect(_loc(router), '/more');
+
+    await tester.runAsync(() => container.read(authControllerProvider.notifier).logout());
+    await tester.pumpAndSettle();
+    expect(_loc(router), '/login');
+
+    // A parent signs in on the same device.
+    backend
+      ..me = {...FakeBackend.meJson, 'id': 'u2', 'childrenCount': 1, 'membershipCount': 0}
+      ..institutions.clear()
+      ..children = [childJson('s1', 'يوسف', 'بن علي')];
+    await tester.runAsync(() => container.read(authControllerProvider.notifier).login('p@b.c', 'x'));
+    await _settle(tester);
+    expect(_loc(router), '/');
+    expect(find.byType(ParentHomeView), findsOneWidget);
+    final bar = tester.widget<NavigationBar>(find.byType(NavigationBar));
+    expect(bar.selectedIndex, 0);
+  });
 }
