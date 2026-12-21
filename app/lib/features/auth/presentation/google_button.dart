@@ -109,7 +109,7 @@ class _GoogleSignInSectionState extends ConsumerState<GoogleSignInSection> {
         ]),
         const SizedBox(height: AppSpace.lg),
         if (kIsWeb)
-          Center(child: _busy ? const CircularProgressIndicator() : GoogleWebButtonFrame(child: googleWebButton()))
+          Center(child: _busy ? const CircularProgressIndicator() : GoogleWebButtonFrame(child: googleWebButton(l.localeName)))
         else
           OutlinedButton.icon(
             key: const Key('google'),
@@ -128,7 +128,7 @@ class _GoogleSignInSectionState extends ConsumerState<GoogleSignInSection> {
 /// text is transparent, so the placeholder is a blank space of the button's
 /// height (no jump when the button appears). The button itself is an HTML
 /// view, which the text style does not reach; its language is set with
-/// `locale: 'ar'` in google_web_button_web.dart.
+/// its `locale` in google_web_button_web.dart.
 class GoogleWebButtonFrame extends StatelessWidget {
   const GoogleWebButtonFrame({super.key, required this.child});
 

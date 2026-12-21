@@ -12,6 +12,8 @@ import 'package:school_followup/core/quran/quran_structure_builder.dart';
 import 'package:school_followup/core/storage/local_db.dart';
 import 'package:school_followup/l10n/app_localizations.dart';
 import 'package:sembast/sembast_memory.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:school_followup/core/auth/auth_controller.dart';
 import 'package:school_followup/core/retry_policy.dart';
 
 import 'structure_fixtures.dart';
@@ -31,10 +33,11 @@ class _Net implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-Widget _app(_Net net, Future<Database> db) => ProviderScope(
+Widget _app(_Net net, Future<Database> db, SharedPreferences prefs) => ProviderScope(
   retry: appRetry,
   overrides: [
     httpClientAdapterProvider.overrideWithValue(net),
+    sharedPreferencesProvider.overrideWithValue(prefs),
     localDbProvider.overrideWithValue(db),
   ],
   child: MaterialApp(
@@ -56,7 +59,8 @@ void main() {
   testWidgets('offline with an empty cache shows the localized error and retries', (tester) async {
     final net = _Net(offline: true);
     final db = databaseFactoryMemory.openDatabase('b-${DateTime.now().microsecondsSinceEpoch}');
-    await tester.pumpWidget(_app(net, db));
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(_app(net, db, await SharedPreferences.getInstance()));
     await tester.pumpAndSettle();
     expect(find.text(AppLocalizations.of(tester.element(find.byType(Scaffold))).quranLoadFailed), findsOneWidget);
 

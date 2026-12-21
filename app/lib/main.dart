@@ -8,6 +8,7 @@ import 'app.dart';
 import 'core/auth/auth_controller.dart';
 import 'core/auth/auth_retry.dart';
 import 'core/brand/web_splash.dart';
+import 'core/l10n/app_language.dart';
 import 'core/outbox/outbox_providers.dart';
 import 'core/push/push_bootstrap.dart';
 import 'core/push/push_registration.dart';
@@ -31,6 +32,7 @@ Future<void> main() async {
   // subscriptions of providers nobody listens to.
   container.listen(outboxSyncProvider, (_, _) {});
   container.listen(authRetryProvider, (_, _) {});
+  container.listen(languageSyncProvider, (_, _) {});
   container.listen(pushRegistrationProvider, (_, _) {});
   runApp(UncontrolledProviderScope(container: container, child: const SchoolFollowupApp()));
   WidgetsBinding.instance.addPostFrameCallback((_) => removeWebSplash());

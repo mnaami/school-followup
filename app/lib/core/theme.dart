@@ -168,14 +168,19 @@ ThemeData buildTheme() {
   );
 }
 
-/// Style for surah names and Quranic text (Amiri Quran).
+/// The font of surah names and range labels: Amiri Quran in Arabic, the UI font
+/// for the Latin names of any other language.
+String labelFontFamily(BuildContext context) =>
+    Localizations.localeOf(context).languageCode == 'ar' ? quranFontFamily : uiFontFamily;
+
+/// Style for surah names and range labels.
 TextStyle quranTextStyle(
   BuildContext context, {
   double fontSize = 22,
   Color? color,
 }) {
   return TextStyle(
-    fontFamily: quranFontFamily,
+    fontFamily: labelFontFamily(context),
     fontSize: fontSize,
     height: 1.8,
     color: color ?? Theme.of(context).colorScheme.onSurface,

@@ -60,7 +60,12 @@
           // Restore first: whatever happens below, the hook runs once.
           Node.prototype.appendChild = append;
           try {
-            child.src = gsi + '?hl=ar';
+            // The language kept by the app (app_language.dart); Arabic until chosen.
+            var language = 'ar';
+            try {
+              language = JSON.parse(localStorage.getItem('flutter.app_language')) || 'ar';
+            } catch (e) { /* storage blocked: Arabic */ }
+            child.src = gsi + '?hl=' + encodeURIComponent(language);
           } catch (e) {
             // Trusted Types enforced: keep the package's URL (Google's language).
           }

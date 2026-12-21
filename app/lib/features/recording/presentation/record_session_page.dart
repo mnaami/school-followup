@@ -119,7 +119,7 @@ class _SaveBar extends ConsumerWidget {
     final provider = recordSessionProvider(iid, cid);
     final s = ref.read(provider).value;
     if (s == null) return;
-    final label = l.recordHeader(s.className ?? l.recordTitle, s.subject?.nameAr ?? '', isoDate(s.date));
+    final label = l.recordHeader(s.className ?? l.recordTitle, s.subject?.name ?? '', isoDate(s.date));
     final messenger = ScaffoldMessenger.of(context);
     final outcome = await ref.read(provider.notifier).save(label: label);
     messenger
@@ -237,7 +237,7 @@ class _RecordAppBar extends ConsumerWidget implements PreferredSizeWidget {
                     value: subjects.any((s) => s.id == subjectId) ? subjectId : null,
                     hint: Text(l.recordSubject),
                     items: [
-                      for (final s in subjects) DropdownMenuItem(value: s.id, child: Text(s.nameAr)),
+                      for (final s in subjects) DropdownMenuItem(value: s.id, child: Text(s.name)),
                     ],
                     // Not while saving: the save must finish for the draft it started with.
                     onChanged: saving

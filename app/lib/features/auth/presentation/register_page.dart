@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_controller.dart';
+import '../../../core/l10n/language_picker.dart';
 import '../../../core/ui/problem_mapper.dart';
 import '../../../core/ui/submit_button.dart';
 import '../../../core/ui/validators.dart';
@@ -121,6 +122,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
             ),
           ],
         ),
+        const SizedBox(height: AppSpace.sm),
+        const LanguagePicker(),
       ],
     );
   }

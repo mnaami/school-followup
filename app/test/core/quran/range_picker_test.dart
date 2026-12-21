@@ -49,18 +49,19 @@ Future<void> _confirm(WidgetTester tester) async {
 }
 
 void main() {
+  final ar = lookupAppLocalizations(const Locale('ar'));
   Future<void> extendsBySmallUnit(WidgetTester tester, Riwaya riwaya, DivisionKind kind) async {
     final q = loadStructure(riwaya);
     final d = q.divisions(kind);
     const i = 100;
     final result = await _open(tester, q: q, unit: TrackingUnit.small, from: d[i].startIdx, to: d[i].endIdx);
 
-    final label = RangeFormatter.format(q, TrackingUnit.small, d[i].startIdx, d[i].endIdx);
+    final label = RangeFormatter.format(q, TrackingUnit.small, d[i].startIdx, d[i].endIdx, ar);
     expect(find.text(label), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('end-plus')));
     await tester.pumpAndSettle();
-    expect(find.text(RangeFormatter.format(q, TrackingUnit.small, d[i].startIdx, d[i + 1].endIdx)), findsOneWidget);
+    expect(find.text(RangeFormatter.format(q, TrackingUnit.small, d[i].startIdx, d[i + 1].endIdx, ar)), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('start-minus')));
     await tester.pumpAndSettle();

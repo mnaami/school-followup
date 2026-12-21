@@ -1516,4 +1516,38 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get studentsEmptyAdd => 'إضافة طالب';
+
+  @override
+  String get languageLabel => 'اللغة';
+
+  @override
+  String get languageName => 'العربية';
+
+  @override
+  String rangeSurah(String name) {
+    return 'سورة $name';
+  }
+
+  @override
+  String rangeJuz(String n) {
+    return 'الجزء $n';
+  }
+
+  @override
+  String rangeHizb(String n) {
+    return 'الحزب $n';
+  }
+
+  @override
+  String rangeThumn(String n) {
+    return 'الثمن $n';
+  }
+
+  @override
+  String rangeRub(String n) {
+    return 'الربع $n';
+  }
+
+  @override
+  String get listSeparator => '، ';
 }
