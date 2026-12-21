@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:school_followup/core/ui/initial_avatar.dart';
 import 'package:school_followup/core/ui/states.dart';
 
 import '../../core/fake_backend.dart';
@@ -23,6 +24,20 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('recordSave')), findsOneWidget, reason: 'record page');
+  });
+
+  testWidgets('a class disc shows the letter of its own name, as the home does', (tester) async {
+    await startApp(tester, '/i/i1/classes', refreshToken: 'r1');
+    // «القسم الأول»: «ال» skipped, so «ق» and not the «ا» every class shared.
+    final disc = find.descendant(
+      of: find.byKey(const Key('class-c1')),
+      matching: find.byType(InitialAvatar),
+    );
+    expect(
+      find.descendant(of: disc, matching: find.text(classInitial('القسم الأول'))),
+      findsOneWidget,
+    );
+    expect(classInitial('القسم الأول'), 'ق');
   });
 
   testWidgets('tapping a class opens its page', (tester) async {

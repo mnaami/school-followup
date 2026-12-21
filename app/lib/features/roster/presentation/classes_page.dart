@@ -8,6 +8,7 @@ import '../../../core/auth/confirm_logout.dart';
 import '../../../core/outbox/outbox_badge.dart';
 import '../../../core/ui/app_list_row.dart';
 import '../../../core/ui/grouped_card.dart';
+import '../../../core/ui/initial_avatar.dart';
 import '../../../core/ui/large_title_page.dart';
 import '../../../core/ui/states.dart';
 import '../../../core/ui/submit_button.dart';
@@ -190,7 +191,8 @@ class _ClassCard extends ConsumerWidget {
       children: [
         AppListRow(
           key: Key('class-${cls.id}'),
-          avatarText: cls.name,
+          // The letter of the class's own name, not «ح» of «حلقة» for all.
+          avatarText: classInitial(cls.name),
           title: cls.name,
           subtitle: l.classStudentCount(cls.studentCount),
           onTap: () => context.push('/i/$iid/classes/${cls.id}'),
