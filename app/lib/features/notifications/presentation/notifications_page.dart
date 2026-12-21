@@ -67,19 +67,28 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final list = ref.watch(notificationsProvider);
+    // Only offered when there is something to mark: an unread row, or unread
+    // ones the server counts beyond the loaded pages.
+    final loaded = list.value;
+    final hasUnread =
+        loaded != null &&
+        (loaded.items.any((n) => n.readAt == null) ||
+            (loaded.hasMore &&
+                (ref.watch(unreadCountProvider).value ?? 0) > 0));
     return Scaffold(
       appBar: AppBar(
         title: Text(l.notificationsTitle),
         actions: [
-          TextButton(
-            key: const Key('markAllRead'),
-            style: TextButton.styleFrom(
-              minimumSize: const Size(AppSize.minTouch, AppSize.minTouch),
+          if (hasUnread)
+            TextButton(
+              key: const Key('markAllRead'),
+              style: TextButton.styleFrom(
+                minimumSize: const Size(AppSize.minTouch, AppSize.minTouch),
+              ),
+              onPressed: () =>
+                  ref.read(notificationsProvider.notifier).markAllRead(),
+              child: Text(l.notificationsMarkAllRead),
             ),
-            onPressed: () =>
-                ref.read(notificationsProvider.notifier).markAllRead(),
-            child: Text(l.notificationsMarkAllRead),
-          ),
         ],
       ),
       body: list.when(

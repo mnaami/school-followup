@@ -130,6 +130,23 @@ void main() {
     );
     expect(find.byKey(const Key('unreadDot-n1')), findsNothing);
     expect(find.byKey(const Key('unreadDot-n2')), findsNothing);
+    expect(find.byKey(const Key('markAllRead')), findsNothing, reason: 'nothing left to mark');
+  });
+
+  testWidgets('no mark-all action without unread notifications', (tester) async {
+    await startApp(tester, '/notifications', backend: notifiedParent([]), refreshToken: 'r1', overrides: fixedClock);
+    expect(find.byKey(const Key('markAllRead')), findsNothing, reason: 'empty inbox');
+
+    await tester.pumpWidget(const SizedBox());
+    await startApp(
+      tester,
+      '/notifications',
+      backend: notifiedParent([notificationJson('n1', createdAt: DateTime.utc(2026, 12, 19, 8), read: true)]),
+      refreshToken: 'r1',
+      overrides: fixedClock,
+    );
+    expect(find.byKey(const Key('notification-n1')), findsOneWidget);
+    expect(find.byKey(const Key('markAllRead')), findsNothing, reason: 'all read');
   });
 
   testWidgets('loadsMoreOnScroll', (tester) async {
