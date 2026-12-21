@@ -97,6 +97,34 @@ void main() {
     });
   });
 
+  group('institutions', () {
+    testWidgets('one grouped card of institutions, children first with the parents disc', (tester) async {
+      final b = FakeBackend()..me = {...FakeBackend.meJson, 'childrenCount': 1};
+      await _open(tester, '/institutions', backend: b);
+      expect(find.byType(LargeTitlePage), findsOneWidget);
+      expect(_topicOf(tester, 'myChildren'), Topic.parents);
+      final cards = find.byType(GroupedCard);
+      expect(cards, findsNWidgets(2));
+      expect(find.descendant(of: cards.last, matching: find.byKey(const Key('institution-i1'))), findsOneWidget);
+      expect(find.descendant(of: cards.last, matching: find.byKey(const Key('institution-i2'))), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.byKey(const Key('myChildren'))).dy,
+        lessThan(tester.getTopLeft(find.byKey(const Key('institution-i1'))).dy),
+      );
+      // The home after sign-in has no way back.
+      expect(find.byType(BackButton), findsNothing);
+    });
+
+    testWidgets('pushed from «المزيد» it has a way back', (tester) async {
+      await _open(tester, '/more');
+      await tester.tap(find.byKey(const Key('moreInstitutions')));
+      await waitForLoad(tester);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('moreLogout')), findsOneWidget);
+    });
+  });
+
   group('settings', () {
     testWidgets('the institution form and the prayer times are two cards', (tester) async {
       await _open(tester, '/i/i1/settings');

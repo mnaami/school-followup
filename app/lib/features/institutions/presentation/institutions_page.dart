@@ -6,11 +6,13 @@ import 'package:go_router/go_router.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/auth/confirm_logout.dart';
 import '../../../core/l10n/language_picker.dart';
-import '../../../core/ui/page_width.dart';
 import '../../../core/ui/app_list_row.dart';
+import '../../../core/ui/grouped_card.dart';
+import '../../../core/ui/large_title_page.dart';
 import '../../../core/ui/states.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../core/ui/tokens.dart';
+import '../../../core/ui/topic_disc.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/institutions_repository.dart';
 import 'admin_gate.dart';
@@ -47,68 +49,85 @@ class InstitutionsPage extends ConsumerWidget {
     final auth = ref.watch(authControllerProvider).value;
     final hasChildren = auth is SignedIn && auth.me.childrenCount > 0;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l.institutionsTitle),
-        actions: [
-          PopupMenuButton<String>(
-            key: const Key('menu'),
-            tooltip: l.menuTooltip,
-            onSelected: (v) {
-              if (v == 'language') showLanguageSheet(context);
-              if (v == 'logout') confirmLogout(context, ref);
-            },
-            itemBuilder: (_) => [
-              PopupMenuItem(value: 'language', key: const Key('language'), child: Text(l.languageLabel)),
-              PopupMenuItem(value: 'logout', key: const Key('logout'), child: Text(l.logout)),
-            ],
-          ),
-        ],
-      ),
+    final menu = PopupMenuButton<String>(
+      key: const Key('menu'),
+      tooltip: l.menuTooltip,
+      onSelected: (v) {
+        if (v == 'language') showLanguageSheet(context);
+        if (v == 'logout') confirmLogout(context, ref);
+      },
+      itemBuilder: (_) => [
+        PopupMenuItem(value: 'language', key: const Key('language'), child: Text(l.languageLabel)),
+        PopupMenuItem(value: 'logout', key: const Key('logout'), child: Text(l.logout)),
+      ],
+    );
+    return LargeTitlePage(
+      title: l.institutionsTitle,
+      // Pushed from «المزيد»: a way back; the home after sign-in: none.
+      back: GoRouter.of(context).canPop(),
+      actions: [menu],
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('create'),
         onPressed: () => context.push('/institutions/new'),
         icon: const Icon(Icons.add),
         label: Text(l.createInstitution),
       ),
-      body: PageWidth(child: list.when(
-        loading: () => const SkeletonList(),
-        error: (e, _) => LoadError(error: e, onRetry: () => ref.invalidate(institutionsProvider)),
+      bottomPadding: AppSize.fabClearance,
+      slivers: list.when(
+        loading: () => const [SliverToBoxAdapter(child: SkeletonList(shrinkWrap: true))],
+        error: (e, _) => [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: LoadError(error: e, onRetry: () => ref.invalidate(institutionsProvider)),
+          ),
+        ],
         data: (items) => items.isEmpty
-            ? Center(
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
+            ? [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        KeyedSubtree(
+                          key: const Key('institutionsEmpty'),
+                          child: EmptyState(
+                            icon: Icons.account_balance_outlined,
+                            title: l.institutionsEmpty,
+                            actionLabel: l.createInstitution,
+                            actionKey: const Key('emptyCreate'),
+                            onAction: () => context.push('/institutions/new'),
+                          ),
+                        ),
+                        if (hasChildren)
+                          OutlinedButton.icon(
+                            key: const Key('emptyMyChildren'),
+                            onPressed: () => context.go('/children'),
+                            icon: const Icon(Icons.family_restroom),
+                            label: Text(l.childrenTitle),
+                          ),
+                        // Clear of the floating button.
+                        const SizedBox(height: AppSize.fabClearance),
+                      ],
+                    ),
+                  ),
+                ),
+              ]
+            : [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(AppSpace.lg, 0, AppSpace.lg, AppSize.fabClearance),
+                  sliver: SliverList.list(
                     children: [
-                      KeyedSubtree(
-                        key: const Key('institutionsEmpty'),
-                        child: EmptyState(
-                          icon: Icons.account_balance_outlined,
-                          title: l.institutionsEmpty,
-                          actionLabel: l.createInstitution,
-                          actionKey: const Key('emptyCreate'),
-                          onAction: () => context.push('/institutions/new'),
-                        ),
-                      ),
-                      if (hasChildren)
-                        OutlinedButton.icon(
-                          key: const Key('emptyMyChildren'),
-                          onPressed: () => context.go('/children'),
-                          icon: const Icon(Icons.family_restroom),
-                          label: Text(l.childrenTitle),
-                        ),
+                      if (hasChildren) ...[
+                        const GroupedCard(children: [_ChildrenCard()]),
+                        const SizedBox(height: AppSpace.lg),
+                      ],
+                      GroupedCard(children: [for (final i in items) _InstitutionTile(institution: i)]),
                     ],
                   ),
                 ),
-              )
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.lg, AppSpace.lg, AppSize.fabClearance),
-                children: [
-                  if (hasChildren) ...[const _ChildrenCard(), const SizedBox(height: AppSpace.md)],
-                  for (final i in items) ...[_InstitutionTile(institution: i), const SizedBox(height: AppSpace.md)],
-                ],
-              ),
-      )),
+              ],
+      ),
     );
   }
 }
@@ -122,7 +141,7 @@ class _ChildrenCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     return AppListRow(
       key: const Key('myChildren'),
-      leading: Icon(Icons.family_restroom, color: context.colors.accent),
+      leading: const TopicDisc(Topic.parents, Icons.group_outlined),
       title: l.childrenTitle,
       chevron: true,
       onTap: () => context.go('/children'),
