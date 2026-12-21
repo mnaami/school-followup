@@ -21,31 +21,31 @@ Arabic wording unchanged. «حلقة» only. No secrets. No push/PR without OK. 
 ## Tasks
 
 ### 1. Server texts
-- [ ] `common/i18n`: `AppLanguage {AR, EN}` (`of(tag)`, `supported(tag)`), `Messages.get(lang, key, args…)`, `RequestLanguage.current()`; `i18n/messages_{ar,en}.properties`
-- [ ] Tests: same keys, same placeholders, no re-substitution, header parsing
-- [ ] `RangeFormatter.format(q, unit, range, lang)`; `expectedEn` on every row of `fixtures/range-format.json`
-- [ ] Built-in rating and subject display names; new response fields `RatingLevelResponse.label`, `SubjectResponse.name`; raw `labelAr`, `nameAr` stay
+- [x] `common/i18n`: `AppLanguage {AR, EN}` (`of(tag)`, `supported(tag)`), `Messages.get(lang, key, args…)`, `RequestLanguage.current()`; `i18n/messages_{ar,en}.properties`
+- [x] Tests: same keys, same placeholders, no re-substitution, header parsing
+- [x] `RangeFormatter.format(q, unit, range, lang)`; `expectedEn` on every row of `fixtures/range-format.json`
+- [x] Built-in rating and subject display names; new response fields `RatingLevelResponse.label`, `SubjectResponse.name`; raw `labelAr`, `nameAr` stay
 
 ### 2. Server account locale
-- [ ] `MeDto.locale`, `PUT /me/locale` (204; unsupported 400); register and Google sign-up take the request language
-- [ ] Emails and notifications in recipient's locale; mixed-parents test
-- [ ] Export contract, regenerate client, `./gradlew check`
+- [x] `MeDto.locale`, `PUT /me/locale` (204; unsupported 400); register and Google sign-up take the request language
+- [x] Emails and notifications in recipient's locale; mixed-parents test
+- [x] Export contract, regenerate client, `./gradlew check`
 
 ### 3. App language state
-- [ ] `core/l10n/app_language.dart`: `AppLanguage` list, `AppLanguageController.choose/adopt`, account sync, header on every request
-- [ ] Label-carrying providers watch the language
-- [ ] More row, login/register switch, `<html lang dir>`, Google button
-- [ ] Tests: default ar on en device, restart, offline pending, shared device, refetch
+- [x] `core/l10n/app_language.dart`: `AppLanguage` list, `AppLanguageController.choose/adopt`, account sync, header on every request
+- [x] Label-carrying providers watch the language
+- [x] More row, login/register switch, `<html lang>`, Google button
+- [x] Tests: default ar on en device, restart, offline pending, shared device, refetch
 
 ### 4. English text and layout
-- [ ] `app_en.arb`; test same keys + placeholders + no Arabic in en
-- [ ] Dart `RangeFormatter` + picker from ARB; Latin names in UI font
-- [ ] LTR test of main screens; overflow check at phone width
+- [x] `app_en.arb`; test same keys + placeholders + no Arabic in en
+- [x] Dart `RangeFormatter` + picker from ARB; Latin names in UI font
+- [x] LTR test of main screens; overflow check at phone width
 
 ### 5. Verify
-- [ ] `./gradlew check`, `flutter analyze`, `flutter test`
-- [ ] Fresh reviewer on whole branch
-- [ ] Walk web + AVD `M7_Walkthrough`, both languages
+- [x] `./gradlew check`, `flutter analyze`, `flutter test`
+- [x] Fresh reviewer on whole branch
+- [x] Walk web + AVD `M7_Walkthrough`, both languages
 - [ ] Ask before push/PR
 
 ## Unresolved questions

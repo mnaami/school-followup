@@ -1240,7 +1240,7 @@ class AppLocalizationsEn extends AppLocalizations {
       one: '1 student',
       zero: 'No students',
     );
-    return '$_temp0 · last session: $date';
+    return '$_temp0 · last: $date';
   }
 
   @override
@@ -1426,7 +1426,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String recordSuggested(String label) {
-    return 'Suggested: $label';
+    return 'Next: $label';
   }
 
   @override
