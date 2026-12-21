@@ -90,7 +90,7 @@ class LargeTitlePage extends StatelessWidget {
 
 /// The pinned title. Its open height is that of the title's one or two lines,
 /// so it is measured before the header is laid out.
-class _LargeTitle extends StatelessWidget {
+class _LargeTitle extends StatefulWidget {
   const _LargeTitle({required this.title, required this.back, required this.actions, required this.gap});
 
   final String title;
@@ -99,7 +99,34 @@ class _LargeTitle extends StatelessWidget {
   final double gap;
 
   @override
+  State<_LargeTitle> createState() => _LargeTitleState();
+}
+
+class _LargeTitleState extends State<_LargeTitle> {
+  /// Holds the bar's actions, to measure them.
+  final _actionsKey = GlobalKey();
+
+  /// The actions' width as laid out; until then, a 48 dp button each.
+  double? _actionsWidth;
+
+  /// After each frame: the actions' real width (a text button is wider than
+  /// an icon), so that a title only travels into the bar if it has room there.
+  void _measure(Duration _) {
+    if (!mounted) return;
+    final box = _actionsKey.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    final width = box.size.width;
+    if (_actionsWidth == null || (width - _actionsWidth!).abs() > 0.5) setState(() => _actionsWidth = width);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final title = widget.title;
+    final back = widget.back;
+    final actions = widget.actions;
+    final gap = widget.gap;
+    if (actions.isNotEmpty) WidgetsBinding.instance.addPostFrameCallback(_measure);
+    final actionsWidth = actions.isEmpty ? 0.0 : _actionsWidth ?? actions.length * AppSize.minTouch;
     final p = context.colors;
     final scaler = MediaQuery.textScalerOf(context);
     final bold = MediaQuery.boldTextOf(context);
@@ -127,7 +154,7 @@ class _LargeTitle extends StatelessWidget {
             !(back || actions.isNotEmpty) ||
             lines.length == 1 &&
                 _TitleDelegate.barStart(back) + widest <=
-                    constraints.crossAxisExtent - actions.length * AppSize.minTouch;
+                    constraints.crossAxisExtent - actionsWidth;
         painter.dispose();
         return SliverPersistentHeader(
           pinned: true,
@@ -136,6 +163,7 @@ class _LargeTitle extends StatelessWidget {
             style: style,
             back: back,
             actions: actions,
+            actionsKey: _actionsKey,
             palette: p,
             inset: inset,
             bar: bar,
@@ -156,6 +184,7 @@ class _TitleDelegate extends SliverPersistentHeaderDelegate {
     required this.style,
     required this.back,
     required this.actions,
+    required this.actionsKey,
     required this.palette,
     required this.inset,
     required this.bar,
@@ -169,6 +198,7 @@ class _TitleDelegate extends SliverPersistentHeaderDelegate {
   final TextStyle style;
   final bool back;
   final List<Widget> actions;
+  final GlobalKey actionsKey;
   final AppPalette palette;
 
   /// The status bar, the bar under it, and the open height under it.
@@ -309,7 +339,8 @@ class _TitleDelegate extends SliverPersistentHeaderDelegate {
                               ),
                             ),
                     ),
-                    ...actions,
+                    if (actions.isNotEmpty)
+                      Row(key: actionsKey, mainAxisSize: MainAxisSize.min, children: actions),
                   ],
                 ),
               ),

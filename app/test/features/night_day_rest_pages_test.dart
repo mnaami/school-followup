@@ -220,6 +220,32 @@ void main() {
     });
   });
 
+  testWidgets('English, 360 dp, 1.3: the travelling title never runs under «Mark all as read»', (tester) async {
+    await _open(tester, '/notifications', backend: _longParent('يوسف'), en: true, size: const Size(360, 740), scale: 1.3);
+    final button = tester.getRect(find.byKey(const Key('markAllRead')));
+    // The large title: in the screen title's size (the bar's and the tab's are smaller).
+    final large = find.byWidgetPredicate(
+      (w) => w is Text && w.data == 'Notifications' && w.style?.fontSize == AppType.screenTitle.fontSize,
+    );
+    for (var step = 0; step < 16; step++) {
+      if (large.evaluate().isNotEmpty) {
+        final title = tester.getRect(large);
+        // What can be seen of it: inside its clip.
+        final clip = tester.getRect(find.ancestor(of: large, matching: find.byType(ClipRect)).first);
+        final seen = title.intersect(clip);
+        final opacity = tester.widget<Opacity>(find.ancestor(of: large, matching: find.byType(Opacity)).first).opacity;
+        final overlap = seen.intersect(button);
+        expect(
+          opacity == 0 || overlap.width <= 0 || overlap.height <= 0,
+          isTrue,
+          reason: 'step $step: title $seen meets the button $button',
+        );
+      }
+      tester.state<ScrollableState>(find.byType(Scrollable).first).position.jumpTo(8.0 * (step + 1));
+      await tester.pump();
+    }
+  });
+
   group('settings', () {
     testWidgets('the institution form and the prayer times are two cards', (tester) async {
       await _open(tester, '/i/i1/settings');
