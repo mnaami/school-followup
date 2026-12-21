@@ -1,37 +1,22 @@
 package org.schoolfollowup.common.i18n;
 
-import java.util.List;
-import java.util.Locale;
-import org.jspecify.annotations.Nullable;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
- * The language of the current HTTP request, which the app sends as {@code Accept-Language}. Read here rather than
- * through Spring's locale resolver so that nothing else (validation messages, formats) changes with it.
+ * The language of the current HTTP request, which the app sends as {@value #HEADER}. Not {@code Accept-Language}:
+ * browsers send that by themselves, so an older web client would get labels in the browser's language.
  */
 public final class RequestLanguage {
 
+    public static final String HEADER = "X-App-Language";
+
     private RequestLanguage() {}
 
-    /** The default language outside a request. */
+    /** The default language outside a request, and when the header is missing or not a supported language. */
     public static AppLanguage current() {
         return RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes a
-            ? parse(a.getRequest().getHeader("Accept-Language"))
+            ? AppLanguage.of(a.getRequest().getHeader(HEADER))
             : AppLanguage.DEFAULT;
-    }
-
-    /** The most preferred language of the header; the default when it is missing, malformed or not supported. */
-    static AppLanguage parse(@Nullable String header) {
-        if (header == null || header.isBlank()) {
-            return AppLanguage.DEFAULT;
-        }
-        try {
-            List<Locale.LanguageRange> ranges = Locale.LanguageRange.parse(header);
-            return ranges.isEmpty() ? AppLanguage.DEFAULT
-                : AppLanguage.of(Locale.forLanguageTag(ranges.get(0).getRange()).getLanguage());
-        } catch (IllegalArgumentException e) {
-            return AppLanguage.DEFAULT;
-        }
     }
 }

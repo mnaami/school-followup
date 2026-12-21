@@ -20,9 +20,10 @@ Dio _newDio(Ref ref) {
   );
   final adapter = ref.read(httpClientAdapterProvider);
   if (adapter != null) dio.httpClientAdapter = adapter;
-  // The server writes range labels, ratings and subjects in this language.
+  // The server writes range labels, ratings and subjects in this language. Not
+  // `Accept-Language`: browsers send that by themselves, in their own language.
   dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
-    options.headers['Accept-Language'] = ref.read(appLanguageProvider).languageCode;
+    options.headers['X-App-Language'] = ref.read(appLanguageProvider).languageCode;
     handler.next(options);
   }));
   ref.onDispose(dio.close);

@@ -116,6 +116,28 @@ void main() {
     expect(h.backend.callsTo(_path).single.body, {'locale': 'en'});
   });
 
+  testWidgets('picking the current language on the login screen beats the account', (tester) async {
+    final backend = FakeBackend()..me = {...FakeBackend.meJson, 'locale': 'en'};
+    final h = await start(tester, '/login', backend: backend);
+    await tester.ensureVisible(find.byKey(const Key('language-ar')));
+    await tester.tap(find.byKey(const Key('language-ar')));
+    await tester.pumpAndSettle();
+    await login(tester);
+    expect(language(h), _ar);
+    expect(h.backend.me['locale'], 'ar');
+  });
+
+  testWidgets('a pick whose save fails belongs to the user who signed in with it', (tester) async {
+    final backend = FakeBackend()..failingPaths.add(_path);
+    final h = await start(tester, '/login', backend: backend);
+    await tester.ensureVisible(find.byKey(const Key('language-en')));
+    await tester.tap(find.byKey(const Key('language-en')));
+    await tester.pumpAndSettle();
+    await login(tester);
+    expect(language(h), _en);
+    expect(stored(h, 'app_language_pending_user'), 'u1');
+  });
+
   testWidgets('a change made offline is saved when the network returns', (tester) async {
     final backend = FakeBackend()..failingPaths.add(_path);
     final h = await start(tester, '/more', backend: backend, refreshToken: 'r1');

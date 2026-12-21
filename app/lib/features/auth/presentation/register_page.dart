@@ -11,6 +11,7 @@ import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import 'auth_scaffold.dart';
 import 'google_button.dart';
+import 'google_web_button.dart' if (dart.library.js_interop) 'google_web_button_web.dart';
 import 'login_page.dart' show withFrom;
 import 'password_field.dart';
 
@@ -123,7 +124,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
           ],
         ),
         const SizedBox(height: AppSpace.sm),
-        const LanguagePicker(),
+        const LanguagePicker(onSaved: reloadGoogleLanguage),
       ],
     );
   }

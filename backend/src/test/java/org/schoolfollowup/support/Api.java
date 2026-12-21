@@ -19,7 +19,7 @@ public class Api {
         this(port, null);
     }
 
-    /** Sends {@code language} as {@code Accept-Language} on every request, as the app does. */
+    /** Sends {@code language} as {@code X-App-Language} on every request, as the app does. */
     public Api(int port, String language) {
         this.base = "http://localhost:" + port;
         this.language = language;
@@ -51,7 +51,7 @@ public class Api {
             builder.header("Authorization", "Bearer " + token);
         }
         if (language != null) {
-            builder.header("Accept-Language", language);
+            builder.header("X-App-Language", language);
         }
         if (jsonBody != null) {
             builder.header("Content-Type", "application/json");

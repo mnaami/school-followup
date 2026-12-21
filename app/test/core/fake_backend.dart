@@ -14,7 +14,7 @@ class RecordedCall {
   final String? authorization;
   final Object? body;
 
-  /// The `Accept-Language` sent.
+  /// The `X-App-Language` sent.
   final String? language;
 }
 
@@ -286,7 +286,7 @@ class FakeBackend implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     final auth = options.headers['Authorization'] as String?;
-    calls.add(RecordedCall(options.method, options.path, auth, options.data, options.headers['Accept-Language'] as String?));
+    calls.add(RecordedCall(options.method, options.path, auth, options.data, options.headers['X-App-Language'] as String?));
     if (failingPaths.contains(options.path)) {
       throw DioException.connectionError(requestOptions: options, reason: 'offline');
     }

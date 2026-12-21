@@ -1268,7 +1268,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get followUpPillRevision => 'Revision';
 
   @override
-  String get followUpPillMemorization => 'New';
+  String get followUpPillMemorization => 'Memorization';
 
   @override
   String get followUpEmpty => 'Nobody needs follow-up now';
@@ -1359,7 +1359,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get parentLastSession => 'Last session';
 
   @override
-  String get parentLastNew => 'Last new';
+  String get parentLastNew => 'Last memorized';
 
   @override
   String get parentAttendance => 'Attendance';

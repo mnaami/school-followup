@@ -11,6 +11,7 @@ import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import 'auth_scaffold.dart';
 import 'google_button.dart';
+import 'google_web_button.dart' if (dart.library.js_interop) 'google_web_button_web.dart';
 import 'password_field.dart';
 
 /// Appends the page to return to after signing in, when there is one.
@@ -116,7 +117,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           ],
         ),
         const SizedBox(height: AppSpace.sm),
-        const LanguagePicker(),
+        const LanguagePicker(onSaved: reloadGoogleLanguage),
       ],
     );
   }

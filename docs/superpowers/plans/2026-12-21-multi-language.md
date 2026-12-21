@@ -3,7 +3,7 @@
 > **For agentic workers:** use superpowers:executing-plans. Steps use checkboxes.
 
 **Goal:** Arabic default, English selectable, app + server text.
-**Architecture:** server reads `Accept-Language` for responses, `app_user.locale` for mail/push. App holds language in a Riverpod notifier (prefs + account sync).
+**Architecture:** server reads `X-App-Language` for responses, `app_user.locale` for mail/push. App holds language in a Riverpod notifier (prefs + account sync).
 **Spec:** [design](../specs/2026-12-21-multi-language-design.md)
 
 ## Constraints
@@ -13,7 +13,7 @@ Arabic wording unchanged. «حلقة» only. No secrets. No push/PR without OK. 
 ## Review focus
 
 - Shared tablet: A's unsynced choice must not reach B.
-- `fr` or broken `Accept-Language` → Arabic, never an error.
+- `fr` or broken `X-App-Language` → Arabic, never an error.
 - User text containing `{0}` in a mail → printed as is.
 - Renamed rating → shown as typed in English.
 - Two parents, two languages, one session → each their own text.

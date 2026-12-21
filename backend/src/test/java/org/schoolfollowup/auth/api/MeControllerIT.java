@@ -122,7 +122,7 @@ class MeControllerIT {
         var english = new Api(port, "en");
         var user = TestUsers.register(english, "me-locale-en");
         assertThat(english.json(english.get("/api/v1/me", user.accessToken())).get("locale").asText()).isEqualTo("en");
-        var french = new Api(port, "fr-FR,fr;q=0.9,en;q=0.8");
+        var french = new Api(port, "fr");
         var other = TestUsers.register(french, "me-locale-fr");
         assertThat(french.json(french.get("/api/v1/me", other.accessToken())).get("locale").asText()).isEqualTo("ar");
     }

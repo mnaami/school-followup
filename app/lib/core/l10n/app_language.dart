@@ -47,7 +47,9 @@ class AppLanguageController extends Notifier<Locale> {
 
   /// The user's own choice: applied at once, saved to the account when possible.
   Future<void> choose(Locale language) async {
-    if (language == state) return;
+    // Signed out, picking the current language counts too: it is what the next
+    // user to sign in asked for, whatever their account says.
+    if (language == state && _userId != null) return;
     final prefs = ref.read(sharedPreferencesProvider);
     state = language;
     await prefs.setString(_key, language.languageCode);
@@ -59,7 +61,11 @@ class AppLanguageController extends Notifier<Locale> {
   Future<void> onSignedIn(MeDto me) async {
     final prefs = ref.read(sharedPreferencesProvider);
     final owner = prefs.getString(_pendingKey);
-    if (owner == '' || owner == me.id) return savePending();
+    if (owner == '' || owner == me.id) {
+      // From here on the choice is this user's, whoever signs in next.
+      await prefs.setString(_pendingKey, me.id);
+      return savePending();
+    }
     final language = _supported(me.locale);
     if (language != null) state = language;
     if (owner != null) await prefs.remove(_pendingKey);
@@ -69,28 +75,29 @@ class AppLanguageController extends Notifier<Locale> {
   /// Saves a pending choice to the account. A failure keeps it pending; it is
   /// tried again when the connection returns and at the next start.
   Future<void> savePending() async {
-    if (_saving) return; // the loop below sees the newer choice
+    if (_saving) return; // the loop below sees the newer choice or user
     _saving = true;
     final prefs = ref.read(sharedPreferencesProvider);
     try {
       while (true) {
         final userId = _userId;
-        final owner = prefs.getString(_pendingKey);
-        if (userId == null || owner == null || (owner.isNotEmpty && owner != userId)) return;
+        if (userId == null || prefs.getString(_pendingKey) != userId) return;
         final sent = state;
-        // From here on the choice is this user's, whoever signs in next.
-        if (owner.isEmpty) await prefs.setString(_pendingKey, userId);
-        await ref
-            .read(apiClientProvider)
-            .getAuthApi()
-            .setMyLocale(localeRequest: LocaleRequest((b) => b.locale = sent.languageCode));
-        if (state == sent && prefs.getString(_pendingKey) == userId) {
-          await prefs.remove(_pendingKey);
-          return;
+        var failed = false;
+        try {
+          await ref
+              .read(apiClientProvider)
+              .getAuthApi()
+              .setMyLocale(localeRequest: LocaleRequest((b) => b.locale = sent.languageCode));
+        } catch (e) {
+          debugPrint('Language: cannot save to the account now: ${e.runtimeType}');
+          failed = true;
         }
+        // Another choice or another user came in meanwhile: theirs is next.
+        if (state != sent || _userId != userId) continue;
+        if (!failed && prefs.getString(_pendingKey) == userId) await prefs.remove(_pendingKey);
+        return;
       }
-    } catch (e) {
-      debugPrint('Language: cannot save to the account now: ${e.runtimeType}');
     } finally {
       _saving = false;
     }

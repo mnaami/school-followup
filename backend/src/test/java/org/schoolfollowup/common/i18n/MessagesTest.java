@@ -46,12 +46,10 @@ class MessagesTest {
     }
 
     @Test
-    void requestLanguage() {
-        assertThat(RequestLanguage.parse("en")).isEqualTo(AppLanguage.EN);
-        assertThat(RequestLanguage.parse("en-US,en;q=0.9,ar;q=0.8")).isEqualTo(AppLanguage.EN);
-        assertThat(RequestLanguage.parse("en;q=0.5, ar")).isEqualTo(AppLanguage.AR);
-        for (String header : new String[] {null, "", " ", "fr", "fr, en;q=0.5", "*", ";;q=x", "en;q=nope", "é"}) {
-            assertThat(RequestLanguage.parse(header)).as(header).isEqualTo(AppLanguage.AR);
+    void anythingButASupportedCodeIsArabic() {
+        assertThat(AppLanguage.of("en")).isEqualTo(AppLanguage.EN);
+        for (String code : new String[] {null, "", " ", "fr", "EN", "en-US", "ar"}) {
+            assertThat(AppLanguage.of(code)).as(code).isEqualTo(AppLanguage.AR);
         }
         assertThat(RequestLanguage.current()).isEqualTo(AppLanguage.AR);
     }

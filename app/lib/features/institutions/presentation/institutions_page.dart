@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/auth/confirm_logout.dart';
+import '../../../core/l10n/language_picker.dart';
 import '../../../core/ui/page_width.dart';
 import '../../../core/ui/app_list_row.dart';
 import '../../../core/ui/states.dart';
@@ -54,9 +55,13 @@ class InstitutionsPage extends ConsumerWidget {
             key: const Key('menu'),
             tooltip: l.menuTooltip,
             onSelected: (v) {
+              if (v == 'language') showLanguageSheet(context);
               if (v == 'logout') confirmLogout(context, ref);
             },
-            itemBuilder: (_) => [PopupMenuItem(value: 'logout', key: const Key('logout'), child: Text(l.logout))],
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'language', key: const Key('language'), child: Text(l.languageLabel)),
+              PopupMenuItem(value: 'logout', key: const Key('logout'), child: Text(l.logout)),
+            ],
           ),
         ],
       ),
