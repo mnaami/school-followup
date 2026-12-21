@@ -331,6 +331,37 @@ void main() {
     }
   });
 
+  group('the keyboard reveals a focused field under a large title', () {
+    // Page, its last text field, its save button.
+    for (final (path, field, save) in [
+      ('/i/i1/classes/c1/students/new', 'lastName', 'studentSave'),
+      ('/i/i1/members', 'inviteEmail', 'inviteSend'),
+      ('/institutions/new', 'interval', 'submit'),
+      ('/i/i1/settings', 'interval', 'submit'),
+    ]) {
+      testWidgets('$path: $field', (tester) async {
+        const height = 740.0;
+        const keyboard = 300.0;
+        await _open(tester, path, size: const Size(360, height));
+        tester.view.viewInsets = FakeViewPadding(bottom: keyboard * tester.view.devicePixelRatio);
+        await tester.showKeyboard(find.byKey(Key(field)));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final rect = tester.getRect(find.byKey(Key(field)));
+        // Under the pinned bar (no status bar here), above the keyboard.
+        expect(rect.top, greaterThanOrEqualTo(AppSize.titleBar), reason: 'under the bar: $rect');
+        expect(rect.bottom, lessThanOrEqualTo(height - keyboard), reason: 'under the keyboard: $rect');
+        expect(find.byKey(Key(field)).hitTestable(), findsOneWidget);
+
+        await tester.ensureVisible(find.byKey(Key(save)));
+        await tester.pumpAndSettle();
+        final button = tester.getRect(find.byKey(Key(save)));
+        expect(button.top, greaterThanOrEqualTo(AppSize.titleBar), reason: 'save under the bar: $button');
+        expect(button.bottom, lessThanOrEqualTo(height - keyboard), reason: 'save under the keyboard: $button');
+      });
+    }
+  });
+
   group('error blocks grow to fit', () {
     for (final what in ['members', 'invitations']) {
       testWidgets('failed $what show their error and retry whole at 360 dp', (tester) async {
