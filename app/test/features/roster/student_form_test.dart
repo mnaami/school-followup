@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sembast/sembast_memory.dart';
+import 'package:sembast/sembast_memory.dart' hide Finder;
 import 'package:school_followup/core/time/institution_today.dart';
 
 import '../../core/fake_backend.dart';
@@ -14,6 +14,13 @@ Future<void> _open(WidgetTester tester, String id, String menuKey) async {
   await tester.pumpAndSettle();
 }
 
+/// Scrolls until [f] can be tapped: under a large title, `ensureVisible`
+/// can leave it under the pinned bar or below the screen.
+Future<void> _reach(WidgetTester tester, Finder f) async {
+  await tester.dragUntilVisible(f.hitTestable(), find.byType(CustomScrollView), const Offset(0, -100));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('studentFormValidatesRequired', (tester) async {
     final h = await startApp(
@@ -22,7 +29,7 @@ void main() {
       refreshToken: 'r1',
     );
 
-    await tester.ensureVisible(find.byKey(const Key('studentSave')));
+    await _reach(tester, find.byKey(const Key('studentSave')));
     await tapAndWait(tester, find.byKey(const Key('studentSave')));
 
     expect(find.text('هذا الحقل مطلوب'), findsNWidgets(2));
@@ -46,7 +53,7 @@ void main() {
 
       await tester.enterText(find.byKey(const Key('firstName')), 'عمر');
       await tester.enterText(find.byKey(const Key('lastName')), 'سعيدي');
-      await tester.ensureVisible(find.byKey(const Key('studentSave')));
+      await _reach(tester, find.byKey(const Key('studentSave')));
       await tapAndWait(tester, find.byKey(const Key('studentSave')));
 
       final post = h.backend.calls.singleWhere(
@@ -74,7 +81,7 @@ void main() {
     );
 
     expect(find.widgetWithText(TextFormField, 'يوسف'), findsOneWidget);
-    await tester.ensureVisible(find.byKey(const Key('studentSave')));
+    await _reach(tester, find.byKey(const Key('studentSave')));
     await tapAndWait(tester, find.byKey(const Key('studentSave')));
 
     expect(
@@ -283,7 +290,7 @@ void main() {
       refreshToken: 'r1',
       db: Future.value(db),
     );
-    await tester.ensureVisible(find.byKey(const Key('targetPick')));
+    await _reach(tester, find.byKey(const Key('targetPick')));
     await tester.tap(find.byKey(const Key('targetPick')));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 300)),
@@ -293,7 +300,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('targetClear')), findsOneWidget);
 
-    await tester.ensureVisible(find.byKey(const Key('riwaya')));
+    await _reach(tester, find.byKey(const Key('riwaya')));
     await tester.tap(find.byKey(const Key('riwaya')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('حفص').last);

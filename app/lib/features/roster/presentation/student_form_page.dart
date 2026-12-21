@@ -9,6 +9,7 @@ import '../../../core/quran/range_formatter.dart';
 import '../../../core/quran/range_picker.dart';
 import '../../../core/time/institution_today.dart';
 import '../../../core/ui/form_card.dart';
+import '../../../core/ui/large_title_page.dart';
 import '../../../core/ui/states.dart';
 import '../../../core/ui/submit_button.dart';
 import '../../../core/ui/tokens.dart';
@@ -20,7 +21,6 @@ import '../../institutions/presentation/admin_gate.dart' show LoadError;
 import '../data/roster_errors.dart';
 import '../data/roster_repository.dart';
 import 'baseline_sheet.dart' show firstUnitRange;
-import '../../../core/ui/app_back_button.dart';
 
 /// Creates a student in class [cid] (when [sid] is null) or edits [sid].
 class StudentFormPage extends ConsumerWidget {
@@ -39,45 +39,54 @@ class StudentFormPage extends ConsumerWidget {
         ? const AsyncData<StudentResponse?>(null)
         : ref.watch(studentProvider(iid, sid!));
 
-    Widget body;
+    List<Widget> body;
     if (institution.hasError) {
-      body = LoadError(
-        error: institution.error!,
-        onRetry: () => ref.invalidate(institutionDetailProvider(iid)),
-      );
+      body = [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: LoadError(
+            error: institution.error!,
+            onRetry: () => ref.invalidate(institutionDetailProvider(iid)),
+          ),
+        ),
+      ];
     } else if (existing.hasError) {
-      body = LoadError(
-        error: existing.error!,
-        onRetry: () => ref.invalidate(studentProvider(iid, sid!)),
-      );
+      body = [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: LoadError(
+            error: existing.error!,
+            onRetry: () => ref.invalidate(studentProvider(iid, sid!)),
+          ),
+        ),
+      ];
     } else if (!institution.hasValue || !existing.hasValue) {
-      body = const SkeletonList();
+      body = const [SliverToBoxAdapter(child: SkeletonList(shrinkWrap: true))];
     } else {
-      body = SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpace.lg),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: AppSize.contentMaxWidth,
-              ),
-              child: _StudentForm(
-                iid: iid,
-                classId: cid ?? existing.value?.classId,
-                initial: existing.value,
-                institutionRiwaya: Riwaya.parse(
-                  institution.value!.defaultRiwaya.name,
+      body = [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(AppSpace.lg, 0, AppSpace.lg, AppSpace.lg),
+          sliver: SliverToBoxAdapter(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: AppSize.contentMaxWidth,
+                ),
+                child: _StudentForm(
+                  iid: iid,
+                  classId: cid ?? existing.value?.classId,
+                  initial: existing.value,
+                  institutionRiwaya: Riwaya.parse(
+                    institution.value!.defaultRiwaya.name,
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      );
+      ];
     }
-    return Scaffold(
-      appBar: AppBar(leading: const AppBackButton(), title: Text(title)),
-      body: body,
-    );
+    return LargeTitlePage(title: title, back: true, slivers: body);
   }
 }
 
