@@ -160,12 +160,9 @@ class _ChildCard extends StatelessWidget {
                 const SizedBox(height: AppSpace.sm),
                 Row(
                   key: Key('nextClass-${child.studentId}'),
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.only(top: 2),
-                      child: Icon(Icons.schedule, size: AppSize.iconSm, color: AppColors.textSecondary),
-                    ),
+                    const Icon(Icons.schedule, size: AppSize.iconSm, color: AppColors.textSecondary),
                     const SizedBox(width: AppSpace.xs),
                     Expanded(
                       child: Text(
