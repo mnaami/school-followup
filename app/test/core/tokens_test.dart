@@ -58,6 +58,8 @@ void main() {
         ('accent', 'card-soft'),
         for (final cat in ['cat-gold', 'cat-green', 'cat-sky', 'cat-rose', 'cat-violet']) ('on-cat', cat),
         ('on-header', 'brand'),
+        // The second progress bar on its track.
+        ('gold', 'line'),
         for (final ground in ['page', 'card', 'card-soft']) ...[
           ('warn-strong', ground),
           ('gold', ground),
@@ -70,8 +72,7 @@ void main() {
         for (final (fg, bg) in pairs)
           if (contrastRatio(roles[fg]!, roles[bg]!) < 3) fg,
       };
-      // Day keeps today's gold: the bar has its percentage in text beside it.
-      expect(low, theme == 'day' ? {'gold'} : isEmpty);
+      expect(low, isEmpty);
     });
   });
 
@@ -102,6 +103,30 @@ void main() {
     expect(AppPalette.day.onFill(AppPalette.day.cardSoft), AppPalette.day.ink);
     expect(AppPalette.night.onFill(AppPalette.night.accent), AppPalette.night.onAccent);
     expect(AppPalette.night.onFill(AppPalette.night.cardSoft), AppPalette.night.ink);
+  });
+
+  // The default scale of a new institution (backend DefaultRatingScale.java).
+  const defaultScale = ['#2E7D32', '#558B2F', '#F9A825', '#EF6C00', '#C62828'];
+
+  themes.forEach((theme, p) {
+    test('onFill reads at 4.5:1 on every default rating color, $theme', () {
+      for (final hex in defaultScale) {
+        final fill = Color(int.parse('FF${hex.substring(1)}', radix: 16));
+        expect(contrastRatio(p.onFill(fill), fill), greaterThanOrEqualTo(4.5), reason: hex);
+      }
+    });
+
+    test('onFill keeps the palette pair where it reads, $theme', () {
+      for (final fill in [p.accent, p.card, p.cardSoft, p.page, p.accentSoft]) {
+        expect([p.ink, p.onAccent], contains(p.onFill(fill)));
+      }
+    });
+  });
+
+  test('onFill takes pure black where neither ink reads', () {
+    const olive = Color(0xFF558B2F);
+    expect(AppPalette.day.onFill(olive), const Color(0xFF000000));
+    expect(AppPalette.night.onFill(olive), const Color(0xFF000000));
   });
 
   test('outlineOf keeps a colour that shows and lightens a dark one at night', () {

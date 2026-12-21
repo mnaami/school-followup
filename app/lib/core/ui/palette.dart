@@ -114,7 +114,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     avatar: Color(0xFFCCFBF1),
     onAvatar: Color(0xFF115E59),
     warnStrong: Color(0xFFB45309),
-    gold: Color(0xFFF59E0B),
+    gold: Color(0xFFC96B04),
     borderStrong: Color(0xFF64748B),
     brand: Color(0xFF0D9488),
   );
@@ -215,7 +215,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// Hizb needing revision, the private-note icon and a follow-up student's bar, on page, card and card-soft. Not small text.
   final Color warnStrong;
 
-  /// Second progress bar, beside its value in text.
+  /// Second progress bar, beside its value in text. 3:1 on page, card,
+  /// card-soft and the bar's track.
   final Color gold;
 
   /// Outline of switches and segmented buttons and the thumb of an off switch, 3:1 on page, card and card-soft.
@@ -236,11 +237,15 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// The ground of dropdown lists.
   Color get dropdown => isNight ? cardSoft : card;
 
-  /// Text and icons on any opaque [fill], such as a rating level's own color.
+  /// Text and icons on any opaque [fill], such as a rating level's own color
+  /// or a hizb cell: the more readable of the palette's light and dark text;
+  /// pure black when neither reaches 4.5:1 and black reads better.
   Color onFill(Color fill) {
     final (light, dark) = isNight ? (ink, onAccent) : (onAccent, ink);
-    if (isNight) return contrastRatio(light, fill) >= contrastRatio(dark, fill) ? light : dark;
-    return ThemeData.estimateBrightnessForColor(fill) == Brightness.dark ? light : dark;
+    final pick = contrastRatio(light, fill) >= contrastRatio(dark, fill) ? light : dark;
+    const black = Color(0xFF000000);
+    if (contrastRatio(pick, fill) >= 4.5 || contrastRatio(black, fill) <= contrastRatio(pick, fill)) return pick;
+    return black;
   }
 
   /// [color] as an outline on a card: by night a dark one is lightened until
