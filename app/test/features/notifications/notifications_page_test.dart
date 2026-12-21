@@ -149,6 +149,20 @@ void main() {
     expect(find.byKey(const Key('markAllRead')), findsNothing, reason: 'all read');
   });
 
+  testWidgets('a nested scroll near its end does not load more', (tester) async {
+    final start = DateTime.utc(2026, 12, 19, 8);
+    final backend = notifiedParent([
+      for (var i = 0; i < 40; i++)
+        notificationJson('n$i', createdAt: start.subtract(Duration(hours: i)), read: true),
+    ]);
+    await startApp(tester, '/notifications', backend: backend, refreshToken: 'r1', overrides: fixedClock);
+    final before = backend.notificationQueries.length;
+    _nestedScrollEndsNearTheBottom(tester);
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pumpAndSettle();
+    expect(backend.notificationQueries, hasLength(before));
+  });
+
   testWidgets('loadsMoreOnScroll', (tester) async {
     final start = DateTime.utc(2026, 12, 19, 8);
     final backend = notifiedParent([
@@ -341,4 +355,21 @@ void main() {
     expect(backend.callsTo('/api/v1/me/children/s2/progress'), isNotEmpty);
     expect(backend.callsTo('/api/v1/me/children/s1/progress'), isEmpty);
   });
+}
+
+void _nestedScrollEndsNearTheBottom(WidgetTester tester) {
+  // From inside a row: it crosses the page's own viewport, so its depth is 1.
+  final inside = tester.element(find.byKey(const Key('notification-n0')));
+  ScrollUpdateNotification(
+    metrics: FixedScrollMetrics(
+      minScrollExtent: 0,
+      maxScrollExtent: 100,
+      pixels: 100,
+      viewportDimension: 50,
+      axisDirection: AxisDirection.right,
+      devicePixelRatio: 1,
+    ),
+    context: inside,
+    scrollDelta: 10,
+  ).dispatch(inside);
 }

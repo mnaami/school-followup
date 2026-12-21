@@ -80,7 +80,8 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
     final items = loaded?.items ?? const <NotificationDto>[];
     return NotificationListener<ScrollNotification>(
       onNotification: (n) {
-        if (items.isNotEmpty && n.metrics.extentAfter < 300) {
+        // The page's own list only, not a scrollable inside it.
+        if (n.depth == 0 && items.isNotEmpty && n.metrics.extentAfter < 300) {
           ref.read(notificationsProvider.notifier).loadMore();
         }
         return false;
