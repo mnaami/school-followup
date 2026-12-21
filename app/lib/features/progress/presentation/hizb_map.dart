@@ -94,13 +94,14 @@ const _markSize = 12.0;
 
 /// Neutral when nothing is memorized, solid accent when all, in between an
 /// accent whose opacity follows the fraction: from the first eighth on it
-/// stands apart from an empty cell (1.5:1), and its number reads (4.5:1).
+/// stands apart from an empty cell (1.5:1), short of full it stands apart from
+/// a full one (2:1), and its number reads (4.5:1).
 Color hizbFill(AppPalette p, double fraction) {
   if (fraction >= 1) return p.accent;
   if (fraction <= 0) return p.cardSoft;
   return p.isNight
       ? p.accent.withValues(alpha: 0.25 + 0.3 * fraction)
-      : p.accent.withValues(alpha: 0.3 + 0.55 * fraction);
+      : p.accent.withValues(alpha: 0.33 + 0.27 * fraction);
 }
 
 /// The sign of a hizb that needs revision besides its outline, so that a

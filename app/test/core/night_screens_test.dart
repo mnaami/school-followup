@@ -269,6 +269,15 @@ void main() {
     expect(contrastRatio(almost, p.accent), greaterThan(2));
   });
 
+  test('day: partial is not full', () {
+    const p = AppPalette.day;
+    final full = Color.alphaBlend(hizbFill(p, 1), p.card);
+    for (final fraction in [7 / 8, 0.99]) {
+      final partial = Color.alphaBlend(hizbFill(p, fraction), p.card);
+      expect(contrastRatio(partial, full), greaterThanOrEqualTo(2), reason: '$fraction against full');
+    }
+  });
+
   for (final (theme, p) in [('night', AppPalette.night), ('day', AppPalette.day)]) {
     test('$theme: a hizb number reads on every fill of the card', () {
       for (var eighth = 0; eighth <= 8; eighth++) {
