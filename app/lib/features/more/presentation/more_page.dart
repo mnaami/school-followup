@@ -27,17 +27,20 @@ class MorePage extends ConsumerWidget {
       if (i.id == iid) institutionName = i.name;
     }
 
-    Widget row(Key key, IconData icon, String title, VoidCallback onTap, {String? subtitle}) => Padding(
-      padding: const EdgeInsets.only(bottom: AppSpace.sm),
-      child: AppListRow(
-        key: key,
-        leading: Icon(icon, color: AppColors.textSecondary),
-        title: title,
-        subtitle: subtitle,
-        trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
-        onTap: onTap,
-      ),
-    );
+    // [action]: a row that does something (sign-out) rather than open a
+    // screen, so it has no forward chevron.
+    Widget row(Key key, IconData icon, String title, VoidCallback onTap, {String? subtitle, bool action = false}) =>
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppSpace.sm),
+          child: AppListRow(
+            key: key,
+            leading: Icon(icon, color: AppColors.textSecondary),
+            title: title,
+            subtitle: subtitle,
+            trailing: action ? null : const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+            onTap: onTap,
+          ),
+        );
 
     return Scaffold(
       appBar: AppBar(title: Text(l.moreTitle)),
@@ -60,7 +63,7 @@ class MorePage extends ConsumerWidget {
               l.settingsTitle,
               () => context.push('/i/$iid/settings'),
             ),
-          row(const Key('moreLogout'), Icons.logout, l.logout, () => confirmLogout(context, ref)),
+          row(const Key('moreLogout'), Icons.logout, l.logout, () => confirmLogout(context, ref), action: true),
         ],
       ),
     );

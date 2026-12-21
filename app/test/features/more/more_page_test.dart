@@ -128,4 +128,13 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(h.container.read(currentInstitutionProvider), 'i1');
   });
+
+  testWidgets('only the navigation rows have a chevron, not the logout action', (tester) async {
+    await _more(tester, prefs: _chosen('i1'));
+    Finder chevronIn(String key) =>
+        find.descendant(of: find.byKey(Key(key)), matching: find.byIcon(Icons.chevron_right));
+    expect(chevronIn('moreInstitutions'), findsOneWidget);
+    expect(chevronIn('moreSettings'), findsOneWidget);
+    expect(chevronIn('moreLogout'), findsNothing);
+  });
 }
