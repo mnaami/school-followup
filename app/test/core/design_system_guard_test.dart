@@ -18,6 +18,8 @@ void main() {
   // A non-zero number given as a size or a padding: `size: 18`,
   // `SizedBox(width: 4)`, `height: 12.5`. 0 is allowed.
   final sizeLiteral = RegExp(r'\b(?:size|width|height):\s*(?!0(?:\.0+)?(?![\d.]))\d');
+  // A non-zero number given as a Wrap/Row gap: `spacing: 6`, `runSpacing: 6`.
+  final spacingLiteral = RegExp(r'\b(?:spacing|runSpacing):\s*(?!0(?:\.0+)?(?![\d.]))\d');
   final edgeInsetsCall = RegExp(r'EdgeInsets(?:Directional)?\.\w+\(');
   final nonZeroNumber = RegExp(r'(?<![\w.$])(?!0(?:\.0+)?(?![\w.]))\d+(?:\.\d+)?(?![\w.])');
 
@@ -69,6 +71,10 @@ void main() {
 
   test('noRawSizesInFeatures', () {
     expect(offenders(sizeLiteral), isEmpty);
+  });
+
+  test('noRawSpacingInFeatures', () {
+    expect(offenders(spacingLiteral), isEmpty);
   });
 
   test('noRawPaddingInFeatures', () {
@@ -137,5 +143,15 @@ void main() {
     expect(paddingFlagged('EdgeInsets.fromLTRB(AppSpace.lg, 0, AppSpace.lg, AppSize.fabClearance)'), isFalse);
     expect(paddingFlagged('EdgeInsets.all(AppSpace.x2)'), isFalse, reason: 'a digit inside a name');
     expect(paddingFlagged('EdgeInsets.symmetric(vertical: 0)'), isFalse);
+  });
+
+  test('the guard sees a raw spacing but not a token or 0', () {
+    expect(spacingLiteral.hasMatch('Wrap(spacing: 6, children: [])'), isTrue);
+    expect(spacingLiteral.hasMatch('runSpacing: 6'), isTrue);
+    expect(spacingLiteral.hasMatch('Row(\n  spacing:\n    2.5,\n)'), isTrue);
+    expect(spacingLiteral.hasMatch('spacing: AppSpace.sm'), isFalse);
+    expect(spacingLiteral.hasMatch('runSpacing: AppSpace.xs'), isFalse);
+    expect(spacingLiteral.hasMatch('spacing: 0'), isFalse);
+    expect(spacingLiteral.hasMatch('crossAxisSpacing: AppSpace.sm'), isFalse);
   });
 }

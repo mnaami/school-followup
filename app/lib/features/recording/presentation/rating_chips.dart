@@ -92,8 +92,8 @@ class RatingChips extends StatelessWidget {
   Widget build(BuildContext context) {
     final fallback = Theme.of(context).colorScheme.primary;
     return Wrap(
-      spacing: 6,
-      runSpacing: 6,
+      spacing: AppSpace.sm,
+      runSpacing: AppSpace.sm,
       children: [
         for (final level in levels)
           RatingChip(
