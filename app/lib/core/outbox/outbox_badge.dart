@@ -9,6 +9,14 @@ import 'outbox_item.dart';
 import 'outbox_providers.dart';
 import 'outbox_store.dart';
 
+/// Whether [OutboxBadge] shows: something waits, was refused or cannot be
+/// read.
+bool outboxBadgeShown(WidgetRef ref) {
+  final snapshot = ref.watch(outboxProvider).value;
+  final unreadable = (snapshot?.unreadable ?? 0) > 0 || (snapshot?.readFailed ?? false);
+  return ref.watch(pendingCountProvider) > 0 || ref.watch(failedItemsProvider).isNotEmpty || unreadable;
+}
+
 /// App-bar action showing how many saves are still waiting to reach the
 /// server. Hidden when nothing is pending or failed; turns to the error
 /// colour when a save was refused. Tapping it opens the outbox sheet.
@@ -22,9 +30,7 @@ class OutboxBadge extends ConsumerWidget {
     final snapshot = ref.watch(outboxProvider).value;
     final unreadable =
         (snapshot?.unreadable ?? 0) > 0 || (snapshot?.readFailed ?? false);
-    if (pending == 0 && failed == 0 && !unreadable) {
-      return const SizedBox.shrink();
-    }
+    if (!outboxBadgeShown(ref)) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
     // The theme's scheme maps to the tokens (error = bad, primary = primary).
     final scheme = Theme.of(context).colorScheme;

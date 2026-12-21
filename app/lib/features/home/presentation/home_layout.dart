@@ -1,5 +1,6 @@
 import 'package:api_client/api_client.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/outbox/outbox_badge.dart';
@@ -65,9 +66,10 @@ class HomeColumn extends StatelessWidget {
 }
 
 /// The header of a teacher or admin home: the person and the institution
-/// (tapped: the institutions, to switch), the notifications with their unread
-/// count at the end, the settings (admins) and the unsent saves at the start.
-class StaffHomeHeader extends StatelessWidget {
+/// (tapped: the institutions, to switch), the settings (admins) at the start,
+/// the unsent saves and the notifications with their unread count at the end.
+/// Both sides take the same room, so the pill stays in the middle.
+class StaffHomeHeader extends ConsumerWidget {
   const StaffHomeHeader({
     super.key,
     required this.iid,
@@ -93,27 +95,39 @@ class StaffHomeHeader extends StatelessWidget {
   final List<QuickAction> actions;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
+    // Two buttons at the end while saves wait: as much room at the start.
+    final side = (outboxBadgeShown(ref) ? 2 : 1) * AppSize.minTouch;
     return HomeHeader(
       name: name,
       subtitle: subtitle,
       // «المزيد» offers every staff member the institutions, to switch.
       onTap: () => context.push('/institutions'),
-      start: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (isAdmin)
-            HeaderIconButton(
-              key: settingsKey,
-              icon: Icons.tune,
-              label: l.settingsTitle,
-              onPressed: () => context.push('/i/$iid/settings'),
-            ),
-          const HeaderOutboxBadge(),
-        ],
+      start: SizedBox(
+        width: side,
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: isAdmin
+              ? HeaderIconButton(
+                  key: settingsKey,
+                  icon: Icons.tune,
+                  label: l.settingsTitle,
+                  onPressed: () => context.push('/i/$iid/settings'),
+                )
+              : null,
+        ),
       ),
-      end: HomeBellButton(unread: unread),
+      end: SizedBox(
+        width: side,
+        child: Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [const HeaderOutboxBadge(), HomeBellButton(unread: unread)],
+          ),
+        ),
+      ),
       figure: figure,
       figureLabel: figureLabel,
       actions: actions,
