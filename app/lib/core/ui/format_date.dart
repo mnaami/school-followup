@@ -14,16 +14,19 @@ String formatRelativeDate(
   if (diff == 0) return l.dateToday;
   if (diff == 1) return l.dateYesterday;
   if (weekdays && diff > 1 && diff <= 6) {
-    return switch (date.weekday) {
-      DateTime.monday => l.weekdayMonday,
-      DateTime.tuesday => l.weekdayTuesday,
-      DateTime.wednesday => l.weekdayWednesday,
-      DateTime.thursday => l.weekdayThursday,
-      DateTime.friday => l.weekdayFriday,
-      DateTime.saturday => l.weekdaySaturday,
-      _ => l.weekdaySunday,
-    };
+    return weekdayLabel(date.weekday, l);
   }
   String two(int n) => n.toString().padLeft(2, '0');
   return '${date.year}-${two(date.month)}-${two(date.day)}';
 }
+
+/// «الثلاثاء» for an ISO [weekday] (1 = Monday … 7 = Sunday).
+String weekdayLabel(int weekday, AppLocalizations l) => switch (weekday) {
+  DateTime.monday => l.weekdayMonday,
+  DateTime.tuesday => l.weekdayTuesday,
+  DateTime.wednesday => l.weekdayWednesday,
+  DateTime.thursday => l.weekdayThursday,
+  DateTime.friday => l.weekdayFriday,
+  DateTime.saturday => l.weekdaySaturday,
+  _ => l.weekdaySunday,
+};

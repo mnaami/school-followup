@@ -1550,4 +1550,161 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get listSeparator => '، ';
+
+  @override
+  String get prayerFajr => 'الفجر';
+
+  @override
+  String get prayerDhuhr => 'الظهر';
+
+  @override
+  String get prayerAsr => 'العصر';
+
+  @override
+  String get prayerMaghrib => 'المغرب';
+
+  @override
+  String get prayerIsha => 'العشاء';
+
+  @override
+  String slotPrayer(String start) {
+    return 'بعد $start';
+  }
+
+  @override
+  String slotPrayerToPrayer(String start, String end) {
+    return 'من بعد $start إلى $end';
+  }
+
+  @override
+  String slotPrayerToClock(String start, String end) {
+    return 'من بعد $start إلى $end';
+  }
+
+  @override
+  String slotClock(String start) {
+    return '$start';
+  }
+
+  @override
+  String slotClockToClock(String start, String end) {
+    return 'من $start إلى $end';
+  }
+
+  @override
+  String slotClockToPrayer(String start, String end) {
+    return 'من $start إلى $end';
+  }
+
+  @override
+  String slotHoursRange(String start, String end) {
+    return '$start – $end';
+  }
+
+  @override
+  String get scheduleTitle => 'مواعيد الحلقة';
+
+  @override
+  String get scheduleEdit => 'تعديل';
+
+  @override
+  String get scheduleNone => 'لم تُحدَّد المواعيد';
+
+  @override
+  String get scheduleAdd => 'إضافة';
+
+  @override
+  String get scheduleNeedsWilaya => 'حدِّد الولاية لعرض أوقات الصلاة';
+
+  @override
+  String get scheduleAddSlot => 'إضافة موعد';
+
+  @override
+  String scheduleRemoveSlot(int n) {
+    return 'حذف الموعد $n';
+  }
+
+  @override
+  String get scheduleMax => 'الحد الأقصى 14 موعدًا';
+
+  @override
+  String get slotDay => 'يوم الأسبوع';
+
+  @override
+  String get slotStart => 'البداية';
+
+  @override
+  String get slotEnd => 'النهاية';
+
+  @override
+  String get slotNoEnd => 'بدون نهاية';
+
+  @override
+  String get slotClearEnd => 'مسح النهاية';
+
+  @override
+  String get slotClockChoice => 'ساعة محدَّدة';
+
+  @override
+  String get slotErrOrder => 'يجب أن تكون النهاية بعد البداية';
+
+  @override
+  String get slotErrDuplicate => 'هذا الموعد مكرَّر';
+
+  @override
+  String get scheduleUnsavedBody =>
+      'لم تحفظ تعديلاتك على المواعيد. هل تريد تركها؟';
+
+  @override
+  String get scheduleUnsavedStay => 'متابعة التعديل';
+
+  @override
+  String get prayerSettingsTitle => 'أوقات الصلاة';
+
+  @override
+  String get prayerSettingsHint =>
+      'تُحسب الأوقات حسب الولاية وتظهر بجانب مواعيد الحلقات.';
+
+  @override
+  String get prayerSettingsSave => 'حفظ أوقات الصلاة';
+
+  @override
+  String get wilayaLabel => 'الولاية';
+
+  @override
+  String get wilayaNone => 'غير محدَّدة';
+
+  @override
+  String get wilayaClear => 'مسح الولاية';
+
+  @override
+  String get wilayaSearch => 'ابحث بالاسم أو الرقم';
+
+  @override
+  String get wilayaNoMatch => 'لا توجد ولاية مطابقة';
+
+  @override
+  String get wilayaCredit => 'بيانات المواقع: © مساهمو OpenStreetMap';
+
+  @override
+  String get correctionsTitle => 'تصحيح الأوقات';
+
+  @override
+  String get correctionsHint =>
+      'قدِّم كل صلاة أو أخِّرها حتى 15 دقيقة لتطابق توقيت المسجد.';
+
+  @override
+  String correctionEarlier(String prayer) {
+    return 'تقديم $prayer دقيقة واحدة';
+  }
+
+  @override
+  String correctionLater(String prayer) {
+    return 'تأخير $prayer دقيقة واحدة';
+  }
+
+  @override
+  String correctionMinutes(String value) {
+    return '$value د';
+  }
 }
