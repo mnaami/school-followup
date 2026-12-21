@@ -1463,8 +1463,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classAttendance30 => 'الحضور (30 يومًا)';
 
   @override
-  String hizbCount(String count) {
-    return '$count حزبًا';
+  String hizbCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n حزب',
+      many: '$n حزبًا',
+      few: '$n أحزاب',
+      two: 'حزبان',
+      one: 'حزب واحد',
+      zero: '0 حزب',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String hizbCountDecimal(String count) {
+    return '$count حزب';
   }
 
   @override

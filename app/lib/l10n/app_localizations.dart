@@ -2628,8 +2628,14 @@ abstract class AppLocalizations {
   /// No description provided for @hizbCount.
   ///
   /// In ar, this message translates to:
-  /// **'{count} حزبًا'**
-  String hizbCount(String count);
+  /// **'{n, plural, =0{0 حزب} =1{حزب واحد} =2{حزبان} few{{n} أحزاب} many{{n} حزبًا} other{{n} حزب}}'**
+  String hizbCount(int n);
+
+  /// No description provided for @hizbCountDecimal.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} حزب'**
+  String hizbCountDecimal(String count);
 
   /// No description provided for @classTabStudents.
   ///

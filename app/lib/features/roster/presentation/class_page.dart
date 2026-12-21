@@ -179,14 +179,13 @@ class _Header extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final average = entries.isEmpty
         ? l.noValue
-        : l.hizbCount(
-            formatHizb(
-              entries.fold<double>(
-                    0,
-                    (sum, e) => sum + e.percent.toDouble() * _mushafHizbs,
-                  ) /
-                  entries.length,
-            ),
+        : formatHizbCount(
+            entries.fold<double>(
+                  0,
+                  (sum, e) => sum + e.percent.toDouble() * _mushafHizbs,
+                ) /
+                entries.length,
+            l,
           );
     final present = entries.fold<int>(0, (sum, e) => sum + e.presentLast30);
     final counted = entries.fold<int>(

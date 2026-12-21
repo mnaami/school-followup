@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:school_followup/core/ui/format_number.dart';
 import 'package:school_followup/l10n/app_localizations.dart';
 
 /// Arabic counted nouns: one, two, 3–10 (plural), 11–99 (singular
@@ -46,5 +47,17 @@ void main() {
     expect(l.classSessionPresent(3), '3 حاضرين');
     expect(l.classSessionPresent(11), '11 حاضرًا');
     expect(l.classSessionPresent(100), '100 حاضر');
+  });
+
+  test('hizb counts, with decimals read as the plain singular', () {
+    expect(formatHizbCount(0.6, l), '0.6 حزب');
+    expect(formatHizbCount(1, l), 'حزب واحد');
+    expect(formatHizbCount(2, l), 'حزبان');
+    expect(formatHizbCount(3, l), '3 أحزاب');
+    expect(formatHizbCount(11, l), '11 حزبًا');
+    expect(formatHizbCount(100, l), '100 حزب');
+    expect(formatHizbCount(3.5, l), '3.5 حزب');
+    expect(formatHizbCount(2.04, l), 'حزبان'); // rounds to the shown tenth first
+    expect(formatHizbCount(0, l), '0 حزب');
   });
 }
