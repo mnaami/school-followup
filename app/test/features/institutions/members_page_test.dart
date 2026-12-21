@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:school_followup/core/ui/section_header.dart';
+import 'package:school_followup/core/ui/status_pill.dart';
 import 'package:school_followup/features/institutions/data/institutions_repository.dart';
 
 import '../../core/fake_backend.dart';
@@ -12,13 +14,20 @@ Future<void> _send(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets('membersPendingSectionHeader', (tester) async {
+    await startApp(tester, '/i/i1/members', refreshToken: 'r1');
+
+    expect(find.widgetWithText(SectionHeader, 'الأعضاء'), findsOneWidget);
+    expect(find.widgetWithText(SectionHeader, 'الدعوات المعلّقة'), findsOneWidget);
+  });
+
   testWidgets('members are listed with roles and status', (tester) async {
     await startApp(tester, '/i/i1/members', refreshToken: 'r1');
 
     expect(find.text('أحمد'), findsOneWidget);
     expect(find.text('sara@example.com'), findsOneWidget);
-    expect(find.widgetWithText(Chip, 'مشرف'), findsOneWidget);
-    expect(find.widgetWithText(Chip, 'معلّم'), findsOneWidget);
+    expect(find.widgetWithText(StatusPill, 'مشرف'), findsOneWidget);
+    expect(find.widgetWithText(StatusPill, 'معلّم'), findsOneWidget);
     expect(find.text('لا توجد دعوات معلّقة'), findsOneWidget);
   });
 

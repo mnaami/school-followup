@@ -29,7 +29,7 @@ class AdminGate extends ConsumerWidget {
       skipLoadingOnReload: true,
       loading: () => Scaffold(
         appBar: AppBar(leading: detail ? const AppBackButton() : null, title: Text(title)),
-        body: const Center(child: CircularProgressIndicator()),
+        body: const SkeletonList(),
       ),
       error: (e, _) => Scaffold(
         appBar: AppBar(leading: detail ? const AppBackButton() : null, title: Text(title)),
@@ -39,7 +39,10 @@ class AdminGate extends ConsumerWidget {
           ? builder(context)
           : Scaffold(
               appBar: AppBar(leading: detail ? const AppBackButton() : null, title: Text(title)),
-              body: Center(child: Text(l.notAllowed, key: const Key('notAllowed'))),
+              body: KeyedSubtree(
+                key: const Key('notAllowed'),
+                child: EmptyState(icon: Icons.lock_outline, title: l.notAllowed),
+              ),
             ),
     );
   }

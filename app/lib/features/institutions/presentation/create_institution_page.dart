@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_controller.dart';
+import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/institutions_repository.dart';
 import 'institution_form.dart';
@@ -19,7 +20,7 @@ class CreateInstitutionPage extends ConsumerWidget {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(AppSpace.lg),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
               child: InstitutionForm(
