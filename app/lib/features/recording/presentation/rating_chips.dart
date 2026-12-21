@@ -31,7 +31,7 @@ class RatingChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final onColor = ThemeData.estimateBrightnessForColor(color) == Brightness.dark ? AppColors.surface : AppColors.textPrimary;
-    final shape = StadiumBorder(side: BorderSide(color: color, width: 2));
+    final shape = StadiumBorder(side: BorderSide(color: color, width: AppSize.chipBorder));
     return Semantics(
       button: true,
       selected: selected,
@@ -46,13 +46,13 @@ class RatingChip extends StatelessWidget {
           customBorder: shape,
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+            constraints: const BoxConstraints(minHeight: AppSize.minTouch, minWidth: AppSize.minTouch),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              padding: const EdgeInsets.symmetric(horizontal: AppSize.chipPadding),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (selected) ...[Icon(Icons.check, size: 18, color: onColor), const SizedBox(width: 4)],
+                  if (selected) ...[Icon(Icons.check, size: AppSize.chipCheck, color: onColor), const SizedBox(width: AppSpace.xs)],
                   Text(
                     label,
                     style: TextStyle(

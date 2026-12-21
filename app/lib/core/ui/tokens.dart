@@ -117,6 +117,11 @@ abstract final class AppSize {
 
   /// The icon above an empty or error state's title.
   static const stateIcon = 48.0;
+
+  /// A rating chip: its side padding, outline and the check of the chosen one.
+  static const chipPadding = 14.0;
+  static const chipBorder = 2.0;
+  static const chipCheck = 18.0;
 }
 
 /// Text styles without a color: the theme colors them. Weights: w400/w600.
