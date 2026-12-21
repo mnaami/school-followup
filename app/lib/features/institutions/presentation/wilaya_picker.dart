@@ -8,13 +8,16 @@ import '../../../l10n/app_localizations.dart';
 String wilayaName(BuildContext context, WilayaDto w) =>
     Localizations.localeOf(context).languageCode == 'ar' ? w.nameAr : w.nameLatin;
 
-/// Other spellings people type, by wilaya code: the French name of 16.
+/// Other spellings people type, by wilaya code: the French name of 16, and
+/// the names 11 (Tamanghasset) and 53 (Ain Salah) go by in Arabic.
 const _aliases = {
   '16': ['Alger'],
+  '11': ['\u062A\u0627\u0645\u0646\u063A\u0633\u062A'],
+  '53': ['\u0639\u064A\u0646 \u0635\u0627\u0644\u062D'],
 };
 
 /// Whether [query] is part of the wilaya's Arabic name, Latin name, code or
-/// alias, whatever the case, the accents and the forms of alef.
+/// alias, whatever the case, the accents, the apostrophes and the forms of alef.
 bool wilayaMatches(WilayaDto w, String query) {
   final q = _fold(query);
   return [w.nameAr, w.nameLatin, w.code, ...?_aliases[w.code]].any((s) => _fold(s).contains(q));
@@ -29,7 +32,8 @@ const _folds = {
 };
 
 String _fold(String s) => [
-  for (final c in s.trim().toLowerCase().split('')) _folds[c] ?? c,
+  for (final c in s.trim().toLowerCase().split(''))
+    if (c != "'" && c != '\u2019') _folds[c] ?? c,
 ].join();
 
 /// A searchable list of [wilayas]. The chosen code, null when left as it was.
