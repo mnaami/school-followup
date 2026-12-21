@@ -130,38 +130,58 @@ abstract final class AppSize {
   static const chipCheck = 18.0;
 }
 
+/// The bundled UI font (IBM Plex Sans Arabic).
+const String uiFontFamily = 'IBMPlexSansArabic';
+
 /// Text styles without a color: the theme colors them. Weights: w400/w600.
+/// Each names the font: buttons, chips and the app bar replace the inherited
+/// style, and on the web text without a bundled font shows as boxes until the
+/// browser has downloaded one.
 abstract final class AppType {
   static const kpiValue = TextStyle(
+    fontFamily: uiFontFamily,
     fontSize: 28,
     fontWeight: FontWeight.w600,
     height: 1.1,
   );
   static const titleLarge = TextStyle(
+    fontFamily: uiFontFamily,
     fontSize: 20,
     fontWeight: FontWeight.w600,
   );
   static const titleMedium = TextStyle(
+    fontFamily: uiFontFamily,
     fontSize: 16,
     fontWeight: FontWeight.w600,
   );
-  static const bodyLarge = TextStyle(fontSize: 16, fontWeight: FontWeight.w400);
+  static const bodyLarge = TextStyle(
+    fontFamily: uiFontFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w400,
+  );
   static const bodyMedium = TextStyle(
+    fontFamily: uiFontFamily,
     fontSize: 14,
     fontWeight: FontWeight.w400,
   );
-  static const bodySmall = TextStyle(fontSize: 13, fontWeight: FontWeight.w400);
+  static const bodySmall = TextStyle(
+    fontFamily: uiFontFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w400,
+  );
   static const labelLarge = TextStyle(
+    fontFamily: uiFontFamily,
     fontSize: 14,
     fontWeight: FontWeight.w600,
   );
   static const labelMedium = TextStyle(
+    fontFamily: uiFontFamily,
     fontSize: 12,
     fontWeight: FontWeight.w600,
   );
 
   /// A short Quran range in a compact stat (merged over `quranTextStyle`):
-  /// smaller and tighter than running Quran text.
+  /// smaller and tighter than running Quran text. No font: it keeps that one's.
   static const quranLabel = TextStyle(fontSize: 15, height: 1.3);
 }
 
