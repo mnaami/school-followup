@@ -6,14 +6,16 @@ import 'package:go_router/go_router.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/auth/confirm_logout.dart';
 import '../../../core/l10n/language_picker.dart';
+import '../../../core/ui/app_theme_mode.dart';
 import '../../../core/ui/page_width.dart';
 import '../../../core/ui/app_list_row.dart';
+import '../../../core/ui/theme_picker.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../institutions/data/institutions_repository.dart';
 
 /// «المزيد»: the institution switcher, the children (for staff who are also
-/// parents), the settings (admins), the language and sign-out.
+/// parents), the settings (admins), the language, the theme and sign-out.
 class MorePage extends ConsumerWidget {
   const MorePage({super.key});
 
@@ -71,6 +73,14 @@ class MorePage extends ConsumerWidget {
             l.languageLabel,
             () => showLanguageSheet(context),
             subtitle: l.languageName,
+            action: true,
+          ),
+          row(
+            const Key('moreTheme'),
+            Icons.brightness_6_outlined,
+            l.themeLabel,
+            () => showThemeSheet(context),
+            subtitle: themeModeLabel(l, ref.watch(appThemeModeProvider)),
             action: true,
           ),
           row(const Key('moreLogout'), Icons.logout, l.logout, () => confirmLogout(context, ref), action: true),

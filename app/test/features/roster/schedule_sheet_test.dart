@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:school_followup/core/outbox/outbox_providers.dart';
+import 'package:school_followup/core/ui/app_theme_mode.dart';
+import 'package:school_followup/core/ui/palette.dart';
 import 'package:school_followup/features/home/data/home_repository.dart';
 
 import '../../core/fake_backend.dart';
@@ -185,6 +187,25 @@ void main() {
     expect(find.text('الحد الأقصى 14 موعدًا'), findsOneWidget);
     await _tap(tester, _k('slotRemove-13'));
     expect(add().enabled, isTrue);
+  });
+
+  testWidgets('switching the theme with unsaved changes keeps them and changes the colors', (tester) async {
+    final h = await _open(tester, scheduleBackend([sunday]));
+    await _tap(tester, _k('scheduleAddSlot'));
+    final before = textIn(tester, _k('scheduleSheet'));
+    Color page() => tester.element(_k('scheduleSheet')).colors.page;
+    expect(page(), AppPalette.day.page);
+
+    await h.container.read(appThemeModeProvider.notifier).choose(ThemeMode.dark);
+    await tester.pumpAndSettle();
+    expect(page(), AppPalette.night.page);
+    expect(_k('scheduleSheet'), findsOneWidget, reason: 'the sheet stays open');
+    expect(textIn(tester, _k('scheduleSheet')), before, reason: 'the two slots stay as they were');
+    expect(find.byKey(const Key('slotDay-1')), findsOneWidget);
+
+    await tapAndWait(tester, _save);
+    await waitForLoad(tester);
+    expect(putsTo(h.backend, schedulePath).single['slots'], hasLength(2), reason: 'and still saves');
   });
 
   testWidgets('unsaved changes: closing asks first, in every way', (tester) async {

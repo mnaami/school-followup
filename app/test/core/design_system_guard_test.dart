@@ -77,6 +77,17 @@ void main() {
     expect(offenders(hardCodedColor, files: allButPalette()), isEmpty);
   });
 
+  test('noWidgetPicksAThemeByName', () {
+    // Only the palette defines the two palettes and only `app.dart` builds the
+    // two themes from them; everything else reads `context.colors`.
+    final byName = RegExp(r'\bAppPalette\.(day|night)\b');
+    final files = Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.dart') && f.path != 'lib/core/ui/palette.dart' && f.path != 'lib/app.dart');
+    expect(offenders(byName, files: files), isEmpty);
+  });
+
   test('noRawRadiiInFeatures', () {
     expect(offenders(rawRadius), isEmpty);
   });
@@ -106,6 +117,14 @@ void main() {
     expect(hardCodedColor.hasMatch('color: context.colors.accent'), isFalse);
     expect(hardCodedColor.hasMatch('color: AppPalette.day.accent'), isFalse);
     expect(hardCodedColor.hasMatch('color: Colors.transparent'), isFalse);
+  });
+
+  test('the palette guard sees either palette by name', () {
+    final byName = RegExp(r'\bAppPalette\.(day|night)\b');
+    expect(byName.hasMatch('buildTheme(AppPalette.day, b)'), isTrue);
+    expect(byName.hasMatch('AppPalette.night.page'), isTrue);
+    expect(byName.hasMatch('context.colors.page'), isFalse);
+    expect(byName.hasMatch('AppPalette.dayX'), isFalse);
   });
 
   test('the guard sees a raw radius but not a token', () {

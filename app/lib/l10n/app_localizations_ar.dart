@@ -1524,6 +1524,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get languageName => 'العربية';
 
   @override
+  String get themeLabel => 'المظهر';
+
+  @override
+  String get themeSystem => 'حسب الهاتف';
+
+  @override
+  String get themeDay => 'نهاري';
+
+  @override
+  String get themeNight => 'ليلي';
+
+  @override
   String rangeSurah(String name) {
     return 'سورة $name';
   }

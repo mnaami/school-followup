@@ -1512,6 +1512,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageName => 'English';
 
   @override
+  String get themeLabel => 'Appearance';
+
+  @override
+  String get themeSystem => 'Follow phone';
+
+  @override
+  String get themeDay => 'Day';
+
+  @override
+  String get themeNight => 'Night';
+
+  @override
   String rangeSurah(String name) {
     return 'Surah $name';
   }

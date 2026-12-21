@@ -1,10 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'ui/tokens.dart';
 
 export 'ui/tokens.dart' show uiFontFamily;
 
 const String quranFontFamily = 'AmiriQuran';
+
+/// The Android status and navigation bars (the iOS status bar too) for a page
+/// on [p]'s ground: transparent, so the page shows behind them, with icons that
+/// read on it. The one place that decides it: `AppBarTheme` and the
+/// `ThemeChrome` around the app both use it.
+SystemUiOverlayStyle systemOverlayStyleOf(AppPalette p) {
+  final icons = p.isNight ? Brightness.light : Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: icons,
+    // iOS names the brightness of the page, not of the icons.
+    statusBarBrightness: p.isNight ? Brightness.dark : Brightness.light,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarDividerColor: Colors.transparent,
+    systemNavigationBarIconBrightness: icons,
+    systemStatusBarContrastEnforced: false,
+    systemNavigationBarContrastEnforced: false,
+  );
+}
 
 /// Material 3 themed from the palette [p], IBM Plex Sans Arabic for the UI.
 ThemeData buildTheme(AppPalette p, Brightness b) {
@@ -83,6 +103,7 @@ ThemeData buildTheme(AppPalette p, Brightness b) {
       scrolledUnderElevation: 0,
       titleTextStyle: t(AppType.titleLarge),
       centerTitle: false,
+      systemOverlayStyle: systemOverlayStyleOf(p),
     ),
     cardTheme: CardThemeData(
       color: p.card,

@@ -1,22 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:school_followup/app.dart';
-import 'package:school_followup/core/theme.dart';
+import 'package:school_followup/core/ui/app_theme_mode.dart';
 import 'package:school_followup/core/ui/tokens.dart';
 import 'package:school_followup/features/progress/presentation/hizb_map.dart';
 
 import '../l10n/main_screens.dart';
 import 'palette_roles.dart';
-
-class _Night extends Notifier<bool> {
-  @override
-  bool build() => false;
-  void fall() => state = true;
-}
-
-final _night = NotifierProvider<_Night, bool>(_Night.new);
 
 /// The color a widget paints behind its child, or null.
 Color? _groundOf(BuildContext context) {
@@ -59,14 +49,8 @@ void main() {
 
   for (final (i, (path, backend, _)) in mainScreens.indexed) {
     testWidgets('$i $path follows a change to night at once', (tester) async {
-      final harness = await openScreen(tester, path, backend, overrides: [
-        appThemeProvider.overrideWith(
-          (ref) => ref.watch(_night)
-              ? buildTheme(AppPalette.night, Brightness.dark)
-              : buildTheme(AppPalette.day, Brightness.light),
-        ),
-      ]);
-      harness.container.read(_night.notifier).fall();
+      final harness = await openScreen(tester, path, backend);
+      await harness.container.read(appThemeModeProvider.notifier).choose(ThemeMode.dark);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 

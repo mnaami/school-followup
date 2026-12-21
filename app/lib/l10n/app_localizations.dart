@@ -2695,6 +2695,30 @@ abstract class AppLocalizations {
   /// **'العربية'**
   String get languageName;
 
+  /// No description provided for @themeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المظهر'**
+  String get themeLabel;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب الهاتف'**
+  String get themeSystem;
+
+  /// No description provided for @themeDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'نهاري'**
+  String get themeDay;
+
+  /// No description provided for @themeNight.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليلي'**
+  String get themeNight;
+
   /// No description provided for @rangeSurah.
   ///
   /// In ar, this message translates to:

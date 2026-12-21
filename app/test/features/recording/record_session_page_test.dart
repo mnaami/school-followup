@@ -5,6 +5,8 @@ import 'package:school_followup/core/outbox/outbox_providers.dart';
 import 'package:school_followup/core/outbox/outbox_store.dart';
 import 'package:school_followup/core/outbox/sync_engine.dart';
 import 'package:school_followup/core/time/institution_today.dart';
+import 'package:school_followup/core/ui/app_theme_mode.dart';
+import 'package:school_followup/core/ui/palette.dart';
 import 'package:school_followup/features/recording/presentation/rating_chips.dart';
 import 'package:sembast/sembast_memory.dart' show Database, databaseFactoryMemory;
 
@@ -264,6 +266,26 @@ void main() {
     expect(entry['id'], matches(_uuidV7));
     expect(_line(body, 't1')['attendance'], 'PRESENT');
     expect(find.byKey(const Key('recordSave')), findsOneWidget, reason: 'stays on the page');
+  });
+
+  testWidgets('switching the theme with a half-filled page keeps the input and changes the colors', (tester) async {
+    final r = await _open(tester);
+    await _tap(tester, 'rate-new-t1-L1');
+    Color page() => tester.element(find.byKey(const Key('recordPage'))).colors.page;
+    bool chosen() => tester.widget<RatingChip>(find.byKey(const Key('rate-new-t1-L1'))).selected;
+    expect(chosen(), isTrue);
+    expect(page(), AppPalette.day.page);
+
+    await r.h.container.read(appThemeModeProvider.notifier).choose(ThemeMode.dark);
+    await tester.pumpAndSettle();
+    expect(page(), AppPalette.night.page);
+    expect(chosen(), isTrue, reason: 'the rating stays');
+    expect(find.byKey(const Key('recordPage')), findsOneWidget, reason: 'the same page, not a new one');
+
+    await _save(tester);
+    final entry = _entries(await r.body(tester), 't1').single;
+    expect(entry['ratingLevelId'], 'L1');
+    expect(entry['kind'], 'NEW');
   });
 
   testWidgets('attendanceCyclesAndAbsentCollapses', (tester) async {
