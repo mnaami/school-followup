@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/theme.dart';
 import 'package:school_followup/features/home/presentation/parent_home.dart';
@@ -50,6 +51,27 @@ void main() {
     await tester.tap(card);
     await tester.pumpAndSettle();
     expect(h.topLocation, '/children/s1');
+  });
+
+  testWidgets('the last memorization has its own full line, never cut, at 360', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const range = 'الحزب 60، الثمن 7';
+    await startHome(
+      tester,
+      _parent(card: {'lastNew': {'date': '2026-12-21', 'label': range}}),
+      iid: null,
+    );
+    final line = find.byKey(const Key('lastNew-s1'));
+    expect(line, findsOneWidget);
+    expect(find.descendant(of: line, matching: find.text('آخر حفظ')), findsOneWidget);
+    final text = find.descendant(of: line, matching: find.text(range));
+    expect(tester.widget<Text>(text).style?.fontFamily, 'AmiriQuran');
+    expect(tester.renderObject<RenderParagraph>(text).didExceedMaxLines, isFalse);
+    // The line spans the card: wider than a third of it (a mini box).
+    final card = tester.getSize(find.byKey(const Key('childCard-s1'))).width;
+    expect(tester.getSize(line).width, greaterThan(card * 0.8));
   });
 
   testWidgets('a card without data shows dashes', (tester) async {

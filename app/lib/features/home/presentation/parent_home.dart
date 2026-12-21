@@ -173,6 +173,21 @@ class _ChildCard extends StatelessWidget {
               const SizedBox(height: AppSpace.sm),
               AppProgressBar(value: child.percent.toDouble()),
               const SizedBox(height: AppSpace.md),
+              // The last new memorization on its own line: a Quranic range is
+              // too long for a third of the card.
+              _Mini(
+                key: Key('lastNew-${child.studentId}'),
+                label: l.parentLastNew,
+                child: child.lastNew == null
+                    ? _value(l.noValue)
+                    : Text(
+                        child.lastNew!.label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: quranTextStyle(context).merge(AppType.quranLabel),
+                      ),
+              ),
+              const SizedBox(height: AppSpace.sm),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -180,20 +195,6 @@ class _ChildCard extends StatelessWidget {
                     child: _Mini(
                       label: l.parentLastSession,
                       child: _value(last == null ? l.noValue : formatRelativeDate(dayOf(last), today, l)),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpace.sm),
-                  Expanded(
-                    child: _Mini(
-                      label: l.parentLastNew,
-                      child: child.lastNew == null
-                          ? _value(l.noValue)
-                          : Text(
-                              child.lastNew!.label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: quranTextStyle(context).merge(AppType.quranLabel),
-                            ),
                     ),
                   ),
                   const SizedBox(width: AppSpace.sm),
@@ -221,7 +222,7 @@ class _ChildCard extends StatelessWidget {
 }
 
 class _Mini extends StatelessWidget {
-  const _Mini({required this.label, required this.child});
+  const _Mini({super.key, required this.label, required this.child});
 
   final String label;
   final Widget child;
