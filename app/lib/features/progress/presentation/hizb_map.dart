@@ -206,7 +206,7 @@ class _HizbCell extends StatelessWidget {
                   formatPercent(hizb.memorizedFraction, l),
                 ),
                 key: const Key('hizbInfo'),
-                style: AppType.rowTitle.copyWith(fontWeight: FontWeight.w600, 
+                style: AppType.rowTitleStrong.copyWith(
                   color: context.colors.ink,
                 ),
               ),
@@ -262,10 +262,7 @@ class _Legend extends StatelessWidget {
             : null,
       ),
       const SizedBox(width: AppSpace.xs),
-      Text(
-        label,
-        style: AppType.small.copyWith(color: context.colors.inkSoft),
-      ),
+      Text(label, style: AppType.small.copyWith(color: context.colors.inkSoft)),
     ],
   );
 }

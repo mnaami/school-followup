@@ -90,7 +90,7 @@ class _AppShellState extends ConsumerState<AppShell> {
     var widest = 1.0;
     for (final label in labels) {
       final painter = TextPainter(
-        text: TextSpan(text: label, style: AppType.tab.copyWith(fontWeight: FontWeight.w600)),
+        text: TextSpan(text: label, style: AppType.tabStrong),
         textDirection: Directionality.of(context),
       )..layout();
       widest = math.max(widest, painter.width);

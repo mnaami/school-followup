@@ -163,7 +163,7 @@ class _RangePickerSheetState extends State<_RangePickerSheet>
             children: [
               Text(
                 l.rangePickerTitle,
-                style: AppType.rowTitle.copyWith(fontWeight: FontWeight.w600, 
+                style: AppType.rowTitleStrong.copyWith(
                   color: context.colors.ink,
                 ),
               ),

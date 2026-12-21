@@ -32,7 +32,7 @@ class RiwayaBadge extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         child: Text(
           riwaya == Riwaya.warsh ? l.riwayaWarsh : l.riwayaHafs,
-          style: AppType.tab.copyWith(fontWeight: FontWeight.w600, color: scheme.onSecondaryContainer),
+          style: AppType.tabStrong.copyWith(color: scheme.onSecondaryContainer),
         ),
       ),
     );

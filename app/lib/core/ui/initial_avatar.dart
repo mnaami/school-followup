@@ -24,7 +24,9 @@ class InitialAvatar extends StatelessWidget {
         ),
         child: Text(
           letter,
-          style: AppType.rowTitle.copyWith(fontWeight: FontWeight.w600, color: context.colors.onAvatar),
+          style: AppType.rowTitleStrong.copyWith(
+            color: context.colors.onAvatar,
+          ),
         ),
       ),
     );

@@ -182,6 +182,24 @@ abstract final class AppType {
     fontWeight: FontWeight.w400,
   );
 
+  /// The chosen tab, small badges (riwaya, rating) and chips.
+  static const tabStrong = TextStyle(
+    fontFamily: uiFontFamily,
+    fontSize: 12,
+    height: 16 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// Initials in an avatar and headings inside sheets and cards.
+  static const rowTitleStrong = TextStyle(
+    fontFamily: uiFontFamily,
+    fontSize: 16,
+    height: 24 / 16,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w600,
+  );
+
   /// A surah name or range in a row (merged over `quranTextStyle`). No font: it
   /// keeps that one's.
   static const range = TextStyle(

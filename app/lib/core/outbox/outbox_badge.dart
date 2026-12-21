@@ -142,7 +142,7 @@ class _OutboxSheet extends ConsumerWidget {
                   ),
                   title: Text(
                     _title(i, l),
-                    style: AppType.rowTitle.copyWith(fontWeight: FontWeight.w600, 
+                    style: AppType.rowTitleStrong.copyWith(
                       color: context.colors.ink,
                     ),
                   ),
@@ -220,9 +220,7 @@ class _Header extends StatelessWidget {
       header: true,
       child: Text(
         text,
-        style: AppType.label.copyWith(
-          color: color ?? context.colors.inkSoft,
-        ),
+        style: AppType.label.copyWith(color: color ?? context.colors.inkSoft),
       ),
     ),
   );
@@ -278,7 +276,7 @@ class _FailedTile extends ConsumerWidget {
               Expanded(
                 child: Text(
                   _title(item, l),
-                  style: AppType.rowTitle.copyWith(fontWeight: FontWeight.w600, 
+                  style: AppType.rowTitleStrong.copyWith(
                     color: context.colors.ink,
                   ),
                 ),
@@ -292,9 +290,7 @@ class _FailedTile extends ConsumerWidget {
             ),
             child: Text(
               outboxFailureMessage(item, l),
-              style: AppType.rowText.copyWith(
-                color: context.colors.inkSoft,
-              ),
+              style: AppType.rowText.copyWith(color: context.colors.inkSoft),
             ),
           ),
           Row(

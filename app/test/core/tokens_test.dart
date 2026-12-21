@@ -178,14 +178,17 @@ void main() {
     }, {for (final t in tokensOf('radius')) t['name']: px(t['value'])});
   });
 
-  test('the small style of the app section is tokens.json', () {
+  test('the styles of the app section are tokens.json', () {
     final styles = ((json['app'] as Map<String, dynamic>)['styles'] as List).cast<Map<String, dynamic>>();
-    final t = styles.single;
-    expect(t['name'], 'small');
-    expect(AppType.small.fontSize, px(t['fontSize']));
-    expect(AppType.small.height! * AppType.small.fontSize!, closeTo(px(t['lineHeight']), 0.001));
-    expect(AppType.small.fontWeight!.value, t['fontWeight']);
-    expect(AppType.small.fontFamily, uiFontFamily);
+    final ours = {'small': AppType.small, 'tab-strong': AppType.tabStrong, 'row-title-strong': AppType.rowTitleStrong};
+    expect({for (final t in styles) t['name']}, ours.keys.toSet());
+    for (final t in styles) {
+      final style = ours[t['name']]!;
+      expect(style.fontSize, px(t['fontSize']), reason: '${t['name']}');
+      expect(style.height! * style.fontSize!, closeTo(px(t['lineHeight']), 0.001), reason: '${t['name']}');
+      expect(style.fontWeight!.value, t['fontWeight'], reason: '${t['name']}');
+      expect(style.fontFamily, uiFontFamily, reason: '${t['name']}');
+    }
   });
 
   test('type styles are tokens.json', () {
