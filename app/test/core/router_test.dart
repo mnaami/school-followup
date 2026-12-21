@@ -387,7 +387,7 @@ void main() {
       expect(find.byType(NavigationBar), findsNothing);
     });
 
-    testWidgets('offlineColdStartStillResumesClasses', (tester) async {
+    testWidgets('offlineColdStartLandsOnHome', (tester) async {
       final backend = staffBackend()..refreshNetworkError = true;
       final container = await _container(refreshToken: 'r1', backend: backend, prefs: _chosenI1);
       final router = await _start(tester, container, '/');
@@ -397,7 +397,8 @@ void main() {
       await tester.tap(find.byKey(const Key('offlineRetry')));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
       await _settle(tester);
-      expect(_loc(router), '/i/i1/classes');
+      expect(_loc(router), '/');
+      expect(find.byType(TeacherHomeView), findsOneWidget);
       expect(find.byType(NavigationBar), findsOneWidget);
     });
 

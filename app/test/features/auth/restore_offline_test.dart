@@ -128,7 +128,9 @@ void main() {
     expect(h.location, startsWith('/offline'));
     backend.refreshNetworkError = false;
     await tapAndWait(tester, find.byKey(const Key('offlineRetry')));
-    expect(h.location, '/i/i1/classes', reason: 'not the institutions list');
+    // `/` is the home now: the stored institution's home, not the list.
+    expect(h.location, '/', reason: 'not the institutions list');
+    expect(h.container.read(currentInstitutionProvider), 'i1');
   });
 
   testWidgets('invitationPathRouteResolves', (tester) async {

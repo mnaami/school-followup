@@ -85,10 +85,8 @@ String? _redirect(Ref ref, GoRouterState state) {
     return '/institutions'; // nothing yet: create or join
   }
   if (path == '/login' || path == '/register' || path == '/forgot' || path == '/offline') {
+    // An offline cold start (from=/) lands on `/` too: it is the home now.
     if (_isSafeFrom(from)) return from;
-    final iid = ref.read(currentInstitutionProvider);
-    // M6 rule kept: an offline cold start resumes the stored institution's classes.
-    if (path == '/offline' && from == '/') return iid == null ? '/' : '/i/$iid/classes';
     return '/';
   }
   return null;
