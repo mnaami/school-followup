@@ -59,6 +59,7 @@ class TeacherHomeView extends ConsumerWidget {
           HomeHeader(
             overline: l.homeDateLine(weekdayName(today, l), today.day, monthName(today, l), home.institutionName),
             title: l.homeGreeting(me?.displayName ?? ''),
+            showOutbox: true,
           ),
           const SizedBox(height: AppSpace.lg),
           if (teacher == null || teacher.classCount == 0)
@@ -74,7 +75,7 @@ class TeacherHomeView extends ConsumerWidget {
             homeSectionGap,
             AdminHomeView(iid: iid, admin: admin, compact: true, today: home.today),
           ],
-          if (hasChildren) const _ChildrenCardSlot(),
+          if (hasChildren) const ChildrenCardSlot(),
         ],
       ),
     );
@@ -161,28 +162,5 @@ class FollowUpRow extends StatelessWidget {
       trailing: StatusPill(label: pill.label, tone: pill.tone),
       onTap: () => context.push('/i/$iid/students/${item.studentId}'),
     );
-  }
-}
-
-/// The «أبنائي» card, fed by the parent home; nothing while it loads or fails.
-class _ChildrenCardSlot extends ConsumerWidget {
-  const _ChildrenCardSlot();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // Hidden while (re)loading, so a previous user's children never show.
-    return ref
-        .watch(parentHomeProvider)
-        .when(
-          skipLoadingOnRefresh: false,
-          loading: () => const SizedBox.shrink(),
-          error: (_, _) => const SizedBox.shrink(),
-          data: (home) => home.children.isEmpty
-              ? const SizedBox.shrink()
-              : Padding(
-                  padding: const EdgeInsets.only(top: AppSpace.xl),
-                  child: MyChildrenCard(children: home.children.toList()),
-                ),
-        );
   }
 }

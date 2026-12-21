@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/auth/auth_controller.dart';
+import 'package:school_followup/core/outbox/outbox_item.dart';
 import 'package:school_followup/features/home/presentation/admin_home.dart';
 import 'package:school_followup/features/home/presentation/my_children_card.dart';
 import 'package:school_followup/features/home/presentation/teacher_home.dart';
@@ -306,5 +307,19 @@ void main() {
     expect(find.textContaining('مسجد الثاني'), findsOneWidget);
     expect(find.text('2 من 4'), findsOneWidget);
     expect(backend.callsTo('/api/v1/institutions/i2/home'), isNotEmpty);
+  });
+
+  testWidgets('the teacher home shows the outbox badge for pending and failed saves', (tester) async {
+    await startHome(tester, staffBackend(), overrides: [await outboxWith(tester, OutboxStatus.pending)]);
+    expect(find.byKey(const Key('outboxBadge')), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await startHome(tester, staffBackend(), overrides: [await outboxWith(tester, OutboxStatus.failed)]);
+    expect(find.byKey(const Key('outboxBadge')), findsOneWidget);
+  });
+
+  testWidgets('no outbox badge on the teacher home when nothing waits', (tester) async {
+    await startHome(tester, staffBackend());
+    expect(find.byKey(const Key('outboxBadge')), findsNothing);
   });
 }

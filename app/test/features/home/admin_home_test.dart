@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:school_followup/core/outbox/outbox_item.dart';
+import 'package:school_followup/features/home/data/home_repository.dart';
 import 'package:school_followup/features/home/presentation/admin_home.dart';
+import 'package:school_followup/features/home/presentation/my_children_card.dart';
 
 import '../../core/fake_backend.dart';
+import '../children/children_fixtures.dart';
 import 'home_fixtures.dart';
 
 FakeBackend _admin({int pending = 2}) => staffBackend(
@@ -102,5 +106,50 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     }
+  });
+
+  testWidgets('adminParentSeesChildrenCard', (tester) async {
+    final backend = _admin()
+      ..me = {..._admin().me, 'childrenCount': 1}
+      ..children = [childJson('s7', 'سلمى', 'بوزيد', percent: 0.5)];
+    final h = await startHome(tester, backend);
+
+    expect(find.byType(AdminHomeView), findsOneWidget);
+    await tester.scrollUntilVisible(find.byType(MyChildrenCard), 200);
+    expect(find.descendant(of: find.byType(MyChildrenCard), matching: find.text('سلمى بوزيد')), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('myChild-s7')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('myChild-s7')));
+    await tester.pumpAndSettle();
+    expect(h.topLocation, '/children/s7');
+  });
+
+  testWidgets('an admin without children gets no children card', (tester) async {
+    await startHome(tester, _admin());
+    expect(find.byType(MyChildrenCard), findsNothing);
+  });
+
+  testWidgets('the children card stays put while the home refreshes', (tester) async {
+    final backend = _admin()
+      ..me = {..._admin().me, 'childrenCount': 1}
+      ..children = [childJson('s7', 'سلمى', 'بوزيد', percent: 0.5)];
+    final h = await startHome(tester, backend);
+    await tester.scrollUntilVisible(find.byType(MyChildrenCard), 200);
+
+    h.container.invalidate(parentHomeProvider);
+    await tester.pump();
+    expect(find.byType(MyChildrenCard), findsOneWidget, reason: 'no flicker while the children refetch');
+    await settleHome(tester);
+    expect(find.byType(MyChildrenCard), findsOneWidget);
+  });
+
+  testWidgets('the admin home shows the outbox badge when saves are waiting', (tester) async {
+    await startHome(tester, _admin(), overrides: [await outboxWith(tester, OutboxStatus.pending)]);
+    expect(find.byKey(const Key('outboxBadge')), findsOneWidget);
+  });
+
+  testWidgets('no outbox badge on the admin home when nothing waits', (tester) async {
+    await startHome(tester, _admin());
+    expect(find.byKey(const Key('outboxBadge')), findsNothing);
   });
 }

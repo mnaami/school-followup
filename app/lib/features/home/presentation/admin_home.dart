@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/auth/auth_controller.dart';
 import '../../../core/ui/app_list_row.dart';
 import '../../../core/ui/format_percent.dart';
 import '../../../core/ui/kpi_card.dart';
@@ -13,6 +14,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../core/time/institution_today.dart';
 import '../data/home_repository.dart';
 import 'home_layout.dart';
+import 'my_children_card.dart';
 
 /// The admin home: institution totals, classes without recent sessions and
 /// pending invitations. [compact] is the summary card shown on the teacher
@@ -44,8 +46,9 @@ class AdminHomeView extends ConsumerWidget {
     attendanceKpi(l, admin.attendanceRate7d),
   ];
 
-  Future<void> _refresh(WidgetRef ref) async {
+  Future<void> _refresh(WidgetRef ref, bool hasChildren) async {
     ref.invalidate(staffHomeProvider(iid));
+    if (hasChildren) ref.invalidate(parentHomeProvider);
     try {
       await ref.read(staffHomeProvider(iid).future);
     } catch (_) {
@@ -59,14 +62,16 @@ class AdminHomeView extends ConsumerWidget {
     if (compact) return _compact(context, l);
     final now = ref.watch(clockProvider)().toLocal();
     final day = today == null ? DateTime(now.year, now.month, now.day) : dayOf(today!);
+    final auth = ref.watch(authControllerProvider).value;
+    final hasChildren = auth is SignedIn && auth.me.childrenCount > 0;
     return RefreshIndicator(
-      onRefresh: () => _refresh(ref),
+      onRefresh: () => _refresh(ref, hasChildren),
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.lg, AppSpace.lg, homeBottomPadding),
         children: [
           if (institutionName != null) ...[
-            HomeHeader(overline: l.adminRoleLine(institutionName!), title: l.adminOverviewTitle),
+            HomeHeader(overline: l.adminRoleLine(institutionName!), title: l.adminOverviewTitle, showOutbox: true),
             const SizedBox(height: AppSpace.lg),
           ],
           KpiGrid(cards: _kpis(l)),
@@ -91,6 +96,7 @@ class AdminHomeView extends ConsumerWidget {
               onTap: () => context.go('/i/$iid/members'),
             ),
           ],
+          if (hasChildren) const ChildrenCardSlot(),
         ],
       ),
     );

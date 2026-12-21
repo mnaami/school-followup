@@ -6,6 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:school_followup/core/api.dart';
 import 'package:school_followup/core/auth/auth_controller.dart';
 import 'package:school_followup/core/auth/token_store.dart';
+import 'package:school_followup/core/outbox/outbox_item.dart';
+import 'package:school_followup/core/outbox/outbox_providers.dart';
+import 'package:school_followup/core/outbox/outbox_store.dart';
 import 'package:school_followup/core/retry_policy.dart';
 import 'package:school_followup/core/storage/local_db.dart';
 import 'package:school_followup/core/theme.dart';
@@ -265,4 +268,28 @@ Future<void> settleHome(WidgetTester tester) async {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pumpAndSettle();
   }
+}
+
+/// An override holding one outbox item of user u1 in [status].
+Future<Override> outboxWith(WidgetTester tester, OutboxStatus status) async {
+  final db = await tester.runAsync(() async {
+    final db = await databaseFactoryMemory.openDatabase('home-outbox-${_dbCount++}');
+    final now = DateTime.now();
+    await OutboxStore(Future.value(db)).put(
+      OutboxItem(
+        sessionId: 'q1',
+        institutionId: 'i1',
+        userId: 'u1',
+        body: const {'classId': 'c1'},
+        status: status,
+        attempts: 1,
+        nextAttemptAt: now.add(const Duration(minutes: 5)),
+        updatedAt: now,
+        revision: 1,
+        lastStatus: status == OutboxStatus.failed ? 422 : null,
+      ),
+    );
+    return db;
+  });
+  return outboxStoreProvider.overrideWithValue(OutboxStore(Future.value(db!)));
 }

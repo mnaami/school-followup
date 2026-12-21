@@ -1,6 +1,7 @@
 import 'package:api_client/api_client.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/outbox/outbox_badge.dart';
 import '../../../core/ui/app_logo.dart';
 import '../../../core/ui/format_percent.dart';
 import '../../../core/ui/kpi_card.dart';
@@ -11,11 +12,14 @@ import '../../../l10n/app_localizations.dart';
 const homeBottomPadding = AppSize.fabClearance;
 
 /// The home's top: a small line (date, role), a big title and the logo.
+/// Staff homes add the outbox badge (unsent and refused saves), as on the
+/// classes page.
 class HomeHeader extends StatelessWidget {
-  const HomeHeader({super.key, required this.overline, required this.title});
+  const HomeHeader({super.key, required this.overline, required this.title, this.showOutbox = false});
 
   final String overline;
   final String title;
+  final bool showOutbox;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +44,7 @@ class HomeHeader extends StatelessWidget {
             ],
           ),
         ),
+        if (showOutbox) const OutboxBadge(),
         const SizedBox(width: AppSpace.md),
         const AppLogo(size: AppSize.headerLogo),
       ],
