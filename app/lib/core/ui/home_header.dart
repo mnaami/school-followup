@@ -42,6 +42,7 @@ class HomeHeader extends StatelessWidget {
 
   final String? figure;
   final String? figureLabel;
+
   /// Up to four.
   final List<QuickAction> actions;
 
@@ -161,7 +162,7 @@ class HomeHeader extends StatelessWidget {
                           subtitle!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppType.bodySmall.copyWith(color: p.onHeaderSoft),
+                          style: AppType.small.copyWith(color: p.onHeaderSoft),
                         ),
                     ],
                   ),

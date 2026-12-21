@@ -140,6 +140,16 @@ void main() {
     }, {for (final t in tokensOf('radius')) t['name']: px(t['value'])});
   });
 
+  test('the small style of the app section is tokens.json', () {
+    final styles = ((json['app'] as Map<String, dynamic>)['styles'] as List).cast<Map<String, dynamic>>();
+    final t = styles.single;
+    expect(t['name'], 'small');
+    expect(AppType.small.fontSize, px(t['fontSize']));
+    expect(AppType.small.height! * AppType.small.fontSize!, closeTo(px(t['lineHeight']), 0.001));
+    expect(AppType.small.fontWeight!.value, t['fontWeight']);
+    expect(AppType.small.fontFamily, uiFontFamily);
+  });
+
   test('type styles are tokens.json', () {
     final styles = {
       'figure': AppType.figure,

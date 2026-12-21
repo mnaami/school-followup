@@ -39,7 +39,7 @@ class QuickAction extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: AppType.bodySmall.copyWith(color: p.onHeader),
+              style: AppType.small.copyWith(color: p.onHeader),
             ),
           ],
         ),

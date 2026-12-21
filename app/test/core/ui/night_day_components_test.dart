@@ -169,6 +169,8 @@ void main() {
         Topic.classes: (p.catSky, p.onCat),
         Topic.parents: (p.catRose, p.onCat),
         Topic.reports: (p.catViolet, p.onCat),
+        Topic.language: (p.catGreen, p.onCat),
+        Topic.prayerTimes: (p.catGold, p.onCat),
         Topic.neutral: (p.accentSoft, p.onAccentSoft),
       };
       expect(wanted.keys, Topic.values);
@@ -286,5 +288,35 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(tester.getSize(find.byType(StatusPill)).width, lessThanOrEqualTo(180));
+  });
+
+  testWidgets('a dense row is lower, and takes no extra line with large text', (tester) async {
+    smallPhone(tester);
+    await tester.pumpWidget(
+      lookHost(
+        look,
+        Scaffold(
+          body: AppListRow(dense: true, title: 'طويل ' * 40, trailing: const SizedBox.square(dimension: 48)),
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byType(AppListRow)).height, 64);
+    expect(tester.widget<Text>(find.byType(Text)).maxLines, 1);
+  });
+
+  testWidgets('controls at the end of a row keep their width', (tester) async {
+    smallPhone(tester);
+    await tester.pumpWidget(
+      lookHost(
+        look,
+        const Scaffold(
+          body: AppListRow(
+            title: 'أحمد',
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [SizedBox(width: 170), SizedBox(width: 48)]),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
   });
 }

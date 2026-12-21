@@ -31,7 +31,7 @@ class StatusPill extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: AppType.bodySmall.copyWith(color: fg),
+          style: AppType.small.copyWith(color: fg),
         ),
       ),
     );

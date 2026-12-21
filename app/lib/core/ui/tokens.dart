@@ -176,6 +176,15 @@ abstract final class AppType {
     fontWeight: FontWeight.w400,
   );
 
+  /// Tags, and the small lines of the home header.
+  static const small = TextStyle(
+    fontFamily: uiFontFamily,
+    fontSize: 13,
+    height: 20 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w400,
+  );
+
   /// A surah name or range in a row (merged over `quranTextStyle`). No font: it
   /// keeps that one's.
   static const range = TextStyle(
@@ -211,8 +220,6 @@ abstract final class AppType {
     fontSize: 14,
     fontWeight: FontWeight.w400,
   );
-
-  /// Tags, and the small lines of the home header.
   static const bodySmall = TextStyle(
     fontFamily: uiFontFamily,
     fontSize: 13,

@@ -4,7 +4,7 @@ import 'tokens.dart';
 
 /// What a row is about. It decides the color of its disc, so that screens
 /// never pick one.
-enum Topic { revision, attendance, classes, parents, reports, neutral }
+enum Topic { revision, attendance, classes, parents, reports, language, prayerTimes, neutral }
 
 /// The icon at the start of a row, on the color of its [topic]. Decoration: the
 /// row's title says the same to screen readers.
@@ -18,8 +18,8 @@ class TopicDisc extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.colors;
     final ground = switch (topic) {
-      Topic.revision => p.catGold,
-      Topic.attendance => p.catGreen,
+      Topic.revision || Topic.prayerTimes => p.catGold,
+      Topic.attendance || Topic.language => p.catGreen,
       Topic.classes => p.catSky,
       Topic.parents => p.catRose,
       Topic.reports => p.catViolet,
