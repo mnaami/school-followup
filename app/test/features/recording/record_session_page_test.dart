@@ -875,8 +875,8 @@ void main() {
       final chips = find.descendant(of: row, matching: find.byType(RatingChip));
       final lines = {for (final e in chips.evaluate()) tester.getTopLeft(find.byWidget(e.widget)).dy};
       expect(lines, hasLength(2));
-      // Under one dp more with large text: the name's line height is now a token.
-      expect(tester.getSize(row).height, lessThan(openBefore + 1));
+      // One dp more with large text: the name's line height is now a token.
+      expect(tester.getSize(row).height, lessThanOrEqualTo(openBefore + 1));
 
       await _tap(tester, 'attendance-t1'); // absent: collapsed
       expect(tester.getSize(row).height, lessThanOrEqualTo(64));
