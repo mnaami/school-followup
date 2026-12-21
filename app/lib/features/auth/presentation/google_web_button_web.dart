@@ -6,9 +6,12 @@ import '../../../core/config.dart';
 
 /// On the web Google requires its own button (Google Identity Services); the
 /// signed-in account arrives on `GoogleSignIn.instance.authenticationEvents`.
-Widget googleWebButton(String language) => gsi.renderButton(
+/// [dark]: Google's black button, for the night look; else its outlined one.
+Widget googleWebButton(String language, {bool dark = false}) => gsi.renderButton(
       configuration: gsi.GSIButtonConfiguration(
         locale: language,
+        theme: dark ? gsi.GSIButtonTheme.filledBlack : gsi.GSIButtonTheme.outline,
+        shape: gsi.GSIButtonShape.pill,
         size: gsi.GSIButtonSize.large,
         text: gsi.GSIButtonText.continueWith,
         minimumWidth: 300,

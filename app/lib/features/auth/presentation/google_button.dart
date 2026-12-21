@@ -98,22 +98,31 @@ class _GoogleSignInSectionState extends ConsumerState<GoogleSignInSection> {
     if (googleClientId.isEmpty) return const SizedBox.shrink();
     if (kIsWeb && !_webReady) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: AppSpace.lg),
         Row(children: [
           const Expanded(child: Divider()),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpace.md), child: Text(l.orDivider, style: AppType.bodySmall.copyWith(color: context.colors.inkMuted))),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpace.md), child: Text(l.orDivider, style: AppType.small.copyWith(color: context.colors.inkMuted))),
           const Expanded(child: Divider()),
         ]),
         const SizedBox(height: AppSpace.lg),
         if (kIsWeb)
-          Center(child: _busy ? const CircularProgressIndicator() : GoogleWebButtonFrame(child: googleWebButton(l.localeName)))
+          Center(
+            child: _busy
+                ? const CircularProgressIndicator()
+                // A new button when the theme changes: Google draws it once.
+                : GoogleWebButtonFrame(
+                    key: ValueKey(dark),
+                    child: googleWebButton(l.localeName, dark: dark),
+                  ),
+          )
         else
           OutlinedButton.icon(
             key: const Key('google'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(AppSize.minTouch)),
+            style: googleButtonStyle(Theme.of(context).brightness),
             onPressed: _busy ? null : _signIn,
             icon: const Icon(Icons.account_circle_outlined),
             label: Text(l.signInWithGoogle),
@@ -121,6 +130,26 @@ class _GoogleSignInSectionState extends ConsumerState<GoogleSignInSection> {
       ],
     );
   }
+}
+
+/// Google's own colors for its sign-in button (its branding guidelines): the
+/// light button by day, the dark one at night. Not the app's tokens: Google
+/// asks for these.
+({Color fill, Color line, Color text}) googleButtonColors(Brightness brightness) =>
+    brightness == Brightness.dark
+    ? (fill: const Color(0xFF131314), line: const Color(0xFF8E918F), text: const Color(0xFFE3E3E3))
+    : (fill: const Color(0xFFFFFFFF), line: const Color(0xFF747775), text: const Color(0xFF1F1F1F));
+
+/// The native «continue with Google» button in Google's colors.
+ButtonStyle googleButtonStyle(Brightness brightness) {
+  final c = googleButtonColors(brightness);
+  return OutlinedButton.styleFrom(
+    minimumSize: const Size.fromHeight(AppSize.minTouch),
+    backgroundColor: c.fill,
+    foregroundColor: c.text,
+    iconColor: c.text,
+    side: BorderSide(color: c.line),
+  );
 }
 
 /// Holds Google's web button. google_sign_in_web shows an English «Getting

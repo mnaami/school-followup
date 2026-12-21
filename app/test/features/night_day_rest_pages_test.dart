@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/ui/app_list_row.dart';
+import 'package:school_followup/core/ui/app_logo.dart';
 import 'package:school_followup/core/ui/form_card.dart';
 import 'package:school_followup/core/ui/grouped_card.dart';
 import 'package:school_followup/core/ui/large_title_page.dart';
 import 'package:school_followup/core/ui/tokens.dart';
 import 'package:school_followup/core/ui/topic_disc.dart';
+import 'package:school_followup/features/auth/presentation/google_button.dart';
 import 'package:school_followup/features/institutions/presentation/prayer_settings_card.dart';
 import 'package:school_followup/features/institutions/presentation/settings_page.dart';
 import 'package:school_followup/core/time/institution_today.dart';
@@ -154,6 +156,38 @@ void main() {
       expect(find.descendant(of: find.byType(FormCard).first, matching: find.byKey(const Key('name'))), findsOneWidget);
       expect(find.descendant(of: find.byType(FormCard).first, matching: find.byKey(const Key('submit'))), findsOneWidget);
       expect(find.descendant(of: find.byType(FormCard).last, matching: find.byKey(const Key('prayerSave'))), findsOneWidget);
+    });
+  });
+
+  group('sign-in pages', () {
+    for (final night in [false, true]) {
+      testWidgets('${night ? 'night' : 'day'}: the band is the header gradient, the form a card under it', (tester) async {
+        await _open(tester, '/login', night: night, signedIn: false);
+        final band = tester.widget<Container>(find.byKey(const Key('authBrandBand')));
+        final p = night ? AppPalette.night : AppPalette.day;
+        expect(((band.decoration! as BoxDecoration).gradient! as LinearGradient).colors, [p.headerFrom, p.headerTo]);
+        expect(tester.widget<BrandLockup>(find.byType(BrandLockup)).variant, AppLogoVariant.onTeal);
+        final card = tester.widget<Container>(find.byKey(const Key('authCard')));
+        expect((card.decoration! as BoxDecoration).color, p.card);
+      });
+    }
+
+    testWidgets('login fits 360×640 at 1.0: the sign-in button is on screen without scrolling', (tester) async {
+      tester.view.padding = const FakeViewPadding(top: 24);
+      await _open(tester, '/login', signedIn: false, size: const Size(360, 640));
+      expect(tester.getRect(find.byKey(const Key('submit'))).bottom, lessThanOrEqualTo(640));
+      expect(find.byKey(const Key('submit')).hitTestable(), findsOneWidget);
+    });
+
+    test("Google's button: its light colors by day, its dark ones at night, all readable", () {
+      final day = googleButtonColors(Brightness.light);
+      final night = googleButtonColors(Brightness.dark);
+      expect(day.fill, const Color(0xFFFFFFFF));
+      expect(night.fill, const Color(0xFF131314));
+      for (final (c, ground) in [(day, AppPalette.day.card), (night, AppPalette.night.card)]) {
+        expect(contrastRatio(c.text, c.fill), greaterThanOrEqualTo(4.5));
+        expect(contrastRatio(c.line, ground), greaterThanOrEqualTo(3));
+      }
     });
   });
 

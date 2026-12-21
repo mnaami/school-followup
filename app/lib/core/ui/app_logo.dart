@@ -60,7 +60,6 @@ class BrandLockup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final onTeal = variant == AppLogoVariant.onTeal;
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -71,7 +70,7 @@ class BrandLockup extends StatelessWidget {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: context.colors.headerFrom,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: AppRadius.cardAll,
           ),
           child: const AppLogo(size: 40, variant: AppLogoVariant.onTeal),
         ),
@@ -82,14 +81,14 @@ class BrandLockup extends StatelessWidget {
           children: [
             Text(
               l.appTitle,
-              style: text.titleLarge?.copyWith(
+              style: AppType.barTitle.copyWith(
                 color: onTeal ? context.colors.onHeader : context.colors.ink,
               ),
             ),
             if (showTagline)
               Text(
                 l.appTagline,
-                style: text.bodySmall?.copyWith(
+                style: AppType.small.copyWith(
                   color: onTeal ? context.colors.onHeaderSoft : context.colors.inkSoft,
                 ),
               ),
