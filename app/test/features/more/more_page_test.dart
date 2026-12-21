@@ -106,11 +106,16 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
     await tester.pumpAndSettle();
 
+    // The page is longer than the test screen: bring the last row into view.
+    await tester.ensureVisible(find.byKey(const Key('moreLogout')));
+    await tester.pumpAndSettle();
     await tapAndWait(tester, find.byKey(const Key('moreLogout')));
     expect(find.text('حصص لم تُرسل بعد'), findsOneWidget);
     await tapAndWait(tester, find.byKey(const Key('logoutStay')));
     expect(h.location, '/more', reason: 'still signed in');
 
+    await tester.ensureVisible(find.byKey(const Key('moreLogout')));
+    await tester.pumpAndSettle();
     await tapAndWait(tester, find.byKey(const Key('moreLogout')));
     await tapAndWait(tester, find.byKey(const Key('logoutAnyway')));
     expect(h.location, startsWith('/login'));

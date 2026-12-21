@@ -1,5 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:school_followup/core/ui/form_card.dart';
+import 'package:school_followup/core/ui/grouped_card.dart';
+import 'package:school_followup/core/ui/large_title_page.dart';
+import 'package:school_followup/core/ui/tokens.dart';
+import 'package:school_followup/core/ui/topic_disc.dart';
+import 'package:school_followup/features/institutions/presentation/prayer_settings_card.dart';
+import 'package:school_followup/features/institutions/presentation/settings_page.dart';
 import 'package:school_followup/core/time/institution_today.dart';
 import 'package:school_followup/features/roster/data/roster_repository.dart';
 
@@ -45,8 +52,61 @@ Future<Harness> _open(
   return h;
 }
 
+Finder _in(String key, Finder f) => find.descendant(of: find.byKey(Key(key)), matching: f);
+
+Topic _topicOf(WidgetTester tester, String key) => tester.widget<TopicDisc>(_in(key, find.byType(TopicDisc))).topic;
+
 void main() {
   setUpAll(loadUiFont);
+
+  group('«المزيد»', () {
+    testWidgets('large title, grouped rows with discs, sign-out alone and last in the bad color', (tester) async {
+      await _open(tester, '/more');
+      expect(find.byType(LargeTitlePage), findsOneWidget);
+      expect(_topicOf(tester, 'moreInstitutions'), Topic.classes);
+      expect(_topicOf(tester, 'morePrayerTimes'), Topic.prayerTimes);
+      expect(_topicOf(tester, 'moreLanguage'), Topic.language);
+      expect(find.text('الولاية وتصحيح الأوقات'), findsOneWidget);
+      final order = ['moreInstitutions', 'morePrayerTimes', 'moreSettings', 'moreLanguage', 'moreTheme', 'moreLogout'];
+      final tops = [for (final k in order) tester.getTopLeft(find.byKey(Key(k))).dy];
+      expect(tops, [...tops]..sort());
+      // Sign-out: a card of its own, its title in the bad color.
+      final logoutCard = find.ancestor(of: find.byKey(const Key('moreLogout')), matching: find.byType(GroupedCard));
+      expect(find.descendant(of: logoutCard, matching: find.byType(TopicDisc)), findsNothing);
+      expect(tester.widget<GroupedCard>(logoutCard).children, hasLength(1));
+      final title = tester.widget<Text>(_in('moreLogout', find.text('تسجيل الخروج')));
+      expect(title.style?.color, AppPalette.day.bad);
+    });
+
+    testWidgets('prayer times: admins only, one tap to the prayer card', (tester) async {
+      await _open(tester, '/more', size: const Size(360, 740));
+      await tester.tap(find.byKey(const Key('morePrayerTimes')));
+      await waitForLoad(tester);
+      expect(find.byType(SettingsPage), findsOneWidget);
+      final card = find.byKey(const Key('prayerSettings'));
+      expect(card, findsOneWidget);
+      // At the top of the screen, under the bar.
+      expect(tester.getTopLeft(card).dy, lessThan(200));
+      expect(find.byType(PrayerSettingsCard).hitTestable(), findsOneWidget);
+
+      // A teacher of i2: no prayer times row.
+      await tester.pumpWidget(const SizedBox());
+      await _open(tester, '/more', prefs: {'current_institution_id': 'i2'});
+      expect(find.byKey(const Key('morePrayerTimes')), findsNothing);
+      expect(find.byKey(const Key('moreSettings')), findsNothing);
+    });
+  });
+
+  group('settings', () {
+    testWidgets('the institution form and the prayer times are two cards', (tester) async {
+      await _open(tester, '/i/i1/settings');
+      expect(find.byType(LargeTitlePage), findsOneWidget);
+      expect(find.byType(FormCard), findsNWidgets(2));
+      expect(find.descendant(of: find.byType(FormCard).first, matching: find.byKey(const Key('name'))), findsOneWidget);
+      expect(find.descendant(of: find.byType(FormCard).first, matching: find.byKey(const Key('submit'))), findsOneWidget);
+      expect(find.descendant(of: find.byType(FormCard).last, matching: find.byKey(const Key('prayerSave'))), findsOneWidget);
+    });
+  });
 
   group('error blocks grow to fit', () {
     for (final what in ['members', 'invitations']) {

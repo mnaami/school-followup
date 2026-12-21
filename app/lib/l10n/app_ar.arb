@@ -730,6 +730,7 @@
   "tabNotifications": "الإشعارات",
   "tabMore": "المزيد",
   "moreTitle": "المزيد",
+  "morePrayerTimesHint": "الولاية وتصحيح الأوقات",
   "saveWithCount": "حفظ الحصة · {done} من {total}",
   "@saveWithCount": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
   "recordSubtitle": "{className} · {day}",

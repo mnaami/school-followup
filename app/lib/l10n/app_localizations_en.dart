@@ -1418,6 +1418,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreTitle => 'More';
 
   @override
+  String get morePrayerTimesHint => 'Wilaya and time adjustments';
+
+  @override
   String saveWithCount(int done, int total) {
     return 'Save session · $done of $total';
   }

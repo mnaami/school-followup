@@ -2570,6 +2570,12 @@ abstract class AppLocalizations {
   /// **'المزيد'**
   String get moreTitle;
 
+  /// No description provided for @morePrayerTimesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الولاية وتصحيح الأوقات'**
+  String get morePrayerTimesHint;
+
   /// No description provided for @saveWithCount.
   ///
   /// In ar, this message translates to:

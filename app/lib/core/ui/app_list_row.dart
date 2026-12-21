@@ -24,6 +24,7 @@ class AppListRow extends StatelessWidget {
     this.below,
     this.subtitleMaxLines = 1,
     this.dense = false,
+    this.titleColor,
     this.onTap,
   });
 
@@ -45,6 +46,9 @@ class AppListRow extends StatelessWidget {
   /// Lower, for long lists that are worked through (recording a session): less
   /// padding, and no extra lines with large text.
   final bool dense;
+
+  /// The title's color when it is not ink (sign-out in the bad color).
+  final Color? titleColor;
   final VoidCallback? onTap;
 
   @override
@@ -109,7 +113,7 @@ class AppListRow extends StatelessWidget {
                 title,
                 maxLines: 1 + more,
                 overflow: TextOverflow.ellipsis,
-                style: AppType.rowTitle.copyWith(color: p.ink),
+                style: AppType.rowTitle.copyWith(color: titleColor ?? p.ink),
               ),
               if (subtitleWidget != null)
                 subtitleWidget!

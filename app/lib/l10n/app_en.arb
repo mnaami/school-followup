@@ -412,6 +412,7 @@
   "tabNotifications": "Notifications",
   "tabMore": "More",
   "moreTitle": "More",
+  "morePrayerTimesHint": "Wilaya and time adjustments",
   "saveWithCount": "Save session · {done} of {total}",
   "recordSubtitle": "{className} · {day}",
   "recordSuggested": "Next: {label}",

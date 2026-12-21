@@ -1421,6 +1421,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreTitle => 'المزيد';
 
   @override
+  String get morePrayerTimesHint => 'الولاية وتصحيح الأوقات';
+
+  @override
   String saveWithCount(int done, int total) {
     return 'حفظ الحصة · $done من $total';
   }
