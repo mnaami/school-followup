@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:school_followup/core/time/institution_today.dart';
 import 'package:school_followup/core/ui/tokens.dart';
+import 'package:school_followup/features/progress/presentation/hizb_map.dart';
 
 import '../../core/fake_backend.dart';
 import '../auth/auth_harness.dart';
@@ -298,6 +299,26 @@ void main() {
     expect(revision.color, AppPalette.day.cardSoft);
     expect((revision.border! as Border).top.color, AppPalette.day.warnStrong);
     expect((revision.border! as Border).top.width, 2);
+  });
+
+  testWidgets('a hizb needing revision carries a mark besides its color, as its legend does', (tester) async {
+    await _open(tester);
+    Finder mark(String of) => find.descendant(of: find.byKey(Key(of)), matching: find.byIcon(hizbRevisionIcon));
+    // hizb 4 is fully memorized and needs revision: the fill alone is the
+    // same as a memorized one.
+    expect(_deco(tester, 4).color, _deco(tester, 1).color);
+    expect(mark('hizbCell-4'), findsOneWidget);
+    expect(mark('hizbCell-3'), findsOneWidget);
+    expect(mark('hizbCell-1'), findsNothing);
+    expect(mark('hizbCell-2'), findsNothing);
+    expect(mark('legend-revision'), findsOneWidget);
+    for (final key in ['legend-memorized', 'legend-partial', 'legend-none']) {
+      expect(mark(key), findsNothing, reason: key);
+    }
+    // The mark reads on the fill it sits on.
+    final p = AppPalette.day;
+    final icon = tester.widget<Icon>(mark('hizbCell-4'));
+    expect(contrastRatio(icon.color!, p.accent), greaterThanOrEqualTo(3));
   });
 
   testWidgets('surahLabelsUseQuranFont', (tester) async {

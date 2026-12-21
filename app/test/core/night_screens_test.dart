@@ -96,4 +96,21 @@ void main() {
     final almost = Color.alphaBlend(hizbFill(p, 0.99), p.page);
     expect(contrastRatio(almost, p.accent), greaterThan(2));
   });
+
+  for (final (theme, p) in [('night', AppPalette.night), ('day', AppPalette.day)]) {
+    test('$theme: a hizb number reads on every fill of the card', () {
+      for (var eighth = 0; eighth <= 8; eighth++) {
+        final seen = Color.alphaBlend(hizbFill(p, eighth / 8), p.card);
+        expect(contrastRatio(p.onFill(seen), seen), greaterThanOrEqualTo(4.5), reason: '$eighth/8');
+      }
+    });
+
+    test('$theme: a slightly memorized hizb is told apart from an empty one', () {
+      final none = Color.alphaBlend(hizbFill(p, 0), p.card);
+      for (var eighth = 1; eighth < 8; eighth++) {
+        final partial = Color.alphaBlend(hizbFill(p, eighth / 8), p.card);
+        expect(contrastRatio(partial, none), greaterThanOrEqualTo(1.5), reason: '$eighth/8 against none');
+      }
+    });
+  }
 }

@@ -59,6 +59,7 @@ class HizbMap extends StatelessWidget {
               label: l.legendRevision,
               border: colors.warnStrong,
               borderWidth: _revisionBorder,
+              mark: true,
             ),
             _Legend(
               swatchKey: const Key('legend-none'),
@@ -76,13 +77,32 @@ class HizbMap extends StatelessWidget {
 /// The outline of a hizb that needs revision (cells and legend alike).
 const _revisionBorder = 2.0;
 
+/// The revision mark in a cell; the legend's fills its swatch.
+const _markSize = 12.0;
+
 /// Neutral when nothing is memorized, solid accent when all, in between an
-/// accent whose opacity follows the fraction (less by night, where light text
-/// has to stay readable on it).
+/// accent whose opacity follows the fraction: from the first eighth on it
+/// stands apart from an empty cell (1.5:1), and its number reads (4.5:1).
 Color hizbFill(AppPalette p, double fraction) {
   if (fraction >= 1) return p.accent;
   if (fraction <= 0) return p.cardSoft;
-  return p.accent.withValues(alpha: 0.2 + (p.isNight ? 0.3 : 0.6) * fraction);
+  return p.isNight
+      ? p.accent.withValues(alpha: 0.25 + 0.3 * fraction)
+      : p.accent.withValues(alpha: 0.3 + 0.55 * fraction);
+}
+
+/// The sign of a hizb that needs revision besides its outline, so that a
+/// memorized one that needs revision is not told by color alone.
+const hizbRevisionIcon = Icons.refresh;
+
+class _RevisionMark extends StatelessWidget {
+  const _RevisionMark({required this.color, required this.size});
+
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Icon(hizbRevisionIcon, size: size, color: color);
 }
 
 class _HizbCell extends StatelessWidget {
@@ -112,6 +132,7 @@ class _HizbCell extends StatelessWidget {
       excludeSemantics: true,
       onTap: () => _show(context),
       child: Stack(
+        key: Key('hizbCell-${hizb.number}'),
         children: [
           Positioned.fill(
             child: Container(
@@ -133,6 +154,12 @@ class _HizbCell extends StatelessWidget {
               ),
             ),
           ),
+          if (hizb.needsRevision)
+            PositionedDirectional(
+              top: 2,
+              end: 2,
+              child: _RevisionMark(color: textColor, size: _markSize),
+            ),
           // Above the painted fill so the splash is visible.
           Positioned.fill(
             child: Material(
@@ -184,6 +211,7 @@ class _Legend extends StatelessWidget {
     required this.label,
     this.border,
     this.borderWidth = 1,
+    this.mark = false,
   });
 
   final Key swatchKey;
@@ -191,6 +219,9 @@ class _Legend extends StatelessWidget {
   final String label;
   final Color? border;
   final double borderWidth;
+
+  /// Drawn with the revision mark, as such cells are.
+  final bool mark;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -200,6 +231,7 @@ class _Legend extends StatelessWidget {
         key: swatchKey,
         width: AppSize.swatch,
         height: AppSize.swatch,
+        alignment: Alignment.center,
         decoration: BoxDecoration(
           color: color,
           borderRadius: AppRadius.swatchAll,
@@ -207,6 +239,12 @@ class _Legend extends StatelessWidget {
               ? null
               : Border.all(color: border!, width: borderWidth),
         ),
+        child: mark
+            ? _RevisionMark(
+                color: context.colors.onFill(Color.alphaBlend(color, context.colors.card)),
+                size: AppSize.swatch - 2 * borderWidth,
+              )
+            : null,
       ),
       const SizedBox(width: AppSpace.xs),
       Text(
