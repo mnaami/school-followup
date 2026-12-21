@@ -161,7 +161,7 @@ class HeaderOutboxBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButtonTheme(
     data: IconButtonThemeData(style: IconButton.styleFrom(foregroundColor: context.colors.onHeader)),
-    child: const OutboxBadge(),
+    child: const OutboxBadge(onHeader: true),
   );
 }
 

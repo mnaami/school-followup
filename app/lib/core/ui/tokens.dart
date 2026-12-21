@@ -54,6 +54,12 @@ abstract final class AppSize {
   static const progressBar = 6.0;
   static const bottomBar = 72.0;
 
+  /// A count badge on the corner of an icon (Material's large badge).
+  static const badge = 16.0;
+
+  /// The light ring around a refused-save badge on the home header.
+  static const badgeRing = 1.5;
+
   /// Small icons inside avatars and chips.
   static const iconSm = 20.0;
 

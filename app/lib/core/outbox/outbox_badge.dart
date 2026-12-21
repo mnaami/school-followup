@@ -20,8 +20,14 @@ bool outboxBadgeShown(WidgetRef ref) {
 /// App-bar action showing how many saves are still waiting to reach the
 /// server. Hidden when nothing is pending or failed; turns to the error
 /// colour when a save was refused. Tapping it opens the outbox sheet.
+///
+/// [onHeader]: on the home header's gradient, where the accent and the bad
+/// red do not read by day. Waiting saves then show a light disc with digits of
+/// the header's color; a refused save its bad red inside a light ring.
 class OutboxBadge extends ConsumerWidget {
-  const OutboxBadge({super.key});
+  const OutboxBadge({super.key, this.onHeader = false});
+
+  final bool onHeader;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -35,21 +41,45 @@ class OutboxBadge extends ConsumerWidget {
     // The theme's scheme maps to the tokens (error = bad, primary = primary).
     final scheme = Theme.of(context).colorScheme;
     final warn = failed > 0 || unreadable;
+    final label = Text(pending > 0 ? '$pending' : '!');
+    final p = context.colors;
+    final Widget badge;
+    if (!onHeader) {
+      badge = Badge(
+        backgroundColor: warn ? scheme.error : scheme.primary,
+        textColor: warn ? scheme.onError : scheme.onPrimary,
+        label: label,
+        child: _icon(warn),
+      );
+    } else if (!warn) {
+      badge = Badge(backgroundColor: p.onHeader, textColor: p.headerFrom, label: label, child: _icon(warn));
+    } else {
+      // The ring is the badge's own pill; the red fill sits inside it.
+      badge = Badge(
+        backgroundColor: p.onHeader,
+        textColor: scheme.onError,
+        padding: const EdgeInsets.all(AppSize.badgeRing),
+        largeSize: AppSize.badge + 2 * AppSize.badgeRing,
+        label: Container(
+          constraints: const BoxConstraints(minWidth: AppSize.badge, minHeight: AppSize.badge),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpace.xs),
+          alignment: Alignment.center,
+          decoration: ShapeDecoration(shape: const StadiumBorder(), color: scheme.error),
+          child: label,
+        ),
+        child: _icon(warn),
+      );
+    }
     return IconButton(
       key: const Key('outboxBadge'),
       tooltip: warn ? l.outboxBadgeFailedTooltip : l.outboxBadgeTooltip,
       onPressed: () => showOutboxSheet(context),
-      icon: Badge(
-        backgroundColor: warn ? scheme.error : scheme.primary,
-        textColor: warn ? scheme.onError : scheme.onPrimary,
-        label: Text(pending > 0 ? '$pending' : '!'),
-        child: Icon(
-          warn ? Icons.cloud_off_outlined : Icons.cloud_upload_outlined,
-        ),
-      ),
+      icon: badge,
     );
   }
 }
+
+Widget _icon(bool warn) => Icon(warn ? Icons.cloud_off_outlined : Icons.cloud_upload_outlined);
 
 Future<void> showOutboxSheet(BuildContext context) =>
     showModalBottomSheet<void>(

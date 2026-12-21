@@ -222,7 +222,14 @@ class HeaderIconButton extends StatelessWidget {
     color: context.colors.onHeader,
     tooltip: label,
     onPressed: onPressed,
-    icon: UnreadBadge(count: unread, child: Icon(icon)),
+    // A light disc with digits of the header's color: it reads on either end
+    // of the gradient, where the bad red of other badges would not by day.
+    icon: UnreadBadge(
+      count: unread,
+      backgroundColor: context.colors.onHeader,
+      textColor: context.colors.headerFrom,
+      child: Icon(icon),
+    ),
   );
 }
 
