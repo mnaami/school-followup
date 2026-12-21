@@ -198,11 +198,12 @@ class _ChildCard extends StatelessWidget {
                       Expanded(
                         child: Text(l.parentMemorized, style: AppType.rowTitle.copyWith(color: p.ink)),
                       ),
-                      Flexible(
+                      Expanded(
                         child: Text(
                           l.hizbOfTotal(formatHizb(child.hizbMemorized), child.hizbTotal),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
                           style: AppType.rowText.copyWith(color: p.inkSoft),
                         ),
                       ),
