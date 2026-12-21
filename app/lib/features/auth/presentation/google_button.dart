@@ -109,7 +109,7 @@ class _GoogleSignInSectionState extends ConsumerState<GoogleSignInSection> {
         ]),
         const SizedBox(height: AppSpace.lg),
         if (kIsWeb)
-          Center(child: _busy ? const CircularProgressIndicator() : googleWebButton())
+          Center(child: _busy ? const CircularProgressIndicator() : GoogleWebButtonFrame(child: googleWebButton()))
         else
           OutlinedButton.icon(
             key: const Key('google'),
@@ -121,4 +121,25 @@ class _GoogleSignInSectionState extends ConsumerState<GoogleSignInSection> {
       ],
     );
   }
+}
+
+/// Holds Google's web button. google_sign_in_web shows an English «Getting
+/// ready» text until its SDK is ready, with no way to replace it: here that
+/// text is transparent, so the placeholder is a blank space of the button's
+/// height (no jump when the button appears). The button itself is an HTML
+/// view, which the text style does not reach; its language is set with
+/// `locale: 'ar'` in google_web_button_web.dart.
+class GoogleWebButtonFrame extends StatelessWidget {
+  const GoogleWebButtonFrame({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: AppSize.minTouch,
+    child: DefaultTextStyle.merge(
+      style: const TextStyle(color: Colors.transparent),
+      child: child,
+    ),
+  );
 }
