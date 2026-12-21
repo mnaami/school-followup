@@ -8,6 +8,7 @@ import '../../../core/ui/app_list_row.dart';
 import '../../../core/ui/format_date.dart';
 import '../../../core/ui/format_number.dart';
 import '../../../core/ui/format_slot.dart';
+import '../../../core/ui/initial_avatar.dart';
 import '../../../core/ui/kpi_card.dart';
 import '../../../core/ui/quick_action.dart';
 import '../../../core/ui/section_header.dart';
@@ -198,7 +199,7 @@ class _ClassRow extends StatelessWidget {
         : (l.homeNotRecordedToday, PillTone.warn);
     return AppListRow(
       key: Key('homeClass-${item.classId}'),
-      avatarText: item.name,
+      leading: InitialAvatar(classInitial(item.name)),
       title: item.name,
       subtitle: subtitle,
       subtitleMaxLines: hasSchedule ? 2 : 1,

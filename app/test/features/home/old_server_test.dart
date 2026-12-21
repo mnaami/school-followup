@@ -27,8 +27,8 @@ void main() {
     expect(find.text('1 من 2'), findsOneWidget, reason: 'expected falls back to the class count');
     final row = find.byKey(const Key('homeClass-c1'));
     expect(row, findsOneWidget);
-    // The row's disc shows the class's first letter before its lines.
-    expect(textIn(tester, row), 'ح | حلقة أ | 14 طالبًا · آخر حصة أمس | لم تُسجَّل اليوم', reason: 'as before the feature');
+    // The row's disc shows the class's own letter before its lines.
+    expect(textIn(tester, row), 'أ | حلقة أ | 14 طالبًا · آخر حصة أمس | لم تُسجَّل اليوم', reason: 'as before the feature');
     expect(find.descendant(of: find.byKey(const Key('homeClass-c2')), matching: find.text('تمّ اليوم')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
