@@ -1122,13 +1122,14 @@
               "type" : "integer"
             },
             "description" : "Minutes -15..15 per FAJR, DHUHR, ASR, MAGHRIB, ISHA; a missing key is 0",
-            "type" : [ "null", "object" ]
+            "type" : "object"
           },
           "wilaya" : {
             "description" : "Wilaya code \"01\"..\"69\"; null clears it",
             "type" : [ "null", "string" ]
           }
         },
+        "required" : [ "corrections" ],
         "type" : "object"
       },
       "PrayerSettingsResponse" : {

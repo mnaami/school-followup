@@ -3,7 +3,7 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:api_client/src/model/model_null.dart';
+import 'package:built_collection/built_collection.dart';
 import 'package:built_value/built_value.dart';
 import 'package:built_value/serializer.dart';
 
@@ -18,7 +18,7 @@ part 'prayer_settings_request.g.dart';
 abstract class PrayerSettingsRequest implements Built<PrayerSettingsRequest, PrayerSettingsRequestBuilder> {
   /// Minutes -15..15 per FAJR, DHUHR, ASR, MAGHRIB, ISHA; a missing key is 0
   @BuiltValueField(wireName: r'corrections')
-  ModelNull<String, int>? get corrections;
+  BuiltMap<String, int> get corrections;
 
   /// Wilaya code \"01\"..\"69\"; null clears it
   @BuiltValueField(wireName: r'wilaya')
@@ -47,13 +47,11 @@ class _$PrayerSettingsRequestSerializer implements PrimitiveSerializer<PrayerSet
     PrayerSettingsRequest object, {
     FullType specifiedType = FullType.unspecified,
   }) sync* {
-    if (object.corrections != null) {
-      yield r'corrections';
-      yield serializers.serialize(
-        object.corrections,
-        specifiedType: const FullType(ModelNull<String, int>),
-      );
-    }
+    yield r'corrections';
+    yield serializers.serialize(
+      object.corrections,
+      specifiedType: const FullType(BuiltMap, [FullType(String), FullType(int)]),
+    );
     if (object.wilaya != null) {
       yield r'wilaya';
       yield serializers.serialize(
@@ -87,9 +85,9 @@ class _$PrayerSettingsRequestSerializer implements PrimitiveSerializer<PrayerSet
         case r'corrections':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType(ModelNull<String, int>),
-          ) as ModelNull<String, int>;
-          result.corrections = valueDes;
+            specifiedType: const FullType(BuiltMap, [FullType(String), FullType(int)]),
+          ) as BuiltMap<String, int>;
+          result.corrections.replace(valueDes);
           break;
         case r'wilaya':
           final valueDes = serializers.deserialize(

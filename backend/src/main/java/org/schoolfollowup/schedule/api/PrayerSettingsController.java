@@ -27,7 +27,9 @@ public class PrayerSettingsController {
 
     public record PrayerSettingsRequest(
         @Nullable @Schema(description = "Wilaya code \"01\"..\"69\"; null clears it") String wilaya,
-        @Nullable @Schema(description = "Minutes -15..15 per FAJR, DHUHR, ASR, MAGHRIB, ISHA; a missing key is 0")
+        // Required in the contract (the repo marks every non-@Nullable record component required, and a
+        // nullable map generates a broken Dart type); the server still accepts a body without it (all zeros).
+        @Schema(description = "Minutes -15..15 per FAJR, DHUHR, ASR, MAGHRIB, ISHA; a missing key is 0")
         Map<String, Integer> corrections) {}
 
     public record PrayerSettingsResponse(@Nullable String wilaya,

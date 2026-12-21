@@ -71,6 +71,18 @@ class PrayerSettingsIT {
     }
 
     @Test
+    void putWithoutCorrectionsResetsThemToZero() throws Exception {
+        var api = new Api(port);
+        var admin = TestUsers.register(api, "ps-nocorr");
+        UUID iid = TestTenants.institution(api, admin);
+        api.put(url(iid), admin.accessToken(), "{\"wilaya\":\"16\",\"corrections\":{\"FAJR\":4}}");
+        assertThat(api.put(url(iid), admin.accessToken(), "{\"wilaya\":\"31\"}").statusCode()).isEqualTo(200);
+        var after = api.json(api.get(url(iid), admin.accessToken()));
+        assertThat(after.get("wilaya").asText()).isEqualTo("31");
+        assertThat(after.get("corrections").get("FAJR").asInt()).isZero();
+    }
+
+    @Test
     void invalidInput400() throws Exception {
         var api = new Api(port);
         var admin = TestUsers.register(api, "ps-invalid");
