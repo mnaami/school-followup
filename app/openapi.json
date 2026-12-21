@@ -771,6 +771,17 @@
         "required" : [ "displayName", "email", "relation", "userId" ],
         "type" : "object"
       },
+      "LocaleRequest" : {
+        "properties" : {
+          "locale" : {
+            "description" : "A supported language code: ar, en",
+            "minLength" : 1,
+            "type" : "string"
+          }
+        },
+        "required" : [ "locale" ],
+        "type" : "object"
+      },
       "LoginRequest" : {
         "properties" : {
           "email" : {
@@ -804,6 +815,9 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "locale" : {
+            "type" : "string"
+          },
           "membershipCount" : {
             "format" : "int32",
             "type" : "integer"
@@ -812,7 +826,7 @@
             "type" : "boolean"
           }
         },
-        "required" : [ "childrenCount", "displayName", "email", "emailVerified", "id", "membershipCount", "platformAdmin" ],
+        "required" : [ "childrenCount", "displayName", "email", "emailVerified", "id", "locale", "membershipCount", "platformAdmin" ],
         "type" : "object"
       },
       "MemberResponse" : {
@@ -1282,6 +1296,9 @@
             "format" : "uuid",
             "type" : "string"
           },
+          "label" : {
+            "type" : "string"
+          },
           "labelAr" : {
             "type" : "string"
           },
@@ -1290,7 +1307,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "archived", "color", "countsAsMemorized", "flagsRevision", "id", "labelAr", "rank" ],
+        "required" : [ "archived", "color", "countsAsMemorized", "flagsRevision", "id", "label", "labelAr", "rank" ],
         "type" : "object"
       },
       "Reached" : {
@@ -1706,11 +1723,14 @@
             "enum" : [ "QURAN", "GENERAL" ],
             "type" : "string"
           },
+          "name" : {
+            "type" : "string"
+          },
           "nameAr" : {
             "type" : "string"
           }
         },
-        "required" : [ "archived", "builtIn", "code", "id", "kind", "nameAr" ],
+        "required" : [ "archived", "builtIn", "code", "id", "kind", "name", "nameAr" ],
         "type" : "object"
       },
       "SubjectUpdateRequest" : {
@@ -6572,6 +6592,57 @@
           }
         },
         "tags" : [ "home" ]
+      }
+    },
+    "/api/v1/me/locale" : {
+      "put" : {
+        "operationId" : "setMyLocale",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LocaleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Conflict"
+          }
+        },
+        "tags" : [ "auth" ]
       }
     },
     "/api/v1/me/notifications" : {

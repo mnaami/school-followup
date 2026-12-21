@@ -64,7 +64,7 @@ final class StudentProgressProvider
   }
 }
 
-String _$studentProgressHash() => r'2602003e17fb6357b7da74e291946ac25373018c';
+String _$studentProgressHash() => r'ee5e227bd56da3b5367cde7c05f6e741e3ba10f5';
 
 final class StudentProgressFamily extends $Family
     with
@@ -148,7 +148,7 @@ final class StudentHistoryProvider
   }
 }
 
-String _$studentHistoryHash() => r'cba77a8a9d1710c4b189b3cdaf66d6c7954ced10';
+String _$studentHistoryHash() => r'c237d5e95d96d111e69d11f646e878e1da890c00';
 
 /// Entries and attendance (the API returns up to 500 items).
 
@@ -230,7 +230,7 @@ final class ClassOverviewProvider
   }
 }
 
-String _$classOverviewHash() => r'287bf6ced6355e60e497924367073f0fb7c9eef9';
+String _$classOverviewHash() => r'e24254becbc1d12d123f8a704043662bc6046197';
 
 final class ClassOverviewFamily extends $Family
     with
@@ -317,7 +317,7 @@ final class ProgressRatingLevelsProvider
 }
 
 String _$progressRatingLevelsHash() =>
-    r'0332b66dfd3f7fe7cdd9cdfa84b666353dd1a80b';
+    r'58969bd6f11e4d5b569124df1faa805b289b45eb';
 
 /// Rating levels, for chip colours. Failing to load them only loses the colours.
 
@@ -494,7 +494,7 @@ final class SubjectNamesProvider
   }
 }
 
-String _$subjectNamesHash() => r'af78028a6f627f7bd126842a10ff793dd23fbee0';
+String _$subjectNamesHash() => r'85b8c5b809909801333fb8e7163f54fd0b84a274';
 
 /// Subject names by id, archived ones included (old sessions keep theirs).
 

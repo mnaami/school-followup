@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_controller.dart';
+import '../../../core/l10n/language_picker.dart';
 import '../../../core/ui/problem_mapper.dart';
 import '../../../core/ui/submit_button.dart';
 import '../../../core/ui/validators.dart';
@@ -10,6 +11,7 @@ import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import 'auth_scaffold.dart';
 import 'google_button.dart';
+import 'google_web_button.dart' if (dart.library.js_interop) 'google_web_button_web.dart';
 import 'password_field.dart';
 
 /// Appends the page to return to after signing in, when there is one.
@@ -114,6 +116,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             ),
           ],
         ),
+        const SizedBox(height: AppSpace.sm),
+        const LanguagePicker(onSaved: reloadGoogleLanguage),
       ],
     );
   }

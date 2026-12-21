@@ -13,9 +13,16 @@ public class Api {
     private static final JsonMapper MAPPER = new JsonMapper();
     private final HttpClient client = HttpClient.newHttpClient();
     private final String base;
+    private final String language;
 
     public Api(int port) {
+        this(port, null);
+    }
+
+    /** Sends {@code language} as {@code X-App-Language} on every request, as the app does. */
+    public Api(int port, String language) {
         this.base = "http://localhost:" + port;
+        this.language = language;
     }
 
     public HttpResponse<String> get(String path, String token) throws Exception {
@@ -42,6 +49,9 @@ public class Api {
         var builder = HttpRequest.newBuilder(URI.create(base + path));
         if (token != null) {
             builder.header("Authorization", "Bearer " + token);
+        }
+        if (language != null) {
+            builder.header("X-App-Language", language);
         }
         if (jsonBody != null) {
             builder.header("Content-Type", "application/json");

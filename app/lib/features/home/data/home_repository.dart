@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/api.dart';
 import '../../../core/auth/auth_controller.dart';
+import '../../../core/l10n/app_language.dart';
 import '../../../core/outbox/outbox_providers.dart';
 import '../../children/data/children_repository.dart' show NotSignedIn;
 
@@ -21,6 +22,7 @@ String? _watchUserId(Ref ref) => ref.watch(
 /// The teacher and admin home of institution [iid], with the unread count.
 @riverpod
 Future<HomeResponse> staffHome(Ref ref, String iid) async {
+  ref.watch(appLanguageProvider); // the labels come in the app's language
   if (_watchUserId(ref) == null) throw const NotSignedIn();
   // A session of this institution reached the server: «تمّ اليوم» and the
   // counts changed. (The home stays alive under the unread badge, so it would
@@ -35,6 +37,7 @@ Future<HomeResponse> staffHome(Ref ref, String iid) async {
 /// the unread count.
 @riverpod
 Future<ParentHomeResponse> parentHome(Ref ref) async {
+  ref.watch(appLanguageProvider); // the labels come in the app's language
   if (_watchUserId(ref) == null) throw const NotSignedIn();
   final res = await ref.watch(apiClientProvider).getHomeApi().getMyHome();
   return res.data!;

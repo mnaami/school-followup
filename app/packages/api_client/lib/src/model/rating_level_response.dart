@@ -16,6 +16,7 @@ part 'rating_level_response.g.dart';
 /// * [countsAsMemorized] 
 /// * [flagsRevision] 
 /// * [id] 
+/// * [label] 
 /// * [labelAr] 
 /// * [rank] 
 @BuiltValue()
@@ -34,6 +35,9 @@ abstract class RatingLevelResponse implements Built<RatingLevelResponse, RatingL
 
   @BuiltValueField(wireName: r'id')
   String get id;
+
+  @BuiltValueField(wireName: r'label')
+  String get label;
 
   @BuiltValueField(wireName: r'labelAr')
   String get labelAr;
@@ -87,6 +91,11 @@ class _$RatingLevelResponseSerializer implements PrimitiveSerializer<RatingLevel
     yield r'id';
     yield serializers.serialize(
       object.id,
+      specifiedType: const FullType(String),
+    );
+    yield r'label';
+    yield serializers.serialize(
+      object.label,
       specifiedType: const FullType(String),
     );
     yield r'labelAr';
@@ -156,6 +165,13 @@ class _$RatingLevelResponseSerializer implements PrimitiveSerializer<RatingLevel
             specifiedType: const FullType(String),
           ) as String;
           result.id = valueDes;
+          break;
+        case r'label':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.label = valueDes;
           break;
         case r'labelAr':
           final valueDes = serializers.deserialize(

@@ -43,7 +43,7 @@ class DroppedWorkLoggingTest {
 
     @Test
     void rejectedNotificationCreationLogsSessionAndInstitution() {
-        NotificationService service = new NotificationService(null, mock(DeviceTokenRepository.class), null, null,
+        NotificationService service = new NotificationService(null, mock(DeviceTokenRepository.class), null, null, null,
             null, null, null, null, null, null, null, mock(PlatformTransactionManager.class), Clock.systemUTC(), FULL);
         UUID session = UUID.randomUUID();
         UUID institution = UUID.randomUUID();

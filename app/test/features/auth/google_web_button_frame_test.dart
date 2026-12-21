@@ -23,12 +23,13 @@ void main() {
     expect(tester.getSize(find.byType(GoogleWebButtonFrame)).height, AppSize.minTouch);
   });
 
-  test('web/index.html loads Google Identity Services in Arabic', () {
+  test('web/index.html loads Google Identity Services in the app language, Arabic by default', () {
     // GIS words its button from the script URL's `hl`, whatever the button's
     // `locale`; google_identity_services_web injects the script without one.
     final html = File('web/index.html').readAsStringSync();
     expect(html, contains("'https://accounts.google.com/gsi/client'"));
-    expect(html, contains("'?hl=ar'"));
+    expect(html, contains("var language = 'ar';"));
+    expect(html, contains("localStorage.getItem('flutter.app_language')"), reason: 'where shared_preferences keeps it');
     expect(
       html.indexOf('gsi/client'),
       lessThan(html.indexOf('flutter_bootstrap.js')),
@@ -36,7 +37,7 @@ void main() {
     );
     // Restored before the rewrite, which may throw (Trusted Types enforced).
     final hook = html.substring(html.indexOf('instanceof HTMLScriptElement'));
-    expect(hook.indexOf('Node.prototype.appendChild = append'), lessThan(hook.indexOf("child.src = gsi + '?hl=ar'")));
+    expect(hook.indexOf('Node.prototype.appendChild = append'), lessThan(hook.indexOf("child.src = gsi + '?hl='")));
     expect(hook, contains('try {'));
     expect(hook, contains('catch (e)'));
   });

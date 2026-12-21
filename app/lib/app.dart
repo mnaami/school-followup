@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/l10n/app_language.dart';
 import 'core/router.dart';
 import 'core/theme.dart';
 import 'l10n/app_localizations.dart';
@@ -16,8 +17,8 @@ class SchoolFollowupApp extends ConsumerWidget {
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       routerConfig: ref.watch(routerProvider),
       theme: buildTheme(),
-      locale: const Locale('ar'),
-      supportedLocales: const [Locale('ar')],
+      locale: ref.watch(appLanguageProvider),
+      supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,

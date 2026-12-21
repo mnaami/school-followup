@@ -98,10 +98,10 @@ class RatingChips extends StatelessWidget {
         for (final level in levels)
           RatingChip(
             key: Key('$keyPrefix-${level.id}'),
-            label: level.labelAr,
+            label: level.label,
             color: levelColor(level.color, fallback),
             selected: level.id == selectedId,
-            semanticLabel: semanticLabel(level.labelAr),
+            semanticLabel: semanticLabel(level.label),
             onTap: () => onTap(level.id),
           ),
       ],

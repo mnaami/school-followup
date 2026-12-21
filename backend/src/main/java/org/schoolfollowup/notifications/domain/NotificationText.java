@@ -4,13 +4,15 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
+import org.schoolfollowup.common.i18n.AppLanguage;
+import org.schoolfollowup.common.i18n.Messages;
 import org.schoolfollowup.progress.domain.EntryKind;
 import org.schoolfollowup.sessions.domain.Attendance;
 import org.springframework.stereotype.Component;
 
 /**
- * The Arabic title and body a parent reads, built once on the backend and stored with the notification. Pure; a
- * bean only so a test can make it fail.
+ * The title and body a parent reads, built once on the backend in the parent's language and stored with the
+ * notification. Pure; a bean only so a test can make it fail.
  */
 @Component
 public class NotificationText {
@@ -31,28 +33,32 @@ public class NotificationText {
             : NotificationType.SESSION_RECORDED;
     }
 
-    public Text build(String firstName, String subjectName, Attendance attendance, LocalDate date, List<Line> lines) {
+    public Text build(AppLanguage language, String firstName, String subjectName, Attendance attendance,
+                      LocalDate date, List<Line> lines) {
         if (typeOf(attendance) == NotificationType.ABSENT) {
-            String verb = attendance == Attendance.EXCUSED ? "غاب بعذر" : "غاب";
-            return text(firstName + " — غياب", verb + " عن حصة " + subjectName + " يوم " + date);
+            String body = attendance == Attendance.EXCUSED ? "notification.excused.body" : "notification.absent.body";
+            return text(Messages.get(language, "notification.absent.title", firstName),
+                Messages.get(language, body, subjectName, date));
         }
-        return text(firstName + " — حصة " + subjectName, sessionBody(attendance, lines));
+        return text(Messages.get(language, "notification.session.title", firstName, subjectName),
+            sessionBody(language, attendance, lines));
     }
 
-    private static String sessionBody(Attendance attendance, List<Line> lines) {
+    private static String sessionBody(AppLanguage language, Attendance attendance, List<Line> lines) {
         List<String> parts = new ArrayList<>();
         for (Line l : lines) {
-            String prefix = switch (l.kind()) {
-                case NEW -> "حفظ: ";
-                case REVISION -> "مراجعة: ";
+            String key = switch (l.kind()) {
+                case NEW -> "notification.entry.new";
+                case REVISION -> "notification.entry.revision";
                 case BASELINE -> null; // never part of a session
             };
-            if (prefix != null) {
-                parts.add(prefix + l.range() + (l.rating() == null ? "" : " (" + l.rating() + ")"));
+            if (key != null) {
+                parts.add(Messages.get(language, key, l.range()) + (l.rating() == null ? "" : " (" + l.rating() + ")"));
             }
         }
         if (parts.isEmpty()) {
-            return attendance == Attendance.LATE ? "متأخر" : "حاضر";
+            return Messages.get(language, attendance == Attendance.LATE
+                ? "notification.session.late" : "notification.session.present");
         }
         return String.join(SEPARATOR, parts);
     }

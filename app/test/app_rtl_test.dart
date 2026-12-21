@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:school_followup/app.dart';
 import 'package:school_followup/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:school_followup/core/auth/auth_controller.dart';
 import 'package:school_followup/core/retry_policy.dart';
 
 void main() {
@@ -30,10 +32,14 @@ void main() {
       ],
     );
 
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(
       ProviderScope(
         retry: appRetry,
-        overrides: [routerProvider.overrideWithValue(router)],
+        overrides: [
+          routerProvider.overrideWithValue(router),
+          sharedPreferencesProvider.overrideWithValue(await SharedPreferences.getInstance()),
+        ],
         child: const SchoolFollowupApp(),
       ),
     );

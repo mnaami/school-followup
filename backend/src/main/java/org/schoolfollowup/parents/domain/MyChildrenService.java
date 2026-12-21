@@ -9,6 +9,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.Nullable;
 import org.schoolfollowup.common.api.NotFoundException;
+import org.schoolfollowup.common.i18n.RequestLanguage;
 import org.schoolfollowup.progress.domain.Progress;
 import org.schoolfollowup.progress.domain.ProgressService;
 import org.schoolfollowup.roster.domain.ClassGroup;
@@ -95,11 +96,11 @@ public class MyChildrenService {
         return new Child(s, progress.institution(iid));
     }
 
-    /** Arabic names of the subjects, by ID. */
+    /** Names of the subjects in the request's language, by ID. */
     @Transactional(readOnly = true)
     public Map<UUID, String> subjectNames(Collection<UUID> subjectIds) {
         return subjects.findAllById(subjectIds).stream()
-            .collect(Collectors.toMap(Subject::getId, Subject::getNameAr));
+            .collect(Collectors.toMap(Subject::getId, s -> s.name(RequestLanguage.current())));
     }
 
     /** The name of each student's current class (open enrolment); students without one are absent. */

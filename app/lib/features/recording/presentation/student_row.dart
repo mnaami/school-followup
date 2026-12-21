@@ -84,7 +84,7 @@ class StudentRow extends ConsumerWidget {
       if (r != null) notifier.addRevision(sid, r.$1, r.$2);
     }
 
-    final suggestion = showQuran ? _suggestionLabel(q, st) : null;
+    final suggestion = showQuran ? _suggestionLabel(q, st, l) : null;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.xs),
       child: AppListRow(
@@ -207,12 +207,12 @@ class StudentRow extends ConsumerWidget {
 
   /// «مقترح: …» for the suggested NEW range, in the student's own riwaya and
   /// unit (the server's label while the structure is unavailable).
-  static String? _suggestionLabel(QuranStructure? q, StudentDraft st) {
+  static String? _suggestionLabel(QuranStructure? q, StudentDraft st, AppLocalizations l) {
     final s = st.suggestedNew;
     if (s == null) return null;
     if (q == null) return st.suggestedNewLabel;
     try {
-      return RangeFormatter.format(q, st.unit, s.$1, s.$2);
+      return RangeFormatter.format(q, st.unit, s.$1, s.$2, l);
     } on ArgumentError {
       return st.suggestedNewLabel;
     }
@@ -231,7 +231,7 @@ class StudentRow extends ConsumerWidget {
     if (e == null) return l.recordNoRange;
     if (q == null) return st.serverLabel(e) ?? '…';
     try {
-      return RangeFormatter.format(q, st.unit, e.fromIdx, e.toIdx);
+      return RangeFormatter.format(q, st.unit, e.fromIdx, e.toIdx, l);
     } on ArgumentError {
       return '${e.fromIdx}–${e.toIdx}';
     }

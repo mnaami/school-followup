@@ -6,6 +6,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.util.UUID;
 import org.schoolfollowup.common.domain.UuidV7;
+import org.schoolfollowup.common.i18n.AppLanguage;
 
 @Entity
 @Table(name = "rating_scale_level")
@@ -61,6 +62,7 @@ public class RatingLevel {
     public UUID getInstitutionId() { return institutionId; }
     public int getRank() { return rank; }
     public String getLabelAr() { return labelAr; }
+    public String label(AppLanguage language) { return DefaultRatingScale.displayLabel(labelAr, language); }
     public boolean isCountsAsMemorized() { return countsAsMemorized; }
     public boolean isFlagsRevision() { return flagsRevision; }
     public String getColor() { return color; }

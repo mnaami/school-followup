@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/auth/confirm_logout.dart';
+import '../../../core/l10n/language_picker.dart';
 import '../../../core/ui/page_width.dart';
 import '../../../core/ui/app_list_row.dart';
 import '../../../core/ui/tokens.dart';
@@ -12,7 +13,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../institutions/data/institutions_repository.dart';
 
 /// «المزيد»: the institution switcher, the children (for staff who are also
-/// parents), the settings (admins) and sign-out.
+/// parents), the settings (admins), the language and sign-out.
 class MorePage extends ConsumerWidget {
   const MorePage({super.key});
 
@@ -64,6 +65,14 @@ class MorePage extends ConsumerWidget {
               l.settingsTitle,
               () => context.push('/i/$iid/settings'),
             ),
+          row(
+            const Key('moreLanguage'),
+            Icons.language,
+            l.languageLabel,
+            () => showLanguageSheet(context),
+            subtitle: l.languageName,
+            action: true,
+          ),
           row(const Key('moreLogout'), Icons.logout, l.logout, () => confirmLogout(context, ref), action: true),
         ],
       )),

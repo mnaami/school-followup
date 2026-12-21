@@ -60,6 +60,7 @@ export 'package:api_client/src/model/labeled_range.dart';
 export 'package:api_client/src/model/last_new_dto.dart';
 export 'package:api_client/src/model/last_result_dto.dart';
 export 'package:api_client/src/model/linked_parent_dto.dart';
+export 'package:api_client/src/model/locale_request.dart';
 export 'package:api_client/src/model/login_request.dart';
 export 'package:api_client/src/model/me_dto.dart';
 export 'package:api_client/src/model/member_response.dart';

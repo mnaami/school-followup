@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
 
 // ignore_for_file: type=lint
 
@@ -92,7 +93,10 @@ abstract class AppLocalizations {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('ar')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('en'),
+  ];
 
   /// Application name shown in the title bar and task switcher
   ///
@@ -2678,6 +2682,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إضافة طالب'**
   String get studentsEmptyAdd;
+
+  /// No description provided for @languageLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللغة'**
+  String get languageLabel;
+
+  /// This language, named in itself: the language picker lists every ARB by it
+  ///
+  /// In ar, this message translates to:
+  /// **'العربية'**
+  String get languageName;
+
+  /// No description provided for @rangeSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة {name}'**
+  String rangeSurah(String name);
+
+  /// No description provided for @rangeJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجزء {n}'**
+  String rangeJuz(String n);
+
+  /// No description provided for @rangeHizb.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحزب {n}'**
+  String rangeHizb(String n);
+
+  /// No description provided for @rangeThumn.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثمن {n}'**
+  String rangeThumn(String n);
+
+  /// No description provided for @rangeRub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الربع {n}'**
+  String rangeRub(String n);
+
+  /// No description provided for @listSeparator.
+  ///
+  /// In ar, this message translates to:
+  /// **'، '**
+  String get listSeparator;
 }
 
 class _AppLocalizationsDelegate
@@ -2691,7 +2743,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['ar'].contains(locale.languageCode);
+      <String>['ar', 'en'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -2702,6 +2754,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'ar':
       return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
   }
 
   throw FlutterError(

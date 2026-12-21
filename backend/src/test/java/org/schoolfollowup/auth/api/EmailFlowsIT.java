@@ -12,6 +12,8 @@ import org.schoolfollowup.auth.infra.UserTokenRepository;
 import org.schoolfollowup.TestcontainersConfiguration;
 import org.schoolfollowup.support.Api;
 import org.schoolfollowup.support.CapturingMailer;
+import org.schoolfollowup.support.TestParents;
+import org.schoolfollowup.support.TestTenants;
 import org.schoolfollowup.support.TestUsers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -67,6 +69,37 @@ class EmailFlowsIT {
         var mail = mailer.awaitTo(user.email(), WAIT);
         assertThat(mail).isPresent();
         assertThat(mail.get().body()).contains("/verify-email?token=");
+    }
+
+    /** Every mail to an account, or to an invited address that has one, is in that account's language. */
+    @Test
+    void mailsUseTheRecipientsLanguage() throws Exception {
+        var arabic = new Api(port);
+        var admin = TestUsers.register(arabic, "lang-admin");
+        assertThat(mailer.awaitTo(admin.email(), WAIT).orElseThrow().subject()).isEqualTo("تأكيد بريدك الإلكتروني");
+        var user = TestUsers.register(new Api(port, "en"), "lang-en");
+        assertThat(mailer.awaitTo(user.email(), WAIT).orElseThrow().subject()).isEqualTo("Confirm your email address");
+
+        assertThat(arabic.post("/api/v1/auth/password/forgot", null, json("email", user.email())).statusCode())
+            .isEqualTo(202);
+        assertThat(mailer.awaitCount(user.email(), 2, WAIT).get(1).subject()).isEqualTo("Reset your password");
+
+        UUID iid = TestTenants.institution(arabic, admin);
+        String invitations = "/api/v1/institutions/" + iid + "/invitations";
+        String unknown = TestParents.unknownEmail("lang-new");
+        for (String email : new String[] {user.email(), unknown}) {
+            assertThat(arabic.post(invitations, admin.accessToken(),
+                "{\"email\":\"" + email + "\",\"role\":\"TEACHER\"}").statusCode()).isEqualTo(201);
+        }
+        assertThat(mailer.awaitCount(user.email(), 3, WAIT).get(2).subject()).startsWith("Invitation to join ");
+        assertThat(mailer.awaitTo(unknown, WAIT).orElseThrow().subject()).startsWith("دعوة للانضمام إلى ");
+
+        UUID child = TestParents.student(arabic, admin, iid, "Zaid");
+        TestParents.add(arabic, admin.accessToken(), iid, child, user.email(), "FATHER");
+        assertThat(mailer.awaitCount(user.email(), 4, WAIT).get(3).subject()).startsWith("Follow your children at ");
+        jdbc.update("update app_user set email_verified = true where id = ?", user.id());
+        TestParents.add(arabic, admin.accessToken(), iid, child, user.email(), "FATHER");
+        assertThat(mailer.awaitCount(user.email(), 5, WAIT).get(4).subject()).startsWith("You were added as a parent");
     }
 
     @Test

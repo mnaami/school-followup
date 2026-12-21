@@ -17,6 +17,7 @@ part 'subject_response.g.dart';
 /// * [code] 
 /// * [id] 
 /// * [kind] 
+/// * [name] 
 /// * [nameAr] 
 @BuiltValue()
 abstract class SubjectResponse implements Built<SubjectResponse, SubjectResponseBuilder> {
@@ -35,6 +36,9 @@ abstract class SubjectResponse implements Built<SubjectResponse, SubjectResponse
   @BuiltValueField(wireName: r'kind')
   SubjectResponseKindEnum get kind;
   // enum kindEnum {  QURAN,  GENERAL,  };
+
+  @BuiltValueField(wireName: r'name')
+  String get name;
 
   @BuiltValueField(wireName: r'nameAr')
   String get nameAr;
@@ -86,6 +90,11 @@ class _$SubjectResponseSerializer implements PrimitiveSerializer<SubjectResponse
     yield serializers.serialize(
       object.kind,
       specifiedType: const FullType(SubjectResponseKindEnum),
+    );
+    yield r'name';
+    yield serializers.serialize(
+      object.name,
+      specifiedType: const FullType(String),
     );
     yield r'nameAr';
     yield serializers.serialize(
@@ -149,6 +158,13 @@ class _$SubjectResponseSerializer implements PrimitiveSerializer<SubjectResponse
             specifiedType: const FullType(SubjectResponseKindEnum),
           ) as SubjectResponseKindEnum;
           result.kind = valueDes;
+          break;
+        case r'name':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.name = valueDes;
           break;
         case r'nameAr':
           final valueDes = serializers.deserialize(

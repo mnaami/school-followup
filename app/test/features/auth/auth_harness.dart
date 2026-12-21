@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart' show HttpClientAdapter;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -33,11 +34,13 @@ class Harness {
   }
 }
 
-/// Boots the app on [location] against a [FakeBackend], restore finished.
+/// Boots the app on [location] against a [FakeBackend] (seen through [adapter]
+/// when given), restore finished.
 Future<Harness> startApp(
   WidgetTester tester,
   String location, {
   FakeBackend? backend,
+  HttpClientAdapter? adapter,
   String? refreshToken,
   Future<Database>? db,
   List<Override> overrides = const [],
@@ -50,7 +53,7 @@ Future<Harness> startApp(
     retry: appRetry,
     overrides: [
       tokenStoreProvider.overrideWithValue(MemoryTokenStore(refreshToken)),
-      httpClientAdapterProvider.overrideWithValue(fake),
+      httpClientAdapterProvider.overrideWithValue(adapter ?? fake),
       sharedPreferencesProvider.overrideWithValue(await SharedPreferences.getInstance()),
       // The app's local database, in memory (the outbox and Quran cache live there).
       localDbProvider.overrideWithValue(db ?? databaseFactoryMemory.openDatabase('app-${_dbCount++}')),

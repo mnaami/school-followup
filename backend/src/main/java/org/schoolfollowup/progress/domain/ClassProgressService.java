@@ -11,6 +11,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.schoolfollowup.common.api.BadRequestException;
+import org.schoolfollowup.common.i18n.RequestLanguage;
 import org.schoolfollowup.quran.domain.AyahRange;
 import org.schoolfollowup.roster.domain.ClassService;
 import org.schoolfollowup.roster.domain.Student;
@@ -157,7 +158,7 @@ public class ClassProgressService {
             QuranEntry e = last.get(s.getId());
             RatingLevel level = e == null ? null : levelById.get(e.getRatingLevelId());
             LastResult lr = e == null ? null
-                : new LastResult(e.getEntryDate(), level == null ? null : level.getLabelAr(), e.getKind());
+                : new LastResult(e.getEntryDate(), level == null ? null : level.label(RequestLanguage.current()), e.getKind());
             int present = 0;
             int absent = 0;
             Attendance first = null;

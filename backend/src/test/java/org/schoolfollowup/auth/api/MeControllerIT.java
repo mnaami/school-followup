@@ -102,6 +102,32 @@ class MeControllerIT {
     }
 
     @Test
+    void localeIsArabicUntilChosen() throws Exception {
+        var api = new Api(port);
+        var user = TestUsers.register(api, "me-locale");
+        assertThat(api.json(api.get("/api/v1/me", user.accessToken())).get("locale").asText()).isEqualTo("ar");
+
+        assertThat(api.put("/api/v1/me/locale", user.accessToken(), "{\"locale\":\"en\"}").statusCode()).isEqualTo(204);
+        assertThat(api.json(api.get("/api/v1/me", user.accessToken())).get("locale").asText()).isEqualTo("en");
+
+        for (String bad : List.of("{\"locale\":\"fr\"}", "{\"locale\":\"EN\"}", "{\"locale\":\"\"}", "{}")) {
+            assertThat(api.put("/api/v1/me/locale", user.accessToken(), bad).statusCode()).as(bad).isEqualTo(400);
+        }
+        assertThat(api.json(api.get("/api/v1/me", user.accessToken())).get("locale").asText()).isEqualTo("en");
+        assertThat(api.put("/api/v1/me/locale", null, "{\"locale\":\"en\"}").statusCode()).isEqualTo(401);
+    }
+
+    @Test
+    void newAccountKeepsTheLanguageItSignedUpIn() throws Exception {
+        var english = new Api(port, "en");
+        var user = TestUsers.register(english, "me-locale-en");
+        assertThat(english.json(english.get("/api/v1/me", user.accessToken())).get("locale").asText()).isEqualTo("en");
+        var french = new Api(port, "fr");
+        var other = TestUsers.register(french, "me-locale-fr");
+        assertThat(french.json(french.get("/api/v1/me", other.accessToken())).get("locale").asText()).isEqualTo("ar");
+    }
+
+    @Test
     void meWithoutToken() throws Exception {
         var response = new Api(port).get("/api/v1/me", null);
         assertThat(response.statusCode()).isEqualTo(401);

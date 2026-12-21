@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.schoolfollowup.auth.domain.AppUser;
@@ -17,6 +18,7 @@ import org.schoolfollowup.common.api.BadRequestException;
 import org.schoolfollowup.common.api.ConflictException;
 import org.schoolfollowup.common.api.NotFoundException;
 import org.schoolfollowup.common.domain.EmailFormat;
+import org.schoolfollowup.common.i18n.AppLanguage;
 import org.schoolfollowup.common.infra.MailBucket;
 import org.schoolfollowup.common.infra.MailDispatcher;
 import org.schoolfollowup.tenancy.infra.InstitutionRepository;
@@ -71,7 +73,8 @@ public class InvitationService {
         Institution institution = institutions.findById(institutionId)
             .orElseThrow(() -> new NotFoundException("Institution not found"));
 
-        users.findByEmail(email)
+        Optional<AppUser> invited = users.findByEmail(email);
+        invited
             .flatMap(u -> memberships.findByInstitutionIdAndUserId(institutionId, u.getId()))
             .filter(m -> m.getStatus() == MembershipStatus.ACTIVE && m.getRoles().contains(role))
             .ifPresent(m -> {
@@ -83,7 +86,8 @@ public class InvitationService {
         String token = TokenHasher.newToken();
         Invitation invitation = invitations.save(new Invitation(institutionId, email, role,
             TokenHasher.hash(token), now.plus(VALIDITY), invitedBy, now));
-        var content = emails.invitation(institution.getName(), role, token);
+        var content = emails.invitation(invited.map(AppUser::getLanguage).orElse(AppLanguage.DEFAULT),
+            institution.getName(), role, token);
         mail.sendAfterCommit(MailBucket.STAFF, email, content.subject(), content.body());
         return invitation;
     }

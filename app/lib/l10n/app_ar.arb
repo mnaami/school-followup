@@ -756,5 +756,19 @@
   "@classSessionPresent": {"placeholders": {"n": {"type": "int"}}},
   "classSessionsEmpty": "لا حصص في آخر 30 يومًا",
   "classesEmptyCreate": "إنشاء حلقة",
-  "studentsEmptyAdd": "إضافة طالب"
+  "studentsEmptyAdd": "إضافة طالب",
+  "languageLabel": "اللغة",
+  "languageName": "العربية",
+  "@languageName": {"description": "This language, named in itself: the language picker lists every ARB by it"},
+  "rangeSurah": "سورة {name}",
+  "@rangeSurah": {"placeholders": {"name": {"type": "String"}}},
+  "rangeJuz": "الجزء {n}",
+  "@rangeJuz": {"placeholders": {"n": {"type": "String"}}},
+  "rangeHizb": "الحزب {n}",
+  "@rangeHizb": {"placeholders": {"n": {"type": "String"}}},
+  "rangeThumn": "الثمن {n}",
+  "@rangeThumn": {"placeholders": {"n": {"type": "String"}}},
+  "rangeRub": "الربع {n}",
+  "@rangeRub": {"placeholders": {"n": {"type": "String"}}},
+  "listSeparator": "، "
 }

@@ -16,6 +16,7 @@ part 'me_dto.g.dart';
 /// * [email] 
 /// * [emailVerified] 
 /// * [id] 
+/// * [locale] 
 /// * [membershipCount] 
 /// * [platformAdmin] 
 @BuiltValue()
@@ -34,6 +35,9 @@ abstract class MeDto implements Built<MeDto, MeDtoBuilder> {
 
   @BuiltValueField(wireName: r'id')
   String get id;
+
+  @BuiltValueField(wireName: r'locale')
+  String get locale;
 
   @BuiltValueField(wireName: r'membershipCount')
   int get membershipCount;
@@ -87,6 +91,11 @@ class _$MeDtoSerializer implements PrimitiveSerializer<MeDto> {
     yield r'id';
     yield serializers.serialize(
       object.id,
+      specifiedType: const FullType(String),
+    );
+    yield r'locale';
+    yield serializers.serialize(
+      object.locale,
       specifiedType: const FullType(String),
     );
     yield r'membershipCount';
@@ -156,6 +165,13 @@ class _$MeDtoSerializer implements PrimitiveSerializer<MeDto> {
             specifiedType: const FullType(String),
           ) as String;
           result.id = valueDes;
+          break;
+        case r'locale':
+          final valueDes = serializers.deserialize(
+            value,
+            specifiedType: const FullType(String),
+          ) as String;
+          result.locale = valueDes;
           break;
         case r'membershipCount':
           final valueDes = serializers.deserialize(

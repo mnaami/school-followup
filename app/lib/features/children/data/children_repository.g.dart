@@ -52,7 +52,7 @@ final class MyChildrenProvider
   }
 }
 
-String _$myChildrenHash() => r'58c2d6b2f05cdf843e3ea78aed70aa34da2c64ac';
+String _$myChildrenHash() => r'dd55c41e03fc9e40f6e28f160dd2e44faee05133';
 
 @ProviderFor(childProgress)
 const childProgressProvider = ChildProgressFamily._();
@@ -109,7 +109,7 @@ final class ChildProgressProvider
   }
 }
 
-String _$childProgressHash() => r'fd4c96a03c86c527d5ca5881d6ddf537c638d4b0';
+String _$childProgressHash() => r'89a7e96769102f8e53af2e3b04553e93d0caaec9';
 
 final class ChildProgressFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<ProgressResponse>, String> {
@@ -191,7 +191,7 @@ final class ChildHistoryProvider
   }
 }
 
-String _$childHistoryHash() => r'6c8904dfcf15338befe4aa9b58740933153398ce';
+String _$childHistoryHash() => r'958283b907d636641a3682014562174de487ef33';
 
 /// The child's entries (no private notes: the parent DTO has none).
 
@@ -272,7 +272,7 @@ final class ChildAttendanceProvider
   }
 }
 
-String _$childAttendanceHash() => r'66d80eaa70c15b74658828c89f9075ba90b6ee1d';
+String _$childAttendanceHash() => r'e59f59ae2668fe40e14a7b35a178d5e84e3002c9';
 
 final class ChildAttendanceFamily extends $Family
     with

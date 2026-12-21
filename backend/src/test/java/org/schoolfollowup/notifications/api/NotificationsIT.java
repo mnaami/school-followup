@@ -182,6 +182,48 @@ class NotificationsIT {
     }
 
     @Test
+    void eachParentReadsTheirOwnLanguage() throws Exception {
+        School s = school("notif-lang");
+        UUID zaid = student(s, "Zaid");
+        TestUser father = parent(s, "notif-lang-f", zaid);
+        TestUser mother = parent(s, "notif-lang-m", zaid);
+        assertThat(api.put("/api/v1/me/locale", mother.accessToken(), "{\"locale\":\"en\"}").statusCode())
+            .isEqualTo(204);
+
+        save(s, UUID.randomUUID(), BuiltInSubjects.QURAN_ID, today(s), quranLine(s, zaid));
+
+        JsonNode ar = inbox(father).get("items").get(0);
+        assertThat(ar.get("title").asText()).isEqualTo("Zaid — حصة تحفيظ");
+        assertThat(ar.get("body").asText()).isEqualTo(MULK_1_15_TOP_HIZB_60_SECOND);
+        JsonNode en = inbox(mother).get("items").get(0);
+        assertThat(en.get("title").asText()).isEqualTo("Zaid — Memorization session");
+        assertThat(en.get("body").asText())
+            .isEqualTo("New: Al-Mulk 1–15 (Excellent) · Revision: Hizb 60 (Good)");
+    }
+
+    /** Range labels, ratings and subjects follow the request's language; the stored Arabic stays available. */
+    @Test
+    void responsesFollowTheRequestLanguage() throws Exception {
+        School s = school("notif-api-lang");
+        UUID zaid = student(s, "Zaid");
+        save(s, UUID.randomUUID(), BuiltInSubjects.QURAN_ID, today(s), quranLine(s, zaid));
+        String token = s.admin().accessToken();
+        Api english = new Api(port, "en");
+
+        JsonNode level = english.json(english.get(s.base() + "/rating-scale", token)).get(0);
+        assertThat(level.get("label").asText()).isEqualTo("Excellent");
+        assertThat(level.get("labelAr").asText()).isEqualTo("ممتاز");
+        JsonNode subject = english.json(english.get(s.base() + "/subjects", token)).valueStream()
+            .filter(n -> n.get("code").asText().equals("QURAN")).findFirst().orElseThrow();
+        assertThat(subject.get("name").asText()).isEqualTo("Memorization");
+        assertThat(subject.get("nameAr").asText()).isEqualTo("تحفيظ");
+
+        String history = s.base() + "/students/" + zaid + "/history";
+        assertThat(english.get(history, token).body()).contains("Al-Mulk 1–15", "Excellent").doesNotContain("الملك");
+        assertThat(api.get(history, token).body()).contains("الملك 1–15", "ممتاز").doesNotContain("Al-Mulk");
+    }
+
+    @Test
     void sessionSaveNotifiesEachLinkedParent() throws Exception {
         School s = school("notif-each");
         UUID zaid = student(s, "Zaid");
@@ -426,7 +468,7 @@ class NotificationsIT {
         UUID zaid = student(s, "Zaid");
         TestUser p = parent(s, "notif-fail-p", zaid);
         doThrow(new IllegalStateException("text builder exploded"))
-            .when(text).build(any(), any(), any(), any(), any());
+            .when(text).build(any(), any(), any(), any(), any(), any());
         UUID sessionId = UUID.randomUUID();
 
         var r = api.put(s.base() + "/sessions/" + sessionId, s.admin().accessToken(),

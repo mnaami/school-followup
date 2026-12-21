@@ -14,7 +14,7 @@ RatingLevelResponse? findLevel(
     if (id != null && l.id == id) return l;
   }
   for (final l in levels) {
-    if (label != null && l.labelAr == label) return l;
+    if (label != null && l.label == label) return l;
   }
   return null;
 }

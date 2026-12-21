@@ -5,6 +5,7 @@
     "fromIdx": 5219,
     "toIdx": 5249,
     "expected": "سورة الملك",
+    "expectedEn": "Surah Al-Mulk",
     "note": "Al-Mulk whole (surah 67, 31 ayahs from idx 5219)"
   },
   {
@@ -13,6 +14,7 @@
     "fromIdx": 5219,
     "toIdx": 6214,
     "expected": "سورة الملك – سورة الناس",
+    "expectedEn": "Surah Al-Mulk – Surah An-Naas",
     "note": "Al-Mulk 1 through An-Nas last ayah"
   },
   {
@@ -21,6 +23,7 @@
     "fromIdx": 5729,
     "toIdx": 5923,
     "expected": "الحزب 59، الثمن 3–8",
+    "expectedEn": "Hizb 59, Thumn 3–8",
     "note": "Warsh hizb 59 (5649-5923) thumns 3..8: thumn 3 starts 5729"
   },
   {
@@ -29,6 +32,7 @@
     "fromIdx": 5924,
     "toIdx": 6214,
     "expected": "الحزب 60",
+    "expectedEn": "Hizb 60",
     "note": "Warsh hizb 60 whole; hizb wins over thumns"
   },
   {
@@ -37,6 +41,7 @@
     "fromIdx": 5759,
     "toIdx": 5829,
     "expected": "الحزب 59، الربع 2",
+    "expectedEn": "Hizb 59, Rub 2",
     "note": "Hafs hizb 59 (5673-5948) rub 2"
   },
   {
@@ -45,6 +50,7 @@
     "fromIdx": 5885,
     "toIdx": 6023,
     "expected": "الحزب 59 الربع 4 – الحزب 60 الربع 1",
+    "expectedEn": "Hizb 59 Rub 4 – Hizb 60 Rub 1",
     "note": "Hafs rub 4 of hizb 59 (5885-5948) through rub 1 of hizb 60 (5949-6023)"
   },
   {
@@ -53,6 +59,7 @@
     "fromIdx": 5830,
     "toIdx": 5948,
     "expected": "الحزب 59، الربع 3–4",
+    "expectedEn": "Hizb 59, Rub 3–4",
     "note": "Hafs hizb 59 rubs 3..4"
   },
   {
@@ -61,6 +68,7 @@
     "fromIdx": 5649,
     "toIdx": 6214,
     "expected": "الجزء 30",
+    "expectedEn": "Juz 30",
     "note": "Warsh juz 30 = hizbs 59-60"
   },
   {
@@ -69,6 +77,7 @@
     "fromIdx": 5649,
     "toIdx": 6214,
     "expected": "الحزب 59–60",
+    "expectedEn": "Hizb 59–60",
     "note": "Same range at HIZB unit"
   },
   {
@@ -77,6 +86,7 @@
     "fromIdx": 5649,
     "toIdx": 6214,
     "expected": "الحزب 59–60",
+    "expectedEn": "Hizb 59–60",
     "note": "Same range at SMALL unit: hizb range wins"
   },
   {
@@ -85,6 +95,7 @@
     "fromIdx": 5673,
     "toIdx": 6236,
     "expected": "الجزء 30",
+    "expectedEn": "Juz 30",
     "note": "Hafs juz 30"
   },
   {
@@ -93,6 +104,7 @@
     "fromIdx": 5649,
     "toIdx": 5923,
     "expected": "الحزب 59",
+    "expectedEn": "Hizb 59",
     "note": "Single hizb 59"
   },
   {
@@ -101,6 +113,7 @@
     "fromIdx": 445,
     "toIdx": 477,
     "expected": "الحزب 7 الثمن 7 – الحزب 8 الثمن 2",
+    "expectedEn": "Hizb 7 Thumn 7 – Hizb 8 Thumn 2",
     "note": "Warsh thumn 55 (hizb 7 thumn 7, 445-451) through thumn 58 (hizb 8 thumn 2, ends 477)"
   },
   {
@@ -109,6 +122,7 @@
     "fromIdx": 5219,
     "toIdx": 5264,
     "expected": "الملك 1 – القلم 15",
+    "expectedEn": "Al-Mulk 1 – Al-Qalam 15",
     "note": "Al-Mulk 1 (5219) to Al-Qalam 15 (5250+14); crosses surahs, unaligned"
   },
   {
@@ -117,6 +131,7 @@
     "fromIdx": 8,
     "toIdx": 12,
     "expected": "البقرة 1–5",
+    "expectedEn": "Al-Baqara 1–5",
     "note": "Al-Baqara 1-5 (surah starts at idx 8)"
   },
   {
@@ -125,6 +140,7 @@
     "fromIdx": 1,
     "toIdx": 1,
     "expected": "الفاتحة 1",
+    "expectedEn": "Al-Faatiha 1",
     "note": "Single ayah"
   },
   {
@@ -133,6 +149,7 @@
     "fromIdx": 1,
     "toIdx": 10,
     "expected": "الفاتحة 1 – البقرة 3",
+    "expectedEn": "Al-Faatiha 1 – Al-Baqara 3",
     "note": "Al-Fatiha 1 to Al-Baqara 3 (idx 8+2=10); JUZ unit but not a whole juz"
   },
   {
@@ -141,6 +158,7 @@
     "fromIdx": 5219,
     "toIdx": 5249,
     "expected": "سورة الملك",
+    "expectedEn": "Surah Al-Mulk",
     "note": "Whole surah found after divisions fail for non-SURAH unit"
   },
   {
@@ -149,6 +167,7 @@
     "fromIdx": 5729,
     "toIdx": 5923,
     "expected": "الحزب 59، الثمن 3–8",
+    "expectedEn": "Hizb 59, Thumn 3–8",
     "note": "CUSTOM behaves like SMALL"
   },
   {
@@ -157,6 +176,7 @@
     "fromIdx": 5219,
     "toIdx": 5264,
     "expected": "الملك 1 – القلم 15",
+    "expectedEn": "Al-Mulk 1 – Al-Qalam 15",
     "note": "CUSTOM falls to ayahs when unaligned"
   },
   {
@@ -165,6 +185,7 @@
     "fromIdx": 5242,
     "toIdx": 6236,
     "expected": "سورة الملك – سورة الناس",
+    "expectedEn": "Surah Al-Mulk – Surah An-Naas",
     "note": "Hafs Al-Mulk (5242) to An-Nas end (6236)"
   },
   {
@@ -173,6 +194,7 @@
     "fromIdx": 1,
     "toIdx": 6214,
     "expected": "الجزء 1–30",
+    "expectedEn": "Juz 1–30",
     "note": "Whole Quran at JUZ unit: juz 1 start (idx 1) to juz 30 end (6214), multi-juz range"
   },
   {
@@ -181,6 +203,7 @@
     "fromIdx": 82,
     "toIdx": 147,
     "expected": "الحزب 2",
+    "expectedEn": "Hizb 2",
     "note": "JUZ unit falls through to hizb: hizb 2 (82-147) is half of juz 1 (1-147)"
   },
   {
@@ -189,6 +212,7 @@
     "fromIdx": 32,
     "toIdx": 39,
     "expected": "الحزب 1، الثمن 3",
+    "expectedEn": "Hizb 1, Thumn 3",
     "note": "JUZ unit falls through to thumn: thumn 3 of hizb 1 (32-39) is neither a juz nor a hizb"
   },
   {
@@ -197,6 +221,7 @@
     "fromIdx": 207,
     "toIdx": 292,
     "expected": "البقرة 200–285",
+    "expectedEn": "Al-Baqara 200–285",
     "note": "Mid-surah to surah end: Al-Baqara 200 (8+199) to its last ayah 285 (idx 292); not a whole surah"
   },
   {
@@ -205,6 +230,7 @@
     "fromIdx": 6214,
     "toIdx": 6214,
     "expected": "الناس 6",
+    "expectedEn": "An-Naas 6",
     "note": "Last ayah of the Warsh Quran (An-Nas 6, idx 6214)"
   },
   {
@@ -213,6 +239,7 @@
     "fromIdx": 1,
     "toIdx": 1,
     "expected": "الفاتحة 1",
+    "expectedEn": "Al-Faatiha 1",
     "note": "First ayah of the Hafs Quran"
   },
   {
@@ -221,6 +248,7 @@
     "fromIdx": 6236,
     "toIdx": 6236,
     "expected": "الناس 6",
+    "expectedEn": "An-Naas 6",
     "note": "Last ayah of the Hafs Quran (An-Nas 6, idx 6236)"
   },
   {
@@ -229,6 +257,7 @@
     "fromIdx": 292,
     "toIdx": 292,
     "expected": "البقرة 285",
+    "expectedEn": "Al-Baqara 285",
     "note": "Single-ayah span at the end of a surah: last ayah of Al-Baqara (idx 292), a whole-surah check must not fire"
   },
   {
@@ -237,6 +266,7 @@
     "fromIdx": 293,
     "toIdx": 293,
     "expected": "البقرة 286",
+    "expectedEn": "Al-Baqara 286",
     "note": "Single-ayah span at the end of a Hafs surah: Al-Baqara 286 (idx 293)"
   },
   {
@@ -245,6 +275,7 @@
     "fromIdx": 149,
     "toIdx": 307,
     "expected": "الحزب 3–5",
+    "expectedEn": "Hizb 3–5",
     "note": "Hafs hizb range: hizbs 3..5 (149-307)"
   }
 ]

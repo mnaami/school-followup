@@ -18,6 +18,7 @@ import org.schoolfollowup.auth.infra.AppUserRepository;
 import org.schoolfollowup.common.api.BadRequestException;
 import org.schoolfollowup.common.api.NotFoundException;
 import org.schoolfollowup.common.domain.EmailFormat;
+import org.schoolfollowup.common.i18n.AppLanguage;
 import org.schoolfollowup.common.infra.MailBucket;
 import org.schoolfollowup.common.infra.MailDispatcher;
 import org.schoolfollowup.parents.infra.ParentInvitationRepository;
@@ -107,11 +108,13 @@ public class ParentLinkService implements ParentInvitationHandler, ChildrenCount
         String institutionName = institutions.findById(institutionId).orElseThrow().getName();
         Instant now = clock.instant();
 
-        var verified = users.findByEmail(email).filter(AppUser::isEmailVerified);
+        var account = users.findByEmail(email);
+        AppLanguage language = account.map(AppUser::getLanguage).orElse(AppLanguage.DEFAULT);
+        var verified = account.filter(AppUser::isEmailVerified);
         if (verified.isPresent()) {
             UUID parentId = verified.get().getId();
             if (upsertLink(parentId, studentId, institutionId, relation, addedBy, now)) {
-                var content = emails.linked(institutionName, student.getFirstName());
+                var content = emails.linked(language, institutionName, student.getFirstName());
                 mail.sendAfterCommit(MailBucket.STAFF, email, content.subject(), content.body());
             }
             return ParentLinkStatus.LINKED;
@@ -130,7 +133,7 @@ public class ParentLinkService implements ParentInvitationHandler, ChildrenCount
         invitations.save(invitation);
         List<String> firstNames = students.findByInstitutionIdAndIdIn(institutionId, invitation.getStudentIds())
             .stream().sorted(Comparator.comparing(Student::getId)).map(Student::getFirstName).toList();
-        var content = emails.invitation(institutionName, firstNames, token);
+        var content = emails.invitation(language, institutionName, firstNames, token);
         mail.sendAfterCommit(MailBucket.STAFF, email, content.subject(), content.body());
         return ParentLinkStatus.INVITED;
     }

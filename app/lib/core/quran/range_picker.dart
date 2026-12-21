@@ -151,7 +151,7 @@ class _RangePickerSheetState extends State<_RangePickerSheet>
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final label = RangeFormatter.format(q, widget.unit, _from, _to);
+    final label = RangeFormatter.format(q, widget.unit, _from, _to, l);
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
@@ -286,7 +286,7 @@ class _RangePickerSheetState extends State<_RangePickerSheet>
         ),
         Expanded(
           child: Text(
-            '${q.surah(ref.surah).nameAr} ${ref.ayah}',
+            '${surahName(q.surah(ref.surah), AppLocalizations.of(context))} ${ref.ayah}',
             key: Key('$keyPrefix-value'),
             textAlign: TextAlign.center,
             style: AppType.bodyLarge.copyWith(color: AppColors.textPrimary),
@@ -353,8 +353,8 @@ class _RangePickerSheetState extends State<_RangePickerSheet>
                 DropdownMenuItem(
                   value: s.number,
                   child: Text(
-                    '${s.number}. ${s.nameAr}',
-                    style: const TextStyle(fontFamily: quranFontFamily),
+                    '${s.number}. ${surahName(s, l)}',
+                    style: TextStyle(fontFamily: labelFontFamily(context)),
                   ),
                 ),
             ],

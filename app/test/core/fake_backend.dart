@@ -7,12 +7,15 @@ import 'package:dio/dio.dart';
 
 /// One recorded request seen by [FakeBackend].
 class RecordedCall {
-  RecordedCall(this.method, this.path, this.authorization, this.body);
+  RecordedCall(this.method, this.path, this.authorization, this.body, [this.language]);
 
   final String method;
   final String path;
   final String? authorization;
   final Object? body;
+
+  /// The `X-App-Language` sent.
+  final String? language;
 }
 
 /// A fake in-memory API server behind a Dio [HttpClientAdapter].
@@ -173,8 +176,8 @@ class FakeBackend implements HttpClientAdapter {
   static const quranSubjectId = '00000000-0000-7000-8000-000000000001';
   static const lessonSubjectId = '00000000-0000-7000-8000-000000000002';
   final List<Map<String, Object?>> subjects = [
-    {'id': quranSubjectId, 'code': 'QURAN', 'kind': 'QURAN', 'nameAr': 'تحفيظ', 'builtIn': true, 'archived': false},
-    {'id': lessonSubjectId, 'code': 'LESSON', 'kind': 'GENERAL', 'nameAr': 'درس', 'builtIn': true, 'archived': false},
+    {'id': quranSubjectId, 'code': 'QURAN', 'kind': 'QURAN', 'nameAr': 'تحفيظ', 'name': 'تحفيظ', 'builtIn': true, 'archived': false},
+    {'id': lessonSubjectId, 'code': 'LESSON', 'kind': 'GENERAL', 'nameAr': 'درس', 'name': 'درس', 'builtIn': true, 'archived': false},
   ];
 
   /// Active rating levels served by `GET /rating-scale` (rank descending).
@@ -189,6 +192,7 @@ class FakeBackend implements HttpClientAdapter {
       {
         'id': id,
         'labelAr': label,
+        'label': label,
         'color': color,
         'rank': 5 - i,
         'countsAsMemorized': i < 4,
@@ -255,6 +259,7 @@ class FakeBackend implements HttpClientAdapter {
     'childrenCount': 0,
     // A placeholder: `GET /me` answers `institutions.length` unless a test sets another number.
     'membershipCount': -1,
+    'locale': 'ar',
   };
 
   ResponseBody _json(Object body, [int status = 200]) => ResponseBody.fromString(
@@ -281,7 +286,7 @@ class FakeBackend implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     final auth = options.headers['Authorization'] as String?;
-    calls.add(RecordedCall(options.method, options.path, auth, options.data));
+    calls.add(RecordedCall(options.method, options.path, auth, options.data, options.headers['X-App-Language'] as String?));
     if (failingPaths.contains(options.path)) {
       throw DioException.connectionError(requestOptions: options, reason: 'offline');
     }
@@ -324,6 +329,9 @@ class FakeBackend implements HttpClientAdapter {
         return ResponseBody.fromString('', 204);
       case '/api/v1/auth/email/verify':
         if (verifyStatus != null) return _problem(verifyStatus!, 'Invalid token');
+        return ResponseBody.fromString('', 204);
+      case '/api/v1/me/locale':
+        me = {...me, 'locale': (options.data as Map)['locale']};
         return ResponseBody.fromString('', 204);
       case '/api/v1/auth/logout':
         return ResponseBody.fromString('', 204);

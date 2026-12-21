@@ -72,6 +72,8 @@ class _$SubjectResponse extends SubjectResponse {
   @override
   final SubjectResponseKindEnum kind;
   @override
+  final String name;
+  @override
   final String nameAr;
 
   factory _$SubjectResponse([void Function(SubjectResponseBuilder)? updates]) =>
@@ -83,6 +85,7 @@ class _$SubjectResponse extends SubjectResponse {
       required this.code,
       required this.id,
       required this.kind,
+      required this.name,
       required this.nameAr})
       : super._();
   @override
@@ -101,6 +104,7 @@ class _$SubjectResponse extends SubjectResponse {
         code == other.code &&
         id == other.id &&
         kind == other.kind &&
+        name == other.name &&
         nameAr == other.nameAr;
   }
 
@@ -112,6 +116,7 @@ class _$SubjectResponse extends SubjectResponse {
     _$hash = $jc(_$hash, code.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
     _$hash = $jc(_$hash, kind.hashCode);
+    _$hash = $jc(_$hash, name.hashCode);
     _$hash = $jc(_$hash, nameAr.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
@@ -125,6 +130,7 @@ class _$SubjectResponse extends SubjectResponse {
           ..add('code', code)
           ..add('id', id)
           ..add('kind', kind)
+          ..add('name', name)
           ..add('nameAr', nameAr))
         .toString();
   }
@@ -154,6 +160,10 @@ class SubjectResponseBuilder
   SubjectResponseKindEnum? get kind => _$this._kind;
   set kind(SubjectResponseKindEnum? kind) => _$this._kind = kind;
 
+  String? _name;
+  String? get name => _$this._name;
+  set name(String? name) => _$this._name = name;
+
   String? _nameAr;
   String? get nameAr => _$this._nameAr;
   set nameAr(String? nameAr) => _$this._nameAr = nameAr;
@@ -170,6 +180,7 @@ class SubjectResponseBuilder
       _code = $v.code;
       _id = $v.id;
       _kind = $v.kind;
+      _name = $v.name;
       _nameAr = $v.nameAr;
       _$v = null;
     }
@@ -202,6 +213,8 @@ class SubjectResponseBuilder
               id, r'SubjectResponse', 'id'),
           kind: BuiltValueNullFieldError.checkNotNull(
               kind, r'SubjectResponse', 'kind'),
+          name: BuiltValueNullFieldError.checkNotNull(
+              name, r'SubjectResponse', 'name'),
           nameAr: BuiltValueNullFieldError.checkNotNull(
               nameAr, r'SubjectResponse', 'nameAr'),
         );

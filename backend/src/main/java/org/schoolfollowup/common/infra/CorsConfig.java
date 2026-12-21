@@ -1,6 +1,7 @@
 package org.schoolfollowup.common.infra;
 
 import java.util.List;
+import org.schoolfollowup.common.i18n.RequestLanguage;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,7 +19,7 @@ public class CorsConfig {
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowedOriginPatterns(allowedOrigins.stream().map(String::trim).filter(o -> !o.isEmpty()).toList());
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "If-None-Match"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "If-None-Match", RequestLanguage.HEADER));
         config.setExposedHeaders(List.of("ETag"));
         config.setAllowCredentials(false);
         config.setMaxAge(3600L);

@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/api.dart';
 import '../../../core/auth/auth_controller.dart';
+import '../../../core/l10n/app_language.dart';
 import '../../../core/time/institution_today.dart';
 import '../../roster/data/roster_repository.dart' show isoDate;
 
@@ -14,6 +15,7 @@ Future<ProgressResponse> studentProgress(
   String iid,
   String sid,
 ) async {
+  ref.watch(appLanguageProvider); // the labels come in the app's language
   ref.watch(authControllerProvider);
   final res = await ref
       .watch(apiClientProvider)
@@ -25,6 +27,7 @@ Future<ProgressResponse> studentProgress(
 /// Entries and attendance (the API returns up to 500 items).
 @riverpod
 Future<HistoryResponse> studentHistory(Ref ref, String iid, String sid) async {
+  ref.watch(appLanguageProvider); // the labels come in the app's language
   ref.watch(authControllerProvider);
   final res = await ref
       .watch(apiClientProvider)
@@ -39,6 +42,7 @@ Future<List<OverviewEntry>> classOverview(
   String iid,
   String cid,
 ) async {
+  ref.watch(appLanguageProvider); // the labels come in the app's language
   ref.watch(authControllerProvider);
   final res = await ref
       .watch(apiClientProvider)
@@ -53,6 +57,7 @@ Future<List<RatingLevelResponse>> progressRatingLevels(
   Ref ref,
   String iid,
 ) async {
+  ref.watch(appLanguageProvider); // the labels come in the app's language
   ref.watch(authControllerProvider);
   final res = await ref
       .watch(apiClientProvider)
@@ -86,10 +91,11 @@ Future<List<SessionSummaryResponse>> classSessions(
 /// Subject names by id, archived ones included (old sessions keep theirs).
 @riverpod
 Future<Map<String, String>> subjectNames(Ref ref, String iid) async {
+  ref.watch(appLanguageProvider); // the labels come in the app's language
   ref.watch(authControllerProvider);
   final res = await ref
       .watch(apiClientProvider)
       .getSubjectsApi()
       .listSubjects(iid: iid);
-  return {for (final s in res.data!) s.id: s.nameAr};
+  return {for (final s in res.data!) s.id: s.name};
 }
