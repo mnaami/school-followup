@@ -22,7 +22,7 @@ class CreateInstitutionPage extends ConsumerWidget {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpace.lg),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
+              constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),
               child: InstitutionForm(
                 submitLabel: l.createInstitution,
                 onSubmit: (request) async {

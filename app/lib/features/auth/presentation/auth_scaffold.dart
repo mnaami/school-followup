@@ -11,8 +11,6 @@ class AuthScaffold extends StatelessWidget {
   final String title;
   final List<Widget> children;
 
-  static const _maxWidth = 420.0;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -21,7 +19,7 @@ class AuthScaffold extends StatelessWidget {
         child: Center(
           child: SingleChildScrollView(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: _maxWidth),
+              constraints: const BoxConstraints(maxWidth: AppSize.authCardMaxWidth),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
