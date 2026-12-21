@@ -141,6 +141,11 @@ class ClassesPage extends ConsumerWidget {
   }
 }
 
+/// The two buttons of a class card share a 360 dp screen: Material's 16 + 24
+/// around an icon and its label leave «Record session» no room for one line
+/// (its label is about 98 dp of a 148 dp button); 8 on each side leave room.
+const _cardButtonPadding = EdgeInsets.symmetric(horizontal: AppSpace.sm);
+
 class _ClassCard extends ConsumerWidget {
   const _ClassCard({
     required this.iid,
@@ -248,6 +253,7 @@ class _ClassCard extends ConsumerWidget {
                       AppSize.minTouch,
                       AppSize.minTouch,
                     ),
+                    padding: _cardButtonPadding,
                   ),
                   onPressed: () =>
                       context.push('/i/$iid/classes/${cls.id}/record'),
@@ -264,6 +270,7 @@ class _ClassCard extends ConsumerWidget {
                       AppSize.minTouch,
                       AppSize.minTouch,
                     ),
+                    padding: _cardButtonPadding,
                   ),
                   onPressed: () =>
                       context.push('/i/$iid/classes/${cls.id}/overview'),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/ui/app_list_row.dart';
 import 'package:school_followup/core/ui/app_logo.dart';
@@ -203,6 +204,34 @@ void main() {
       expect(find.descendant(of: card, matching: find.byKey(const Key('overview-c1'))), findsOneWidget);
       expect(tester.widget<AppListRow>(find.byKey(const Key('class-c1'))).avatarText, isNotNull);
     });
+
+    for (final en in [false, true]) {
+      final lang = en ? 'English' : 'Arabic';
+      testWidgets('classes, $lang: the two buttons of a card hold one line each at 360 dp, 1.0', (tester) async {
+        await _open(tester, '/i/i1/classes', en: en, size: const Size(360, 2000));
+        for (final key in ['record-c1', 'overview-c1']) {
+          final label = find.descendant(of: find.byKey(Key(key)), matching: find.byType(RichText)).last;
+          final paragraph = tester.renderObject<RenderParagraph>(label);
+          final line = paragraph.getFullHeightForCaret(const TextPosition(offset: 0));
+          expect(paragraph.size.height, lessThan(1.5 * line), reason: '$key on one line');
+        }
+      });
+
+      testWidgets('classes, $lang: at 1.3 the two buttons may wrap but cut nothing', (tester) async {
+        await _open(tester, '/i/i1/classes', en: en, size: const Size(360, 2000), scale: 1.3);
+        expect(tester.takeException(), isNull);
+        for (final key in ['record-c1', 'overview-c1']) {
+          final button = find.byKey(Key(key));
+          final label = find.descendant(of: button, matching: find.byType(RichText)).last;
+          final paragraph = tester.renderObject<RenderParagraph>(label);
+          expect(paragraph.didExceedMaxLines, isFalse, reason: key);
+          final box = tester.getRect(button);
+          final text = tester.getRect(label);
+          expect(box.contains(text.topLeft) && box.contains(text.bottomRight - const Offset(0.01, 0.01)), isTrue,
+              reason: '$key: $text inside $box');
+        }
+      });
+    }
 
     testWidgets('children and parents under a large title', (tester) async {
       await _open(tester, '/children', backend: _longParent('يوسف'));
