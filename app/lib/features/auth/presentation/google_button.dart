@@ -132,13 +132,11 @@ class _GoogleSignInSectionState extends ConsumerState<GoogleSignInSection> {
   }
 }
 
-/// Google's own colors for its sign-in button (its branding guidelines): the
-/// light button by day, the dark one at night. Not the app's tokens: Google
-/// asks for these.
+/// Google's colors for its button in [brightness] ([GoogleButtonColors]).
 ({Color fill, Color line, Color text}) googleButtonColors(Brightness brightness) =>
     brightness == Brightness.dark
-    ? (fill: const Color(0xFF131314), line: const Color(0xFF8E918F), text: const Color(0xFFE3E3E3))
-    : (fill: const Color(0xFFFFFFFF), line: const Color(0xFF747775), text: const Color(0xFF1F1F1F));
+    ? (fill: GoogleButtonColors.darkFill, line: GoogleButtonColors.darkLine, text: GoogleButtonColors.darkText)
+    : (fill: GoogleButtonColors.lightFill, line: GoogleButtonColors.lightLine, text: GoogleButtonColors.lightText);
 
 /// The native «continue with Google» button in Google's colors.
 ButtonStyle googleButtonStyle(Brightness brightness) {
