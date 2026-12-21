@@ -52,6 +52,7 @@ The «حصص مسجّلة اليوم» card counts recorded classes out of those
 - New table `class_slot`: class, weekday (1–7), and for the start and the end either a time or a prayer; start is required, end optional. Database checks enforce "exactly one" and "at most one".
 - `institution` gets an optional wilaya code and five minute corrections. The wilaya list is reference data shipped with the server.
 - `PUT /api/v1/institutions/{iid}/classes/{cid}/schedule` replaces the list. It is separate from the class update, so an older app that saves a class name cannot erase the schedule.
+- `PUT /api/v1/institutions/{iid}/prayer-settings` sets the wilaya and corrections. Also separate, because the institution update is a full replacement and the installed app would clear them.
 - Added to responses: the schedule on the class; today's slots and the next slot on the teacher home's classes; the next slot on the parent card. The server sends days, times, prayer codes and the calculated hours, and the app writes the words, so Arabic and English both work.
 - The change is additive: the installed 0.2.0 app must keep working against the new server, and this is checked.
 
