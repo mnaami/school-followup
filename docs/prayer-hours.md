@@ -16,6 +16,16 @@ the `geoalgeria` npm package, version 2.7.0, `data/csv/wilayas.csv` (`name_fr` i
 columns were dropped). Wilaya 16 reads «Algiers», not «Alger», since English is the other app language; the app
 still finds it by «Alger» through a small alias in `wilaya_picker.dart`.
 
-- Source: <https://www.npmjs.com/package/geoalgeria>, licence MIT.
+- Source: <https://www.npmjs.com/package/geoalgeria>, licence MIT, "Copyright (c) 2025-2026 Yasser's studio
+  (https://yasser.studio)".
 - The coordinates of wilayas 7, 16, 25, 32, 52 and 61 derive from OpenStreetMap data under the ODbL:
   © OpenStreetMap contributors.
+
+## Licences
+
+- **adhan** (`com.batoulapps.adhan:adhan:1.2.1`, <https://github.com/batoulapps/adhan-java>): MIT, "Copyright (c) 2016
+  Batoul Apps". Read in the `LICENSE` file of the repository's default branch; the file of the 1.2.1 tag was not
+  compared separately.
+- **geoalgeria** 2.7.0 (the wilaya list): MIT, "Copyright (c) 2025-2026 Yasser's studio (https://yasser.studio)", as
+  given for this task; not fetched here.
+- The OpenStreetMap-derived coordinates are under the ODbL, see above.
