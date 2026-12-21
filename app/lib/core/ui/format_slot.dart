@@ -42,13 +42,17 @@ String slotLine(PointDto start, PointDto? end, AppLocalizations l) {
   };
 }
 
-/// The hours beside [slotLine]: «17:39 – 19:03», or «06:23» without an end.
+/// The hours beside [slotLine]: «17:39 – 19:03», or «06:23» without an end
+/// (or with one that is not after the start).
 /// Null when they add nothing: clock times only, or a prayer whose hour is
 /// unknown because the institution has no wilaya.
 String? slotHours(PointDto start, String? startsAt, PointDto? end, String? endsAt, AppLocalizations l) {
   final calculated = (start.prayer != null && startsAt != null) || (end?.prayer != null && endsAt != null);
   if (!calculated || startsAt == null) return null;
-  return isolateLtr(end == null || endsAt == null ? startsAt : l.slotHoursRange(startsAt, endsAt));
+  // Mixed prayer and clock slots drift over the year: an end that is not after the start (zero-padded
+  // «HH:mm» compares as text) shows the start hour only.
+  final showEnd = end != null && endsAt != null && endsAt.compareTo(startsAt) > 0;
+  return isolateLtr(showEnd ? l.slotHoursRange(startsAt, endsAt) : startsAt);
 }
 
 /// Whether a prayer of the slot has no calculated hour: no wilaya is set.

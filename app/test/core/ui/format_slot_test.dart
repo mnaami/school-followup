@@ -61,4 +61,19 @@ void main() {
     expect(slotHours(_maghrib, null, _t('19:30'), '19:30', _ar), isNull);
     expect(slotHours(_t('17:00'), '17:00', _maghrib, null, _ar), isNull);
   });
+
+  test('an end that is not after the start shows the start hour only', () {
+    // Over the year Maghrib moves past a fixed clock end, and the reverse.
+    expect(_seen(slotHours(_maghrib, '19:03', _t('19:00'), '19:00', _ar)), '19:03');
+    expect(_seen(slotHours(_maghrib, '19:00', _t('19:00'), '19:00', _ar)), '19:00');
+    expect(_seen(slotHours(_t('18:00'), '18:00', _isha, '17:30', _ar)), '18:00');
+    expect(_seen(slotHours(_maghrib, '17:39', _isha, '19:03', _ar)), '17:39 – 19:03');
+  });
+
+  test('summaries of a prayer with an hour to a clock time, and a clock time to a prayer', () {
+    expect(_seen(slotSummary('الأحد', _maghrib, '17:39', _t('19:30'), _ar)), 'الأحد بعد المغرب (17:39) إلى 19:30');
+    expect(_seen(slotSummary('Sunday', _maghrib, '17:39', _t('19:30'), _en)), 'Sunday after Maghrib (17:39) to 19:30');
+    expect(_seen(slotSummary('الأحد', _t('17:00'), '17:00', _maghrib, _ar)), 'الأحد من 17:00 إلى المغرب');
+    expect(_seen(slotSummary('Sunday', _t('17:00'), '17:00', _maghrib, _en)), 'Sunday 17:00 to Maghrib');
+  });
 }
