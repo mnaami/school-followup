@@ -212,6 +212,45 @@ void main() {
       expect(find.text('الحصص غير المرسلة'), findsOneWidget);
     });
 
+    for (final admin in [false, true]) {
+      testWidgets('${admin ? 'admin' : 'teacher'}: the pill stays in the middle with and without unsent saves', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(360, 740);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        FakeBackend backend() => admin ? _admin() : _teacher(_one);
+        await startHome(tester, backend());
+        expect(find.byKey(const Key('outboxBadge')), findsNothing);
+        expect(tester.getCenter(find.byKey(HomeHeader.pillKey)).dx, moreOrLessEquals(180, epsilon: 0.5));
+
+        await tester.pumpWidget(const SizedBox());
+        await startHome(tester, backend(), overrides: [await outboxWith(tester, OutboxStatus.pending)]);
+        final badge = _inHeader(find.byKey(const Key('outboxBadge')));
+        expect(badge, findsOneWidget);
+        expect(tester.getCenter(find.byKey(HomeHeader.pillKey)).dx, moreOrLessEquals(180, epsilon: 0.5));
+        // Beside the bell, on the end side (left in Arabic).
+        final bell = tester.getRect(find.byKey(StaffHomeHeader.bellKey));
+        expect(tester.getRect(badge).center.dx, greaterThan(bell.center.dx));
+        expect(tester.getRect(badge).center.dx, lessThan(180));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('a teacher who is admin has settings and «طالب جديد» on the first frame', (tester) async {
+      await startHome(tester, _teacher(_one, roles: ['ADMIN', 'TEACHER']), settle: false);
+      // Frame by frame until the home shows: on that very frame, all is there.
+      for (var i = 0; i < 300 && find.byType(TeacherHomeView).evaluate().isEmpty; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(find.byType(TeacherHomeView), findsOneWidget);
+      expect(find.byKey(StaffHomeHeader.settingsKey), findsOneWidget);
+      expect(find.byKey(HomeActionKeys.newStudent), findsOneWidget);
+      expect(find.byKey(HomeActionKeys.record), findsOneWidget);
+      await settleHome(tester);
+    });
+
     testWidgets('a refused save shows on the admin header in the error color', (tester) async {
       await startHome(tester, _admin(), overrides: [await outboxWith(tester, OutboxStatus.failed)]);
       final badge = _inHeader(find.byKey(const Key('outboxBadge')));
@@ -238,9 +277,22 @@ void main() {
       final row = find.byKey(const Key('homeFigures'));
       final header = tester.getRect(find.byType(HomeHeader));
       expect(tester.getRect(row).top, greaterThan(header.bottom));
-      for (final t in ['91٪', '▲ 4٪', 'الحضور (7 أيام)', '24', 'أحزاب جديدة (الشهر)', '1', 'يحتاجون متابعة']) {
+      for (final t in ['91٪', '4٪', 'الحضور (7 أيام)', '24', 'أحزاب جديدة (الشهر)', '1', 'يحتاجون متابعة']) {
         expect(find.descendant(of: row, matching: find.text(t)), findsOneWidget, reason: t);
       }
+      expect(find.descendant(of: row, matching: find.byIcon(Icons.arrow_drop_up)), findsOneWidget);
+    });
+
+    testWidgets('the change is said in words and drawn by an icon in its tone', (tester) async {
+      final handle = tester.ensureSemantics();
+      await startHome(tester, staffBackend(home: homeJson(teacher: teacherSectionJson(rate: 0.80, previous: 0.87))));
+      final row = find.byKey(const Key('homeFigures'));
+      final icon = tester.widget<Icon>(find.descendant(of: row, matching: find.byIcon(Icons.arrow_drop_down)));
+      final text = tester.widget<Text>(find.descendant(of: row, matching: find.text('7٪')));
+      expect(icon.color, AppPalette.day.bad);
+      expect(text.style!.color, AppPalette.day.bad);
+      expect(find.bySemanticsLabel(RegExp('انخفاض 7٪')), findsOneWidget);
+      handle.dispose();
     });
   });
 
