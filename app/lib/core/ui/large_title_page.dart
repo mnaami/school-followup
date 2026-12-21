@@ -36,6 +36,8 @@ class LargeTitlePage extends StatelessWidget {
 
   /// Shows [AppBackButton].
   final bool back;
+
+  /// Icon buttons at the end of the bar.
   final List<Widget> actions;
   final List<Widget>? children;
   final List<Widget>? slivers;
@@ -71,7 +73,7 @@ class LargeTitlePage extends StatelessWidget {
             sliver: SliverList.list(children: children!),
           ),
         // The phone's navigation bar, on a page without a bar of its own.
-        SliverPadding(padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom)),
+        if (bottomNavigationBar == null) SliverPadding(padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom)),
       ],
     );
     if (onRefresh != null) {
@@ -116,6 +118,15 @@ class _LargeTitle extends StatelessWidget {
           ellipsis: '…',
         )..layout(maxWidth: math.max(0, constraints.crossAxisExtent - 2 * AppSpace.lg));
         final height = painter.height;
+        final lines = painter.computeLineMetrics();
+        final widest = lines.fold(0.0, (w, line) => math.max(w, line.width));
+        // One short line has room between the buttons and travels there; any
+        // other slides under the bar's lower edge.
+        final fits =
+            !(back || actions.isNotEmpty) ||
+            lines.length == 1 &&
+                _TitleDelegate.barStart(back) + widest <=
+                    constraints.crossAxisExtent - actions.length * AppSize.minTouch;
         painter.dispose();
         return SliverPersistentHeader(
           pinned: true,
@@ -128,6 +139,7 @@ class _LargeTitle extends StatelessWidget {
             inset: inset,
             bar: bar,
             gap: gap,
+            fits: fits,
             open: math.max(bar, above + height + gap),
           ),
         );
@@ -146,6 +158,7 @@ class _TitleDelegate extends SliverPersistentHeaderDelegate {
     required this.inset,
     required this.bar,
     required this.gap,
+    required this.fits,
     required this.open,
   });
 
@@ -163,6 +176,12 @@ class _TitleDelegate extends SliverPersistentHeaderDelegate {
   /// Between the large title and what follows.
   final double gap;
 
+  /// The title has room between the bar's buttons on its way there.
+  final bool fits;
+
+  /// Where the title starts in the bar.
+  static double barStart(bool back) => back ? AppSpace.xs + AppSize.minTouch + AppSpace.xs : AppSpace.lg;
+
   @override
   double get minExtent => inset + bar;
 
@@ -177,7 +196,9 @@ class _TitleDelegate extends SliverPersistentHeaderDelegate {
     // over at the very end. Screen readers meet one of the two.
     final swap = (4 * t - 3).clamp(0.0, 1.0);
     final small = AppType.barTitle.fontSize! / AppType.screenTitle.fontSize!;
-    final barTitleStart = back ? AppSize.minTouch + AppSpace.sm : AppSpace.lg;
+    final barTitleStart = barStart(back);
+    // Sideways first, to be past the back button when it gets there.
+    final aside = math.min(1.0, 1.5 * t);
     final barLine = style.fontSize! * small * AppType.barTitle.height!;
     final landing = (bar - MediaQuery.textScalerOf(context).scale(barLine)) / 2;
     final header = Semantics(
@@ -201,19 +222,33 @@ class _TitleDelegate extends SliverPersistentHeaderDelegate {
         child: Stack(
           children: [
             if (swap < 1)
-              PositionedDirectional(
-                start: lerpDouble(AppSpace.lg, barTitleStart, t),
-                end: lerpDouble(AppSpace.lg, 2 * AppSpace.lg - barTitleStart, t),
-                bottom: lerpDouble(gap, landing, t),
-                child: ExcludeSemantics(
-                  excluding: swap > 0,
-                  child: Opacity(
-                    opacity: 1 - swap,
-                    child: Transform.scale(
-                      scale: lerpDouble(1, small, t),
-                      alignment: AlignmentDirectional.bottomStart.resolve(Directionality.of(context)),
-                      child: header,
-                    ),
+              Positioned.fill(
+                top: fits ? 0 : inset + bar,
+                child: ClipRect(
+                  child: Stack(
+                    children: [
+                      PositionedDirectional(
+                        start: lerpDouble(AppSpace.lg, barTitleStart, aside),
+                        // As wide as when open, so that its lines stay the same.
+                        end: lerpDouble(AppSpace.lg, 2 * AppSpace.lg - barTitleStart, aside),
+                        bottom: lerpDouble(gap, landing, t),
+                        child: ExcludeSemantics(
+                          excluding: swap > 0,
+                          child: Opacity(
+                            opacity: 1 - swap,
+                            child: Align(
+                              alignment: AlignmentDirectional.bottomStart,
+                              heightFactor: 1,
+                              child: Transform.scale(
+                                scale: lerpDouble(1, small, t),
+                                alignment: AlignmentDirectional.bottomStart.resolve(Directionality.of(context)),
+                                child: header,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

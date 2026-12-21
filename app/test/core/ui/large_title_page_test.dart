@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -181,4 +182,77 @@ void main() {
     });
     expect(seen, ar.palette.line);
   });
+
+  for (final look in looks) {
+    testWidgets('${look.name}: halfway, a long title is not under the buttons', (tester) async {
+      for (final title in [
+        look.text('حلقة عبد الرحمن بن عبد العزيز للتحفيظ', 'Abdurrahman ibn Abdulaziz memorisation'),
+        look.text('حلقة عمر بن الخطاب', 'Omar ibn al-Khattab'),
+        look.text('يوسف', 'Youcef'),
+      ]) {
+        smallPhone(tester, textScale: 1, inset: 40);
+        final scroll = ScrollController();
+        addTearDown(scroll.dispose);
+        await tester.pumpWidget(
+          lookHost(
+            look,
+            LargeTitlePage(
+              key: ValueKey(title),
+              title: title,
+              back: true,
+              controller: scroll,
+              actions: [
+                for (final icon in [Icons.edit_outlined, Icons.more_vert])
+                  IconButton(onPressed: () {}, icon: Icon(icon)),
+              ],
+              children: _rows(30),
+            ),
+          ),
+        );
+        final large = find.byWidgetPredicate((w) => w is Text && w.data == title && w.style!.fontSize == 30);
+        final range = tester.getRect(large).bottom + 16 - 96;
+        for (final part in [0.0, 0.25, 0.5, 0.7]) {
+          scroll.jumpTo(range * part);
+          await tester.pump();
+          // What is seen of it: its box within the clip around it.
+          final clip = tester.getRect(find.ancestor(of: large, matching: find.byType(ClipRect)).first);
+          final seen = tester.getRect(large).intersect(clip);
+          expect(seen.isEmpty, isFalse, reason: '$title at $part');
+          for (final button in find.byType(IconButton).evaluate()) {
+            final glyph = tester.getRect(find.descendant(of: find.byWidget(button.widget), matching: find.byType(Icon)));
+            expect(seen.overlaps(glyph), isFalse, reason: '$title at $part: $seen on $glyph');
+          }
+        }
+      }
+    });
+  }
+
+  testWidgets('no second inset for the navigation bar over a bar of its own', (tester) async {
+    smallPhone(tester, textScale: 1);
+    tester.view.padding = const FakeViewPadding(bottom: 34);
+    double contentHeight() {
+      final view = tester.state<ScrollableState>(find.byType(Scrollable)).position;
+      return view.maxScrollExtent + view.viewportDimension;
+    }
+
+    Widget page(Widget? bar) => lookHost(
+      ar,
+      LargeTitlePage(title: 'المزيد', bottomNavigationBar: bar, children: _rows(30)),
+    );
+    await tester.pumpWidget(page(null));
+    final plain = contentHeight();
+    await tester.pumpWidget(page(const SizedBox(height: 80)));
+    expect(contentHeight(), plain - 34);
+  });
+
+  testWidgets('the way back is one chevron, mirrored, with its label on Android', (tester) async {
+    for (final look in looks) {
+      await tester.pumpWidget(lookHost(look, LargeTitlePage(title: 't', back: true, children: _rows(1))));
+      final icon = tester.widget<Icon>(find.descendant(of: find.byType(AppBackButton), matching: find.byType(Icon)));
+      expect(icon.icon, Icons.chevron_left);
+      expect(icon.icon!.matchTextDirection, isTrue);
+      final label = MaterialLocalizations.of(tester.element(find.byType(AppBackButton))).backButtonTooltip;
+      expect(icon.semanticLabel, defaultTargetPlatform == TargetPlatform.android ? label : isNull);
+    }
+  }, variant: const TargetPlatformVariant({TargetPlatform.android, TargetPlatform.iOS}));
 }

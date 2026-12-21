@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -152,7 +153,14 @@ ThemeData buildTheme(AppPalette p, Brightness b) {
     ),
     // «‹», mirrored by direction.
     actionIconTheme: ActionIconThemeData(
-      backButtonIconBuilder: (_) => const Icon(Icons.chevron_left, size: 28),
+      backButtonIconBuilder: (context) => Icon(
+        Icons.chevron_left,
+        size: 28,
+        // As the SDK's own icon does: Android wants it beside the tooltip.
+        semanticLabel: defaultTargetPlatform == TargetPlatform.android
+            ? MaterialLocalizations.of(context).backButtonTooltip
+            : null,
+      ),
     ),
     navigationBarTheme: NavigationBarThemeData(
       height: AppSize.bottomBar,
