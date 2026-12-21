@@ -1645,8 +1645,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String homeSlotMore(String line, int count) {
-    return '$line · +$count';
+  String homeSlotMore(String line, String count) {
+    return '$line · $count';
   }
 
   @override

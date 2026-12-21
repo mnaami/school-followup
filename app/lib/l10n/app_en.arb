@@ -459,7 +459,7 @@
   "slotSummaryClock": "{day} {start}",
   "slotSummaryClockToPrayer": "{day} {start} to {end}",
   "slotSummaryClockToClock": "{day} {start} to {end}",
-  "homeSlotMore": "{line} · +{count}",
+  "homeSlotMore": "{line} · {count}",
   "parentNextClass": "Next class: {slot}",
   "homeKpiNoClassesToday": "No classes today",
   "scheduleTitle": "Class schedule",

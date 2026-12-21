@@ -2870,8 +2870,8 @@ abstract class AppLocalizations {
   /// No description provided for @homeSlotMore.
   ///
   /// In ar, this message translates to:
-  /// **'{line} · +{count}'**
-  String homeSlotMore(String line, int count);
+  /// **'{line} · {count}'**
+  String homeSlotMore(String line, String count);
 
   /// No description provided for @parentNextClass.
   ///

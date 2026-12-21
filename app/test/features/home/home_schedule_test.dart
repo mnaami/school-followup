@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../core/fake_backend.dart';
@@ -124,6 +125,39 @@ void main() {
       );
       expect(textIn(tester, _row('c1')), contains('اليوم بعد الفجر (06:23) إلى الظهر · +1'));
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the «+1» is isolated left to right and not cut off at 360 and 1.3', (tester) async {
+      await _small(tester, scale: 1.3);
+      await startHome(
+        tester,
+        _teacher([
+          homeClassJson(
+            'c1',
+            'حلقة عمر بن الخطاب للكبار',
+            today: [
+              occurrenceJson('2026-12-22', 'FAJR', end: 'DHUHR', startsAt: '06:23', endsAt: '12:30'),
+              _maghrib(),
+            ],
+          ),
+        ]),
+      );
+      final subtitle = find.descendant(of: _row('c1'), matching: find.textContaining('·'));
+      expect(tester.widget<Text>(subtitle).data, endsWith('\u2066+1\u2069'));
+      final paragraph = tester.renderObject<RenderParagraph>(subtitle);
+      expect(paragraph.didExceedMaxLines, isFalse, reason: 'the count is the end of the line: an ellipsis would eat it');
+    });
+
+    testWidgets('three today in English: the count stays isolated', (tester) async {
+      await startHome(
+        tester,
+        _teacher([
+          homeClassJson('c1', 'A', today: [_maghrib(), _maghrib(), _maghrib()]),
+        ]),
+        locale: const Locale('en'),
+      );
+      final subtitle = find.descendant(of: _row('c1'), matching: find.textContaining('·'));
+      expect(tester.widget<Text>(subtitle).data, endsWith('\u2066+2\u2069'));
     });
 
     testWidgets('rows keep the server order', (tester) async {

@@ -140,7 +140,7 @@ class _ClassRow extends StatelessWidget {
     if (onToday) {
       final line = occurrenceSummary(item.today.first, today, l);
       final more = item.today.length - 1;
-      subtitle = more > 0 ? l.homeSlotMore(line, more) : line;
+      subtitle = more > 0 ? l.homeSlotMore(line, isolateLtr('+$more')) : line;
     } else if (!item.recordedToday && next != null) {
       subtitle = occurrenceSummary(next, today, l);
     } else {
