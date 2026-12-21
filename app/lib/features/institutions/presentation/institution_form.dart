@@ -1,6 +1,7 @@
 import 'package:api_client/api_client.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/form_card.dart';
 import '../../../core/ui/problem_mapper.dart';
 import '../../../core/ui/submit_button.dart';
 import '../../../core/ui/tokens.dart';
@@ -93,7 +94,7 @@ class _InstitutionFormState extends State<InstitutionForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _FormCard(
+          FormCard(
             children: [
               TextFormField(
                 key: const Key('name'),
@@ -133,7 +134,7 @@ class _InstitutionFormState extends State<InstitutionForm> {
             ],
           ),
           const SizedBox(height: AppSpace.lg),
-          _FormCard(
+          FormCard(
             children: [
               DropdownButtonFormField<InstitutionRequestDefaultRiwayaEnum>(
                 key: const Key('riwaya'),
@@ -178,29 +179,6 @@ class _InstitutionFormState extends State<InstitutionForm> {
             onPressed: _submit,
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// A bordered group of related fields.
-class _FormCard extends StatelessWidget {
-  const _FormCard({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpace.lg),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: AppRadius.cardAll,
-        border: Border.fromBorderSide(BorderSide(color: AppColors.border)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
       ),
     );
   }
