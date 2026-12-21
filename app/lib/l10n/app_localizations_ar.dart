@@ -1213,12 +1213,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String homeClassStudents(int count) {
-    return '$count طالبًا';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طالب',
+      many: '$count طالبًا',
+      few: '$count طلاب',
+      two: 'طالبان',
+      one: 'طالب واحد',
+      zero: 'لا طلاب',
+    );
+    return '$_temp0';
   }
 
   @override
   String homeClassLine(int count, String date) {
-    return '$count طالبًا · آخر حصة $date';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count طالب',
+      many: '$count طالبًا',
+      few: '$count طلاب',
+      two: 'طالبان',
+      one: 'طالب واحد',
+      zero: 'لا طلاب',
+    );
+    return '$_temp0 · آخر حصة $date';
   }
 
   @override
@@ -1283,7 +1303,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String adminStaleDays(int n) {
-    return 'لا حصص منذ $n أيام';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'لا حصص منذ $n يوم',
+      many: 'لا حصص منذ $n يومًا',
+      few: 'لا حصص منذ $n أيام',
+      two: 'لا حصص منذ يومين',
+      one: 'لا حصص منذ يوم',
+      zero: 'لا حصص اليوم',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1291,7 +1321,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String adminPendingRow(int n) {
-    return '$n دعوة لم تُقبل بعد';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n دعوة لم تُقبل بعد',
+      many: '$n دعوة لم تُقبل بعد',
+      few: '$n دعوات لم تُقبل بعد',
+      two: 'دعوتان لم تُقبلا بعد',
+      one: 'دعوة واحدة لم تُقبل بعد',
+      zero: 'لا دعوات معلّقة',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1440,7 +1480,17 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String classSessionPresent(int n) {
-    return '$n حاضر';
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n حاضر',
+      many: '$n حاضرًا',
+      few: '$n حاضرين',
+      two: 'حاضران',
+      one: 'حاضر واحد',
+      zero: 'لا حاضرين',
+    );
+    return '$_temp0';
   }
 
   @override

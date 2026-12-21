@@ -174,7 +174,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(const Key('session-b')),
-        matching: find.text('2 حاضر'),
+        matching: find.text('حاضران'),
       ),
       findsOneWidget,
     );

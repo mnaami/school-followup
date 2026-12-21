@@ -61,7 +61,7 @@ void main() {
   testWidgets('pendingRowOpensMembers', (tester) async {
     final h = await startHome(tester, _admin());
     await tester.scrollUntilVisible(find.byKey(const Key('pendingInvitationsRow')), 200);
-    expect(find.text('2 دعوة لم تُقبل بعد'), findsOneWidget);
+    expect(find.text('دعوتان لم تُقبلا بعد'), findsOneWidget);
     await tester.tap(find.byKey(const Key('pendingInvitationsRow')));
     await tester.pumpAndSettle();
     expect(h.topLocation, '/i/i1/members');

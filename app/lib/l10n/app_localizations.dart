@@ -2268,13 +2268,13 @@ abstract class AppLocalizations {
   /// No description provided for @homeClassStudents.
   ///
   /// In ar, this message translates to:
-  /// **'{count} طالبًا'**
+  /// **'{count, plural, =0{لا طلاب} =1{طالب واحد} =2{طالبان} few{{count} طلاب} many{{count} طالبًا} other{{count} طالب}}'**
   String homeClassStudents(int count);
 
   /// No description provided for @homeClassLine.
   ///
   /// In ar, this message translates to:
-  /// **'{count} طالبًا · آخر حصة {date}'**
+  /// **'{count, plural, =0{لا طلاب} =1{طالب واحد} =2{طالبان} few{{count} طلاب} many{{count} طالبًا} other{{count} طالب}} · آخر حصة {date}'**
   String homeClassLine(int count, String date);
 
   /// No description provided for @homeRecordedToday.
@@ -2394,7 +2394,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminStaleDays.
   ///
   /// In ar, this message translates to:
-  /// **'لا حصص منذ {n} أيام'**
+  /// **'{n, plural, =0{لا حصص اليوم} =1{لا حصص منذ يوم} =2{لا حصص منذ يومين} few{لا حصص منذ {n} أيام} many{لا حصص منذ {n} يومًا} other{لا حصص منذ {n} يوم}}'**
   String adminStaleDays(int n);
 
   /// No description provided for @adminPendingTitle.
@@ -2406,7 +2406,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminPendingRow.
   ///
   /// In ar, this message translates to:
-  /// **'{n} دعوة لم تُقبل بعد'**
+  /// **'{n, plural, =0{لا دعوات معلّقة} =1{دعوة واحدة لم تُقبل بعد} =2{دعوتان لم تُقبلا بعد} few{{n} دعوات لم تُقبل بعد} many{{n} دعوة لم تُقبل بعد} other{{n} دعوة لم تُقبل بعد}}'**
   String adminPendingRow(int n);
 
   /// No description provided for @adminView.
@@ -2652,7 +2652,7 @@ abstract class AppLocalizations {
   /// No description provided for @classSessionPresent.
   ///
   /// In ar, this message translates to:
-  /// **'{n} حاضر'**
+  /// **'{n, plural, =0{لا حاضرين} =1{حاضر واحد} =2{حاضران} few{{n} حاضرين} many{{n} حاضرًا} other{{n} حاضر}}'**
   String classSessionPresent(int n);
 
   /// No description provided for @classSessionsEmpty.
