@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/time/institution_today.dart';
-import '../../../core/ui/page_width.dart';
 import '../../../core/ui/format_date.dart';
+import '../../../core/ui/large_title_page.dart';
 import '../../../core/ui/states.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
@@ -22,7 +22,8 @@ String relativeDate(AppLocalizations l, DateTime createdAt, DateTime nowUtc) {
   return formatRelativeDate(day, today, l, weekdays: false);
 }
 
-/// The parent's inbox: newest first, unread in bold with a dot.
+/// The parent's inbox: newest first, unread in bold with a dot, each in a
+/// card of its own under a large title.
 class NotificationsPage extends ConsumerStatefulWidget {
   const NotificationsPage({super.key});
 
@@ -76,9 +77,16 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
         (loaded.items.any((n) => n.readAt == null) ||
             (loaded.hasMore &&
                 (ref.watch(unreadCountProvider).value ?? 0) > 0));
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l.notificationsTitle),
+    final items = loaded?.items ?? const <NotificationDto>[];
+    return NotificationListener<ScrollNotification>(
+      onNotification: (n) {
+        if (items.isNotEmpty && n.metrics.extentAfter < 300) {
+          ref.read(notificationsProvider.notifier).loadMore();
+        }
+        return false;
+      },
+      child: LargeTitlePage(
+        title: l.notificationsTitle,
         actions: [
           if (hasUnread)
             TextButton(
@@ -91,44 +99,39 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
               child: Text(l.notificationsMarkAllRead),
             ),
         ],
-      ),
-      body: PageWidth(child: list.when(
-        loading: () => const SkeletonList(itemHeight: 88),
-        error: (e, _) => LoadError(error: e, onRetry: _refetch),
-        data: (s) => RefreshIndicator(
-          onRefresh: _pullToRefresh,
-          child: s.items.isEmpty
-              ? ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(AppSpace.xl),
-                  children: [
-                    KeyedSubtree(
+        onRefresh: list.hasValue ? _pullToRefresh : null,
+        slivers: list.when(
+          loading: () => const [SliverToBoxAdapter(child: SkeletonList(itemHeight: 88, shrinkWrap: true))],
+          error: (e, _) => [
+            SliverFillRemaining(hasScrollBody: false, child: LoadError(error: e, onRetry: _refetch)),
+          ],
+          data: (s) => s.items.isEmpty
+              ? [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: KeyedSubtree(
                       key: const Key('notificationsEmpty'),
                       child: EmptyState(
                         icon: Icons.notifications_none,
                         title: l.notificationsEmpty,
                       ),
                     ),
-                  ],
-                )
-              : NotificationListener<ScrollNotification>(
-                  onNotification: (n) {
-                    if (n.metrics.extentAfter < 300) {
-                      ref.read(notificationsProvider.notifier).loadMore();
-                    }
-                    return false;
-                  },
-                  child: ListView.builder(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
-                    itemCount: s.items.length + (s.loadingMore ? 1 : 0),
-                    itemBuilder: (context, i) => i == s.items.length
-                        ? const LoadingMoreRow()
-                        : _NotificationTile(item: s.items[i]),
                   ),
-                ),
+                ]
+              : [
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(AppSpace.lg, 0, AppSpace.lg, AppSpace.lg),
+                    sliver: SliverList.separated(
+                      itemCount: s.items.length + (s.loadingMore ? 1 : 0),
+                      separatorBuilder: (_, _) => const SizedBox(height: AppSpace.md),
+                      itemBuilder: (context, i) => i == s.items.length
+                          ? const LoadingMoreRow()
+                          : _NotificationTile(item: s.items[i]),
+                    ),
+                  ),
+                ],
         ),
-      )),
+      ),
     );
   }
 }
@@ -146,84 +149,80 @@ class _NotificationTile extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final unread = item.readAt == null;
     final now = ref.watch(clockProvider)();
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpace.lg,
-        vertical: AppSpace.xs,
+    return Material(
+      color: context.colors.card,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadius.cardAll,
+        side: context.colors.cardSide,
       ),
-      child: Material(
-        color: unread ? context.colors.card : context.colors.page,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.cardAll,
-          side: unread ? context.colors.cardSide : BorderSide(color: context.colors.line),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          key: Key('notification-${item.id}'),
-          onTap: () {
-            ref.read(notificationsProvider.notifier).markRead(item.id);
-            // Pushed, so back returns to the notifications tab.
-            context.push('/children/${item.studentId}');
-          },
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: AppSize.minTouch),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpace.md),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: AppSpace.lg,
-                    child: unread
-                        ? Padding(
-                            padding: const EdgeInsets.only(top: AppSpace.sm),
-                            child: Container(
-                              key: Key('unreadDot-${item.id}'),
-                              width: _dot,
-                              height: _dot,
-                              decoration: BoxDecoration(
-                                color: context.colors.accent,
-                                shape: BoxShape.circle,
-                              ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: Key('notification-${item.id}'),
+        onTap: () {
+          ref.read(notificationsProvider.notifier).markRead(item.id);
+          // Pushed, so back returns to the notifications tab.
+          context.push('/children/${item.studentId}');
+        },
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSize.minTouch),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpace.lg),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // The unread dot, in a column of its own so that read and
+                // unread titles start at the same place.
+                SizedBox(
+                  width: _dot,
+                  child: unread
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: AppSpace.sm),
+                          child: Container(
+                            key: Key('unreadDot-${item.id}'),
+                            width: _dot,
+                            height: _dot,
+                            decoration: BoxDecoration(
+                              color: context.colors.accent,
+                              shape: BoxShape.circle,
                             ),
-                          )
-                        : null,
+                          ),
+                        )
+                      : null,
+                ),
+                const SizedBox(width: AppSpace.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.title,
+                        style: AppType.rowTitle.copyWith(
+                          color: context.colors.ink,
+                          fontWeight: unread
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpace.xs),
+                      Text(
+                        item.body,
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppType.rowText.copyWith(
+                          color: context.colors.inkSoft,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpace.xs),
+                      Text(
+                        relativeDate(l, item.createdAt, now),
+                        style: AppType.small.copyWith(
+                          color: context.colors.inkMuted,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: AppSpace.sm),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          item.title,
-                          style: AppType.titleMedium.copyWith(
-                            color: context.colors.ink,
-                            fontWeight: unread
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpace.xs),
-                        Text(
-                          item.body,
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppType.bodyMedium.copyWith(
-                            color: context.colors.inkSoft,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpace.xs),
-                        Text(
-                          relativeDate(l, item.createdAt, now),
-                          style: AppType.bodySmall.copyWith(
-                            color: context.colors.inkMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),

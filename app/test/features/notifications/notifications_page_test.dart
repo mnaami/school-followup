@@ -284,6 +284,13 @@ void main() {
     );
     await tester.drag(find.byType(Scrollable).first, const Offset(0, -20000));
     await tester.pumpAndSettle();
+    // Rows are taller in cards: the last of the second page may sit above the
+    // screen once the end is reached.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('notification-n59')),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.byKey(const Key('notification-n59')), findsOneWidget);
     expect(find.byKey(const Key('unreadDot-n59')), findsNothing);
 
