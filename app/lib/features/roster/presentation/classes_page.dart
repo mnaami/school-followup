@@ -48,7 +48,8 @@ class ClassesPage extends ConsumerWidget {
                   await ref.read(currentInstitutionProvider.notifier).clear();
                   if (context.mounted) context.go('/institutions');
                 case 'members':
-                  context.push('/i/$iid/members');
+                  // A tab of the shell: `go`, never `push`.
+                  context.go('/i/$iid/members');
                 case 'settings':
                   context.push('/i/$iid/settings');
                 case 'logout':

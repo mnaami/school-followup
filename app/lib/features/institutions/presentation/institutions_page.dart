@@ -13,15 +13,13 @@ import '../../../l10n/app_localizations.dart';
 import '../data/institutions_repository.dart';
 import 'admin_gate.dart';
 
-String roleLabel(AppLocalizations l, Role role) =>
-    role == Role.ADMIN ? l.roleAdmin : l.roleTeacher;
+String roleLabel(AppLocalizations l, Role role) => role == Role.ADMIN ? l.roleAdmin : l.roleTeacher;
 
-String _kindLabel(AppLocalizations l, InstitutionSummaryKindEnum k) =>
-    switch (k) {
-      InstitutionSummaryKindEnum.MOSQUE => l.kindMosque,
-      InstitutionSummaryKindEnum.SCHOOL => l.kindSchool,
-      _ => l.kindOther,
-    };
+String _kindLabel(AppLocalizations l, InstitutionSummaryKindEnum k) => switch (k) {
+  InstitutionSummaryKindEnum.MOSQUE => l.kindMosque,
+  InstitutionSummaryKindEnum.SCHOOL => l.kindSchool,
+  _ => l.kindOther,
+};
 
 /// The pill of a role: admins stand out.
 class RolePill extends StatelessWidget {
@@ -57,13 +55,7 @@ class InstitutionsPage extends ConsumerWidget {
             onSelected: (v) {
               if (v == 'logout') confirmLogout(context, ref);
             },
-            itemBuilder: (_) => [
-              PopupMenuItem(
-                value: 'logout',
-                key: const Key('logout'),
-                child: Text(l.logout),
-              ),
-            ],
+            itemBuilder: (_) => [PopupMenuItem(value: 'logout', key: const Key('logout'), child: Text(l.logout))],
           ),
         ],
       ),
@@ -75,10 +67,7 @@ class InstitutionsPage extends ConsumerWidget {
       ),
       body: list.when(
         loading: () => const SkeletonList(),
-        error: (e, _) => LoadError(
-          error: e,
-          onRetry: () => ref.invalidate(institutionsProvider),
-        ),
+        error: (e, _) => LoadError(error: e, onRetry: () => ref.invalidate(institutionsProvider)),
         data: (items) => items.isEmpty
             ? Center(
                 child: SingleChildScrollView(
@@ -107,21 +96,10 @@ class InstitutionsPage extends ConsumerWidget {
                 ),
               )
             : ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpace.lg,
-                  AppSpace.lg,
-                  AppSpace.lg,
-                  AppSize.fabClearance,
-                ),
+                padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.lg, AppSpace.lg, AppSize.fabClearance),
                 children: [
-                  if (hasChildren) ...[
-                    const _ChildrenCard(),
-                    const SizedBox(height: AppSpace.md),
-                  ],
-                  for (final i in items) ...[
-                    _InstitutionTile(institution: i),
-                    const SizedBox(height: AppSpace.md),
-                  ],
+                  if (hasChildren) ...[const _ChildrenCard(), const SizedBox(height: AppSpace.md)],
+                  for (final i in items) ...[_InstitutionTile(institution: i), const SizedBox(height: AppSpace.md)],
                 ],
               ),
       ),
@@ -167,10 +145,7 @@ class _InstitutionTile extends ConsumerWidget {
           spacing: AppSpace.sm,
           runSpacing: AppSpace.xs,
           children: [
-            StatusPill(
-              label: _kindLabel(l, institution.kind),
-              tone: PillTone.muted,
-            ),
+            StatusPill(label: _kindLabel(l, institution.kind), tone: PillTone.muted),
             for (final r in institution.roles) RolePill(r),
           ],
         ),
@@ -183,7 +158,12 @@ class _InstitutionTile extends ConsumerWidget {
               key: Key('members-$id'),
               tooltip: l.institutionMembers,
               icon: const Icon(Icons.group_outlined),
-              onPressed: () => context.push('/i/$id/members'),
+              // Members is a tab: select the institution, then `go` into the
+              // shell. A `push` would build a second shell over this page.
+              onPressed: () async {
+                await ref.read(currentInstitutionProvider.notifier).select(id);
+                if (context.mounted) context.go('/i/$id/members');
+              },
             ),
             IconButton(
               key: Key('settings-$id'),

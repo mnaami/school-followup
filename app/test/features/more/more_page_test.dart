@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/outbox/outbox_item.dart';
 import 'package:school_followup/core/outbox/outbox_store.dart';
 import 'package:school_followup/features/children/presentation/children_page.dart';
+import 'package:school_followup/core/auth/auth_controller.dart';
 import 'package:school_followup/features/institutions/presentation/institutions_page.dart';
+import 'package:school_followup/features/institutions/presentation/members_page.dart';
 import 'package:school_followup/features/institutions/presentation/settings_page.dart';
 import 'package:sembast/sembast_memory.dart' show databaseFactoryMemory;
 
@@ -112,5 +114,18 @@ void main() {
     await tapAndWait(tester, find.byKey(const Key('moreLogout')));
     await tapAndWait(tester, find.byKey(const Key('logoutAnyway')));
     expect(h.location, startsWith('/login'));
+  });
+
+  testWidgets('membersFromMoreInstitutionsOpensInShell', (tester) async {
+    final h = await _more(tester, prefs: _chosen('i1'));
+    await tapAndWait(tester, find.byKey(const Key('moreInstitutions')));
+    expect(find.byType(InstitutionsPage), findsOneWidget);
+
+    await tapAndWait(tester, find.byKey(const Key('members-i1')));
+    expect(tester.takeException(), isNull);
+    expect(h.location, '/i/i1/members');
+    expect(find.byType(MembersPage), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(h.container.read(currentInstitutionProvider), 'i1');
   });
 }
