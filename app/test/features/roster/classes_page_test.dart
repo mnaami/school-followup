@@ -98,7 +98,7 @@ void main() {
     await tapAndWait(tester, find.byKey(const Key('archiveYes')));
 
     expect(
-      find.text('لا يمكن أرشفة قسم ما زال فيه طلاب. انقل الطلاب أولًا.'),
+      find.text('لا يمكن أرشفة حلقة ما زال فيها طلاب. انقل الطلاب أولًا.'),
       findsOneWidget,
     );
     expect(find.text('القسم الأول'), findsOneWidget, reason: 'still listed');

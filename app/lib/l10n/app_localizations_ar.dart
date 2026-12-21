@@ -48,10 +48,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get institutionsTitle => 'المؤسسات';
 
   @override
-  String get classesTitle => 'الأقسام';
+  String get classesTitle => 'الحلقات';
 
   @override
-  String get classTitle => 'القسم';
+  String get classTitle => 'الحلقة';
 
   @override
   String get recordTitle => 'تسجيل الحصة';
@@ -413,19 +413,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get classesEmpty => 'لا حلقات بعد';
 
   @override
-  String get newClass => 'قسم جديد';
+  String get newClass => 'حلقة جديدة';
 
   @override
-  String get renameClass => 'تعديل اسم القسم';
+  String get renameClass => 'تعديل اسم الحلقة';
 
   @override
   String get assignTeachers => 'تعيين المعلّمين';
 
   @override
-  String get archiveClass => 'أرشفة القسم';
+  String get archiveClass => 'أرشفة الحلقة';
 
   @override
-  String get classNameLabel => 'اسم القسم';
+  String get classNameLabel => 'اسم الحلقة';
 
   @override
   String classStudentCount(int count) {
@@ -439,37 +439,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String get overviewAction => 'نظرة عامة';
 
   @override
-  String get archiveClassTitle => 'أرشفة القسم؟';
+  String get archiveClassTitle => 'أرشفة الحلقة؟';
 
   @override
   String archiveClassBody(String name) {
-    return 'سيتم إخفاء القسم «$name» من القائمة.';
+    return 'سيتم إخفاء الحلقة «$name» من القائمة.';
   }
 
   @override
   String get archiveClassYes => 'نعم، أرشِف';
 
   @override
-  String get teachersTitle => 'معلّمو القسم';
+  String get teachersTitle => 'معلّمو الحلقة';
 
   @override
   String get noTeachers => 'لا يوجد معلّمون نشطون في المؤسسة';
 
   @override
   String get errClassHasStudents =>
-      'لا يمكن أرشفة قسم ما زال فيه طلاب. انقل الطلاب أولًا.';
+      'لا يمكن أرشفة حلقة ما زال فيها طلاب. انقل الطلاب أولًا.';
 
   @override
-  String get errClassArchived => 'هذا القسم مؤرشف';
+  String get errClassArchived => 'هذه الحلقة مؤرشفة';
 
   @override
-  String get errClassNameTaken => 'يوجد قسم بهذا الاسم بالفعل';
+  String get errClassNameTaken => 'توجد حلقة بهذا الاسم بالفعل';
 
   @override
   String get errNotTeacher => 'هذا المستخدم ليس معلّمًا في المؤسسة';
 
   @override
-  String get studentsEmpty => 'لا يوجد طلاب في هذا القسم';
+  String get studentsEmpty => 'لا يوجد طلاب في هذه الحلقة';
 
   @override
   String get newStudent => 'طالب جديد';
@@ -478,7 +478,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editStudent => 'تعديل بيانات الطالب';
 
   @override
-  String get moveStudent => 'نقل إلى قسم آخر';
+  String get moveStudent => 'نقل إلى حلقة أخرى';
 
   @override
   String get deactivateStudent => 'إيقاف الطالب';
@@ -498,14 +498,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deactivateYes => 'نعم، أوقِف';
 
   @override
-  String get errAlreadyInClass => 'الطالب موجود في هذا القسم بالفعل';
+  String get errAlreadyInClass => 'الطالب موجود في هذه الحلقة بالفعل';
 
   @override
   String get errFutureDate => 'لا يجوز اختيار تاريخ في المستقبل';
 
   @override
   String get errBeforeEnrollment =>
-      'التاريخ سابق لبداية التسجيل الحالي في القسم';
+      'التاريخ سابق لبداية التسجيل الحالي في الحلقة';
 
   @override
   String get errStudentInactive => 'الطالب موقوف';
@@ -519,7 +519,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errBaselineForbidden =>
-      'لا يمكنك تعديل نقطة البداية إلا إذا كنت مشرفًا أو معلّم قسم الطالب';
+      'لا يمكنك تعديل نقطة البداية إلا إذا كنت مشرفًا أو معلّم حلقة الطالب';
 
   @override
   String get studentNewTitle => 'طالب جديد';
@@ -599,13 +599,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moveTitle => 'نقل الطالب';
 
   @override
-  String get moveClassLabel => 'القسم الجديد';
+  String get moveClassLabel => 'الحلقة الجديدة';
 
   @override
   String get moveDateLabel => 'تاريخ النقل';
 
   @override
-  String get moveNoClasses => 'لا توجد أقسام أخرى متاحة';
+  String get moveNoClasses => 'لا توجد حلقات أخرى متاحة';
 
   @override
   String get moveConfirm => 'نقل';
@@ -697,7 +697,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get outboxErrorNotFound =>
-      'لم يعد القسم أو أحد الطلاب موجودًا على الخادم.';
+      'لم تعد الحلقة أو أحد الطلاب موجودًا على الخادم.';
 
   @override
   String get outboxErrorConflict =>
@@ -850,10 +850,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recordForbidden =>
-      'لا يمكنك تسجيل حصص هذا القسم إلا إذا كنت مشرفًا أو معلّمًا له.';
+      'لا يمكنك تسجيل حصص هذه الحلقة إلا إذا كنت مشرفًا أو معلّمًا لها.';
 
   @override
-  String get recordNoStudents => 'لا يوجد طلاب في هذا القسم في هذا التاريخ.';
+  String get recordNoStudents => 'لا يوجد طلاب في هذه الحلقة في هذا التاريخ.';
 
   @override
   String get recordSubject => 'المادة';
@@ -872,7 +872,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String recordDroppedStudents(int count) {
-    return 'تمت إزالة $count من التلاميذ الذين لم يعودوا في هذا القسم';
+    return 'تمت إزالة $count من التلاميذ الذين لم يعودوا في هذه الحلقة';
   }
 
   @override

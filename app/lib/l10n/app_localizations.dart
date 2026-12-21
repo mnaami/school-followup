@@ -175,13 +175,13 @@ abstract class AppLocalizations {
   /// No description provided for @classesTitle.
   ///
   /// In ar, this message translates to:
-  /// **'الأقسام'**
+  /// **'الحلقات'**
   String get classesTitle;
 
   /// No description provided for @classTitle.
   ///
   /// In ar, this message translates to:
-  /// **'القسم'**
+  /// **'الحلقة'**
   String get classTitle;
 
   /// No description provided for @recordTitle.
@@ -871,13 +871,13 @@ abstract class AppLocalizations {
   /// No description provided for @newClass.
   ///
   /// In ar, this message translates to:
-  /// **'قسم جديد'**
+  /// **'حلقة جديدة'**
   String get newClass;
 
   /// No description provided for @renameClass.
   ///
   /// In ar, this message translates to:
-  /// **'تعديل اسم القسم'**
+  /// **'تعديل اسم الحلقة'**
   String get renameClass;
 
   /// No description provided for @assignTeachers.
@@ -889,13 +889,13 @@ abstract class AppLocalizations {
   /// No description provided for @archiveClass.
   ///
   /// In ar, this message translates to:
-  /// **'أرشفة القسم'**
+  /// **'أرشفة الحلقة'**
   String get archiveClass;
 
   /// No description provided for @classNameLabel.
   ///
   /// In ar, this message translates to:
-  /// **'اسم القسم'**
+  /// **'اسم الحلقة'**
   String get classNameLabel;
 
   /// No description provided for @classStudentCount.
@@ -919,13 +919,13 @@ abstract class AppLocalizations {
   /// No description provided for @archiveClassTitle.
   ///
   /// In ar, this message translates to:
-  /// **'أرشفة القسم؟'**
+  /// **'أرشفة الحلقة؟'**
   String get archiveClassTitle;
 
   /// No description provided for @archiveClassBody.
   ///
   /// In ar, this message translates to:
-  /// **'سيتم إخفاء القسم «{name}» من القائمة.'**
+  /// **'سيتم إخفاء الحلقة «{name}» من القائمة.'**
   String archiveClassBody(String name);
 
   /// No description provided for @archiveClassYes.
@@ -937,7 +937,7 @@ abstract class AppLocalizations {
   /// No description provided for @teachersTitle.
   ///
   /// In ar, this message translates to:
-  /// **'معلّمو القسم'**
+  /// **'معلّمو الحلقة'**
   String get teachersTitle;
 
   /// No description provided for @noTeachers.
@@ -949,19 +949,19 @@ abstract class AppLocalizations {
   /// No description provided for @errClassHasStudents.
   ///
   /// In ar, this message translates to:
-  /// **'لا يمكن أرشفة قسم ما زال فيه طلاب. انقل الطلاب أولًا.'**
+  /// **'لا يمكن أرشفة حلقة ما زال فيها طلاب. انقل الطلاب أولًا.'**
   String get errClassHasStudents;
 
   /// No description provided for @errClassArchived.
   ///
   /// In ar, this message translates to:
-  /// **'هذا القسم مؤرشف'**
+  /// **'هذه الحلقة مؤرشفة'**
   String get errClassArchived;
 
   /// No description provided for @errClassNameTaken.
   ///
   /// In ar, this message translates to:
-  /// **'يوجد قسم بهذا الاسم بالفعل'**
+  /// **'توجد حلقة بهذا الاسم بالفعل'**
   String get errClassNameTaken;
 
   /// No description provided for @errNotTeacher.
@@ -973,7 +973,7 @@ abstract class AppLocalizations {
   /// No description provided for @studentsEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'لا يوجد طلاب في هذا القسم'**
+  /// **'لا يوجد طلاب في هذه الحلقة'**
   String get studentsEmpty;
 
   /// No description provided for @newStudent.
@@ -991,7 +991,7 @@ abstract class AppLocalizations {
   /// No description provided for @moveStudent.
   ///
   /// In ar, this message translates to:
-  /// **'نقل إلى قسم آخر'**
+  /// **'نقل إلى حلقة أخرى'**
   String get moveStudent;
 
   /// No description provided for @deactivateStudent.
@@ -1027,7 +1027,7 @@ abstract class AppLocalizations {
   /// No description provided for @errAlreadyInClass.
   ///
   /// In ar, this message translates to:
-  /// **'الطالب موجود في هذا القسم بالفعل'**
+  /// **'الطالب موجود في هذه الحلقة بالفعل'**
   String get errAlreadyInClass;
 
   /// No description provided for @errFutureDate.
@@ -1039,7 +1039,7 @@ abstract class AppLocalizations {
   /// No description provided for @errBeforeEnrollment.
   ///
   /// In ar, this message translates to:
-  /// **'التاريخ سابق لبداية التسجيل الحالي في القسم'**
+  /// **'التاريخ سابق لبداية التسجيل الحالي في الحلقة'**
   String get errBeforeEnrollment;
 
   /// No description provided for @errStudentInactive.
@@ -1063,7 +1063,7 @@ abstract class AppLocalizations {
   /// No description provided for @errBaselineForbidden.
   ///
   /// In ar, this message translates to:
-  /// **'لا يمكنك تعديل نقطة البداية إلا إذا كنت مشرفًا أو معلّم قسم الطالب'**
+  /// **'لا يمكنك تعديل نقطة البداية إلا إذا كنت مشرفًا أو معلّم حلقة الطالب'**
   String get errBaselineForbidden;
 
   /// No description provided for @studentNewTitle.
@@ -1219,7 +1219,7 @@ abstract class AppLocalizations {
   /// No description provided for @moveClassLabel.
   ///
   /// In ar, this message translates to:
-  /// **'القسم الجديد'**
+  /// **'الحلقة الجديدة'**
   String get moveClassLabel;
 
   /// No description provided for @moveDateLabel.
@@ -1231,7 +1231,7 @@ abstract class AppLocalizations {
   /// No description provided for @moveNoClasses.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد أقسام أخرى متاحة'**
+  /// **'لا توجد حلقات أخرى متاحة'**
   String get moveNoClasses;
 
   /// No description provided for @moveConfirm.
@@ -1399,7 +1399,7 @@ abstract class AppLocalizations {
   /// No description provided for @outboxErrorNotFound.
   ///
   /// In ar, this message translates to:
-  /// **'لم يعد القسم أو أحد الطلاب موجودًا على الخادم.'**
+  /// **'لم تعد الحلقة أو أحد الطلاب موجودًا على الخادم.'**
   String get outboxErrorNotFound;
 
   /// No description provided for @outboxErrorConflict.
@@ -1651,13 +1651,13 @@ abstract class AppLocalizations {
   /// No description provided for @recordForbidden.
   ///
   /// In ar, this message translates to:
-  /// **'لا يمكنك تسجيل حصص هذا القسم إلا إذا كنت مشرفًا أو معلّمًا له.'**
+  /// **'لا يمكنك تسجيل حصص هذه الحلقة إلا إذا كنت مشرفًا أو معلّمًا لها.'**
   String get recordForbidden;
 
   /// No description provided for @recordNoStudents.
   ///
   /// In ar, this message translates to:
-  /// **'لا يوجد طلاب في هذا القسم في هذا التاريخ.'**
+  /// **'لا يوجد طلاب في هذه الحلقة في هذا التاريخ.'**
   String get recordNoStudents;
 
   /// No description provided for @recordSubject.
@@ -1687,7 +1687,7 @@ abstract class AppLocalizations {
   /// No description provided for @recordDroppedStudents.
   ///
   /// In ar, this message translates to:
-  /// **'تمت إزالة {count} من التلاميذ الذين لم يعودوا في هذا القسم'**
+  /// **'تمت إزالة {count} من التلاميذ الذين لم يعودوا في هذه الحلقة'**
   String recordDroppedStudents(int count);
 
   /// No description provided for @progressPercentLabel.

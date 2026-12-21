@@ -618,7 +618,7 @@ void main() {
         detail: 'Not a teacher of this class',
       );
     await _open(tester, backend: b);
-    expect(find.text('لا يمكنك تسجيل حصص هذا القسم إلا إذا كنت مشرفًا أو معلّمًا له.'), findsOneWidget);
+    expect(find.text('لا يمكنك تسجيل حصص هذه الحلقة إلا إذا كنت مشرفًا أو معلّمًا لها.'), findsOneWidget);
   });
   testWidgets('a save still in the outbox is offered and reopened from it', (tester) async {
     final db = await _queuedDb(tester);
@@ -705,7 +705,7 @@ void main() {
     await tester.tap(find.byKey(const Key('openExisting')));
     await _settle(tester);
     expect(find.byKey(const Key('droppedStudents')), findsOneWidget);
-    expect(find.text('تمت إزالة 1 من التلاميذ الذين لم يعودوا في هذا القسم'), findsOneWidget);
+    expect(find.text('تمت إزالة 1 من التلاميذ الذين لم يعودوا في هذه الحلقة'), findsOneWidget);
 
     await _tap(tester, 'attendance-t2');
     await _save(tester);
