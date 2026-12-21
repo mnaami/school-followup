@@ -1,6 +1,6 @@
 # Class schedule (مواعيد الحلقة) — design
 
-Status: draft, waiting for approval.
+Status: approved 2026-12-21.
 
 ## Why
 
@@ -17,7 +17,7 @@ A حلقة has no schedule today: the app only knows the sessions already record
 الجمعة     بعد الفجر                 06:23
 ```
 
-- The hours beside a prayer slot are those of its next occurrence, so they move through the year. Without a location only the names show, and the class's teacher and the admins see «حدِّد الولاية لعرض أوقات الصلاة».
+- The hours beside a prayer slot are those of its next occurrence, so they move through the year. Without a location only the names show, and an admin sees «حدِّد الولاية لعرض أوقات الصلاة».
 - No schedule: an admin sees «لم تُحدَّد المواعيد» with «إضافة»; others see no card.
 - «تعديل» (admins only) opens a sheet listing the slots. Each has a day, a start and an optional end. Start and end are each a prayer or a clock time. Slots can be added and removed, and one save stores the whole list.
 
@@ -38,9 +38,8 @@ The «حصص مسجّلة اليوم» card counts recorded classes out of those
 
 - **Prayers:** Fajr, Dhuhr, Asr, Maghrib, Isha. A start reads «بعد المغرب», an end reads «إلى العشاء». The calculated hour is shown beside the name. It is the time the prayer begins, not when the congregation finishes.
 - **Calculation:** on the server, offline, with the `adhan` library and the Algerian angles (Fajr 18°, Isha 17°), Asr with shadow length 1. Whole minutes, in the institution's time zone. Example for 21 December 2026 with these angles: Algiers Maghrib 17:35, Oran 17:53, so the place matters.
-- **Place:** the teacher's own address (the user's decision). Each teacher picks their wilaya once in «المزيد», from a built-in list with coordinates. Only the wilaya is stored, never a street, and only the teacher sees it; others see just the hours.
-- **Which teacher:** with one teacher, theirs. With several, theirs if all who set one share the same wilaya. If they differ, or none has set one, the institution's wilaya (set by an admin in the settings) is used. If that is missing too, only prayer names show. The existing free-text `city` stays as it is.
-- **Correction:** an admin can shift each prayer by up to 15 minutes either way, to match the mosque's own timetable. It applies only when the wilaya used is the institution's own.
+- **Place:** the institution's address (the user's decision), as a wilaya an admin picks in the institution's settings from a built-in list with coordinates. It applies to all its classes; teachers enter nothing. Without it only prayer names show. The existing free-text `city` stays as it is.
+- **Correction:** an admin can shift each prayer by up to 15 minutes either way, to match the mosque's own timetable.
 - **Order within a day:** by the calculated hour. Without a place, fixed hours that are never shown (Fajr 05:00, Dhuhr 12:30, Asr 15:45, Maghrib 18:45, Isha 20:15) do the sorting.
 - **Validation:** two clock times or two prayers must go forward. A mix is not checked, because the prayer's hour changes through the year. An exact duplicate is refused. At most 14 slots per class. A slot never crosses midnight.
 - **Today** is the institution's date, from its time zone, as elsewhere.
@@ -51,7 +50,7 @@ The «حصص مسجّلة اليوم» card counts recorded classes out of those
 ## Data and API
 
 - New table `class_slot`: class, weekday (1–7), and for the start and the end either a time or a prayer; start is required, end optional. Database checks enforce "exactly one" and "at most one".
-- `app_user` gets an optional wilaya code, which only its owner can read and change; `institution` gets an optional wilaya code and five minute corrections. The wilaya list is reference data shipped with the server.
+- `institution` gets an optional wilaya code and five minute corrections. The wilaya list is reference data shipped with the server.
 - `PUT /api/v1/institutions/{iid}/classes/{cid}/schedule` replaces the list. It is separate from the class update, so an older app that saves a class name cannot erase the schedule.
 - Added to responses: the schedule on the class; today's slots and the next slot on the teacher home's classes; the next slot on the parent card. The server sends days, times, prayer codes and the calculated hours, and the app writes the words, so Arabic and English both work.
 - The change is additive: the installed 0.2.0 app must keep working against the new server, and this is checked.
@@ -74,5 +73,5 @@ Build after `feat/multi-language` is merged: both change the same app screens an
 
 - An admin can set, change and clear a schedule; teachers and parents see it as above.
 - Another institution's class, a teacher and a parent all get refused on edit.
-- Tests cover: today across time zones, ordering of mixed slots, calculated hours against the official published timetable for several wilayas and seasons, one teacher, several teachers who agree and who differ, falling back to the institution, no wilaya set, a teacher's wilaya never sent to anyone else, two slots on one day, the next slot wrapping over the week, and a class without a schedule behaving exactly as now.
+- Tests cover: today across time zones, ordering of mixed slots, calculated hours against the official published timetable for several wilayas and seasons, no wilaya set, two slots on one day, the next slot wrapping over the week, and a class without a schedule behaving exactly as now.
 - `./gradlew check`, `flutter analyze`, `flutter test` and client drift pass, and the three screens are checked on web and emulator.
