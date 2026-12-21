@@ -162,7 +162,7 @@
   "ayahLabel": "الآية",
   "ayahInvalid": "رقم الآية غير صحيح",
   "quranLoadFailed": "تعذّر تحميل بيانات القرآن. تحقق من الاتصال ثم أعد المحاولة.",
-  "classesEmpty": "لا توجد أقسام بعد",
+  "classesEmpty": "لا حلقات بعد",
   "newClass": "قسم جديد",
   "renameClass": "تعديل اسم القسم",
   "assignTeachers": "تعيين المعلّمين",
@@ -615,7 +615,7 @@
   },
   "notificationsTitle": "الإشعارات",
   "notificationsMarkAllRead": "تحديد الكل كمقروء",
-  "notificationsEmpty": "لا توجد إشعارات",
+  "notificationsEmpty": "لا إشعارات بعد",
   "notificationsBadgeCapped": "99+",
   "notificationsBellLabel": "الإشعارات، {n} غير مقروءة",
   "@notificationsBellLabel": {
@@ -752,5 +752,7 @@
   "@classSessionLine": {"placeholders": {"date": {"type": "String"}, "subject": {"type": "String"}}},
   "classSessionPresent": "{n} حاضر",
   "@classSessionPresent": {"placeholders": {"n": {"type": "int"}}},
-  "classSessionsEmpty": "لا حصص في آخر 30 يومًا"
+  "classSessionsEmpty": "لا حصص في آخر 30 يومًا",
+  "classesEmptyCreate": "إنشاء حلقة",
+  "studentsEmptyAdd": "إضافة طالب"
 }

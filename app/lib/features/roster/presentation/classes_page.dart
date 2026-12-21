@@ -6,7 +6,10 @@ import 'package:go_router/go_router.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/auth/confirm_logout.dart';
 import '../../../core/outbox/outbox_badge.dart';
+import '../../../core/ui/initial_avatar.dart';
+import '../../../core/ui/states.dart';
 import '../../../core/ui/submit_button.dart';
+import '../../../core/ui/tokens.dart';
 import '../../../core/ui/validators.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/auth_scaffold.dart' show FormErrorText;
@@ -19,6 +22,11 @@ class ClassesPage extends ConsumerWidget {
   const ClassesPage({super.key, required this.iid});
 
   final String iid;
+
+  void _newClass(BuildContext context) => showDialog<void>(
+    context: context,
+    builder: (_) => _ClassNameDialog(iid: iid),
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -77,29 +85,40 @@ class ClassesPage extends ConsumerWidget {
       floatingActionButton: isAdmin
           ? FloatingActionButton.extended(
               key: const Key('newClass'),
-              onPressed: () => showDialog<void>(
-                context: context,
-                builder: (_) => _ClassNameDialog(iid: iid),
-              ),
+              onPressed: () => _newClass(context),
               icon: const Icon(Icons.add),
               label: Text(l.newClass),
             )
           : null,
       body: list.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(itemHeight: 120),
         error: (e, _) => LoadError(
           error: e,
           onRetry: () => ref.invalidate(classesProvider(iid)),
         ),
         data: (items) => items.isEmpty
-            ? Center(
-                child: Text(l.classesEmpty, key: const Key('classesEmpty')),
+            ? KeyedSubtree(
+                key: const Key('classesEmpty'),
+                child: EmptyState(
+                  icon: Icons.groups_outlined,
+                  title: l.classesEmpty,
+                  actionLabel: isAdmin ? l.classesEmptyCreate : null,
+                  actionKey: const Key('emptyNewClass'),
+                  onAction: isAdmin ? () => _newClass(context) : null,
+                ),
               )
             : ListView(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 96),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpace.lg,
+                  AppSpace.lg,
+                  AppSpace.lg,
+                  AppSize.fabClearance,
+                ),
                 children: [
-                  for (final c in items)
+                  for (final c in items) ...[
                     _ClassCard(iid: iid, cls: c, isAdmin: isAdmin),
+                    const SizedBox(height: AppSpace.md),
+                  ],
                 ],
               ),
       ),
@@ -158,9 +177,16 @@ class _ClassCard extends ConsumerWidget {
         children: [
           ListTile(
             key: Key('class-${cls.id}'),
-            minVerticalPadding: 12,
-            title: Text(cls.name),
-            subtitle: Text(l.classStudentCount(cls.studentCount)),
+            minVerticalPadding: AppSpace.md,
+            leading: InitialAvatar(cls.name),
+            title: Text(
+              cls.name,
+              style: AppType.titleMedium.copyWith(color: AppColors.textPrimary),
+            ),
+            subtitle: Text(
+              l.classStudentCount(cls.studentCount),
+              style: AppType.bodySmall.copyWith(color: AppColors.textSecondary),
+            ),
             onTap: () => context.push('/i/$iid/classes/${cls.id}'),
             trailing: isAdmin
                 ? PopupMenuButton<String>(
@@ -203,14 +229,22 @@ class _ClassCard extends ConsumerWidget {
                 : null,
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.md,
+              0,
+              AppSpace.md,
+              AppSpace.md,
+            ),
             child: Row(
               children: [
                 Expanded(
                   child: FilledButton.tonalIcon(
                     key: Key('record-${cls.id}'),
                     style: FilledButton.styleFrom(
-                      minimumSize: const Size(48, 48),
+                      minimumSize: const Size(
+                        AppSize.minTouch,
+                        AppSize.minTouch,
+                      ),
                     ),
                     onPressed: () =>
                         context.push('/i/$iid/classes/${cls.id}/record'),
@@ -218,12 +252,15 @@ class _ClassCard extends ConsumerWidget {
                     label: Text(l.recordAction),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: AppSpace.sm),
                 Expanded(
                   child: OutlinedButton.icon(
                     key: Key('overview-${cls.id}'),
                     style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(48, 48),
+                      minimumSize: const Size(
+                        AppSize.minTouch,
+                        AppSize.minTouch,
+                      ),
                     ),
                     onPressed: () =>
                         context.push('/i/$iid/classes/${cls.id}/overview'),
@@ -312,7 +349,7 @@ class _ClassNameDialogState extends ConsumerState<_ClassNameDialog> {
                   validateRequired(l, v) ??
                   ((v!.trim().length > 200) ? l.nameTooLong : null),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.md),
             FormErrorText(_error),
             SubmitButton(
               key: const Key('classSave'),
@@ -385,10 +422,7 @@ class _TeachersDialogState extends ConsumerState<_TeachersDialog> {
       content: SizedBox(
         width: 360,
         child: members.when(
-          loading: () => const SizedBox(
-            height: 80,
-            child: Center(child: CircularProgressIndicator()),
-          ),
+          loading: () => const SkeletonList(itemCount: 3, shrinkWrap: true),
           error: (e, _) => LoadError(
             error: e,
             onRetry: () => ref.invalidate(membersProvider(widget.iid)),
@@ -418,7 +452,7 @@ class _TeachersDialogState extends ConsumerState<_TeachersDialog> {
                             : _selected.remove(m.userId),
                       ),
                     ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: AppSpace.sm),
                   FormErrorText(_error),
                   SubmitButton(
                     key: const Key('teachersSave'),

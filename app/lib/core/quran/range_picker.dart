@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../theme.dart';
+import '../ui/tokens.dart';
 import 'quran_structure.dart';
 import 'range_formatter.dart';
 
@@ -38,7 +40,12 @@ List<int> _unitStarts(QuranStructure q, TrackingUnit unit) {
 }
 
 class _RangePickerSheet extends StatefulWidget {
-  const _RangePickerSheet({required this.q, required this.unit, required this.from, required this.to});
+  const _RangePickerSheet({
+    required this.q,
+    required this.unit,
+    required this.from,
+    required this.to,
+  });
 
   final QuranStructure q;
   final TrackingUnit unit;
@@ -49,13 +56,19 @@ class _RangePickerSheet extends StatefulWidget {
   State<_RangePickerSheet> createState() => _RangePickerSheetState();
 }
 
-class _RangePickerSheetState extends State<_RangePickerSheet> with SingleTickerProviderStateMixin {
-  late final TabController _tabs = TabController(length: 2, vsync: this)..addListener(() => setState(() {}));
+class _RangePickerSheetState extends State<_RangePickerSheet>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabs = TabController(length: 2, vsync: this)
+    ..addListener(() => setState(() {}));
   late final List<int> _starts = _unitStarts(widget.q, widget.unit);
   late int _from = widget.from.clamp(1, widget.q.ayahCount);
   late int _to = widget.to.clamp(_from, widget.q.ayahCount);
-  late final _startAyah = TextEditingController(text: '${widget.q.refOf(_from).ayah}');
-  late final _endAyah = TextEditingController(text: '${widget.q.refOf(_to).ayah}');
+  late final _startAyah = TextEditingController(
+    text: '${widget.q.refOf(_from).ayah}',
+  );
+  late final _endAyah = TextEditingController(
+    text: '${widget.q.refOf(_to).ayah}',
+  );
   bool _startAyahBad = false;
   bool _endAyahBad = false;
 
@@ -70,7 +83,8 @@ class _RangePickerSheetState extends State<_RangePickerSheet> with SingleTickerP
   }
 
   // Unit end of the unit starting at _starts[i].
-  int _endOf(int i) => i + 1 < _starts.length ? _starts[i + 1] - 1 : q.ayahCount;
+  int _endOf(int i) =>
+      i + 1 < _starts.length ? _starts[i + 1] - 1 : q.ayahCount;
 
   // The four stepper targets; null when the move is not allowed.
   int? get _startMinus {
@@ -137,29 +151,46 @@ class _RangePickerSheetState extends State<_RangePickerSheet> with SingleTickerP
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final label = RangeFormatter.format(q, widget.unit, _from, _to);
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppSpace.lg),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(l.rangePickerTitle, style: theme.textTheme.titleMedium),
-              const SizedBox(height: 8),
-              Semantics(
-                liveRegion: true,
-                child: Text(
-                  label,
-                  key: const Key('range-label'),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.headlineSmall,
+              Text(
+                l.rangePickerTitle,
+                style: AppType.titleMedium.copyWith(
+                  color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.sm),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.md,
+                  vertical: AppSpace.sm,
+                ),
+                decoration: const BoxDecoration(
+                  color: AppColors.primarySoft,
+                  borderRadius: AppRadius.inputAll,
+                ),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    label,
+                    key: const Key('range-label'),
+                    textAlign: TextAlign.center,
+                    style: quranTextStyle(
+                      context,
+                      color: AppColors.onPrimarySoft,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpace.sm),
               TabBar(
                 controller: _tabs,
                 tabs: [
@@ -167,25 +198,31 @@ class _RangePickerSheetState extends State<_RangePickerSheet> with SingleTickerP
                   Tab(key: const Key('tab-custom'), text: l.rangeTabCustom),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpace.md),
               if (_tabs.index == 0) ..._unitsTab(l) else ..._customTab(l),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.lg),
               Row(
                 children: [
                   Expanded(
                     child: OutlinedButton(
                       key: const Key('range-cancel'),
-                      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(AppSize.minTouch),
+                      ),
                       onPressed: () => Navigator.of(context).pop(),
                       child: Text(l.cancel),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppSpace.md),
                   Expanded(
                     child: FilledButton(
                       key: const Key('range-confirm'),
-                      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                      onPressed: _startAyahBad || _endAyahBad ? null : () => Navigator.of(context).pop((_from, _to)),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(AppSize.minTouch),
+                      ),
+                      onPressed: _startAyahBad || _endAyahBad
+                          ? null
+                          : () => Navigator.of(context).pop((_from, _to)),
                       child: Text(l.rangeConfirm),
                     ),
                   ),
@@ -208,7 +245,7 @@ class _RangePickerSheetState extends State<_RangePickerSheet> with SingleTickerP
       plusTooltip: l.rangeShrinkStart,
       onPlus: _startPlus == null ? null : () => _setStart(_startPlus!),
     ),
-    const SizedBox(height: 8),
+    const SizedBox(height: AppSpace.sm),
     _stepperRow(
       title: l.rangeEndLabel,
       idx: _to,
@@ -230,10 +267,16 @@ class _RangePickerSheetState extends State<_RangePickerSheet> with SingleTickerP
     required VoidCallback? onPlus,
   }) {
     final ref = q.refOf(idx);
-    const size = Size(48, 48);
+    const size = Size(AppSize.minTouch, AppSize.minTouch);
     return Row(
       children: [
-        SizedBox(width: 72, child: Text(title)),
+        SizedBox(
+          width: 72,
+          child: Text(
+            title,
+            style: AppType.labelLarge.copyWith(color: AppColors.textSecondary),
+          ),
+        ),
         IconButton.filledTonal(
           key: Key('$keyPrefix-minus'),
           tooltip: minusTooltip,
@@ -246,6 +289,7 @@ class _RangePickerSheetState extends State<_RangePickerSheet> with SingleTickerP
             '${q.surah(ref.surah).nameAr} ${ref.ayah}',
             key: Key('$keyPrefix-value'),
             textAlign: TextAlign.center,
+            style: AppType.bodyLarge.copyWith(color: AppColors.textPrimary),
           ),
         ),
         IconButton.filledTonal(
@@ -270,7 +314,7 @@ class _RangePickerSheetState extends State<_RangePickerSheet> with SingleTickerP
       onAyah: (t) => _typedAyah(true, t),
       l: l,
     ),
-    const SizedBox(height: 12),
+    const SizedBox(height: AppSpace.md),
     _customRow(
       title: l.rangeEndLabel,
       keyPrefix: 'end',
@@ -308,7 +352,10 @@ class _RangePickerSheetState extends State<_RangePickerSheet> with SingleTickerP
               for (final s in q.surahs)
                 DropdownMenuItem(
                   value: s.number,
-                  child: Text('${s.number}. ${s.nameAr}', style: const TextStyle(fontFamily: 'AmiriQuran')),
+                  child: Text(
+                    '${s.number}. ${s.nameAr}',
+                    style: const TextStyle(fontFamily: quranFontFamily),
+                  ),
                 ),
             ],
             onChanged: (n) {
@@ -316,7 +363,7 @@ class _RangePickerSheetState extends State<_RangePickerSheet> with SingleTickerP
             },
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: AppSpace.md),
         Expanded(
           flex: 2,
           child: TextField(

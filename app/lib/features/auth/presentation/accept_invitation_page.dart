@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/api.dart';
 import '../../../core/auth/auth_controller.dart';
+import '../../../core/ui/states.dart';
 import '../../../core/ui/problem_mapper.dart';
 import '../../../core/ui/submit_button.dart';
 import '../../children/data/children_repository.dart' show myChildrenProvider;
@@ -79,7 +80,7 @@ class _AcceptInvitationPageState extends ConsumerState<AcceptInvitationPage> {
       title: l.invitationTitle,
       children: [
         preview.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => const SkeletonList(itemCount: 2, shrinkWrap: true),
           error: (e, _) {
             final msg = mapProblem(e, l, byStatus: {404: l.invitationInvalid, 410: l.invitationInvalid}).general;
             return Column(

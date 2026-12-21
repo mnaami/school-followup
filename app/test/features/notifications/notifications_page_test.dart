@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/auth/auth_controller.dart';
+import 'package:school_followup/core/ui/states.dart';
 
 import '../auth/auth_harness.dart';
 import '../children/children_fixtures.dart';
@@ -68,6 +69,23 @@ void main() {
       overrides: fixedClock,
     );
     expect(find.byKey(const Key('notificationsEmpty')), findsOneWidget);
+  });
+
+  testWidgets('notificationsEmptyState', (tester) async {
+    await startApp(
+      tester,
+      '/notifications',
+      backend: notifiedParent([]),
+      refreshToken: 'r1',
+      overrides: fixedClock,
+    );
+    expect(
+      find.descendant(
+        of: find.byType(EmptyState),
+        matching: find.text('لا إشعارات بعد'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('tapMarksReadAndOpensChild', (tester) async {

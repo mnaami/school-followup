@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/time/institution_today.dart';
+import '../../../core/ui/states.dart';
 import '../../../core/ui/submit_button.dart';
+import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/auth_scaffold.dart' show FormErrorText;
 import '../../institutions/presentation/admin_gate.dart' show LoadError;
@@ -90,29 +92,40 @@ class _MoveClassSheetState extends ConsumerState<MoveClassSheet> {
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
-          16,
+          AppSpace.lg,
           0,
-          16,
-          16 + MediaQuery.viewInsetsOf(context).bottom,
+          AppSpace.lg,
+          AppSpace.lg + MediaQuery.viewInsetsOf(context).bottom,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l.moveTitle, style: Theme.of(context).textTheme.titleLarge),
-            Text('${widget.student.firstName} ${widget.student.lastName}'),
-            const SizedBox(height: 12),
+            Text(
+              l.moveTitle,
+              style: AppType.titleLarge.copyWith(color: AppColors.textPrimary),
+            ),
+            Text(
+              '${widget.student.firstName} ${widget.student.lastName}',
+              style: AppType.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppSpace.md),
             Text(
               l.moveClassLabel,
-              style: Theme.of(context).textTheme.labelLarge,
+              style: AppType.labelLarge.copyWith(
+                color: AppColors.textSecondary,
+              ),
             ),
             classes.when(
-              loading: () => const Padding(
-                padding: EdgeInsets.all(16),
-                child: Center(child: CircularProgressIndicator()),
+              loading: () => const SkeletonList(
+                itemCount: 3,
+                itemHeight: AppSize.minTouch,
+                shrinkWrap: true,
               ),
               error: (e, _) => SizedBox(
-                height: 160,
+                height: AppSize.errorBlock,
                 child: LoadError(
                   error: e,
                   onRetry: () => ref.invalidate(classesProvider(widget.iid)),
@@ -124,8 +137,13 @@ class _MoveClassSheetState extends ConsumerState<MoveClassSheet> {
                     .toList();
                 if (others.isEmpty) {
                   return Padding(
-                    padding: const EdgeInsets.all(12),
-                    child: Text(l.moveNoClasses),
+                    padding: const EdgeInsets.all(AppSpace.md),
+                    child: Text(
+                      l.moveNoClasses,
+                      style: AppType.bodyMedium.copyWith(
+                        color: AppColors.textMuted,
+                      ),
+                    ),
                   );
                 }
                 return RadioGroup<String>(
@@ -146,12 +164,12 @@ class _MoveClassSheetState extends ConsumerState<MoveClassSheet> {
             ),
             ListTile(
               key: const Key('moveDate'),
-              leading: const Icon(Icons.event),
+              leading: const Icon(Icons.event, color: AppColors.textSecondary),
               title: Text(l.moveDateLabel),
               subtitle: _date == null ? null : Text(isoDate(_date!)),
               onTap: _pickDate,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
             FormErrorText(_error),
             SubmitButton(
               key: const Key('moveConfirm'),

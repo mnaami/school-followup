@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme.dart';
+import '../../../core/ui/states.dart';
 import '../../../core/ui/format_number.dart';
 import '../../../core/ui/format_percent.dart';
 import '../../../core/ui/kpi_card.dart';
@@ -101,10 +102,7 @@ class ProgressView extends StatelessWidget {
             const SizedBox(height: AppSpace.xl),
             SectionHeader(title: l.recentSessions),
             history.when(
-              loading: () => const Padding(
-                padding: EdgeInsets.all(AppSpace.lg),
-                child: Center(child: CircularProgressIndicator()),
-              ),
+              loading: () => const SkeletonList(itemCount: 3, shrinkWrap: true),
               error: (e, _) => SizedBox(
                 height: AppSize.errorBlock,
                 child: LoadError(error: e, onRetry: onRetryHistory),

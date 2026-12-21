@@ -8,6 +8,7 @@ import '../../../core/quran/range_formatter.dart';
 import '../../../core/quran/range_picker.dart';
 import '../../../core/time/institution_today.dart';
 import '../../../core/ui/submit_button.dart';
+import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/auth_scaffold.dart' show FormErrorText;
 import '../data/roster_errors.dart';
@@ -175,10 +176,10 @@ class _BaselineSheetState extends ConsumerState<BaselineSheet> {
     return SafeArea(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
-          16,
+          AppSpace.lg,
           0,
-          16,
-          16 + MediaQuery.viewInsetsOf(context).bottom,
+          AppSpace.lg,
+          AppSpace.lg + MediaQuery.viewInsetsOf(context).bottom,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -186,19 +187,29 @@ class _BaselineSheetState extends ConsumerState<BaselineSheet> {
           children: [
             Text(
               l.baselineTitle,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: AppType.titleLarge.copyWith(color: AppColors.textPrimary),
             ),
-            Text('${widget.student.firstName} ${widget.student.lastName}'),
-            const SizedBox(height: 8),
+            Text(
+              '${widget.student.firstName} ${widget.student.lastName}',
+              style: AppType.bodyMedium.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppSpace.sm),
             Text(
               l.baselineReplaceNote,
-              style: Theme.of(context).textTheme.bodySmall,
+              style: AppType.bodySmall.copyWith(color: AppColors.textSecondary),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
             if (_ranges.isEmpty)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Text(l.baselineEmpty),
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
+                child: Text(
+                  l.baselineEmpty,
+                  style: AppType.bodyMedium.copyWith(
+                    color: AppColors.textMuted,
+                  ),
+                ),
               ),
             for (var i = 0; i < _ranges.length; i++)
               ListTile(
@@ -220,19 +231,21 @@ class _BaselineSheetState extends ConsumerState<BaselineSheet> {
               ),
             OutlinedButton.icon(
               key: const Key('baselineAdd'),
-              style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(AppSize.minTouch, AppSize.minTouch),
+              ),
               onPressed: _add,
               icon: const Icon(Icons.add),
               label: Text(l.baselineAddRange),
             ),
             ListTile(
               key: const Key('baselineDate'),
-              leading: const Icon(Icons.event),
+              leading: const Icon(Icons.event, color: AppColors.textSecondary),
               title: Text(l.baselineDateLabel),
               subtitle: _date == null ? null : Text(isoDate(_date!)),
               onTap: _pickDate,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpace.sm),
             FormErrorText(_error),
             SubmitButton(
               key: const Key('baselineSave'),
@@ -243,8 +256,8 @@ class _BaselineSheetState extends ConsumerState<BaselineSheet> {
             TextButton(
               key: const Key('baselineClear'),
               style: TextButton.styleFrom(
-                minimumSize: const Size(48, 48),
-                foregroundColor: Theme.of(context).colorScheme.error,
+                minimumSize: const Size(AppSize.minTouch, AppSize.minTouch),
+                foregroundColor: AppColors.bad,
               ),
               onPressed: _busy || _date == null ? null : _clear,
               child: Text(l.clearBaseline),

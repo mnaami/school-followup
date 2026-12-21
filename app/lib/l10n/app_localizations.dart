@@ -865,7 +865,7 @@ abstract class AppLocalizations {
   /// No description provided for @classesEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد أقسام بعد'**
+  /// **'لا حلقات بعد'**
   String get classesEmpty;
 
   /// No description provided for @newClass.
@@ -2053,7 +2053,7 @@ abstract class AppLocalizations {
   /// No description provided for @notificationsEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'لا توجد إشعارات'**
+  /// **'لا إشعارات بعد'**
   String get notificationsEmpty;
 
   /// No description provided for @notificationsBadgeCapped.
@@ -2660,6 +2660,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا حصص في آخر 30 يومًا'**
   String get classSessionsEmpty;
+
+  /// No description provided for @classesEmptyCreate.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حلقة'**
+  String get classesEmptyCreate;
+
+  /// No description provided for @studentsEmptyAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة طالب'**
+  String get studentsEmptyAdd;
 }
 
 class _AppLocalizationsDelegate

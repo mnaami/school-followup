@@ -12,6 +12,7 @@ import '../../../core/ui/format_percent.dart';
 import '../../../core/ui/kpi_card.dart';
 import '../../../core/ui/progress_bars.dart';
 import '../../../core/ui/select_chip.dart';
+import '../../../core/ui/states.dart';
 import '../../../core/ui/status_pill.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
@@ -86,7 +87,7 @@ class _ClassPageState extends ConsumerState<ClassPage> {
             )
           : null,
       body: students.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(),
         error: (e, _) => LoadError(
           error: e,
           onRetry: () => ref.invalidate(classStudentsProvider(iid, cid)),
@@ -121,7 +122,9 @@ class _ClassPageState extends ConsumerState<ClassPage> {
             const SizedBox(height: AppSpace.sm),
             ...switch (_tab) {
               _ClassTab.students => _studentRows(l, all, entries),
-              _ClassTab.sessions => [_Sessions(iid: iid, cid: cid)],
+              _ClassTab.sessions => [
+                _Sessions(iid: iid, cid: cid, mayRecord: mayRecord),
+              ],
             },
           ],
         ),
@@ -140,10 +143,14 @@ class _ClassPageState extends ConsumerState<ClassPage> {
     final items = all.where((s) => s.active).toList();
     if (items.isEmpty) {
       return [
-        Padding(
-          padding: const EdgeInsets.all(AppSpace.xxl),
-          child: Center(
-            child: Text(l.studentsEmpty, key: const Key('studentsEmpty')),
+        KeyedSubtree(
+          key: const Key('studentsEmpty'),
+          child: EmptyState(
+            icon: Icons.person_add_alt,
+            title: l.studentsEmpty,
+            actionLabel: l.studentsEmptyAdd,
+            actionKey: const Key('emptyNewStudent'),
+            onAction: () => context.push('/i/$iid/classes/$cid/students/new'),
           ),
         ),
       ];
@@ -221,10 +228,17 @@ class _Header extends StatelessWidget {
 
 /// The last 30 days' sessions, newest first: date · subject, «n حاضر».
 class _Sessions extends ConsumerWidget {
-  const _Sessions({required this.iid, required this.cid});
+  const _Sessions({
+    required this.iid,
+    required this.cid,
+    required this.mayRecord,
+  });
 
   final String iid;
   final String cid;
+
+  /// Offers «تسجيل حصة» when there is no session yet.
+  final bool mayRecord;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -233,10 +247,7 @@ class _Sessions extends ConsumerWidget {
     final names = ref.watch(subjectNamesProvider(iid)).value ?? const {};
     final today = ref.watch(institutionTodayProvider(iid)).value;
     return sessions.when(
-      loading: () => const Padding(
-        padding: EdgeInsets.all(AppSpace.xl),
-        child: Center(child: CircularProgressIndicator()),
-      ),
+      loading: () => const SkeletonList(itemCount: 3, shrinkWrap: true),
       error: (e, _) => SizedBox(
         height: AppSize.errorBlock,
         child: LoadError(
@@ -246,13 +257,16 @@ class _Sessions extends ConsumerWidget {
       ),
       data: (list) {
         if (list.isEmpty) {
-          return Padding(
-            padding: const EdgeInsets.all(AppSpace.xxl),
-            child: Center(
-              child: Text(
-                l.classSessionsEmpty,
-                key: const Key('classSessionsEmpty'),
-              ),
+          return KeyedSubtree(
+            key: const Key('classSessionsEmpty'),
+            child: EmptyState(
+              icon: Icons.event_note_outlined,
+              title: l.classSessionsEmpty,
+              actionLabel: mayRecord ? l.recordAction : null,
+              actionKey: const Key('emptyRecord'),
+              onAction: mayRecord
+                  ? () => context.push('/i/$iid/classes/$cid/record')
+                  : null,
             ),
           );
         }

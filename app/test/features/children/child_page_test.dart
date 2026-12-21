@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:school_followup/core/ui/states.dart';
 
 import '../../core/fake_backend.dart';
 import '../auth/auth_harness.dart';
@@ -84,5 +85,39 @@ void main() {
     await tester.pumpAndSettle();
     expect(h.location, '/children');
     expect(find.text('يوسف بن علي'), findsOneWidget);
+  });
+
+  testWidgets('childPageRestyledKeepsNoEditActions', (tester) async {
+    await _open(tester, _backend(), 's9');
+
+    expect(
+      find.descendant(
+        of: find.byType(EmptyState),
+        matching: find.text('لم يعد بإمكانك عرض هذا الطالب'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('backToChildren')), findsOneWidget);
+    expect(find.byType(FloatingActionButton), findsNothing);
+    expect(find.byType(PopupMenuButton<String>), findsNothing);
+    expect(find.byIcon(Icons.edit), findsNothing);
+  });
+
+  testWidgets('childPageLoadingShowsSkeleton', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(400, 3200);
+    addTearDown(tester.view.reset);
+    await startApp(
+      tester,
+      '/children/s1',
+      backend: _backend(),
+      refreshToken: 'r1',
+      settle: false,
+    );
+    await tester.pump();
+
+    expect(find.byType(SkeletonList), findsOneWidget);
+    await waitForLoad(tester);
+    expect(find.text('25.0٪'), findsOneWidget);
   });
 }

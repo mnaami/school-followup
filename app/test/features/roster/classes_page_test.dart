@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:school_followup/core/ui/states.dart';
+
 import '../../core/fake_backend.dart';
 import '../auth/auth_harness.dart';
 
@@ -131,5 +133,47 @@ void main() {
       (c) => c.method == 'PUT' && c.path.endsWith('/c2/teachers'),
     );
     expect((put.body as Map)['userIds'], ['u2']);
+  });
+
+  testWidgets('classesEmptyStateOffersCreate', (tester) async {
+    final backend = FakeBackend()..classes.clear();
+    await startApp(
+      tester,
+      '/i/i1/classes',
+      backend: backend,
+      refreshToken: 'r1',
+    );
+
+    expect(find.byKey(const Key('classesEmpty')), findsOneWidget);
+    expect(find.text('لا حلقات بعد'), findsOneWidget);
+    expect(find.text('إنشاء حلقة'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('emptyNewClass')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('className')), findsOneWidget);
+  });
+
+  testWidgets('a teacher with no classes is told so, with no create action', (
+    tester,
+  ) async {
+    final backend = FakeBackend()..classes.clear();
+    await startApp(
+      tester,
+      '/i/i2/classes',
+      backend: backend,
+      refreshToken: 'r1',
+    );
+
+    expect(find.text('لا حلقات بعد'), findsOneWidget);
+    expect(find.byKey(const Key('emptyNewClass')), findsNothing);
+  });
+
+  testWidgets('classesLoadingShowsSkeleton', (tester) async {
+    await startApp(tester, '/i/i1/classes', refreshToken: 'r1', settle: false);
+    await tester.pump();
+
+    expect(find.byType(SkeletonList), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    await waitForLoad(tester);
+    expect(find.text('القسم الأول'), findsOneWidget);
   });
 }

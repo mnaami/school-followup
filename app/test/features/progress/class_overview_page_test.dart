@@ -110,6 +110,7 @@ void main() {
       backend: backend,
       refreshToken: 'r1',
     );
+    await waitForLoad(tester);
     expect(find.byKey(const Key('loadError')), findsOneWidget);
     backend.forcedProblems.clear();
     await tester.tap(find.byKey(const Key('retry')));

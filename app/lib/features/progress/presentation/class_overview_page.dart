@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme.dart';
+import '../../../core/ui/states.dart';
 import '../../../core/ui/format_percent.dart';
 import '../../../core/ui/progress_bars.dart';
 import '../../../core/ui/riwaya_badge.dart';
@@ -45,7 +46,7 @@ class ClassOverviewPage extends ConsumerWidget {
         ),
       ),
       body: rows.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const SkeletonList(),
         error: (e, _) => LoadError(
           error: e,
           onRetry: () => ref.invalidate(classOverviewProvider(iid, cid)),

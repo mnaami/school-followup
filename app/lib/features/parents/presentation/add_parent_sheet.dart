@@ -3,17 +3,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/ui/problem_mapper.dart';
+import '../../../core/ui/select_chip.dart';
 import '../../../core/ui/submit_button.dart';
+import '../../../core/ui/tokens.dart';
 import '../../../core/ui/validators.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/presentation/auth_scaffold.dart' show FormErrorText;
 import '../data/parent_links_repository.dart';
 
-String relationLabel(AppLocalizations l, String relationName) => switch (relationName) {
-  'FATHER' => l.relationFather,
-  'MOTHER' => l.relationMother,
-  _ => l.relationGuardian,
-};
+String relationLabel(AppLocalizations l, String relationName) =>
+    switch (relationName) {
+      'FATHER' => l.relationFather,
+      'MOTHER' => l.relationMother,
+      _ => l.relationGuardian,
+    };
 
 /// Bottom sheet: email + relation. Pops with the result status on success.
 class AddParentSheet extends ConsumerStatefulWidget {
@@ -61,7 +64,9 @@ class _AddParentSheetState extends ConsumerState<AddParentSheet> {
                 ..relation = _relation,
             ),
           );
-      if (mounted) Navigator.of(context).pop((status: status, email: _email.text.trim()));
+      if (mounted) {
+        Navigator.of(context).pop((status: status, email: _email.text.trim()));
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() => _errors = mapProblem(e, l, knownFields: const {'email'}));
@@ -73,39 +78,56 @@ class _AddParentSheetState extends ConsumerState<AddParentSheet> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return SafeArea(
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(16, 0, 16, 16 + MediaQuery.viewInsetsOf(context).bottom),
+        padding: EdgeInsets.fromLTRB(
+          AppSpace.lg,
+          0,
+          AppSpace.lg,
+          AppSpace.lg + MediaQuery.viewInsetsOf(context).bottom,
+        ),
         child: Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(l.parentAddTitle, style: theme.textTheme.titleLarge),
-              const SizedBox(height: 16),
+              Text(
+                l.parentAddTitle,
+                style: AppType.titleLarge.copyWith(
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: AppSpace.lg),
               TextFormField(
                 key: const Key('parentEmail'),
                 controller: _email,
                 keyboardType: TextInputType.emailAddress,
                 textDirection: TextDirection.ltr,
-                decoration: InputDecoration(labelText: l.emailLabel, errorText: _errors.fields['email']),
+                decoration: InputDecoration(
+                  labelText: l.emailLabel,
+                  errorText: _errors.fields['email'],
+                ),
                 validator: (v) => validateEmail(l, v),
               ),
-              const SizedBox(height: 16),
-              Text(l.relationLabel, style: theme.textTheme.labelLarge),
-              const SizedBox(height: 8),
+              const SizedBox(height: AppSpace.lg),
+              Text(
+                l.relationLabel,
+                style: AppType.labelLarge.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: AppSpace.sm),
               Wrap(
-                spacing: 8,
+                spacing: AppSpace.sm,
+                runSpacing: AppSpace.sm,
                 children: [
                   for (final r in AddParentRequestRelationEnum.values)
-                    ChoiceChip(
+                    SelectChip(
                       key: Key('relation-${r.name}'),
-                      label: Text(relationLabel(l, r.name)),
+                      label: relationLabel(l, r.name),
                       selected: _relation == r,
-                      materialTapTargetSize: MaterialTapTargetSize.padded,
-                      onSelected: (_) => setState(() {
+                      onSelected: () => setState(() {
                         _relation = r;
                         _relationMissing = false;
                       }),
@@ -114,12 +136,20 @@ class _AddParentSheetState extends ConsumerState<AddParentSheet> {
               ),
               if (_relationMissing)
                 Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(l.relationRequired, style: TextStyle(color: theme.colorScheme.error)),
+                  padding: const EdgeInsets.only(top: AppSpace.sm),
+                  child: Text(
+                    l.relationRequired,
+                    style: AppType.bodySmall.copyWith(color: AppColors.bad),
+                  ),
                 ),
-              const SizedBox(height: 16),
+              const SizedBox(height: AppSpace.lg),
               FormErrorText(_errors.general),
-              SubmitButton(key: const Key('parentSave'), label: l.parentAddSubmit, loading: _busy, onPressed: _save),
+              SubmitButton(
+                key: const Key('parentSave'),
+                label: l.parentAddSubmit,
+                loading: _busy,
+                onPressed: _save,
+              ),
             ],
           ),
         ),

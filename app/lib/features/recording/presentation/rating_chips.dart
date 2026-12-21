@@ -1,10 +1,12 @@
 import 'package:api_client/api_client.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/ui/tokens.dart';
+
 /// `#RRGGBB` from the rating scale, or [fallback] if it is malformed.
 Color levelColor(String hex, Color fallback) {
   final v = int.tryParse(hex.replaceFirst('#', ''), radix: 16);
-  return hex.length == 7 && v != null ? Color(0xFF000000 | v) : fallback;
+  return hex.length == 7 && v != null ? Color(v).withAlpha(0xFF) : fallback;
 }
 
 /// One rating level: outlined in the level's colour, filled when [selected].
@@ -28,7 +30,7 @@ class RatingChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final onColor = ThemeData.estimateBrightnessForColor(color) == Brightness.dark ? Colors.white : Colors.black;
+    final onColor = ThemeData.estimateBrightnessForColor(color) == Brightness.dark ? AppColors.surface : AppColors.textPrimary;
     final shape = StadiumBorder(side: BorderSide(color: color, width: 2));
     return Semantics(
       button: true,

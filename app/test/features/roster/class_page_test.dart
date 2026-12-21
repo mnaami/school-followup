@@ -217,4 +217,27 @@ void main() {
     await _open(tester, FakeBackend(), iid: 'i2');
     expect(find.byKey(const Key('classRecord')), findsOneWidget);
   });
+
+  testWidgets('studentsEmptyStateOffersAdd', (tester) async {
+    final backend = FakeBackend();
+    backend.students.removeWhere((s) => s['classId'] == 'c1');
+    final h = await _open(tester, backend);
+
+    expect(find.byKey(const Key('studentsEmpty')), findsOneWidget);
+    expect(find.text('إضافة طالب'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('emptyNewStudent')));
+    await tester.pumpAndSettle();
+    expect(h.topLocation, '/i/i1/classes/c1/students/new');
+  });
+
+  testWidgets('sessionsEmptyStateOffersRecord', (tester) async {
+    final h = await _open(tester, FakeBackend());
+    await tester.tap(find.byKey(const Key('classTab-sessions')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('classSessionsEmpty')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('emptyRecord')));
+    await tester.pumpAndSettle();
+    expect(h.topLocation, '/i/i1/classes/c1/record');
+  });
 }

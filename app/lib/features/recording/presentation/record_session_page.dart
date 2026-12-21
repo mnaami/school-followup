@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/outbox/outbox_badge.dart';
+import '../../../core/ui/states.dart';
 import '../../../core/ui/problem_mapper.dart';
 import '../../../core/ui/select_chip.dart';
 import '../../../core/ui/sticky_action_bar.dart';
@@ -39,7 +40,7 @@ class RecordSessionPage extends ConsumerWidget {
       return Scaffold(
         appBar: AppBar(leading: const AppBackButton(), title: Text(l.recordTitle)),
         body: error == null
-            ? const Center(child: CircularProgressIndicator())
+            ? const SkeletonList()
             : LoadError(error: error, onRetry: () => ref.invalidate(provider)),
       );
     }
@@ -392,7 +393,7 @@ class _RecordBodyState extends ConsumerState<_RecordBody> {
       if (was != now) _retake();
     });
     final order = ref.watch(provider.select((a) => a.value!.draft?.order)) ?? const <String>[];
-    if (loading) return const Center(child: CircularProgressIndicator());
+    if (loading) return const SkeletonList();
     if (error != null) {
       return Center(
         key: const Key('templateError'),

@@ -410,7 +410,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر تحميل بيانات القرآن. تحقق من الاتصال ثم أعد المحاولة.';
 
   @override
-  String get classesEmpty => 'لا توجد أقسام بعد';
+  String get classesEmpty => 'لا حلقات بعد';
 
   @override
   String get newClass => 'قسم جديد';
@@ -1092,7 +1092,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notificationsMarkAllRead => 'تحديد الكل كمقروء';
 
   @override
-  String get notificationsEmpty => 'لا توجد إشعارات';
+  String get notificationsEmpty => 'لا إشعارات بعد';
 
   @override
   String get notificationsBadgeCapped => '99+';
@@ -1445,4 +1445,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get classSessionsEmpty => 'لا حصص في آخر 30 يومًا';
+
+  @override
+  String get classesEmptyCreate => 'إنشاء حلقة';
+
+  @override
+  String get studentsEmptyAdd => 'إضافة طالب';
 }
