@@ -187,18 +187,18 @@ class _BaselineSheetState extends ConsumerState<BaselineSheet> {
           children: [
             Text(
               l.baselineTitle,
-              style: AppType.titleLarge.copyWith(color: AppColors.textPrimary),
+              style: AppType.titleLarge.copyWith(color: context.colors.ink),
             ),
             Text(
               '${widget.student.firstName} ${widget.student.lastName}',
               style: AppType.bodyMedium.copyWith(
-                color: AppColors.textSecondary,
+                color: context.colors.inkSoft,
               ),
             ),
             const SizedBox(height: AppSpace.sm),
             Text(
               l.baselineReplaceNote,
-              style: AppType.bodySmall.copyWith(color: AppColors.textSecondary),
+              style: AppType.bodySmall.copyWith(color: context.colors.inkSoft),
             ),
             const SizedBox(height: AppSpace.sm),
             if (_ranges.isEmpty)
@@ -207,7 +207,7 @@ class _BaselineSheetState extends ConsumerState<BaselineSheet> {
                 child: Text(
                   l.baselineEmpty,
                   style: AppType.bodyMedium.copyWith(
-                    color: AppColors.textMuted,
+                    color: context.colors.inkMuted,
                   ),
                 ),
               ),
@@ -241,7 +241,7 @@ class _BaselineSheetState extends ConsumerState<BaselineSheet> {
             ),
             ListTile(
               key: const Key('baselineDate'),
-              leading: const Icon(Icons.event, color: AppColors.textSecondary),
+              leading: Icon(Icons.event, color: context.colors.inkSoft),
               title: Text(l.baselineDateLabel),
               subtitle: _date == null ? null : Text(isoDate(_date!)),
               onTap: _pickDate,
@@ -258,7 +258,7 @@ class _BaselineSheetState extends ConsumerState<BaselineSheet> {
               key: const Key('baselineClear'),
               style: TextButton.styleFrom(
                 minimumSize: const Size(AppSize.minTouch, AppSize.minTouch),
-                foregroundColor: AppColors.bad,
+                foregroundColor: context.colors.bad,
               ),
               onPressed: _busy || _date == null ? null : _clear,
               child: Text(l.clearBaseline),

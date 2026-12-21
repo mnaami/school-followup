@@ -183,11 +183,11 @@ class _ClassCard extends ConsumerWidget {
             leading: InitialAvatar(cls.name),
             title: Text(
               cls.name,
-              style: AppType.titleMedium.copyWith(color: AppColors.textPrimary),
+              style: AppType.titleMedium.copyWith(color: context.colors.ink),
             ),
             subtitle: Text(
               l.classStudentCount(cls.studentCount),
-              style: AppType.bodySmall.copyWith(color: AppColors.textSecondary),
+              style: AppType.bodySmall.copyWith(color: context.colors.inkSoft),
             ),
             onTap: () => context.push('/i/$iid/classes/${cls.id}'),
             trailing: isAdmin

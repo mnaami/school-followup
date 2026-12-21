@@ -36,10 +36,10 @@ class MorePage extends ConsumerWidget {
           padding: const EdgeInsets.only(bottom: AppSpace.sm),
           child: AppListRow(
             key: key,
-            leading: Icon(icon, color: AppColors.textSecondary),
+            leading: Icon(icon, color: context.colors.inkSoft),
             title: title,
             subtitle: subtitle,
-            trailing: action ? null : const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+            trailing: action ? null : Icon(Icons.chevron_right, color: context.colors.inkSoft),
             onTap: onTap,
           ),
         );

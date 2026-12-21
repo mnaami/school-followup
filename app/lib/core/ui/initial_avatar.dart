@@ -18,13 +18,13 @@ class InitialAvatar extends StatelessWidget {
         width: size,
         height: size,
         alignment: Alignment.center,
-        decoration: const BoxDecoration(
-          color: AppColors.primarySoft,
+        decoration: BoxDecoration(
+          color: context.colors.avatar,
           shape: BoxShape.circle,
         ),
         child: Text(
           letter,
-          style: AppType.titleMedium.copyWith(color: AppColors.onPrimarySoft),
+          style: AppType.titleMedium.copyWith(color: context.colors.onAvatar),
         ),
       ),
     );

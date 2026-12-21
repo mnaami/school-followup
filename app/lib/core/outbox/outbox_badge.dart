@@ -97,7 +97,7 @@ class _OutboxSheet extends ConsumerWidget {
           children: [
             Text(
               l.outboxSheetTitle,
-              style: AppType.titleLarge.copyWith(color: AppColors.textPrimary),
+              style: AppType.titleLarge.copyWith(color: context.colors.ink),
             ),
             const SizedBox(height: AppSpace.sm),
             if (snapshot.readFailed)
@@ -118,7 +118,7 @@ class _OutboxSheet extends ConsumerWidget {
                 child: Text(
                   l.outboxEmpty,
                   style: AppType.bodyMedium.copyWith(
-                    color: AppColors.textMuted,
+                    color: context.colors.inkMuted,
                   ),
                 ),
               ),
@@ -132,12 +132,12 @@ class _OutboxSheet extends ConsumerWidget {
                     i.status == OutboxStatus.sending
                         ? Icons.sync
                         : Icons.schedule,
-                    color: AppColors.textSecondary,
+                    color: context.colors.inkSoft,
                   ),
                   title: Text(
                     _title(i, l),
                     style: AppType.titleMedium.copyWith(
-                      color: AppColors.textPrimary,
+                      color: context.colors.ink,
                     ),
                   ),
                   subtitle: Text(
@@ -145,13 +145,13 @@ class _OutboxSheet extends ConsumerWidget {
                         ? l.outboxSending
                         : l.outboxWaiting,
                     style: AppType.bodySmall.copyWith(
-                      color: AppColors.textSecondary,
+                      color: context.colors.inkSoft,
                     ),
                   ),
                 ),
             ],
             if (failed.isNotEmpty) ...[
-              _Header(l.outboxFailedSection, color: AppColors.bad),
+              _Header(l.outboxFailedSection, color: context.colors.bad),
               for (final i in failed) _FailedTile(item: i),
             ],
           ],
@@ -180,19 +180,19 @@ class _Warning extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: AppSpace.xs),
       padding: const EdgeInsets.all(AppSpace.md),
-      decoration: const BoxDecoration(
-        color: AppColors.badSoft,
+      decoration: BoxDecoration(
+        color: context.colors.badSoft,
         borderRadius: AppRadius.inputAll,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.warning_amber_outlined, color: AppColors.bad),
+          Icon(Icons.warning_amber_outlined, color: context.colors.bad),
           const SizedBox(width: AppSpace.md),
           Expanded(
             child: Text(
               text,
-              style: AppType.bodyMedium.copyWith(color: AppColors.textPrimary),
+              style: AppType.bodyMedium.copyWith(color: context.colors.ink),
             ),
           ),
         ],
@@ -215,7 +215,7 @@ class _Header extends StatelessWidget {
       child: Text(
         text,
         style: AppType.labelLarge.copyWith(
-          color: color ?? AppColors.textSecondary,
+          color: color ?? context.colors.inkSoft,
         ),
       ),
     ),
@@ -242,7 +242,7 @@ class _FailedTile extends ConsumerWidget {
           ),
           TextButton(
             key: const Key('outboxDiscardYes'),
-            style: TextButton.styleFrom(foregroundColor: AppColors.bad),
+            style: TextButton.styleFrom(foregroundColor: ctx.colors.bad),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(l.outboxDiscardYes),
           ),
@@ -267,13 +267,13 @@ class _FailedTile extends ConsumerWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.error_outline, color: AppColors.bad),
+              Icon(Icons.error_outline, color: context.colors.bad),
               const SizedBox(width: AppSpace.md),
               Expanded(
                 child: Text(
                   _title(item, l),
                   style: AppType.titleMedium.copyWith(
-                    color: AppColors.textPrimary,
+                    color: context.colors.ink,
                   ),
                 ),
               ),
@@ -287,7 +287,7 @@ class _FailedTile extends ConsumerWidget {
             child: Text(
               outboxFailureMessage(item, l),
               style: AppType.bodyMedium.copyWith(
-                color: AppColors.textSecondary,
+                color: context.colors.inkSoft,
               ),
             ),
           ),
@@ -297,7 +297,7 @@ class _FailedTile extends ConsumerWidget {
               TextButton.icon(
                 key: Key('outboxDiscard-${item.sessionId}'),
                 style: TextButton.styleFrom(
-                  foregroundColor: AppColors.bad,
+                  foregroundColor: context.colors.bad,
                   minimumSize: const Size(AppSize.minTouch, AppSize.minTouch),
                 ),
                 onPressed: () => unawaited(_discard(context, ref)),

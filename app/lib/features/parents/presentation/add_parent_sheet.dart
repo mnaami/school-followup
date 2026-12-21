@@ -95,7 +95,7 @@ class _AddParentSheetState extends ConsumerState<AddParentSheet> {
               Text(
                 l.parentAddTitle,
                 style: AppType.titleLarge.copyWith(
-                  color: AppColors.textPrimary,
+                  color: context.colors.ink,
                 ),
               ),
               const SizedBox(height: AppSpace.lg),
@@ -114,7 +114,7 @@ class _AddParentSheetState extends ConsumerState<AddParentSheet> {
               Text(
                 l.relationLabel,
                 style: AppType.labelLarge.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.colors.inkSoft,
                 ),
               ),
               const SizedBox(height: AppSpace.sm),
@@ -139,7 +139,7 @@ class _AddParentSheetState extends ConsumerState<AddParentSheet> {
                   padding: const EdgeInsets.only(top: AppSpace.sm),
                   child: Text(
                     l.relationRequired,
-                    style: AppType.bodySmall.copyWith(color: AppColors.bad),
+                    style: AppType.bodySmall.copyWith(color: context.colors.bad),
                   ),
                 ),
               const SizedBox(height: AppSpace.lg),

@@ -5,7 +5,7 @@ import 'tokens.dart';
 enum KpiTone { up, down, neutral }
 
 /// A label, a big value and an optional delta. [highlighted] swaps to the
-/// primary background with white text.
+/// accent background with the text color made for it.
 class KpiCard extends StatelessWidget {
   const KpiCard({
     super.key,
@@ -32,14 +32,14 @@ class KpiCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = highlighted ? Colors.white : AppColors.textPrimary;
-    final labelColor = highlighted ? Colors.white : AppColors.textSecondary;
+    final fg = highlighted ? context.colors.onAccent : context.colors.ink;
+    final labelColor = highlighted ? context.colors.onAccent : context.colors.inkSoft;
     final deltaColor = highlighted
-        ? Colors.white
+        ? context.colors.onAccent
         : switch (deltaTone) {
-            KpiTone.up => AppColors.ok,
-            KpiTone.down => AppColors.bad,
-            KpiTone.neutral => AppColors.textSecondary,
+            KpiTone.up => context.colors.ok,
+            KpiTone.down => context.colors.bad,
+            KpiTone.neutral => context.colors.inkSoft,
           };
     final arrow = switch (deltaTone) {
       KpiTone.up => '▲ ',
@@ -47,12 +47,12 @@ class KpiCard extends StatelessWidget {
       KpiTone.neutral => '',
     };
     return Material(
-      color: highlighted ? AppColors.primary : AppColors.surface,
+      color: highlighted ? context.colors.accent : context.colors.card,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadius.cardAll,
         side: highlighted
             ? BorderSide.none
-            : const BorderSide(color: AppColors.border),
+            : context.colors.cardSide,
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

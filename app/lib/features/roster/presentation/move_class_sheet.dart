@@ -103,19 +103,19 @@ class _MoveClassSheetState extends ConsumerState<MoveClassSheet> {
           children: [
             Text(
               l.moveTitle,
-              style: AppType.titleLarge.copyWith(color: AppColors.textPrimary),
+              style: AppType.titleLarge.copyWith(color: context.colors.ink),
             ),
             Text(
               '${widget.student.firstName} ${widget.student.lastName}',
               style: AppType.bodyMedium.copyWith(
-                color: AppColors.textSecondary,
+                color: context.colors.inkSoft,
               ),
             ),
             const SizedBox(height: AppSpace.md),
             Text(
               l.moveClassLabel,
               style: AppType.labelLarge.copyWith(
-                color: AppColors.textSecondary,
+                color: context.colors.inkSoft,
               ),
             ),
             classes.when(
@@ -141,7 +141,7 @@ class _MoveClassSheetState extends ConsumerState<MoveClassSheet> {
                     child: Text(
                       l.moveNoClasses,
                       style: AppType.bodyMedium.copyWith(
-                        color: AppColors.textMuted,
+                        color: context.colors.inkMuted,
                       ),
                     ),
                   );
@@ -164,7 +164,7 @@ class _MoveClassSheetState extends ConsumerState<MoveClassSheet> {
             ),
             ListTile(
               key: const Key('moveDate'),
-              leading: const Icon(Icons.event, color: AppColors.textSecondary),
+              leading: Icon(Icons.event, color: context.colors.inkSoft),
               title: Text(l.moveDateLabel),
               subtitle: _date == null ? null : Text(isoDate(_date!)),
               onTap: _pickDate,

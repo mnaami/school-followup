@@ -75,7 +75,7 @@ class _MembersList extends ConsumerWidget {
               ? Text(
                   l.membersEmpty,
                   style: AppType.bodyMedium.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colors.inkSoft,
                   ),
                 )
               : Column(
@@ -95,7 +95,7 @@ class _MembersList extends ConsumerWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: AppType.bodySmall.copyWith(
-                                  color: AppColors.textSecondary,
+                                  color: context.colors.inkSoft,
                                 ),
                               ),
                               const SizedBox(height: AppSpace.xs),
@@ -218,7 +218,7 @@ class _MemberSheetState extends ConsumerState<_MemberSheet> {
                 padding: const EdgeInsets.only(bottom: AppSpace.sm),
                 child: Text(
                   l.memberNeedsRole,
-                  style: AppType.bodyMedium.copyWith(color: AppColors.bad),
+                  style: AppType.bodyMedium.copyWith(color: context.colors.bad),
                 ),
               ),
             SwitchListTile(
@@ -303,7 +303,7 @@ class _InvitationsList extends ConsumerWidget {
               ? Text(
                   l.invitationsEmpty,
                   style: AppType.bodyMedium.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colors.inkSoft,
                   ),
                 )
               : Column(
@@ -398,10 +398,10 @@ class _InviteFormState extends ConsumerState<_InviteForm> {
     final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(AppSpace.lg),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
+      decoration: BoxDecoration(
+        color: context.colors.card,
         borderRadius: AppRadius.cardAll,
-        border: Border.fromBorderSide(BorderSide(color: AppColors.border)),
+        border: Border.fromBorderSide(context.colors.cardSide),
       ),
       child: Form(
         key: _formKey,

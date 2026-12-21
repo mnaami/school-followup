@@ -33,12 +33,12 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: AppSize.stateIcon, color: AppColors.textMuted),
+            Icon(icon, size: AppSize.stateIcon, color: context.colors.inkMuted),
             const SizedBox(height: AppSpace.md),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: AppType.titleMedium.copyWith(color: AppColors.textPrimary),
+              style: AppType.titleMedium.copyWith(color: context.colors.ink),
             ),
             if (message != null) ...[
               const SizedBox(height: AppSpace.xs),
@@ -46,7 +46,7 @@ class EmptyState extends StatelessWidget {
                 message!,
                 textAlign: TextAlign.center,
                 style: AppType.bodyMedium.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.colors.inkSoft,
                 ),
               ),
             ],
@@ -106,8 +106,8 @@ class SkeletonList extends StatelessWidget {
           separatorBuilder: (_, _) => const SizedBox(height: AppSpace.md),
           itemBuilder: (_, _) => Container(
             height: itemHeight,
-            decoration: const BoxDecoration(
-              color: AppColors.surfaceMuted,
+            decoration: BoxDecoration(
+              color: context.colors.cardSoft,
               borderRadius: AppRadius.rowAll,
             ),
           ),
@@ -133,16 +133,16 @@ class ErrorState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.error_outline,
               size: AppSize.stateIcon,
-              color: AppColors.bad,
+              color: context.colors.bad,
             ),
             const SizedBox(height: AppSpace.md),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: AppType.bodyLarge.copyWith(color: AppColors.textPrimary),
+              style: AppType.bodyLarge.copyWith(color: context.colors.ink),
             ),
             const SizedBox(height: AppSpace.lg),
             FilledButton(

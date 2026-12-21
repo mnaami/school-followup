@@ -16,7 +16,7 @@ class HizbMap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final colors = context.colors;
     final sorted = [...hizbs]..sort((a, b) => a.number.compareTo(b.number));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,7 +33,7 @@ class HizbMap extends StatelessWidget {
               mainAxisSpacing: AppSpace.sm,
               crossAxisSpacing: AppSpace.sm,
               children: [
-                for (final h in sorted) _HizbCell(hizb: h, scheme: scheme),
+                for (final h in sorted) _HizbCell(hizb: h),
               ],
             );
           },
@@ -45,26 +45,26 @@ class HizbMap extends StatelessWidget {
           children: [
             _Legend(
               swatchKey: const Key('legend-memorized'),
-              color: hizbFill(scheme, 1),
+              color: hizbFill(colors, 1),
               label: l.legendMemorized,
             ),
             _Legend(
               swatchKey: const Key('legend-partial'),
-              color: hizbFill(scheme, 0.5),
+              color: hizbFill(colors, 0.5),
               label: l.legendPartial,
             ),
             _Legend(
               swatchKey: const Key('legend-revision'),
-              color: hizbFill(scheme, 0),
+              color: hizbFill(colors, 0),
               label: l.legendRevision,
-              border: AppColors.warnStrong,
+              border: colors.warnStrong,
               borderWidth: _revisionBorder,
             ),
             _Legend(
               swatchKey: const Key('legend-none'),
-              color: hizbFill(scheme, 0),
+              color: hizbFill(colors, 0),
               label: l.legendNone,
-              border: AppColors.border,
+              border: colors.line,
             ),
           ],
         ),
@@ -76,30 +76,28 @@ class HizbMap extends StatelessWidget {
 /// The outline of a hizb that needs revision (cells and legend alike).
 const _revisionBorder = 2.0;
 
-/// Neutral when nothing is memorized, solid primary when all, in between a
-/// primary whose opacity follows the fraction.
-Color hizbFill(ColorScheme scheme, double fraction) {
-  if (fraction >= 1) return scheme.primary;
-  if (fraction <= 0) return AppColors.surfaceMuted;
-  return scheme.primary.withValues(alpha: 0.2 + 0.6 * fraction);
+/// Neutral when nothing is memorized, solid accent when all, in between an
+/// accent whose opacity follows the fraction (less by night, where light text
+/// has to stay readable on it).
+Color hizbFill(AppPalette p, double fraction) {
+  if (fraction >= 1) return p.accent;
+  if (fraction <= 0) return p.cardSoft;
+  return p.accent.withValues(alpha: 0.2 + (p.isNight ? 0.3 : 0.6) * fraction);
 }
 
 class _HizbCell extends StatelessWidget {
-  const _HizbCell({required this.hizb, required this.scheme});
+  const _HizbCell({required this.hizb});
 
   final HizbDto hizb;
-  final ColorScheme scheme;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final fill = hizbFill(scheme, hizb.memorizedFraction);
+    final colors = context.colors;
+    final fill = hizbFill(colors, hizb.memorizedFraction);
     // Pick the text colour from the fill as actually seen over the surface.
-    final seen = Color.alphaBlend(fill, AppColors.surface);
-    final textColor =
-        ThemeData.estimateBrightnessForColor(seen) == Brightness.dark
-        ? AppColors.surface
-        : AppColors.textPrimary;
+    final seen = Color.alphaBlend(fill, colors.card);
+    final textColor = colors.onFill(seen);
     final percent = formatPercent(hizb.memorizedFraction, l);
     final label = hizb.needsRevision
         ? l.hizbCellSemanticsRevision(
@@ -124,7 +122,7 @@ class _HizbCell extends StatelessWidget {
                 borderRadius: AppRadius.tileAll,
                 border: hizb.needsRevision
                     ? Border.all(
-                        color: AppColors.warnStrong,
+                        color: colors.warnStrong,
                         width: _revisionBorder,
                       )
                     : null,
@@ -154,7 +152,7 @@ class _HizbCell extends StatelessWidget {
     final l = AppLocalizations.of(context);
     showModalBottomSheet<void>(
       context: context,
-      builder: (_) => SafeArea(
+      builder: (context) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpace.xl),
           child: Column(
@@ -167,7 +165,7 @@ class _HizbCell extends StatelessWidget {
                 ),
                 key: const Key('hizbInfo'),
                 style: AppType.titleMedium.copyWith(
-                  color: AppColors.textPrimary,
+                  color: context.colors.ink,
                 ),
               ),
               if (hizb.needsRevision) Text(l.hizbNeedsRevisionNote),
@@ -213,7 +211,7 @@ class _Legend extends StatelessWidget {
       const SizedBox(width: AppSpace.xs),
       Text(
         label,
-        style: AppType.bodySmall.copyWith(color: AppColors.textSecondary),
+        style: AppType.bodySmall.copyWith(color: context.colors.inkSoft),
       ),
     ],
   );

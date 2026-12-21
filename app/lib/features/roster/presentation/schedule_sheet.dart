@@ -130,7 +130,7 @@ class _ScheduleSheetState extends ConsumerState<ScheduleSheet> {
                         header: true,
                         child: Text(
                           l.scheduleTitle,
-                          style: AppType.titleLarge.copyWith(color: AppColors.textPrimary),
+                          style: AppType.titleLarge.copyWith(color: context.colors.ink),
                         ),
                       ),
                     ),
@@ -156,7 +156,7 @@ class _ScheduleSheetState extends ConsumerState<ScheduleSheet> {
                             padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
                             child: Text(
                               l.scheduleNone,
-                              style: AppType.bodyMedium.copyWith(color: AppColors.textMuted),
+                              style: AppType.bodyMedium.copyWith(color: context.colors.inkMuted),
                             ),
                           ),
                         for (final (i, d) in _drafts.indexed)
@@ -186,7 +186,7 @@ class _ScheduleSheetState extends ConsumerState<ScheduleSheet> {
                             child: Text(
                               l.scheduleMax,
                               textAlign: TextAlign.center,
-                              style: AppType.bodySmall.copyWith(color: AppColors.textSecondary),
+                              style: AppType.bodySmall.copyWith(color: context.colors.inkSoft),
                             ),
                           ),
                       ],
@@ -217,14 +217,14 @@ class _Handle extends StatelessWidget {
   const _Handle();
 
   @override
-  Widget build(BuildContext context) => const Padding(
+  Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.symmetric(vertical: AppSpace.md),
     child: Center(
       child: SizedBox(
         width: AppSpace.xxl,
         height: AppSpace.xs,
         child: DecoratedBox(
-          decoration: BoxDecoration(color: AppColors.textSecondary, borderRadius: AppRadius.pillAll),
+          decoration: BoxDecoration(color: context.colors.inkSoft, borderRadius: AppRadius.pillAll),
         ),
       ),
     ),
@@ -255,10 +255,10 @@ class _SlotEditor extends StatelessWidget {
       key: Key('slot-$index'),
       padding: const EdgeInsets.all(AppSpace.md),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: context.colors.page,
         borderRadius: AppRadius.rowAll,
         border: Border.fromBorderSide(
-          BorderSide(color: problem == null ? AppColors.border : AppColors.bad),
+          BorderSide(color: problem == null ? context.colors.line : context.colors.bad),
         ),
       ),
       child: Column(
@@ -271,7 +271,7 @@ class _SlotEditor extends StatelessWidget {
                   key: Key('slotDay-$index'),
                   initialValue: weekday,
                   isExpanded: true,
-                  style: AppType.bodyLarge.copyWith(fontFamily: uiFontFamily, color: AppColors.textPrimary),
+                  style: AppType.bodyLarge.copyWith(fontFamily: uiFontFamily, color: context.colors.ink),
                   decoration: InputDecoration(labelText: l.slotDay),
                   items: [
                     for (final day in weekdaysFromSunday)
@@ -328,7 +328,7 @@ class _SlotEditor extends StatelessWidget {
                     SlotProblem.duplicate => l.slotErrDuplicate,
                   },
                   key: Key('slotError-$index'),
-                  style: AppType.bodySmall.copyWith(color: AppColors.bad),
+                  style: AppType.bodySmall.copyWith(color: context.colors.bad),
                 ),
               ),
             ),
@@ -378,7 +378,7 @@ class _PointField extends StatelessWidget {
                     onPressed: onClear,
                   ),
           ),
-          child: Text(value, style: AppType.bodyLarge.copyWith(color: AppColors.textPrimary)),
+          child: Text(value, style: AppType.bodyLarge.copyWith(color: context.colors.ink)),
         ),
       ),
     );

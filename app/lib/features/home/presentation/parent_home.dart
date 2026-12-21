@@ -143,13 +143,13 @@ class _ChildCard extends StatelessWidget {
                           name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppType.titleMedium.copyWith(color: AppColors.textPrimary),
+                          style: AppType.titleMedium.copyWith(color: context.colors.ink),
                         ),
                         Text(
                           place,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppType.bodySmall.copyWith(color: AppColors.textSecondary),
+                          style: AppType.bodySmall.copyWith(color: context.colors.inkSoft),
                         ),
                       ],
                     ),
@@ -162,12 +162,12 @@ class _ChildCard extends StatelessWidget {
                   key: Key('nextClass-${child.studentId}'),
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    const Icon(Icons.schedule, size: AppSize.iconSm, color: AppColors.textSecondary),
+                    Icon(Icons.schedule, size: AppSize.iconSm, color: context.colors.inkSoft),
                     const SizedBox(width: AppSpace.xs),
                     Expanded(
                       child: Text(
                         l.parentNextClass(occurrenceSummary(nextClass, today, l)),
-                        style: AppType.bodySmall.copyWith(color: AppColors.textSecondary),
+                        style: AppType.bodySmall.copyWith(color: context.colors.inkSoft),
                       ),
                     ),
                   ],
@@ -177,14 +177,14 @@ class _ChildCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: Text(l.parentMemorized, style: AppType.bodySmall.copyWith(color: AppColors.textSecondary)),
+                    child: Text(l.parentMemorized, style: AppType.bodySmall.copyWith(color: context.colors.inkSoft)),
                   ),
                   Flexible(
                     child: Text(
                       l.hizbOfTotal(formatHizb(child.hizbMemorized), child.hizbTotal),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppType.labelLarge.copyWith(color: AppColors.textPrimary),
+                      style: AppType.labelLarge.copyWith(color: context.colors.ink),
                     ),
                   ),
                 ],
@@ -198,7 +198,7 @@ class _ChildCard extends StatelessWidget {
                 key: Key('lastNew-${child.studentId}'),
                 label: l.parentLastNew,
                 child: child.lastNew == null
-                    ? _value(l.noValue)
+                    ? _value(context, l.noValue)
                     : Text(
                         child.lastNew!.label,
                         maxLines: 2,
@@ -213,14 +213,14 @@ class _ChildCard extends StatelessWidget {
                   Expanded(
                     child: _Mini(
                       label: l.parentLastSession,
-                      child: _value(last == null ? l.noValue : formatRelativeDate(dayOf(last), today, l)),
+                      child: _value(context, last == null ? l.noValue : formatRelativeDate(dayOf(last), today, l)),
                     ),
                   ),
                   const SizedBox(width: AppSpace.sm),
                   Expanded(
                     child: _Mini(
                       label: l.parentAttendance,
-                      child: _value(rate == null ? l.noValue : formatPercent(rate.toDouble(), l, decimals: 0)),
+                      child: _value(context, rate == null ? l.noValue : formatPercent(rate.toDouble(), l, decimals: 0)),
                     ),
                   ),
                 ],
@@ -232,11 +232,11 @@ class _ChildCard extends StatelessWidget {
     );
   }
 
-  static Widget _value(String text) => Text(
+  static Widget _value(BuildContext context, String text) => Text(
     text,
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
-    style: AppType.labelLarge.copyWith(color: AppColors.textPrimary),
+    style: AppType.labelLarge.copyWith(color: context.colors.ink),
   );
 }
 
@@ -250,7 +250,7 @@ class _Mini extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm, vertical: AppSpace.sm),
-      decoration: const BoxDecoration(color: AppColors.surfaceMuted, borderRadius: AppRadius.inputAll),
+      decoration: BoxDecoration(color: context.colors.cardSoft, borderRadius: AppRadius.inputAll),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -258,7 +258,7 @@ class _Mini extends StatelessWidget {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppType.labelMedium.copyWith(color: AppColors.textSecondary),
+            style: AppType.labelMedium.copyWith(color: context.colors.inkSoft),
           ),
           child,
         ],

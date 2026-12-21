@@ -164,7 +164,7 @@ class _RangePickerSheetState extends State<_RangePickerSheet>
               Text(
                 l.rangePickerTitle,
                 style: AppType.titleMedium.copyWith(
-                  color: AppColors.textPrimary,
+                  color: context.colors.ink,
                 ),
               ),
               const SizedBox(height: AppSpace.sm),
@@ -173,8 +173,8 @@ class _RangePickerSheetState extends State<_RangePickerSheet>
                   horizontal: AppSpace.md,
                   vertical: AppSpace.sm,
                 ),
-                decoration: const BoxDecoration(
-                  color: AppColors.primarySoft,
+                decoration: BoxDecoration(
+                  color: context.colors.accentSoft,
                   borderRadius: AppRadius.inputAll,
                 ),
                 child: Semantics(
@@ -185,7 +185,7 @@ class _RangePickerSheetState extends State<_RangePickerSheet>
                     textAlign: TextAlign.center,
                     style: quranTextStyle(
                       context,
-                      color: AppColors.onPrimarySoft,
+                      color: context.colors.onAccentSoft,
                     ),
                   ),
                 ),
@@ -274,7 +274,7 @@ class _RangePickerSheetState extends State<_RangePickerSheet>
           width: AppSize.stepperLabel,
           child: Text(
             title,
-            style: AppType.labelLarge.copyWith(color: AppColors.textSecondary),
+            style: AppType.labelLarge.copyWith(color: context.colors.inkSoft),
           ),
         ),
         IconButton.filledTonal(
@@ -289,7 +289,7 @@ class _RangePickerSheetState extends State<_RangePickerSheet>
             '${surahName(q.surah(ref.surah), AppLocalizations.of(context))} ${ref.ayah}',
             key: Key('$keyPrefix-value'),
             textAlign: TextAlign.center,
-            style: AppType.bodyLarge.copyWith(color: AppColors.textPrimary),
+            style: AppType.bodyLarge.copyWith(color: context.colors.ink),
           ),
         ),
         IconButton.filledTonal(

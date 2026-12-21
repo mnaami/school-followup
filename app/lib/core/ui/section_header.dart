@@ -25,7 +25,7 @@ class SectionHeader extends StatelessWidget {
             header: true,
             child: Text(
               title,
-              style: AppType.titleMedium.copyWith(color: AppColors.textPrimary),
+              style: AppType.titleMedium.copyWith(color: context.colors.ink),
             ),
           ),
         ),

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/time/institution_today.dart';
 
@@ -118,7 +119,12 @@ final mainScreens = <(String, FakeBackend? Function(), String)>[
 ];
 
 /// Opens a [mainScreens] entry in English on a 360 dp phone.
-Future<Harness> openScreen(WidgetTester tester, String path, FakeBackend? Function() backend) async {
+Future<Harness> openScreen(
+  WidgetTester tester,
+  String path,
+  FakeBackend? Function() backend, {
+  List<Override> overrides = const [],
+}) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(360, 780);
   addTearDown(tester.view.reset);
@@ -140,6 +146,7 @@ Future<Harness> openScreen(WidgetTester tester, String path, FakeBackend? Functi
     },
     overrides: [
       clockProvider.overrideWithValue(() => DateTime.utc(2026, 12, 22, 10)),
+      ...overrides,
     ],
   );
   await waitForLoad(tester);

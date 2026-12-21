@@ -30,8 +30,8 @@ class RatingChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final onColor = ThemeData.estimateBrightnessForColor(color) == Brightness.dark ? AppColors.surface : AppColors.textPrimary;
-    final shape = StadiumBorder(side: BorderSide(color: color, width: AppSize.chipBorder));
+    final onColor = context.colors.onFill(color);
+    final shape = StadiumBorder(side: BorderSide(color: context.colors.outlineOf(color), width: AppSize.chipBorder));
     return Semantics(
       button: true,
       selected: selected,

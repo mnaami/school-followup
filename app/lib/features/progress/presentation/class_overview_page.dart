@@ -109,12 +109,12 @@ class _OverviewRow extends StatelessWidget {
         ? l.overviewStreakAbsent(entry.absentStreak)
         : l.overviewStreakPresent(entry.attendanceStreak);
     final last = entry.lastResult;
-    final small = AppType.bodySmall.copyWith(color: AppColors.textSecondary);
+    final small = AppType.bodySmall.copyWith(color: context.colors.inkSoft);
     return Material(
-      color: AppColors.surface,
-      shape: const RoundedRectangleBorder(
+      color: context.colors.card,
+      shape: RoundedRectangleBorder(
         borderRadius: AppRadius.rowAll,
-        side: BorderSide(color: AppColors.border),
+        side: context.colors.cardSide,
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -133,7 +133,7 @@ class _OverviewRow extends StatelessWidget {
                       child: Text(
                         '${entry.firstName} ${entry.lastName}',
                         style: AppType.titleMedium.copyWith(
-                          color: AppColors.textPrimary,
+                          color: context.colors.ink,
                         ),
                       ),
                     ),
@@ -160,7 +160,7 @@ class _OverviewRow extends StatelessWidget {
                     Text(
                       formatPercent(entry.percent.toDouble(), l),
                       style: AppType.labelLarge.copyWith(
-                        color: AppColors.textPrimary,
+                        color: context.colors.ink,
                       ),
                     ),
                   ],
@@ -192,7 +192,7 @@ class _OverviewRow extends StatelessWidget {
                     Text(
                       streakText,
                       style: warn
-                          ? AppType.labelMedium.copyWith(color: AppColors.warn)
+                          ? AppType.labelMedium.copyWith(color: context.colors.warn)
                           : small,
                     ),
                   ],

@@ -122,9 +122,9 @@ class _ChildrenCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     return AppListRow(
       key: const Key('myChildren'),
-      leading: const Icon(Icons.family_restroom, color: AppColors.primary),
+      leading: Icon(Icons.family_restroom, color: context.colors.accent),
       title: l.childrenTitle,
-      trailing: const Icon(Icons.chevron_right, color: AppColors.textMuted),
+      trailing: Icon(Icons.chevron_right, color: context.colors.inkMuted),
       onTap: () => context.go('/children'),
     );
   }
@@ -178,7 +178,7 @@ class _InstitutionTile extends ConsumerWidget {
               onPressed: () => context.push('/i/$id/settings'),
             ),
           ],
-          const Icon(Icons.chevron_right, color: AppColors.textMuted),
+          Icon(Icons.chevron_right, color: context.colors.inkMuted),
         ],
       ),
       onTap: () async {

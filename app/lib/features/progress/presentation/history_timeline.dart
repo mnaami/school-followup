@@ -207,7 +207,7 @@ class _HistoryTimelineState extends State<HistoryTimeline> {
             ),
             child: Text(
               header,
-              style: AppType.labelLarge.copyWith(color: AppColors.primary),
+              style: AppType.labelLarge.copyWith(color: context.colors.accent),
             ),
           ),
         );
@@ -268,11 +268,11 @@ class _EntryTile extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
       child: DecoratedBox(
         key: Key('historyItem-${entry.id}'),
-        decoration: const ShapeDecoration(
-          color: AppColors.surface,
+        decoration: ShapeDecoration(
+          color: context.colors.card,
           shape: RoundedRectangleBorder(
             borderRadius: AppRadius.rowAll,
-            side: BorderSide(color: AppColors.border),
+            side: context.colors.cardSide,
           ),
         ),
         child: Padding(
@@ -298,7 +298,7 @@ class _EntryTile extends StatelessWidget {
                         Text(
                           kind,
                           style: AppType.bodySmall.copyWith(
-                            color: AppColors.textSecondary,
+                            color: context.colors.inkSoft,
                           ),
                         ),
                       ],
@@ -321,7 +321,7 @@ class _EntryTile extends StatelessWidget {
                 Text(
                   l.noteMistakes(entry.mistakesNote!),
                   style: AppType.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colors.inkSoft,
                   ),
                 ),
               if (showPrivateNotes &&
@@ -353,7 +353,7 @@ class _PrivateNote extends StatelessWidget {
           child: Icon(
             Icons.lock_outline,
             size: AppSize.iconSm,
-            color: AppColors.warnStrong,
+            color: context.colors.warnStrong,
             semanticLabel: l.staffOnly,
           ),
         ),
@@ -361,7 +361,7 @@ class _PrivateNote extends StatelessWidget {
         Expanded(
           child: Text(
             l.notePrivate(note),
-            style: AppType.bodySmall.copyWith(color: AppColors.textSecondary),
+            style: AppType.bodySmall.copyWith(color: context.colors.inkSoft),
           ),
         ),
       ],
@@ -382,22 +382,22 @@ class _AttendanceTile extends StatelessWidget {
       TimelineAttendanceStatus.present => (
         l.attendancePresent,
         Icons.check_circle_outline,
-        AppColors.ok,
+        context.colors.ok,
       ),
       TimelineAttendanceStatus.absent => (
         l.attendanceAbsent,
         Icons.cancel_outlined,
-        AppColors.bad,
+        context.colors.bad,
       ),
       TimelineAttendanceStatus.late => (
         l.attendanceLate,
         Icons.schedule,
-        AppColors.warn,
+        context.colors.warn,
       ),
       TimelineAttendanceStatus.excused => (
         l.attendanceExcused,
         Icons.info_outline,
-        AppColors.textSecondary,
+        context.colors.inkSoft,
       ),
     };
     return Padding(
@@ -415,7 +415,7 @@ class _AttendanceTile extends StatelessWidget {
           if (att.teacherNote != null && att.teacherNote!.isNotEmpty)
             Text(
               l.noteTeacher(att.teacherNote!),
-              style: AppType.bodySmall.copyWith(color: AppColors.textSecondary),
+              style: AppType.bodySmall.copyWith(color: context.colors.inkSoft),
             ),
           if (showPrivateNotes &&
               att.privateNote != null &&

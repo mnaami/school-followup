@@ -132,7 +132,7 @@ class AdminHomeView extends ConsumerWidget {
               const SizedBox(height: AppSpace.md),
               AppListRow(
                 key: const Key('adminSummaryStale'),
-                leading: const Icon(Icons.event_busy_outlined, color: AppColors.textSecondary),
+                leading: Icon(Icons.event_busy_outlined, color: context.colors.inkSoft),
                 title: l.adminSummaryStale(admin.staleClasses.length),
                 onTap: () => context.go('/i/$iid/classes'),
               ),
@@ -141,7 +141,7 @@ class AdminHomeView extends ConsumerWidget {
               admin.staleClasses.isNotEmpty ? homeRowGap : const SizedBox(height: AppSpace.md),
               AppListRow(
                 key: const Key('pendingInvitationsRow'),
-                leading: const Icon(Icons.mail_outline, color: AppColors.textSecondary),
+                leading: Icon(Icons.mail_outline, color: context.colors.inkSoft),
                 title: l.adminSummaryPending(admin.pendingInvitations),
                 onTap: () => context.go('/i/$iid/members'),
               ),
@@ -190,8 +190,8 @@ class _MailAvatar extends StatelessWidget {
     return Container(
       width: AppSize.avatar,
       height: AppSize.avatar,
-      decoration: const BoxDecoration(color: AppColors.primarySoft, shape: BoxShape.circle),
-      child: const Icon(Icons.mail_outline, size: AppSize.iconSm, color: AppColors.onPrimarySoft),
+      decoration: BoxDecoration(color: context.colors.accentSoft, shape: BoxShape.circle),
+      child: Icon(Icons.mail_outline, size: AppSize.iconSm, color: context.colors.onAccentSoft),
     );
   }
 }
@@ -208,8 +208,8 @@ class _MiniStat extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: AppType.bodySmall.copyWith(color: AppColors.textSecondary)),
-        Text(value, style: AppType.titleLarge.copyWith(color: AppColors.textPrimary)),
+        Text(label, style: AppType.bodySmall.copyWith(color: context.colors.inkSoft)),
+        Text(value, style: AppType.titleLarge.copyWith(color: context.colors.ink)),
       ],
     );
   }

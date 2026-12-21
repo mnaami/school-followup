@@ -152,10 +152,10 @@ class _NotificationTile extends ConsumerWidget {
         vertical: AppSpace.xs,
       ),
       child: Material(
-        color: unread ? AppColors.surface : AppColors.background,
-        shape: const RoundedRectangleBorder(
+        color: unread ? context.colors.card : context.colors.page,
+        shape: RoundedRectangleBorder(
           borderRadius: AppRadius.rowAll,
-          side: BorderSide(color: AppColors.border),
+          side: unread ? context.colors.cardSide : BorderSide(color: context.colors.line),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -181,8 +181,8 @@ class _NotificationTile extends ConsumerWidget {
                               key: Key('unreadDot-${item.id}'),
                               width: _dot,
                               height: _dot,
-                              decoration: const BoxDecoration(
-                                color: AppColors.primary,
+                              decoration: BoxDecoration(
+                                color: context.colors.accent,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -197,7 +197,7 @@ class _NotificationTile extends ConsumerWidget {
                         Text(
                           item.title,
                           style: AppType.titleMedium.copyWith(
-                            color: AppColors.textPrimary,
+                            color: context.colors.ink,
                             fontWeight: unread
                                 ? FontWeight.bold
                                 : FontWeight.normal,
@@ -209,14 +209,14 @@ class _NotificationTile extends ConsumerWidget {
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: AppType.bodyMedium.copyWith(
-                            color: AppColors.textSecondary,
+                            color: context.colors.inkSoft,
                           ),
                         ),
                         const SizedBox(height: AppSpace.xs),
                         Text(
                           relativeDate(l, item.createdAt, now),
                           style: AppType.bodySmall.copyWith(
-                            color: AppColors.textMuted,
+                            color: context.colors.inkMuted,
                           ),
                         ),
                       ],

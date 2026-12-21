@@ -135,7 +135,7 @@ class StudentParentsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final secondary = AppType.bodySmall.copyWith(
-      color: AppColors.textSecondary,
+      color: context.colors.inkSoft,
     );
     return Scaffold(
       appBar: AppBar(
@@ -201,9 +201,9 @@ class StudentParentsPage extends ConsumerWidget {
                       trailing: IconButton(
                         key: Key('removeParent-${p.userId}'),
                         tooltip: l.parentRemoveYes,
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.person_remove,
-                          color: AppColors.textSecondary,
+                          color: context.colors.inkSoft,
                         ),
                         onPressed: () => _removeLinked(context, ref, p),
                       ),
@@ -245,9 +245,9 @@ class StudentParentsPage extends ConsumerWidget {
                       trailing: IconButton(
                         key: Key('cancelInvite-${p.invitationId}'),
                         tooltip: l.revokeInvitation,
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.close,
-                          color: AppColors.textSecondary,
+                          color: context.colors.inkSoft,
                         ),
                         onPressed: () => _cancelInvite(context, ref, p),
                       ),
@@ -270,14 +270,14 @@ class _PendingAvatar extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: AppSize.avatar,
     height: AppSize.avatar,
-    decoration: const BoxDecoration(
-      color: AppColors.warnSoft,
+    decoration: BoxDecoration(
+      color: context.colors.warnSoft,
       shape: BoxShape.circle,
     ),
-    child: const Icon(
+    child: Icon(
       Icons.mail_outline,
       size: AppSize.iconSm,
-      color: AppColors.warn,
+      color: context.colors.warn,
     ),
   );
 }

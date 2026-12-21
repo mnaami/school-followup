@@ -273,7 +273,7 @@ class _StudentFormState extends ConsumerState<_StudentForm> {
               )
         : null;
 
-    final label = AppType.labelLarge.copyWith(color: AppColors.textSecondary);
+    final label = AppType.labelLarge.copyWith(color: context.colors.inkSoft);
     return Form(
       key: _form,
       child: Column(

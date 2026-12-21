@@ -36,7 +36,7 @@ class PrayerSettingsCard extends ConsumerWidget {
         const SizedBox(height: AppSpace.xs),
         Text(
           l.prayerSettingsHint,
-          style: AppType.bodySmall.copyWith(color: AppColors.textSecondary),
+          style: AppType.bodySmall.copyWith(color: context.colors.inkSoft),
         ),
         const SizedBox(height: AppSpace.lg),
         ref
@@ -124,16 +124,16 @@ class _PrayerSettingsFormState extends ConsumerState<_PrayerSettingsForm> {
                 ),
                 child: Text(
                   wilaya == null ? _wilaya ?? l.wilayaNone : wilayaName(context, wilaya),
-                  style: AppType.bodyLarge.copyWith(color: AppColors.textPrimary),
+                  style: AppType.bodyLarge.copyWith(color: context.colors.ink),
                 ),
               ),
             ),
           ),
           const SizedBox(height: AppSpace.xs),
-          Text(l.wilayaCredit, style: AppType.bodySmall.copyWith(color: AppColors.textMuted)),
+          Text(l.wilayaCredit, style: AppType.bodySmall.copyWith(color: context.colors.inkMuted)),
           const SizedBox(height: AppSpace.lg),
-          Text(l.correctionsTitle, style: AppType.labelLarge.copyWith(color: AppColors.textPrimary)),
-          Text(l.correctionsHint, style: AppType.bodySmall.copyWith(color: AppColors.textSecondary)),
+          Text(l.correctionsTitle, style: AppType.labelLarge.copyWith(color: context.colors.ink)),
+          Text(l.correctionsHint, style: AppType.bodySmall.copyWith(color: context.colors.inkSoft)),
           const SizedBox(height: AppSpace.sm),
           for (final p in prayersInOrder)
             _CorrectionRow(
@@ -173,7 +173,7 @@ class _CorrectionRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(name, style: AppType.bodyLarge.copyWith(color: AppColors.textPrimary)),
+            child: Text(name, style: AppType.bodyLarge.copyWith(color: context.colors.ink)),
           ),
           IconButton.filledTonal(
             key: Key('earlier-${prayer.name}'),
@@ -190,7 +190,7 @@ class _CorrectionRow extends StatelessWidget {
               child: Text(
                 l.correctionMinutes(isolateLtr(signed)),
                 textAlign: TextAlign.center,
-                style: AppType.bodyLarge.copyWith(color: AppColors.textPrimary),
+                style: AppType.bodyLarge.copyWith(color: context.colors.ink),
               ),
             ),
           ),

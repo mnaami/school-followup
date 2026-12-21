@@ -8,7 +8,7 @@ import 'package:school_followup/core/ui/tokens.dart';
 import '../../core/fake_backend.dart';
 import '../auth/auth_harness.dart';
 
-const _orange = AppColors.warnStrong;
+final _orange = AppPalette.day.warnStrong;
 
 Map<String, Object?> _progress({List<Map<String, Object?>>? needsRevision}) => {
   'riwaya': 'WARSH',
@@ -292,11 +292,11 @@ void main() {
     expect(find.text('لم يُحفظ'), findsOneWidget);
     expect(swatch('legend-memorized').color, _deco(tester, 1).color);
     expect(swatch('legend-partial').color, _deco(tester, 2).color);
-    expect(swatch('legend-none').color, AppColors.surfaceMuted);
+    expect(swatch('legend-none').color, AppPalette.day.cardSoft);
     expect(swatch('legend-none').color, _deco(tester, 5).color);
     final revision = swatch('legend-revision');
-    expect(revision.color, AppColors.surfaceMuted);
-    expect((revision.border! as Border).top.color, AppColors.warnStrong);
+    expect(revision.color, AppPalette.day.cardSoft);
+    expect((revision.border! as Border).top.color, AppPalette.day.warnStrong);
     expect((revision.border! as Border).top.width, 2);
   });
 

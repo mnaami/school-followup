@@ -1,46 +1,6 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
-/// Colors of the design system. Body text on its background is >= 4.5:1.
-abstract final class AppColors {
-  /// Brand teal: logo, splash, icon background, progress fills. White on it is
-  /// only 3.7:1, so never put small text on it.
-  static const accent = Color(0xFF0D9488);
-
-  /// Buttons, links, the selected tab, the highlighted KPI (white on it 5.5:1).
-  static const primary = Color(0xFF0F766E);
-  static const primarySoft = Color(0xFFCCFBF1);
-  static const onPrimarySoft = Color(0xFF115E59);
-
-  static const gold = Color(0xFFF59E0B);
-  static const goldOnTeal = Color(0xFFFCD34D);
-
-  static const background = Color(0xFFF8FAFC);
-  static const surface = Color(0xFFFFFFFF);
-  static const surfaceMuted = Color(0xFFF1F5F9);
-
-  static const border = Color(0xFFE2E8F0);
-  static const borderStrong = Color(0xFFCBD5E1);
-
-  static const textPrimary = Color(0xFF0F172A);
-  static const textSecondary = Color(0xFF475569);
-
-  /// On `surface` only.
-  static const textMuted = Color(0xFF64748B);
-
-  static const ok = Color(0xFF166534);
-  static const okSoft = Color(0xFFDCFCE7);
-
-  static const warn = Color(0xFF92400E);
-  static const warnSoft = Color(0xFFFEF3C7);
-
-  /// Icons and bars, not small text.
-  static const warnStrong = Color(0xFFB45309);
-
-  static const bad = Color(0xFFB91C1C);
-  static const badSoft = Color(0xFFFEE2E2);
-}
+export 'palette.dart';
 
 abstract final class AppSpace {
   static const xs = 4.0;
@@ -163,19 +123,4 @@ abstract final class AppType {
   /// A short Quran range in a compact stat (merged over `quranTextStyle`):
   /// smaller and tighter than running Quran text.
   static const quranLabel = TextStyle(fontSize: 15, height: 1.3);
-}
-
-/// WCAG contrast ratio between two colors. Used by the contrast test only.
-double contrastRatio(Color a, Color b) {
-  final la = _luminance(a);
-  final lb = _luminance(b);
-  final hi = math.max(la, lb);
-  final lo = math.min(la, lb);
-  return (hi + 0.05) / (lo + 0.05);
-}
-
-double _luminance(Color c) {
-  double ch(double v) =>
-      v <= 0.03928 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
-  return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
 }

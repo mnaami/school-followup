@@ -12,6 +12,7 @@ import 'package:school_followup/core/outbox/outbox_store.dart';
 import 'package:school_followup/core/retry_policy.dart';
 import 'package:school_followup/core/storage/local_db.dart';
 import 'package:school_followup/core/theme.dart';
+import 'package:school_followup/core/ui/tokens.dart';
 import 'package:school_followup/core/time/institution_today.dart';
 import 'package:school_followup/core/ui/states.dart';
 import 'package:school_followup/features/home/data/home_repository.dart';
@@ -267,7 +268,7 @@ Future<HomeHarness> startHome(
       container: container,
       child: MaterialApp.router(
         routerConfig: router,
-        theme: buildTheme(),
+        theme: buildTheme(AppPalette.day, Brightness.light),
         locale: locale,
         supportedLocales: [locale],
         localizationsDelegates: const [

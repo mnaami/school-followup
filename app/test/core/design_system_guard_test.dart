@@ -5,9 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 /// The "inconsistent" anti-goal: feature screens take colors, radii, sizes
 /// and list loading states from the design system, never from literals.
 void main() {
-  // `\b` so that `AppColors.` (a token) is not taken for `Colors.`.
+  // The old constants had one theme; a color is now a role of `AppPalette`.
   final hardCodedColor = RegExp(
-    r'Color\(0x|Color\.from(ARGB|RGBO)\(|\bColors\.(?!transparent\b)',
+    r'\bApp' // split, so that a search for the old name finds nothing
+    r'Colors\.|\bColor\(0x|Color\.from(ARGB|RGBO)\(|\bColors\.(?!transparent\b)',
   );
   final rawRadius = RegExp(r'BorderRadius\.circular\(\d|Radius\.circular\(\d');
   // Whole-file match: line breaks or `const` cannot hide a bare spinner.
@@ -43,11 +44,21 @@ void main() {
       .whereType<File>()
       .where((f) => f.path.endsWith('.dart'));
 
+  /// All of the app but the palette itself, the one home of color values.
+  Iterable<File> allButPalette() => Directory('lib')
+      .listSync(recursive: true)
+      .whereType<File>()
+      .where((f) => f.path.endsWith('.dart') && f.path != 'lib/core/ui/palette.dart');
+
   /// `path:line: code` of every match of [pattern] in the feature sources
   /// (that [keep] accepts, when given).
-  List<String> offenders(RegExp pattern, {bool Function(String text, Match m)? keep}) {
+  List<String> offenders(
+    RegExp pattern, {
+    bool Function(String text, Match m)? keep,
+    Iterable<File>? files,
+  }) {
     final hits = <String>[];
-    for (final file in featureFiles()) {
+    for (final file in files ?? featureFiles()) {
       final text = file.readAsStringSync();
       for (final m in pattern.allMatches(text)) {
         if (keep != null && !keep(text, m)) continue;
@@ -61,8 +72,9 @@ void main() {
     return hits;
   }
 
-  test('noHardCodedColorsInFeatures', () {
-    expect(offenders(hardCodedColor), isEmpty);
+  test('noHardCodedColorsOutsideThePalette', () {
+    expect(File('lib/core/ui/palette.dart').existsSync(), isTrue);
+    expect(offenders(hardCodedColor, files: allButPalette()), isEmpty);
   });
 
   test('noRawRadiiInFeatures', () {
@@ -90,7 +102,9 @@ void main() {
     expect(hardCodedColor.hasMatch('Color(0xFF00FF00)'), isTrue);
     expect(hardCodedColor.hasMatch('Color.fromARGB(255, 1, 2, 3)'), isTrue);
     expect(hardCodedColor.hasMatch('Color.fromRGBO(1, 2, 3, 1)'), isTrue);
-    expect(hardCodedColor.hasMatch('color: AppColors.primary'), isFalse);
+    expect(hardCodedColor.hasMatch('color: App' 'Colors.primary'), isTrue);
+    expect(hardCodedColor.hasMatch('color: context.colors.accent'), isFalse);
+    expect(hardCodedColor.hasMatch('color: AppPalette.day.accent'), isFalse);
     expect(hardCodedColor.hasMatch('color: Colors.transparent'), isFalse);
   });
 

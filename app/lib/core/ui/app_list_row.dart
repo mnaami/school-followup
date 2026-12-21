@@ -37,10 +37,10 @@ class AppListRow extends StatelessWidget {
     final lead =
         leading ?? (avatarText != null ? InitialAvatar(avatarText!) : null);
     return Material(
-      color: AppColors.surface,
-      shape: const RoundedRectangleBorder(
+      color: context.colors.card,
+      shape: RoundedRectangleBorder(
         borderRadius: AppRadius.rowAll,
-        side: BorderSide(color: AppColors.border),
+        side: context.colors.cardSide,
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -69,7 +69,7 @@ class AppListRow extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppType.titleMedium.copyWith(
-                            color: AppColors.textPrimary,
+                            color: context.colors.ink,
                           ),
                         ),
                         if (subtitleWidget != null)
@@ -80,7 +80,7 @@ class AppListRow extends StatelessWidget {
                             maxLines: subtitleMaxLines,
                             overflow: TextOverflow.ellipsis,
                             style: AppType.bodySmall.copyWith(
-                              color: AppColors.textSecondary,
+                              color: context.colors.inkSoft,
                             ),
                           ),
                       ],

@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/theme.dart';
+import 'package:school_followup/core/ui/tokens.dart';
 import 'package:school_followup/core/ui/kpi_card.dart';
 import 'package:school_followup/l10n/app_localizations.dart';
 
@@ -12,7 +13,7 @@ final l = lookupAppLocalizations(const Locale('ar'));
 
 Widget _host(Widget child) => MaterialApp(
   locale: const Locale('ar'),
-  theme: buildTheme(),
+  theme: buildTheme(AppPalette.day, Brightness.light),
   localizationsDelegates: const [
     AppLocalizations.delegate,
     GlobalMaterialLocalizations.delegate,

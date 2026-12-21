@@ -137,7 +137,7 @@ class _Header extends StatelessWidget {
       Expanded(
         child: Text(
           name,
-          style: AppType.titleLarge.copyWith(color: AppColors.textPrimary),
+          style: AppType.titleLarge.copyWith(color: context.colors.ink),
         ),
       ),
       RiwayaBadge.fromApi(riwaya),
@@ -174,14 +174,14 @@ class PercentBar extends StatelessWidget {
                 child: Text(
                   label,
                   style: AppType.bodyMedium.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colors.inkSoft,
                   ),
                 ),
               ),
               Text(
                 formatPercent(value, l),
                 style: AppType.labelLarge.copyWith(
-                  color: AppColors.textPrimary,
+                  color: context.colors.ink,
                 ),
               ),
             ],
@@ -189,7 +189,7 @@ class PercentBar extends StatelessWidget {
           const SizedBox(height: AppSpace.xs),
           AppProgressBar(
             value: value,
-            color: secondary ? AppColors.gold : AppColors.accent,
+            color: secondary ? context.colors.gold : context.colors.accent,
           ),
         ],
       ),
@@ -214,7 +214,7 @@ class _Labelled extends StatelessWidget {
       children: [
         Text(
           '$title: ',
-          style: AppType.labelLarge.copyWith(color: AppColors.textSecondary),
+          style: AppType.labelLarge.copyWith(color: context.colors.inkSoft),
         ),
         Expanded(
           child: range == null

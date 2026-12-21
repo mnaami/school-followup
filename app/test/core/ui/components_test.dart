@@ -19,7 +19,7 @@ final l = lookupAppLocalizations(const Locale('ar'));
 
 Widget host(Widget child, {Widget? bottom}) => MaterialApp(
   locale: const Locale('ar'),
-  theme: buildTheme(),
+  theme: buildTheme(AppPalette.day, Brightness.light),
   localizationsDelegates: const [
     AppLocalizations.delegate,
     GlobalMaterialLocalizations.delegate,
@@ -42,7 +42,7 @@ void main() {
     expect(find.text('128'), findsOneWidget);
     expect(find.text('▲ +4'), findsOneWidget);
     final delta = t.widget<Text>(find.text('▲ +4'));
-    expect(delta.style?.color, AppColors.ok);
+    expect(delta.style?.color, AppPalette.day.ok);
   });
 
   testWidgets('highlightedKpiIsPrimaryWithWhiteText', (t) async {
@@ -54,7 +54,7 @@ void main() {
     final box = t.widget<Material>(
       find.descendant(of: find.byType(KpiCard), matching: find.byType(Material)).first,
     );
-    expect(box.color, AppColors.primary);
+    expect(box.color, AppPalette.day.accent);
     expect(t.widget<Text>(find.text('128')).style?.color, Colors.white);
   });
 
@@ -77,11 +77,11 @@ void main() {
   });
 
   testWidgets('pillTonesUseTokenPairs', (t) async {
-    const pairs = {
-      PillTone.ok: (AppColors.ok, AppColors.okSoft),
-      PillTone.warn: (AppColors.warn, AppColors.warnSoft),
-      PillTone.bad: (AppColors.bad, AppColors.badSoft),
-      PillTone.muted: (AppColors.textSecondary, AppColors.surfaceMuted),
+    final pairs = {
+      PillTone.ok: (AppPalette.day.ok, AppPalette.day.okSoft),
+      PillTone.warn: (AppPalette.day.warn, AppPalette.day.warnSoft),
+      PillTone.bad: (AppPalette.day.bad, AppPalette.day.badSoft),
+      PillTone.muted: (AppPalette.day.inkSoft, AppPalette.day.cardSoft),
     };
     for (final e in pairs.entries) {
       await t.pumpWidget(host(StatusPill(label: 'x', tone: e.key)));

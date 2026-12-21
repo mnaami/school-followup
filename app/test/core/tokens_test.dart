@@ -1,42 +1,123 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/ui/tokens.dart';
 
+import 'palette_roles.dart';
+
 void main() {
-  test('bodyTextMeetsAA', () {
-    final pairs = <String, (Color, Color)>{
-      'textPrimary/surface': (AppColors.textPrimary, AppColors.surface),
-      'textPrimary/background': (AppColors.textPrimary, AppColors.background),
-      'textSecondary/surface': (AppColors.textSecondary, AppColors.surface),
-      'textSecondary/background': (
-        AppColors.textSecondary,
-        AppColors.background,
-      ),
-      'textSecondary/surfaceMuted': (
-        AppColors.textSecondary,
-        AppColors.surfaceMuted,
-      ),
-      'textMuted/surface': (AppColors.textMuted, AppColors.surface),
-      'white/primary': (Colors.white, AppColors.primary),
-      'onPrimarySoft/primarySoft': (
-        AppColors.onPrimarySoft,
-        AppColors.primarySoft,
-      ),
-      'ok/okSoft': (AppColors.ok, AppColors.okSoft),
-      'warn/warnSoft': (AppColors.warn, AppColors.warnSoft),
-      'bad/badSoft': (AppColors.bad, AppColors.badSoft),
-    };
-    pairs.forEach((name, p) {
-      expect(
-        contrastRatio(p.$1, p.$2),
-        greaterThanOrEqualTo(4.5),
-        reason: name,
-      );
+  final json = jsonDecode(File('../docs/design/night-day/tokens.json').readAsStringSync()) as Map<String, dynamic>;
+  List<Map<String, dynamic>> tokensOf(String section) =>
+      ((json[section] as Map<String, dynamic>)['tokens'] as List).cast<Map<String, dynamic>>();
+  final tokens = [...tokensOf('color'), ...tokensOf('app')];
+  final themes = {'night': AppPalette.night, 'day': AppPalette.day};
+  String hex(Color c) => '#${c.toARGB32().toRadixString(16).substring(2).toUpperCase()}';
+
+  themes.forEach((theme, p) {
+    test('the $theme palette is tokens.json', () {
+      expect(rolesOf(p).map((name, c) => MapEntry(name, hex(c))), {
+        for (final t in tokens) t['name']: (t['value'] as Map<String, dynamic>)[theme],
+      });
+      expect(rolesOf(p).values.every((c) => c.a == 1), isTrue);
+    });
+
+    test('text of the $theme palette is at least 4.5:1', () {
+      final pairs = <(String, String)>[
+        for (final ground in ['page', 'card', 'card-soft']) ...[('ink', ground), ('ink-soft', ground)],
+        ('ink-muted', 'card'),
+        ('ink-muted', 'page'),
+        for (final ground in ['page', 'card']) ...[
+          ('accent', ground),
+          ('ok', ground),
+          ('warn', ground),
+          ('bad', ground),
+        ],
+        ('on-accent', 'accent'),
+        ('on-accent-soft', 'accent-soft'),
+        for (final ground in ['header-from', 'header-to']) ...[('on-header', ground), ('on-header-soft', ground)],
+        ('ok', 'ok-soft'),
+        ('warn', 'warn-soft'),
+        ('bad', 'bad-soft'),
+        ('on-avatar', 'avatar'),
+      ];
+      final roles = rolesOf(p);
+      for (final (fg, bg) in pairs) {
+        expect(contrastRatio(roles[fg]!, roles[bg]!), greaterThanOrEqualTo(4.5), reason: '$fg on $bg');
+      }
+    });
+
+    // Not here: `line` (a hairline) and `header-line` (circle outlines and the
+    // dashed rule of the header) are decoration, exempt from 3:1.
+    test('controls and icons of the $theme palette are at least 3:1', () {
+      final pairs = <(String, String)>[
+        ('control-line', 'card'),
+        ('control-line', 'page'),
+        ('accent', 'accent-soft'),
+        ('accent', 'card-soft'),
+        for (final cat in ['cat-gold', 'cat-green', 'cat-sky', 'cat-rose', 'cat-violet']) ('on-cat', cat),
+        ('on-header', 'brand'),
+        for (final ground in ['page', 'card', 'card-soft']) ...[
+          ('warn-strong', ground),
+          ('gold', ground),
+          ('border-strong', ground),
+          ('brand', ground),
+        ],
+      ];
+      final roles = rolesOf(p);
+      final low = {
+        for (final (fg, bg) in pairs)
+          if (contrastRatio(roles[fg]!, roles[bg]!) < 3) fg,
+      };
+      // Day keeps today's values of these two: the gold bar has its percentage
+      // in text beside it, the strong border is only the outline of switches
+      // and segments.
+      expect(low, theme == 'day' ? {'gold', 'border-strong'} : isEmpty);
     });
   });
 
-  test('accentIsTheBrandTeal', () {
-    expect(AppColors.accent, const Color(0xFF0D9488));
+  test('lerp runs from one palette to the other', () {
+    expect(rolesOf(AppPalette.night.lerp(AppPalette.day, 0)), rolesOf(AppPalette.night));
+    expect(rolesOf(AppPalette.night.lerp(AppPalette.day, 1)), rolesOf(AppPalette.day));
+    expect(rolesOf(AppPalette.night.lerp(null, 0.5)), rolesOf(AppPalette.night));
+  });
+
+  test('copyWith changes only what it is given', () {
+    expect(rolesOf(AppPalette.night.copyWith()), rolesOf(AppPalette.night));
+    expect(rolesOf(AppPalette.night.copyWith(page: AppPalette.day.page)), {
+      ...rolesOf(AppPalette.night),
+      'page': AppPalette.day.page,
+    });
+    final d = AppPalette.day;
+    expect(rolesOf(copyAll(AppPalette.night, d)), rolesOf(d));
+  });
+
+  test('cards have an outline by day only', () {
+    expect(AppPalette.day.cardSide, BorderSide(color: AppPalette.day.line));
+    expect(AppPalette.night.cardSide, BorderSide.none);
+  });
+
+  test('onFill reads on every fill', () {
+    // Day: the choice the app has always made.
+    expect(AppPalette.day.onFill(AppPalette.day.accent), AppPalette.day.onAccent);
+    expect(AppPalette.day.onFill(AppPalette.day.cardSoft), AppPalette.day.ink);
+    expect(AppPalette.night.onFill(AppPalette.night.accent), AppPalette.night.onAccent);
+    expect(AppPalette.night.onFill(AppPalette.night.cardSoft), AppPalette.night.ink);
+  });
+
+  test('outlineOf keeps a colour that shows and lightens a dark one at night', () {
+    const darkRed = Color(0xFFC62828);
+    expect(AppPalette.day.outlineOf(darkRed), darkRed);
+    expect(contrastRatio(darkRed, AppPalette.night.card), lessThan(3));
+    expect(contrastRatio(AppPalette.night.outlineOf(darkRed), AppPalette.night.card), greaterThanOrEqualTo(3));
+    const amber = Color(0xFFF9A825);
+    expect(AppPalette.night.outlineOf(amber), amber);
+  });
+
+  test('theLogoKeepsTheBrandTeal', () {
+    expect(AppPalette.day.brand, const Color(0xFF0D9488));
+    expect(AppPalette.night.brand, const Color(0xFF0D9488));
   });
 
   test('radiiMatchDirectionB', () {

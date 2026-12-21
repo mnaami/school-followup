@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme.dart' show uiFontFamily;
 import 'tokens.dart';
 
-/// One choice of a row of filter or tab chips: filled primary when
+/// One choice of a row of filter or tab chips: filled accent when
 /// [selected], an outlined surface chip otherwise. At least 48 dp to tap.
 class SelectChip extends StatelessWidget {
   const SelectChip({
@@ -24,13 +24,13 @@ class SelectChip extends StatelessWidget {
       selected: selected,
       showCheckmark: false,
       materialTapTargetSize: MaterialTapTargetSize.padded,
-      backgroundColor: AppColors.surface,
-      selectedColor: AppColors.primary,
-      side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
+      backgroundColor: context.colors.card,
+      selectedColor: context.colors.accent,
+      side: BorderSide(color: selected ? context.colors.accent : context.colors.line),
       labelStyle: AppType.labelLarge.copyWith(
         // Chips do not inherit the theme's font; without it Arabic falls back.
         fontFamily: uiFontFamily,
-        color: selected ? AppColors.surface : AppColors.textPrimary,
+        color: selected ? context.colors.onAccent : context.colors.ink,
       ),
       onSelected: (_) => onSelected(),
     );

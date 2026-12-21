@@ -375,7 +375,7 @@ class _StudentTile extends ConsumerWidget {
                 padding: const EdgeInsets.only(top: AppSpace.xs),
                 child: AppProgressBar(
                   value: e.percent.toDouble(),
-                  color: followUp ? AppColors.warnStrong : AppColors.accent,
+                  color: followUp ? context.colors.warnStrong : context.colors.accent,
                 ),
               ),
         trailing: Row(
@@ -387,7 +387,7 @@ class _StudentTile extends ConsumerWidget {
                   : Text(
                       formatHizb(e.percent.toDouble() * _mushafHizbs),
                       style: AppType.labelLarge.copyWith(
-                        color: AppColors.textPrimary,
+                        color: context.colors.ink,
                       ),
                     ),
             PopupMenuButton<String>(

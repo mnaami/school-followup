@@ -104,7 +104,7 @@ class _GoogleSignInSectionState extends ConsumerState<GoogleSignInSection> {
         const SizedBox(height: AppSpace.lg),
         Row(children: [
           const Expanded(child: Divider()),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpace.md), child: Text(l.orDivider, style: AppType.bodySmall.copyWith(color: AppColors.textMuted))),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpace.md), child: Text(l.orDivider, style: AppType.bodySmall.copyWith(color: context.colors.inkMuted))),
           const Expanded(child: Divider()),
         ]),
         const SizedBox(height: AppSpace.lg),

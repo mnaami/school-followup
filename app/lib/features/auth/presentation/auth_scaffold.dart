@@ -16,7 +16,7 @@ class AuthScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.colors.page,
       // The band runs under the status bar: only the sides and bottom are
       // kept safe here, the band pads its own top.
       body: SafeArea(
@@ -28,8 +28,8 @@ class AuthScaffold extends StatelessWidget {
               Container(
                 key: const Key('authBrandBand'),
                 padding: EdgeInsets.fromLTRB(AppSpace.lg, top + AppSpace.xl, AppSpace.lg, AppSpace.xl),
-                decoration: const BoxDecoration(
-                  color: AppColors.primarySoft,
+                decoration: BoxDecoration(
+                  color: context.colors.accentSoft,
                   borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppRadius.card)),
                 ),
                 child: const Center(child: BrandLockup()),
@@ -42,10 +42,10 @@ class AuthScaffold extends StatelessWidget {
                     child: Container(
                       key: const Key('authCard'),
                       padding: const EdgeInsets.all(AppSpace.lg),
-                      decoration: const BoxDecoration(
-                        color: AppColors.surface,
+                      decoration: BoxDecoration(
+                        color: context.colors.card,
                         borderRadius: AppRadius.cardAll,
-                        border: Border.fromBorderSide(BorderSide(color: AppColors.border)),
+                        border: Border.fromBorderSide(context.colors.cardSide),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -84,7 +84,7 @@ class FormErrorText extends StatelessWidget {
       child: Text(
         message!,
         key: const Key('formError'),
-        style: AppType.bodyMedium.copyWith(color: AppColors.bad),
+        style: AppType.bodyMedium.copyWith(color: context.colors.bad),
       ),
     );
   }
