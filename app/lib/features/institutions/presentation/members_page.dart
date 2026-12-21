@@ -64,8 +64,9 @@ class _MembersList extends ConsumerWidget {
             height: AppSize.errorBlock,
             child: SkeletonList(itemCount: 2),
           ),
-          error: (e, _) => SizedBox(
-            height: AppSize.errorBlock,
+          // At least the block's height; taller when its text needs it.
+          error: (e, _) => ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSize.errorBlock),
             child: LoadError(
               error: e,
               onRetry: () => ref.invalidate(membersProvider(iid)),
@@ -292,8 +293,9 @@ class _InvitationsList extends ConsumerWidget {
             height: AppSize.errorBlock,
             child: SkeletonList(itemCount: 2),
           ),
-          error: (e, _) => SizedBox(
-            height: AppSize.errorBlock,
+          // At least the block's height; taller when its text needs it.
+          error: (e, _) => ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSize.errorBlock),
             child: LoadError(
               error: e,
               onRetry: () => ref.invalidate(invitationsProvider(iid)),

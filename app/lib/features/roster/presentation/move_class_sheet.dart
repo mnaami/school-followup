@@ -124,8 +124,9 @@ class _MoveClassSheetState extends ConsumerState<MoveClassSheet> {
                 itemHeight: AppSize.minTouch,
                 shrinkWrap: true,
               ),
-              error: (e, _) => SizedBox(
-                height: AppSize.errorBlock,
+              // At least the block's height; taller when its text needs it.
+              error: (e, _) => ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: AppSize.errorBlock),
                 child: LoadError(
                   error: e,
                   onRetry: () => ref.invalidate(classesProvider(widget.iid)),
