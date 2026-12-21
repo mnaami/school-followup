@@ -93,7 +93,9 @@ void main() {
       expect(find.text('يوسف بن علي'), findsNothing, reason: 'frame $i shows the previous user\'s child');
     }
     await tester.pumpAndSettle();
-    expect(h.location, '/children');
+    // Walkthrough fix 1: a sign-in after a sign-out lands on the home (the
+    // parent home lists the children too), not on A's last screen.
+    expect(h.location, '/');
     expect(find.text('سلمى بوزيد'), findsOneWidget);
     expect(find.text('يوسف بن علي'), findsNothing);
   });
