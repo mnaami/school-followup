@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:api_client/api_client.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:school_followup/features/progress/presentation/history_timeline.dart';
+import 'package:school_followup/features/progress/presentation/progress_view.dart';
 import 'package:school_followup/core/time/institution_today.dart';
 import 'package:school_followup/core/ui/large_title_page.dart';
 import 'package:school_followup/core/ui/status_pill.dart';
@@ -7,6 +11,7 @@ import 'package:school_followup/core/ui/tokens.dart';
 import 'package:school_followup/core/ui/topic_disc.dart';
 
 import '../../core/fake_backend.dart';
+import '../../core/ui/ui_matrix.dart';
 import '../../l10n/main_screens.dart' show loadUiFont;
 import '../auth/auth_harness.dart';
 import '../children/children_fixtures.dart';
@@ -159,6 +164,46 @@ void main() {
       expect(find.text('غياب'), findsNothing);
     });
 
+    testWidgets('the attendance fact waits with a placeholder, and says «—» for none or an error', (tester) async {
+      final progress =
+          standardSerializers.deserializeWith(ProgressResponse.serializer, {..._progress(), 'studentId': 's1'})!;
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(400, 3200);
+      addTearDown(tester.view.reset);
+      Future<Finder> show(AsyncValue<TimelineHistory> history) async {
+        await tester.pumpWidget(
+          lookHost(
+            looks.first,
+            Scaffold(
+              body: SingleChildScrollView(
+                child: ProgressView(
+                  name: 'يوسف',
+                  progress: progress,
+                  history: history,
+                  onRetryHistory: () {},
+                  today: DateTime(2026, 12, 21),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        return find.byKey(const Key('factAttendance'));
+      }
+
+      var fact = await show(const AsyncLoading());
+      expect(find.descendant(of: fact, matching: find.byKey(const Key('factLoading'))), findsOneWidget);
+      expect(find.descendant(of: fact, matching: find.text('—')), findsNothing);
+
+      fact = await show(AsyncError(Exception('x'), StackTrace.empty));
+      expect(find.descendant(of: fact, matching: find.byKey(const Key('factLoading'))), findsNothing);
+      expect(find.descendant(of: fact, matching: find.text('—')), findsOneWidget);
+
+      fact = await show(const AsyncData(TimelineHistory(entries: [], attendance: [])));
+      expect(find.descendant(of: fact, matching: find.byKey(const Key('factLoading'))), findsNothing);
+      expect(find.descendant(of: fact, matching: find.text('—')), findsOneWidget);
+    });
+
     testWidgets('recent sessions are grouped by day, a disc per topic', (tester) async {
       await _open(tester, '/i/i1/students/s1', _staff());
       TopicDisc disc(String id) => tester.widget<TopicDisc>(
@@ -236,6 +281,16 @@ void main() {
       await tester.pumpAndSettle();
       expect(h.topLocation, '/i/i1/classes/c1/students/new');
     });
+  });
+
+  testWidgets('a failed sessions tab shows its error and retry whole at 360 dp', (tester) async {
+    final b = FakeBackend()
+      ..forcedProblems['GET /api/v1/institutions/i1/sessions'] = (status: 500, detail: 'boom');
+    await _open(tester, '/i/i1/classes/c1', b, size: const Size(360, 1200));
+    await tester.tap(find.byKey(const Key('classTab-sessions')));
+    await waitForLoad(tester);
+    expect(find.byKey(const Key('retry')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   for (final night in [false, true]) {

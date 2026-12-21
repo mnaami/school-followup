@@ -61,7 +61,7 @@ class ProgressView extends StatelessWidget {
       children: [
         _ProgressCard(name: name, progress: p),
         const SizedBox(height: AppSpace.lg),
-        _Facts(progress: p, history: history.value, today: today),
+        _Facts(progress: p, history: history, today: today),
         const SizedBox(height: AppSpace.xl),
         HizbMap(hizbs: p.hizbs.toList()),
         const SizedBox(height: AppSpace.xl),
@@ -70,8 +70,9 @@ class ProgressView extends StatelessWidget {
         SectionHeader(title: l.recentSessions),
         history.when(
           loading: () => const SkeletonList(itemCount: 3, shrinkWrap: true),
-          error: (e, _) => SizedBox(
-            height: AppSize.errorBlock,
+          // At least the block's height; taller when its text needs it.
+          error: (e, _) => ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSize.errorBlock),
             child: LoadError(error: e, onRetry: onRetryHistory),
           ),
           data: (h) => HistoryTimeline(
@@ -230,16 +231,18 @@ class _Facts extends StatelessWidget {
   const _Facts({required this.progress, required this.history, this.today});
 
   final ProgressResponse progress;
-  final TimelineHistory? history;
+  final AsyncValue<TimelineHistory> history;
   final DateTime? today;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final h = history;
+    final h = history.value;
     final attendance = h == null || today == null
         ? null
         : attendanceLast30(h.attendance, today!);
+    // Still on its way: a placeholder, not «—», which says there is none.
+    final waiting = !history.hasError && (h == null || today == null);
     return GroupedCard(
       discs: false,
       children: [
@@ -266,6 +269,7 @@ class _Facts extends StatelessWidget {
         _Fact(
           key: const Key('factAttendance'),
           label: l.classAttendance30,
+          value: waiting ? const _FactLoading() : null,
           fallback: attendance == null
               ? l.noValue
               : formatPercent(attendance, l, decimals: 0),
@@ -273,6 +277,23 @@ class _Facts extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A value on its way: a quiet block the size of a short figure.
+class _FactLoading extends StatelessWidget {
+  const _FactLoading();
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: AppLocalizations.of(context).loading,
+    child: Container(
+      key: const Key('factLoading'),
+      width: AppSpace.xxl + AppSpace.lg,
+      height: AppSpace.lg,
+      margin: const EdgeInsets.symmetric(vertical: AppSpace.xs),
+      decoration: BoxDecoration(color: context.colors.cardSoft, borderRadius: AppRadius.tagAll),
+    ),
+  );
 }
 
 /// One fact: its label over a Quranic [range] (in the Quran font), a [value]

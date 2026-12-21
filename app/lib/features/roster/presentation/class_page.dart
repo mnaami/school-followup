@@ -198,8 +198,9 @@ class _Sessions extends ConsumerWidget {
     final today = ref.watch(institutionTodayProvider(iid)).value;
     return sessions.when(
       loading: () => const SkeletonList(itemCount: 3, shrinkWrap: true),
-      error: (e, _) => SizedBox(
-        height: AppSize.errorBlock,
+      // At least the block's height; taller when its text needs it.
+      error: (e, _) => ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: AppSize.errorBlock),
         child: LoadError(error: e, onRetry: () => ref.invalidate(classSessionsProvider(iid, cid))),
       ),
       data: (list) {
