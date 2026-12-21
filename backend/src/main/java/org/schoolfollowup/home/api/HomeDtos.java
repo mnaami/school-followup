@@ -18,8 +18,8 @@ public final class HomeDtos {
     public record HomeResponse(UUID institutionId, String institutionName, LocalDate today,
                                @Nullable TeacherHome teacher, @Nullable AdminHome admin, int unreadNotifications) {}
 
-    /** {@code expectedTodayCount}: classes on today, without a schedule, or recorded today. Rates are 0..1 fractions at 4 dp, null without any present or absent row; new hizb at 1 dp. */
-    public record TeacherHome(int classCount, int recordedTodayCount, int expectedTodayCount, @Nullable BigDecimal attendanceRate7d,
+    /** {@code expectedTodayCount}: always filled by the server, nullable only so the contract does not require it (an older client or server may omit it): classes on today, without a schedule, or recorded today. Rates are 0..1 fractions at 4 dp, null without any present or absent row; new hizb at 1 dp. */
+    public record TeacherHome(int classCount, int recordedTodayCount, @Nullable Integer expectedTodayCount, @Nullable BigDecimal attendanceRate7d,
                               @Nullable BigDecimal attendanceRatePrevious7d, BigDecimal newHizbThisMonth,
                               int followUpCount, List<HomeClassDto> classes, List<FollowUpDto> followUp) {}
 

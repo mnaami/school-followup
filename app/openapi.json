@@ -1946,7 +1946,7 @@
           },
           "expectedTodayCount" : {
             "format" : "int32",
-            "type" : "integer"
+            "type" : [ "integer", "null" ]
           },
           "followUp" : {
             "items" : {
@@ -1966,7 +1966,7 @@
             "type" : "integer"
           }
         },
-        "required" : [ "classCount", "classes", "expectedTodayCount", "followUp", "followUpCount", "newHizbThisMonth", "recordedTodayCount" ],
+        "required" : [ "classCount", "classes", "followUp", "followUpCount", "newHizbThisMonth", "recordedTodayCount" ],
         "type" : "object"
       },
       "TeachersRequest" : {

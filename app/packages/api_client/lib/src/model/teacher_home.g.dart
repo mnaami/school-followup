@@ -16,7 +16,7 @@ class _$TeacherHome extends TeacherHome {
   @override
   final BuiltList<HomeClassDto> classes;
   @override
-  final int expectedTodayCount;
+  final int? expectedTodayCount;
   @override
   final BuiltList<FollowUpDto> followUp;
   @override
@@ -34,7 +34,7 @@ class _$TeacherHome extends TeacherHome {
       this.attendanceRatePrevious7d,
       required this.classCount,
       required this.classes,
-      required this.expectedTodayCount,
+      this.expectedTodayCount,
       required this.followUp,
       required this.followUpCount,
       required this.newHizbThisMonth,
@@ -186,8 +186,7 @@ class TeacherHomeBuilder implements Builder<TeacherHome, TeacherHomeBuilder> {
             classCount: BuiltValueNullFieldError.checkNotNull(
                 classCount, r'TeacherHome', 'classCount'),
             classes: classes.build(),
-            expectedTodayCount: BuiltValueNullFieldError.checkNotNull(
-                expectedTodayCount, r'TeacherHome', 'expectedTodayCount'),
+            expectedTodayCount: expectedTodayCount,
             followUp: followUp.build(),
             followUpCount: BuiltValueNullFieldError.checkNotNull(
                 followUpCount, r'TeacherHome', 'followUpCount'),

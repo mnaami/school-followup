@@ -85,13 +85,15 @@ class TeacherHomeView extends ConsumerWidget {
   List<Widget> _teacherSections(BuildContext context, AppLocalizations l, TeacherHome t, DateTime today) {
     final rate = t.attendanceRate7d;
     final followUp = t.followUp.take(homeFollowUpLimit).toList();
+    // A server from before the class schedule sends no expected count: every class counts then.
+    final expected = t.expectedTodayCount ?? t.classCount;
     return [
       KpiGrid(
         cards: [
           KpiCard(
             label: l.homeKpiRecordedToday,
-            value: t.expectedTodayCount == 0 ? l.homeKpiNoClassesToday : l.countOf(t.recordedTodayCount, t.expectedTodayCount),
-            compactValue: t.expectedTodayCount == 0,
+            value: expected == 0 ? l.homeKpiNoClassesToday : l.countOf(t.recordedTodayCount, expected),
+            compactValue: expected == 0,
             highlighted: true,
           ),
           attendanceKpi(l, rate, previous: t.attendanceRatePrevious7d, withDelta: true),

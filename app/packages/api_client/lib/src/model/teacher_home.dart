@@ -38,7 +38,7 @@ abstract class TeacherHome implements Built<TeacherHome, TeacherHomeBuilder> {
   BuiltList<HomeClassDto> get classes;
 
   @BuiltValueField(wireName: r'expectedTodayCount')
-  int get expectedTodayCount;
+  int? get expectedTodayCount;
 
   @BuiltValueField(wireName: r'followUp')
   BuiltList<FollowUpDto> get followUp;
@@ -99,11 +99,13 @@ class _$TeacherHomeSerializer implements PrimitiveSerializer<TeacherHome> {
       object.classes,
       specifiedType: const FullType(BuiltList, [FullType(HomeClassDto)]),
     );
-    yield r'expectedTodayCount';
-    yield serializers.serialize(
-      object.expectedTodayCount,
-      specifiedType: const FullType(int),
-    );
+    if (object.expectedTodayCount != null) {
+      yield r'expectedTodayCount';
+      yield serializers.serialize(
+        object.expectedTodayCount,
+        specifiedType: const FullType.nullable(int),
+      );
+    }
     yield r'followUp';
     yield serializers.serialize(
       object.followUp,
@@ -180,8 +182,9 @@ class _$TeacherHomeSerializer implements PrimitiveSerializer<TeacherHome> {
         case r'expectedTodayCount':
           final valueDes = serializers.deserialize(
             value,
-            specifiedType: const FullType(int),
-          ) as int;
+            specifiedType: const FullType.nullable(int),
+          ) as int?;
+          if (valueDes == null) continue;
           result.expectedTodayCount = valueDes;
           break;
         case r'followUp':
