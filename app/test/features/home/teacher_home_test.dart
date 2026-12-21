@@ -94,6 +94,8 @@ void main() {
       expect(find.byKey(Key('followUp-s$i')), findsOneWidget);
     }
 
+    await tester.ensureVisible(find.byKey(const Key('followUp-s6')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('followUp-s6')));
     await tester.pumpAndSettle();
     expect(h.topLocation, '/i/i1/students/s6');
@@ -237,6 +239,8 @@ void main() {
     await tester.scrollUntilVisible(find.byType(MyChildrenCard), 200);
     expect(find.descendant(of: find.byType(MyChildrenCard), matching: find.text('سلمى بوزيد')), findsOneWidget);
     expect(find.text('30 من 60 حزبًا'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('myChild-s7')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('myChild-s7')));
     await tester.pumpAndSettle();
     expect(h.topLocation, '/children/s7');

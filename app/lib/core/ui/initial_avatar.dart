@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'tokens.dart';
 
-/// The first letter of [name] on a soft teal circle.
+/// The first letter of [name] on the avatar disc.
 class InitialAvatar extends StatelessWidget {
   const InitialAvatar(this.name, {super.key, this.size = AppSize.avatar});
 

@@ -154,7 +154,7 @@ class _NotificationTile extends ConsumerWidget {
       child: Material(
         color: unread ? context.colors.card : context.colors.page,
         shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.rowAll,
+          borderRadius: AppRadius.cardAll,
           side: unread ? context.colors.cardSide : BorderSide(color: context.colors.line),
         ),
         clipBehavior: Clip.antiAlias,

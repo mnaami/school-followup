@@ -57,7 +57,7 @@ class TeacherHomeView extends ConsumerWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.lg, AppSpace.lg, homeBottomPadding),
         children: [
-          HomeHeader(
+          HomeTitleRow(
             overline: l.homeDateLine(weekdayName(today, l), today.day, monthName(today, l), home.institutionName),
             title: l.homeGreeting(me?.displayName ?? ''),
             showOutbox: true,

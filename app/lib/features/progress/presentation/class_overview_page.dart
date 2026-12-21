@@ -113,7 +113,7 @@ class _OverviewRow extends StatelessWidget {
     return Material(
       color: context.colors.card,
       shape: RoundedRectangleBorder(
-        borderRadius: AppRadius.rowAll,
+        borderRadius: AppRadius.cardAll,
         side: context.colors.cardSide,
       ),
       clipBehavior: Clip.antiAlias,

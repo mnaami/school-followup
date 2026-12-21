@@ -71,7 +71,7 @@ class AdminHomeView extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.lg, AppSpace.lg, homeBottomPadding),
         children: [
           if (institutionName != null) ...[
-            HomeHeader(overline: l.adminRoleLine(institutionName!), title: l.adminOverviewTitle, showOutbox: true),
+            HomeTitleRow(overline: l.adminRoleLine(institutionName!), title: l.adminOverviewTitle, showOutbox: true),
             const SizedBox(height: AppSpace.lg),
           ],
           KpiGrid(cards: _kpis(l)),

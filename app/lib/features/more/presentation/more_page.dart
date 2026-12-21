@@ -41,7 +41,7 @@ class MorePage extends ConsumerWidget {
             leading: Icon(icon, color: context.colors.inkSoft),
             title: title,
             subtitle: subtitle,
-            trailing: action ? null : Icon(Icons.chevron_right, color: context.colors.inkSoft),
+            chevron: !action,
             onTap: onTap,
           ),
         );

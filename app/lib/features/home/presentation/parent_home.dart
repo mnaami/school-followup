@@ -51,7 +51,7 @@ class ParentHomeView extends ConsumerWidget {
         padding: const EdgeInsets.all(AppSpace.lg),
         children: [
           if (showNotifications) ...[
-            HomeHeader(overline: l.parentRoleLine, title: l.parentHomeTitle),
+            HomeTitleRow(overline: l.parentRoleLine, title: l.parentHomeTitle),
             const SizedBox(height: AppSpace.lg),
           ],
           if (data.children.isEmpty)
@@ -250,7 +250,7 @@ class _Mini extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm, vertical: AppSpace.sm),
-      decoration: BoxDecoration(color: context.colors.cardSoft, borderRadius: AppRadius.inputAll),
+      decoration: BoxDecoration(color: context.colors.cardSoft, borderRadius: AppRadius.cardAll),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'tokens.dart';
 
+/// The quiet line above a section, with an optional link at its end.
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
     super.key,
@@ -25,7 +26,7 @@ class SectionHeader extends StatelessWidget {
             header: true,
             child: Text(
               title,
-              style: AppType.titleMedium.copyWith(color: context.colors.ink),
+              style: AppType.rowText.copyWith(color: context.colors.inkSoft),
             ),
           ),
         ),

@@ -182,7 +182,7 @@ class _Warning extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.md),
       decoration: BoxDecoration(
         color: context.colors.badSoft,
-        borderRadius: AppRadius.inputAll,
+        borderRadius: AppRadius.cardAll,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

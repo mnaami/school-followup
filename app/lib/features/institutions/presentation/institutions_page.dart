@@ -124,7 +124,7 @@ class _ChildrenCard extends StatelessWidget {
       key: const Key('myChildren'),
       leading: Icon(Icons.family_restroom, color: context.colors.accent),
       title: l.childrenTitle,
-      trailing: Icon(Icons.chevron_right, color: context.colors.inkMuted),
+      chevron: true,
       onTap: () => context.go('/children'),
     );
   }
@@ -178,9 +178,9 @@ class _InstitutionTile extends ConsumerWidget {
               onPressed: () => context.push('/i/$id/settings'),
             ),
           ],
-          Icon(Icons.chevron_right, color: context.colors.inkMuted),
         ],
       ),
+      chevron: true,
       onTap: () async {
         await ref.read(currentInstitutionProvider.notifier).select(id);
         if (context.mounted) context.go('/');

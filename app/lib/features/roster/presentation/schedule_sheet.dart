@@ -223,7 +223,7 @@ class _Handle extends StatelessWidget {
         width: AppSpace.xxl,
         height: AppSpace.xs,
         child: DecoratedBox(
-          decoration: BoxDecoration(color: context.colors.inkSoft, borderRadius: AppRadius.pillAll),
+          decoration: BoxDecoration(color: context.colors.inkSoft, borderRadius: AppRadius.roundAll),
         ),
       ),
     ),
@@ -255,7 +255,7 @@ class _SlotEditor extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpace.md),
       decoration: BoxDecoration(
         color: context.colors.page,
-        borderRadius: AppRadius.rowAll,
+        borderRadius: AppRadius.cardAll,
         border: Border.fromBorderSide(
           BorderSide(color: problem == null ? context.colors.line : context.colors.bad),
         ),
@@ -363,7 +363,7 @@ class _PointField extends StatelessWidget {
       button: true,
       child: InkWell(
         key: fieldKey,
-        borderRadius: AppRadius.inputAll,
+        borderRadius: AppRadius.cardAll,
         onTap: onTap,
         child: InputDecorator(
           decoration: InputDecoration(

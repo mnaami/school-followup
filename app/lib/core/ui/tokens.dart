@@ -12,10 +12,17 @@ abstract final class AppSpace {
 }
 
 abstract final class AppRadius {
-  static const card = 16.0;
-  static const row = 14.0;
-  static const input = 12.0;
-  static const pill = 999.0;
+  /// Cards, rows, grouped lists, inputs.
+  static const card = 12.0;
+
+  /// Lower corners of the home header.
+  static const header = 20.0;
+
+  /// Status tags.
+  static const tag = 6.0;
+
+  /// Buttons, discs, chips.
+  static const round = 999.0;
 
   /// Small tiles: hizb map cells.
   static const tile = 8.0;
@@ -24,9 +31,8 @@ abstract final class AppRadius {
   static const swatch = 4.0;
 
   static const cardAll = BorderRadius.all(Radius.circular(card));
-  static const rowAll = BorderRadius.all(Radius.circular(row));
-  static const inputAll = BorderRadius.all(Radius.circular(input));
-  static const pillAll = BorderRadius.all(Radius.circular(pill));
+  static const tagAll = BorderRadius.all(Radius.circular(tag));
+  static const roundAll = BorderRadius.all(Radius.circular(round));
   static const tileAll = BorderRadius.all(Radius.circular(tile));
   static const swatchAll = BorderRadius.all(Radius.circular(swatch));
 }
@@ -45,11 +51,23 @@ abstract final class AppElevation {
 abstract final class AppSize {
   static const minTouch = 48.0;
   static const avatar = 40.0;
-  static const progressBar = 8.0;
+  static const progressBar = 6.0;
   static const bottomBar = 72.0;
 
   /// Small icons inside avatars and chips.
   static const iconSm = 20.0;
+
+  /// The icon on a topic disc.
+  static const iconDisc = 22.0;
+
+  /// The person's pill on the home header, before text scaling.
+  static const headerPill = 56.0;
+
+  /// The bar a large title shrinks into.
+  static const titleBar = 56.0;
+
+  /// A list row of a title and a second line, as skeletons show it.
+  static const listRow = 77.0;
 
   /// The logo beside a screen header.
   static const headerLogo = 40.0;
@@ -97,7 +115,76 @@ const String uiFontFamily = 'IBMPlexSansArabic';
 /// Each names the font: buttons, chips and the app bar replace the inherited
 /// style, and on the web text without a bundled font shows as boxes until the
 /// browser has downloaded one.
+///
+/// The first ones are the styles of `docs/design/night-day/tokens.json` (a test
+/// compares them); the rest go as the screens move over to these.
 abstract final class AppType {
+  /// The one number of a home header.
+  static const figure = TextStyle(
+    fontFamily: uiFontFamily,
+    fontSize: 44,
+    height: 52 / 44,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w400,
+  );
+
+  /// The large title that shrinks into the bar on scroll.
+  static const screenTitle = TextStyle(
+    fontFamily: uiFontFamily,
+    fontSize: 30,
+    height: 40 / 30,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w600,
+  );
+  static const barTitle = TextStyle(
+    fontFamily: uiFontFamily,
+    fontSize: 18,
+    height: 26 / 18,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w600,
+  );
+  static const rowTitle = TextStyle(
+    fontFamily: uiFontFamily,
+    fontSize: 16,
+    height: 24 / 16,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w400,
+  );
+  static const rowText = TextStyle(
+    fontFamily: uiFontFamily,
+    fontSize: 14,
+    height: 21 / 14,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w400,
+  );
+
+  /// Buttons and chips.
+  static const label = TextStyle(
+    fontFamily: uiFontFamily,
+    fontSize: 14,
+    height: 20 / 14,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// Bottom bar.
+  static const tab = TextStyle(
+    fontFamily: uiFontFamily,
+    fontSize: 12,
+    height: 16 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w400,
+  );
+
+  /// A surah name or range in a row (merged over `quranTextStyle`). No font: it
+  /// keeps that one's.
+  static const range = TextStyle(
+    fontSize: 16,
+    height: 30 / 16,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w400,
+  );
+
   static const kpiValue = TextStyle(
     fontFamily: uiFontFamily,
     fontSize: 28,
@@ -124,6 +211,8 @@ abstract final class AppType {
     fontSize: 14,
     fontWeight: FontWeight.w400,
   );
+
+  /// Tags, and the small lines of the home header.
   static const bodySmall = TextStyle(
     fontFamily: uiFontFamily,
     fontSize: 13,

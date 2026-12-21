@@ -12,11 +12,11 @@ import '../../../l10n/app_localizations.dart';
 /// Room left under a home list so the last row clears the extended FAB.
 const homeBottomPadding = AppSize.fabClearance;
 
-/// The home's top: a small line (date, role), a big title and the logo.
+/// The home's top until the homes take `HomeHeader` of `core/ui`: a small line (date, role), a big title and the logo.
 /// Staff homes add the outbox badge (unsent and refused saves), as on the
 /// classes page.
-class HomeHeader extends StatelessWidget {
-  const HomeHeader({super.key, required this.overline, required this.title, this.showOutbox = false});
+class HomeTitleRow extends StatelessWidget {
+  const HomeTitleRow({super.key, required this.overline, required this.title, this.showOutbox = false});
 
   final String overline;
   final String title;

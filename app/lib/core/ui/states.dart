@@ -38,14 +38,14 @@ class EmptyState extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: AppType.titleMedium.copyWith(color: context.colors.ink),
+              style: AppType.barTitle.copyWith(color: context.colors.ink),
             ),
             if (message != null) ...[
               const SizedBox(height: AppSpace.xs),
               Text(
                 message!,
                 textAlign: TextAlign.center,
-                style: AppType.bodyMedium.copyWith(
+                style: AppType.rowText.copyWith(
                   color: context.colors.inkSoft,
                 ),
               ),
@@ -81,7 +81,7 @@ class SkeletonList extends StatelessWidget {
   const SkeletonList({
     super.key,
     this.itemCount = 6,
-    this.itemHeight = 64,
+    this.itemHeight = AppSize.listRow,
     this.shrinkWrap = false,
   });
 
@@ -108,7 +108,7 @@ class SkeletonList extends StatelessWidget {
             height: itemHeight,
             decoration: BoxDecoration(
               color: context.colors.cardSoft,
-              borderRadius: AppRadius.rowAll,
+              borderRadius: AppRadius.cardAll,
             ),
           ),
         ),
@@ -142,7 +142,7 @@ class ErrorState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: AppType.bodyLarge.copyWith(color: context.colors.ink),
+              style: AppType.rowTitle.copyWith(color: context.colors.ink),
             ),
             const SizedBox(height: AppSpace.lg),
             FilledButton(

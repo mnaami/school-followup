@@ -70,10 +70,8 @@ void main() {
         for (final (fg, bg) in pairs)
           if (contrastRatio(roles[fg]!, roles[bg]!) < 3) fg,
       };
-      // Day keeps today's values of these two: the gold bar has its percentage
-      // in text beside it, the strong border is only the outline of switches
-      // and segments.
-      expect(low, theme == 'day' ? {'gold', 'border-strong'} : isEmpty);
+      // Day keeps today's gold: the bar has its percentage in text beside it.
+      expect(low, theme == 'day' ? {'gold'} : isEmpty);
     });
   });
 
@@ -120,10 +118,54 @@ void main() {
     expect(AppPalette.night.brand, const Color(0xFF0D9488));
   });
 
-  test('radiiMatchDirectionB', () {
-    expect(AppRadius.card, 16);
-    expect(AppRadius.row, 14);
-    expect(AppRadius.pill, 999);
+  double px(Object? v) => double.parse((v! as String).replaceFirst('px', ''));
+
+  test('spacing is tokens.json', () {
+    expect({
+      'space-1': AppSpace.xs,
+      'space-2': AppSpace.sm,
+      'space-3': AppSpace.md,
+      'space-4': AppSpace.lg,
+      'space-6': AppSpace.xl,
+      'space-8': AppSpace.xxl,
+    }, {for (final t in tokensOf('spacing')) t['name']: px(t['value'])});
+  });
+
+  test('radii are tokens.json', () {
+    expect({
+      'radius-card': AppRadius.card,
+      'radius-header': AppRadius.header,
+      'radius-tag': AppRadius.tag,
+      'radius-round': AppRadius.round,
+    }, {for (final t in tokensOf('radius')) t['name']: px(t['value'])});
+  });
+
+  test('type styles are tokens.json', () {
+    final styles = {
+      'figure': AppType.figure,
+      'screen-title': AppType.screenTitle,
+      'bar-title': AppType.barTitle,
+      'row-title': AppType.rowTitle,
+      'row-text': AppType.rowText,
+      'label': AppType.label,
+      'tab': AppType.tab,
+      'range': AppType.range,
+    };
+    final groups = ((json['type'] as Map<String, dynamic>)['groups'] as List).cast<Map<String, dynamic>>();
+    final wanted = {
+      for (final g in groups)
+        for (final t in (g['styles'] as List).cast<Map<String, dynamic>>()) t['name'] as String: (t, g['family']),
+    };
+    expect(styles.keys.toSet(), wanted.keys.toSet());
+    wanted.forEach((name, w) {
+      final (t, family) = w;
+      final style = styles[name]!;
+      expect(style.fontSize, px(t['fontSize']), reason: name);
+      expect(style.height! * style.fontSize!, closeTo(px(t['lineHeight']), 0.001), reason: name);
+      expect(style.fontWeight!.value, t['fontWeight'], reason: name);
+      // The Quran range takes its font from `quranTextStyle`, by language.
+      expect(style.fontFamily, family == 'sans' ? uiFontFamily : isNull, reason: name);
+    });
   });
 
   test('homeSizeTokens', () {

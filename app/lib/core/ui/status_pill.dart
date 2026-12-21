@@ -12,6 +12,7 @@ enum PillTone { ok, warn, bad, muted }
   PillTone.muted => (p.inkSoft, p.cardSoft),
 };
 
+/// A small tag: a state's name in its own color pair.
 class StatusPill extends StatelessWidget {
   const StatusPill({super.key, required this.label, required this.tone});
 
@@ -22,15 +23,15 @@ class StatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final (fg, bg) = pillColors(context.colors, tone);
     return DecoratedBox(
-      decoration: ShapeDecoration(color: bg, shape: const StadiumBorder()),
+      decoration: ShapeDecoration(color: bg, shape: const RoundedRectangleBorder(borderRadius: AppRadius.tagAll)),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpace.md,
-          vertical: AppSpace.xs,
+          horizontal: AppSpace.sm,
+          vertical: AppSpace.xs / 2,
         ),
         child: Text(
           label,
-          style: AppType.labelMedium.copyWith(color: fg),
+          style: AppType.bodySmall.copyWith(color: fg),
         ),
       ),
     );

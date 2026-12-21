@@ -72,19 +72,19 @@ ThemeData buildTheme(AppPalette p, Brightness b) {
 
   OutlineInputBorder outline(Color color, [double width = 1]) =>
       OutlineInputBorder(
-        borderRadius: AppRadius.inputAll,
+        borderRadius: AppRadius.cardAll,
         borderSide: BorderSide(color: color, width: width),
       );
 
-  final filledStyle = ButtonStyle(
-    minimumSize: const WidgetStatePropertyAll(Size(64, AppSize.minTouch)),
-    shape: const WidgetStatePropertyAll(
-      RoundedRectangleBorder(borderRadius: AppRadius.inputAll),
-    ),
-    textStyle: const WidgetStatePropertyAll(AppType.labelLarge),
+  const filledStyle = ButtonStyle(
+    minimumSize: WidgetStatePropertyAll(Size(64, AppSize.minTouch)),
+    shape: WidgetStatePropertyAll(StadiumBorder()),
+    textStyle: WidgetStatePropertyAll(AppType.label),
   );
   const minButton = ButtonStyle(
     minimumSize: WidgetStatePropertyAll(Size(48, AppSize.minTouch)),
+    shape: WidgetStatePropertyAll(StadiumBorder()),
+    textStyle: WidgetStatePropertyAll(AppType.label),
   );
 
   return ThemeData(
@@ -101,7 +101,7 @@ ThemeData buildTheme(AppPalette p, Brightness b) {
       surfaceTintColor: Colors.transparent,
       elevation: AppElevation.flat,
       scrolledUnderElevation: 0,
-      titleTextStyle: t(AppType.titleLarge),
+      titleTextStyle: t(AppType.barTitle),
       centerTitle: false,
       systemOverlayStyle: systemOverlayStyleOf(p),
     ),
@@ -116,7 +116,7 @@ ThemeData buildTheme(AppPalette p, Brightness b) {
       ),
     ),
     listTileTheme: const ListTileThemeData(
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.rowAll),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.cardAll),
       minVerticalPadding: AppSpace.sm,
       contentPadding: EdgeInsets.symmetric(horizontal: AppSpace.lg),
     ),
@@ -130,8 +130,8 @@ ThemeData buildTheme(AppPalette p, Brightness b) {
       errorBorder: outline(p.bad),
       focusedErrorBorder: outline(p.bad, 2),
     ),
-    filledButtonTheme: FilledButtonThemeData(style: filledStyle),
-    elevatedButtonTheme: ElevatedButtonThemeData(style: filledStyle),
+    filledButtonTheme: const FilledButtonThemeData(style: filledStyle),
+    elevatedButtonTheme: const ElevatedButtonThemeData(style: filledStyle),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: minButton.copyWith(
         side: WidgetStateProperty.resolveWith(
@@ -150,23 +150,29 @@ ThemeData buildTheme(AppPalette p, Brightness b) {
       shape: const StadiumBorder(),
       labelStyle: AppType.labelMedium.copyWith(color: p.ink),
     ),
+    // «‹», mirrored by direction.
+    actionIconTheme: ActionIconThemeData(
+      backButtonIconBuilder: (_) => const Icon(Icons.chevron_left, size: 28),
+    ),
     navigationBarTheme: NavigationBarThemeData(
       height: AppSize.bottomBar,
       backgroundColor: p.card,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: p.accentSoft,
+      // The color alone marks the active tab.
+      indicatorColor: Colors.transparent,
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
           color: states.contains(WidgetState.selected)
               ? p.accent
-              : p.inkSoft,
+              : p.inkMuted,
         ),
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
-        (states) => AppType.labelMedium.copyWith(
+        (states) => AppType.tab.copyWith(
+          fontWeight: states.contains(WidgetState.selected) ? FontWeight.w600 : null,
           color: states.contains(WidgetState.selected)
               ? p.accent
-              : p.inkSoft,
+              : p.inkMuted,
         ),
       ),
     ),
@@ -193,7 +199,7 @@ ThemeData buildTheme(AppPalette p, Brightness b) {
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: p.ink,
-      shape: const RoundedRectangleBorder(borderRadius: AppRadius.inputAll),
+      shape: const RoundedRectangleBorder(borderRadius: AppRadius.cardAll),
     ),
     popupMenuTheme: PopupMenuThemeData(color: p.menu),
     textSelectionTheme: TextSelectionThemeData(

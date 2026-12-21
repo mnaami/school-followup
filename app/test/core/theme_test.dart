@@ -15,13 +15,27 @@ void main() {
   test('cardsAreRoundedAndFlat', () {
     final card = buildTheme(AppPalette.day, Brightness.light).cardTheme;
     final shape = card.shape! as RoundedRectangleBorder;
-    expect(shape.borderRadius, BorderRadius.circular(16));
+    expect(shape.borderRadius, BorderRadius.circular(12));
     expect(card.elevation, 0);
   });
 
   test('buttonsAreAtLeast48', () {
     final size = buildTheme(AppPalette.day, Brightness.light).filledButtonTheme.style!.minimumSize!.resolve({});
     expect(size!.height, 48);
+  });
+
+  test('buttons and chips are fully round', () {
+    final t = buildTheme(AppPalette.day, Brightness.light);
+    for (final style in [
+      t.filledButtonTheme.style!,
+      t.elevatedButtonTheme.style!,
+      t.outlinedButtonTheme.style!,
+      t.textButtonTheme.style!,
+    ]) {
+      expect(style.shape!.resolve({}), const StadiumBorder());
+      expect(style.textStyle!.resolve({}), AppType.label);
+    }
+    expect(t.chipTheme.shape, const StadiumBorder());
   });
 
   test('uiFontIsPlex', () {
@@ -167,7 +181,7 @@ void main() {
         'progress': (t.progressIndicatorTheme.color!, t.progressIndicatorTheme.linearTrackColor!),
         'spinner': (t.progressIndicatorTheme.color!, p.page),
         'cursor': (t.textSelectionTheme.cursorColor!, p.card),
-        if (b == Brightness.dark) 'switch, off': (s.outline, s.surfaceContainerHighest),
+        'switch, off': (s.outline, s.surfaceContainerHighest),
       };
       controls.forEach((what, c) {
         expect(contrastRatio(c.$1, c.$2), greaterThanOrEqualTo(3), reason: what);

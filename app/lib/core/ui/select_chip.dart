@@ -25,8 +25,8 @@ class SelectChip extends StatelessWidget {
       materialTapTargetSize: MaterialTapTargetSize.padded,
       backgroundColor: context.colors.card,
       selectedColor: context.colors.accent,
-      side: BorderSide(color: selected ? context.colors.accent : context.colors.line),
-      labelStyle: AppType.labelLarge.copyWith(
+      side: BorderSide(color: selected ? context.colors.accent : context.colors.controlLine),
+      labelStyle: AppType.label.copyWith(
         color: selected ? context.colors.onAccent : context.colors.ink,
       ),
       onSelected: (_) => onSelected(),

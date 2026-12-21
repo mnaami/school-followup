@@ -271,7 +271,7 @@ class _EntryTile extends StatelessWidget {
         decoration: ShapeDecoration(
           color: context.colors.card,
           shape: RoundedRectangleBorder(
-            borderRadius: AppRadius.rowAll,
+            borderRadius: AppRadius.cardAll,
             side: context.colors.cardSide,
           ),
         ),

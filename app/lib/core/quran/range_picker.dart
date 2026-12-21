@@ -175,7 +175,7 @@ class _RangePickerSheetState extends State<_RangePickerSheet>
                 ),
                 decoration: BoxDecoration(
                   color: context.colors.accentSoft,
-                  borderRadius: AppRadius.inputAll,
+                  borderRadius: AppRadius.cardAll,
                 ),
                 child: Semantics(
                   liveRegion: true,

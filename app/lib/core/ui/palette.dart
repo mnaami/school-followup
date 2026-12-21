@@ -115,7 +115,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     onAvatar: Color(0xFF115E59),
     warnStrong: Color(0xFFB45309),
     gold: Color(0xFFF59E0B),
-    borderStrong: Color(0xFFCBD5E1),
+    borderStrong: Color(0xFF64748B),
     brand: Color(0xFF0D9488),
   );
 
@@ -218,7 +218,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
   /// Second progress bar, beside its value in text.
   final Color gold;
 
-  /// Outline of switches and segmented buttons.
+  /// Outline of switches and segmented buttons and the thumb of an off switch, 3:1 on page, card and card-soft.
   final Color borderStrong;
 
   /// The logo's teal: splash ground, white mark on it.

@@ -108,7 +108,7 @@ class _PrayerSettingsFormState extends ConsumerState<_PrayerSettingsForm> {
             button: true,
             child: InkWell(
               key: const Key('wilaya'),
-              borderRadius: AppRadius.inputAll,
+              borderRadius: AppRadius.cardAll,
               onTap: _pickWilaya,
               child: InputDecorator(
                 decoration: InputDecoration(
