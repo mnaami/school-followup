@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme.dart' show uiFontFamily;
 import 'tokens.dart';
 
 /// One choice of a row of filter or tab chips: filled accent when
@@ -28,8 +27,6 @@ class SelectChip extends StatelessWidget {
       selectedColor: context.colors.accent,
       side: BorderSide(color: selected ? context.colors.accent : context.colors.line),
       labelStyle: AppType.labelLarge.copyWith(
-        // Chips do not inherit the theme's font; without it Arabic falls back.
-        fontFamily: uiFontFamily,
         color: selected ? context.colors.onAccent : context.colors.ink,
       ),
       onSelected: (_) => onSelected(),

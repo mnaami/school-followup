@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'ui/tokens.dart';
 
-const String uiFontFamily = 'IBMPlexSansArabic';
+export 'ui/tokens.dart' show uiFontFamily;
+
 const String quranFontFamily = 'AmiriQuran';
 
 /// Material 3 themed from the palette [p], IBM Plex Sans Arabic for the UI.
