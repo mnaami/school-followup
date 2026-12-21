@@ -27,3 +27,5 @@ databaseChangeLog:
       file: db/changelog/changes/013-refresh-grace.sql
   - include:
       file: db/changelog/changes/014-prayer-settings.sql
+  - include:
+      file: db/changelog/changes/015-class-slot.sql

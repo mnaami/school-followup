@@ -3,11 +3,16 @@ package org.schoolfollowup.roster.api;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.schoolfollowup.roster.api.ClassDtos.ClassRequest;
 import org.schoolfollowup.roster.api.ClassDtos.ClassResponse;
 import org.schoolfollowup.roster.api.ClassDtos.TeachersRequest;
 import org.schoolfollowup.roster.domain.ClassService;
+import org.schoolfollowup.roster.domain.ClassService.ClassView;
+import org.schoolfollowup.schedule.domain.Slot;
+import org.schoolfollowup.schedule.api.ScheduleDtos.SlotDto;
+import org.schoolfollowup.schedule.domain.ScheduleService;
 import org.schoolfollowup.tenancy.domain.TenantAccess;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -27,18 +32,30 @@ import org.springframework.web.bind.annotation.RestController;
 public class ClassController {
 
     private final ClassService service;
+    private final ScheduleService schedule;
     private final TenantAccess access;
 
-    public ClassController(ClassService service, TenantAccess access) {
+    public ClassController(ClassService service, ScheduleService schedule, TenantAccess access) {
         this.service = service;
+        this.schedule = schedule;
         this.access = access;
+    }
+
+    private ClassResponse response(ClassView v) {
+        return ClassResponse.from(v, slotDtos(schedule.slotsOf(List.of(v.group().getId())), v));
+    }
+
+    private static List<SlotDto> slotDtos(Map<UUID, List<Slot>> byClass, ClassView v) {
+        return byClass.getOrDefault(v.group().getId(), List.of()).stream().map(SlotDto::from).toList();
     }
 
     @Operation(operationId = "listClasses")
     @GetMapping
     public List<ClassResponse> list(@PathVariable UUID iid, @RequestParam(defaultValue = "false") boolean archived) {
         access.member(iid);
-        return service.list(iid, archived).stream().map(ClassResponse::from).toList();
+        var views = service.list(iid, archived);
+        var byClass = schedule.slotsOf(views.stream().map(v -> v.group().getId()).toList());
+        return views.stream().map(v -> ClassResponse.from(v, slotDtos(byClass, v))).toList();
     }
 
     @Operation(operationId = "createClass")
@@ -46,21 +63,21 @@ public class ClassController {
     @ResponseStatus(HttpStatus.CREATED)
     public ClassResponse create(@PathVariable UUID iid, @RequestBody ClassRequest body) {
         access.admin(iid);
-        return ClassResponse.from(service.create(iid, body.name(), body.subjectHint()));
+        return response(service.create(iid, body.name(), body.subjectHint()));
     }
 
     @Operation(operationId = "getClass")
     @GetMapping("/{cid}")
     public ClassResponse get(@PathVariable UUID iid, @PathVariable UUID cid) {
         access.member(iid);
-        return ClassResponse.from(service.get(iid, cid));
+        return response(service.get(iid, cid));
     }
 
     @Operation(operationId = "updateClass")
     @PutMapping("/{cid}")
     public ClassResponse update(@PathVariable UUID iid, @PathVariable UUID cid, @RequestBody ClassRequest body) {
         access.admin(iid);
-        return ClassResponse.from(service.update(iid, cid, body.name(), body.subjectHint()));
+        return response(service.update(iid, cid, body.name(), body.subjectHint()));
     }
 
     @Operation(operationId = "archiveClass")
@@ -75,6 +92,6 @@ public class ClassController {
     @PutMapping("/{cid}/teachers")
     public ClassResponse setTeachers(@PathVariable UUID iid, @PathVariable UUID cid, @RequestBody TeachersRequest body) {
         access.admin(iid);
-        return ClassResponse.from(service.setTeachers(iid, cid, body.userIds()));
+        return response(service.setTeachers(iid, cid, body.userIds()));
     }
 }

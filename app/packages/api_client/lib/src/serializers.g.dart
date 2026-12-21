@@ -86,6 +86,8 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ParentHomeResponse.serializer)
       ..add(PendingParentDto.serializer)
       ..add(PendingParentDtoRelationEnum.serializer)
+      ..add(PointDto.serializer)
+      ..add(PointDtoPrayerEnum.serializer)
       ..add(PrayerSettingsRequest.serializer)
       ..add(PrayerSettingsResponse.serializer)
       ..add(Problem.serializer)
@@ -106,11 +108,13 @@ Serializers _$serializers = (Serializers().toBuilder()
       ..add(ResetPasswordRequest.serializer)
       ..add(RevisionDto.serializer)
       ..add(Role.serializer)
+      ..add(ScheduleRequest.serializer)
       ..add(SessionCommand.serializer)
       ..add(SessionResponse.serializer)
       ..add(SessionStudentResponse.serializer)
       ..add(SessionStudentResponseAttendanceEnum.serializer)
       ..add(SessionSummaryResponse.serializer)
+      ..add(SlotDto.serializer)
       ..add(StaleClassDto.serializer)
       ..add(StudentLine.serializer)
       ..add(StudentLineAttendanceEnum.serializer)
@@ -206,11 +210,17 @@ Serializers _$serializers = (Serializers().toBuilder()
               BuiltList, const [const FullType(SessionStudentResponse)]),
           () => ListBuilder<SessionStudentResponse>())
       ..addBuilderFactory(
-          const FullType(BuiltList, const [const FullType(StaleClassDto)]),
-          () => ListBuilder<StaleClassDto>())
+          const FullType(BuiltList, const [const FullType(SlotDto)]),
+          () => ListBuilder<SlotDto>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(SlotDto)]),
+          () => ListBuilder<SlotDto>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(String)]),
           () => ListBuilder<String>())
+      ..addBuilderFactory(
+          const FullType(BuiltList, const [const FullType(StaleClassDto)]),
+          () => ListBuilder<StaleClassDto>())
       ..addBuilderFactory(
           const FullType(BuiltList, const [const FullType(String)]),
           () => ListBuilder<String>())

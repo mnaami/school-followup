@@ -252,6 +252,12 @@
           "name" : {
             "type" : "string"
           },
+          "schedule" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SlotDto"
+            },
+            "type" : "array"
+          },
           "studentCount" : {
             "format" : "int64",
             "type" : "integer"
@@ -267,7 +273,7 @@
             "type" : "array"
           }
         },
-        "required" : [ "archived", "id", "name", "studentCount", "teacherIds" ],
+        "required" : [ "archived", "id", "name", "schedule", "studentCount", "teacherIds" ],
         "type" : "object"
       },
       "DeviceTokenRemoveRequest" : {
@@ -1114,6 +1120,19 @@
         "required" : [ "email", "expiresAt", "invitationId", "relation" ],
         "type" : "object"
       },
+      "PointDto" : {
+        "properties" : {
+          "prayer" : {
+            "enum" : [ "FAJR", "DHUHR", "ASR", "MAGHRIB", "ISHA" ],
+            "type" : [ "null", "string" ]
+          },
+          "time" : {
+            "description" : "Clock time \"HH:mm\", whole minutes; exactly one of time and prayer",
+            "type" : [ "null", "string" ]
+          }
+        },
+        "type" : "object"
+      },
       "PrayerSettingsRequest" : {
         "properties" : {
           "corrections" : {
@@ -1428,6 +1447,19 @@
         "enum" : [ "ADMIN", "TEACHER" ],
         "type" : "string"
       },
+      "ScheduleRequest" : {
+        "properties" : {
+          "slots" : {
+            "description" : "The whole weekly schedule; [] clears it. At most 14.",
+            "items" : {
+              "$ref" : "#/components/schemas/SlotDto"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "slots" ],
+        "type" : "object"
+      },
       "SessionCommand" : {
         "properties" : {
           "classId" : {
@@ -1562,6 +1594,23 @@
           }
         },
         "required" : [ "absentCount", "classId", "date", "entryCount", "id", "presentCount", "subjectId", "teacherId" ],
+        "type" : "object"
+      },
+      "SlotDto" : {
+        "properties" : {
+          "end" : {
+            "$ref" : "#/components/schemas/PointDto"
+          },
+          "start" : {
+            "$ref" : "#/components/schemas/PointDto"
+          },
+          "weekday" : {
+            "description" : "1 = Monday .. 7 = Sunday",
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "start", "weekday" ],
         "type" : "object"
       },
       "StaleClassDto" : {
@@ -3227,6 +3276,101 @@
           }
         },
         "tags" : [ "classes" ]
+      }
+    },
+    "/api/v1/institutions/{iid}/classes/{cid}/schedule" : {
+      "put" : {
+        "operationId" : "setClassSchedule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "iid",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "cid",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ScheduleRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ClassResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          },
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ValidationProblem"
+                }
+              }
+            },
+            "description" : "Invalid request"
+          },
+          "401" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Authentication required"
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not allowed for this role"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Not found"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "Conflict"
+          }
+        },
+        "tags" : [ "schedule" ]
       }
     },
     "/api/v1/institutions/{iid}/classes/{cid}/session-template" : {

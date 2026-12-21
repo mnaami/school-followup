@@ -80,6 +80,7 @@ class TenantIsolationIT {
         new Row("PUT", "/api/v1/institutions/{iid}/classes/{cid}", CLASS),
         new Row("DELETE", "/api/v1/institutions/{iid}/classes/{cid}", null),
         new Row("PUT", "/api/v1/institutions/{iid}/classes/{cid}/teachers", "{\"userIds\":[]}"),
+        new Row("PUT", "/api/v1/institutions/{iid}/classes/{cid}/schedule", "{\"slots\":[]}"),
         new Row("GET", "/api/v1/institutions/{iid}/students", null),
         new Row("POST", "/api/v1/institutions/{iid}/students", STUDENT),
         new Row("GET", "/api/v1/institutions/{iid}/students/{sid}", null),

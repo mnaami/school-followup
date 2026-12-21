@@ -14,6 +14,8 @@ class _$ClassResponse extends ClassResponse {
   @override
   final String name;
   @override
+  final BuiltList<SlotDto> schedule;
+  @override
   final int studentCount;
   @override
   final String? subjectHint;
@@ -27,6 +29,7 @@ class _$ClassResponse extends ClassResponse {
       {required this.archived,
       required this.id,
       required this.name,
+      required this.schedule,
       required this.studentCount,
       this.subjectHint,
       required this.teacherIds})
@@ -45,6 +48,7 @@ class _$ClassResponse extends ClassResponse {
         archived == other.archived &&
         id == other.id &&
         name == other.name &&
+        schedule == other.schedule &&
         studentCount == other.studentCount &&
         subjectHint == other.subjectHint &&
         teacherIds == other.teacherIds;
@@ -56,6 +60,7 @@ class _$ClassResponse extends ClassResponse {
     _$hash = $jc(_$hash, archived.hashCode);
     _$hash = $jc(_$hash, id.hashCode);
     _$hash = $jc(_$hash, name.hashCode);
+    _$hash = $jc(_$hash, schedule.hashCode);
     _$hash = $jc(_$hash, studentCount.hashCode);
     _$hash = $jc(_$hash, subjectHint.hashCode);
     _$hash = $jc(_$hash, teacherIds.hashCode);
@@ -69,6 +74,7 @@ class _$ClassResponse extends ClassResponse {
           ..add('archived', archived)
           ..add('id', id)
           ..add('name', name)
+          ..add('schedule', schedule)
           ..add('studentCount', studentCount)
           ..add('subjectHint', subjectHint)
           ..add('teacherIds', teacherIds))
@@ -91,6 +97,11 @@ class ClassResponseBuilder
   String? _name;
   String? get name => _$this._name;
   set name(String? name) => _$this._name = name;
+
+  ListBuilder<SlotDto>? _schedule;
+  ListBuilder<SlotDto> get schedule =>
+      _$this._schedule ??= ListBuilder<SlotDto>();
+  set schedule(ListBuilder<SlotDto>? schedule) => _$this._schedule = schedule;
 
   int? _studentCount;
   int? get studentCount => _$this._studentCount;
@@ -116,6 +127,7 @@ class ClassResponseBuilder
       _archived = $v.archived;
       _id = $v.id;
       _name = $v.name;
+      _schedule = $v.schedule.toBuilder();
       _studentCount = $v.studentCount;
       _subjectHint = $v.subjectHint;
       _teacherIds = $v.teacherIds.toBuilder();
@@ -148,6 +160,7 @@ class ClassResponseBuilder
                 id, r'ClassResponse', 'id'),
             name: BuiltValueNullFieldError.checkNotNull(
                 name, r'ClassResponse', 'name'),
+            schedule: schedule.build(),
             studentCount: BuiltValueNullFieldError.checkNotNull(
                 studentCount, r'ClassResponse', 'studentCount'),
             subjectHint: subjectHint,
@@ -156,6 +169,9 @@ class ClassResponseBuilder
     } catch (_) {
       late String _$failedField;
       try {
+        _$failedField = 'schedule';
+        schedule.build();
+
         _$failedField = 'teacherIds';
         teacherIds.build();
       } catch (e) {

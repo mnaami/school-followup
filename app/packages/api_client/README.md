@@ -118,6 +118,7 @@ Class | Method | HTTP request | Description
 [*RatingScaleApi*](doc/RatingScaleApi.md) | [**updateRatingLevel**](doc/RatingScaleApi.md#updateratinglevel) | **PUT** /api/v1/institutions/{iid}/rating-scale/{id} | 
 [*ScheduleApi*](doc/ScheduleApi.md) | [**getPrayerSettings**](doc/ScheduleApi.md#getprayersettings) | **GET** /api/v1/institutions/{iid}/prayer-settings | 
 [*ScheduleApi*](doc/ScheduleApi.md) | [**listWilayas**](doc/ScheduleApi.md#listwilayas) | **GET** /api/v1/wilayas | 
+[*ScheduleApi*](doc/ScheduleApi.md) | [**setClassSchedule**](doc/ScheduleApi.md#setclassschedule) | **PUT** /api/v1/institutions/{iid}/classes/{cid}/schedule | 
 [*ScheduleApi*](doc/ScheduleApi.md) | [**updatePrayerSettings**](doc/ScheduleApi.md#updateprayersettings) | **PUT** /api/v1/institutions/{iid}/prayer-settings | 
 [*SessionsApi*](doc/SessionsApi.md) | [**deleteSession**](doc/SessionsApi.md#deletesession) | **DELETE** /api/v1/institutions/{iid}/sessions/{id} | 
 [*SessionsApi*](doc/SessionsApi.md) | [**getSession**](doc/SessionsApi.md#getsession) | **GET** /api/v1/institutions/{iid}/sessions/{id} | 
@@ -187,6 +188,7 @@ Class | Method | HTTP request | Description
  - [ParentHistoryResponse](doc/ParentHistoryResponse.md)
  - [ParentHomeResponse](doc/ParentHomeResponse.md)
  - [PendingParentDto](doc/PendingParentDto.md)
+ - [PointDto](doc/PointDto.md)
  - [PrayerSettingsRequest](doc/PrayerSettingsRequest.md)
  - [PrayerSettingsResponse](doc/PrayerSettingsResponse.md)
  - [Problem](doc/Problem.md)
@@ -202,10 +204,12 @@ Class | Method | HTTP request | Description
  - [ResetPasswordRequest](doc/ResetPasswordRequest.md)
  - [RevisionDto](doc/RevisionDto.md)
  - [Role](doc/Role.md)
+ - [ScheduleRequest](doc/ScheduleRequest.md)
  - [SessionCommand](doc/SessionCommand.md)
  - [SessionResponse](doc/SessionResponse.md)
  - [SessionStudentResponse](doc/SessionStudentResponse.md)
  - [SessionSummaryResponse](doc/SessionSummaryResponse.md)
+ - [SlotDto](doc/SlotDto.md)
  - [StaleClassDto](doc/StaleClassDto.md)
  - [StudentLine](doc/StudentLine.md)
  - [StudentParentsResponse](doc/StudentParentsResponse.md)

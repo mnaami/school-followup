@@ -62,6 +62,7 @@ import 'package:api_client/src/model/parent_entry_dto.dart';
 import 'package:api_client/src/model/parent_history_response.dart';
 import 'package:api_client/src/model/parent_home_response.dart';
 import 'package:api_client/src/model/pending_parent_dto.dart';
+import 'package:api_client/src/model/point_dto.dart';
 import 'package:api_client/src/model/prayer_settings_request.dart';
 import 'package:api_client/src/model/prayer_settings_response.dart';
 import 'package:api_client/src/model/problem.dart';
@@ -77,10 +78,12 @@ import 'package:api_client/src/model/register_request.dart';
 import 'package:api_client/src/model/reset_password_request.dart';
 import 'package:api_client/src/model/revision_dto.dart';
 import 'package:api_client/src/model/role.dart';
+import 'package:api_client/src/model/schedule_request.dart';
 import 'package:api_client/src/model/session_command.dart';
 import 'package:api_client/src/model/session_response.dart';
 import 'package:api_client/src/model/session_student_response.dart';
 import 'package:api_client/src/model/session_summary_response.dart';
+import 'package:api_client/src/model/slot_dto.dart';
 import 'package:api_client/src/model/stale_class_dto.dart';
 import 'package:api_client/src/model/student_line.dart';
 import 'package:api_client/src/model/student_parents_response.dart';
@@ -150,6 +153,7 @@ part 'serializers.g.dart';
   ParentHistoryResponse,
   ParentHomeResponse,
   PendingParentDto,
+  PointDto,
   PrayerSettingsRequest,
   PrayerSettingsResponse,
   Problem,
@@ -165,10 +169,12 @@ part 'serializers.g.dart';
   ResetPasswordRequest,
   RevisionDto,
   Role,
+  ScheduleRequest,
   SessionCommand,
   SessionResponse,
   SessionStudentResponse,
   SessionSummaryResponse,
+  SlotDto,
   StaleClassDto,
   StudentLine,
   StudentParentsResponse,
