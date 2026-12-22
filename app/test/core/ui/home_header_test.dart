@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show precisionErrorTolerance;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -79,8 +80,9 @@ void main() {
       // The figure is scaled down on one line.
       final figure = find.text(look.text('128 من 1200 حصة مسجّلة', '128 of 1200 sessions'));
       final seen = tester.getRect(figure);
-      expect(seen.left, greaterThanOrEqualTo(16));
-      expect(seen.right, lessThanOrEqualTo(344));
+      // Text edges carry floating-point noise that differs by platform.
+      expect(seen.left, greaterThanOrEqualTo(16 - precisionErrorTolerance));
+      expect(seen.right, lessThanOrEqualTo(344 + precisionErrorTolerance));
       expect(tester.widget<Text>(figure).maxLines, 1);
       expect(find.text('99+'), findsOneWidget);
     });
