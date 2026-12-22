@@ -2,8 +2,10 @@ import 'package:api_client/api_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/ui/page_width.dart';
 import '../../../core/ui/app_list_row.dart';
+import '../../../core/ui/form_card.dart';
+import '../../../core/ui/grouped_card.dart';
+import '../../../core/ui/large_title_page.dart';
 import '../../../core/ui/problem_mapper.dart';
 import '../../../core/ui/section_header.dart';
 import '../../../core/ui/states.dart';
@@ -29,21 +31,18 @@ class MembersPage extends ConsumerWidget {
     return AdminGate(
       iid: iid,
       title: l.membersTitle,
-      builder: (context) => Scaffold(
-        appBar: AppBar(title: Text(l.membersTitle)),
-        body: PageWidth(child: ListView(
-          padding: const EdgeInsets.all(AppSpace.lg),
-          children: [
-            SectionHeader(title: l.membersSection),
-            _MembersList(iid: iid),
-            const SizedBox(height: AppSpace.xl),
-            SectionHeader(title: l.invitationsSection),
-            _InvitationsList(iid: iid),
-            const SizedBox(height: AppSpace.xl),
-            SectionHeader(title: l.inviteTitle),
-            _InviteForm(iid: iid),
-          ],
-        )),
+      builder: (context) => LargeTitlePage(
+        title: l.membersTitle,
+        children: [
+          SectionHeader(title: l.membersSection),
+          _MembersList(iid: iid),
+          const SizedBox(height: AppSpace.xl),
+          SectionHeader(title: l.invitationsSection),
+          _InvitationsList(iid: iid),
+          const SizedBox(height: AppSpace.xl),
+          SectionHeader(title: l.inviteTitle),
+          _InviteForm(iid: iid),
+        ],
       ),
     );
   }
@@ -64,8 +63,9 @@ class _MembersList extends ConsumerWidget {
             height: AppSize.errorBlock,
             child: SkeletonList(itemCount: 2),
           ),
-          error: (e, _) => SizedBox(
-            height: AppSize.errorBlock,
+          // At least the block's height; taller when its text needs it.
+          error: (e, _) => ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSize.errorBlock),
             child: LoadError(
               error: e,
               onRetry: () => ref.invalidate(membersProvider(iid)),
@@ -74,58 +74,55 @@ class _MembersList extends ConsumerWidget {
           data: (members) => members.isEmpty
               ? Text(
                   l.membersEmpty,
-                  style: AppType.bodyMedium.copyWith(
-                    color: AppColors.textSecondary,
+                  style: AppType.rowText.copyWith(
+                    color: context.colors.inkSoft,
                   ),
                 )
-              : Column(
+              : GroupedCard(
                   children: [
                     for (final m in members)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpace.md),
-                        child: AppListRow(
-                          key: Key('member-${m.membershipId}'),
-                          avatarText: m.displayName,
-                          title: m.displayName,
-                          subtitleWidget: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                m.email,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppType.bodySmall.copyWith(
-                                  color: AppColors.textSecondary,
+                      AppListRow(
+                        key: Key('member-${m.membershipId}'),
+                        avatarText: m.displayName,
+                        title: m.displayName,
+                        subtitleWidget: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              m.email,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppType.rowText.copyWith(
+                                color: context.colors.inkSoft,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpace.xs),
+                            Wrap(
+                              spacing: AppSpace.sm,
+                              runSpacing: AppSpace.xs,
+                              children: [
+                                for (final r in m.roles) RolePill(r),
+                                StatusPill(
+                                  label:
+                                      m.status ==
+                                          MemberResponseStatusEnum.ACTIVE
+                                      ? l.statusActive
+                                      : l.statusDisabled,
+                                  tone:
+                                      m.status ==
+                                          MemberResponseStatusEnum.ACTIVE
+                                      ? PillTone.ok
+                                      : PillTone.bad,
                                 ),
-                              ),
-                              const SizedBox(height: AppSpace.xs),
-                              Wrap(
-                                spacing: AppSpace.sm,
-                                runSpacing: AppSpace.xs,
-                                children: [
-                                  for (final r in m.roles) RolePill(r),
-                                  StatusPill(
-                                    label:
-                                        m.status ==
-                                            MemberResponseStatusEnum.ACTIVE
-                                        ? l.statusActive
-                                        : l.statusDisabled,
-                                    tone:
-                                        m.status ==
-                                            MemberResponseStatusEnum.ACTIVE
-                                        ? PillTone.ok
-                                        : PillTone.bad,
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                          onTap: () => showModalBottomSheet<void>(
-                            context: context,
-                            isScrollControlled: true,
-                            showDragHandle: true,
-                            builder: (_) => _MemberSheet(iid: iid, member: m),
-                          ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        onTap: () => showModalBottomSheet<void>(
+                          context: context,
+                          isScrollControlled: true,
+                          showDragHandle: true,
+                          builder: (_) => _MemberSheet(iid: iid, member: m),
                         ),
                       ),
                   ],
@@ -197,12 +194,12 @@ class _MemberSheetState extends ConsumerState<_MemberSheet> {
           children: [
             Text(
               widget.member.displayName,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: AppType.barTitle.copyWith(color: context.colors.ink),
             ),
             const SizedBox(height: AppSpace.xs),
             Text(
               l.memberRolesLabel,
-              style: Theme.of(context).textTheme.labelLarge,
+              style: AppType.label.copyWith(color: context.colors.inkSoft),
             ),
             for (final r in [Role.ADMIN, Role.TEACHER])
               CheckboxListTile(
@@ -218,7 +215,7 @@ class _MemberSheetState extends ConsumerState<_MemberSheet> {
                 padding: const EdgeInsets.only(bottom: AppSpace.sm),
                 child: Text(
                   l.memberNeedsRole,
-                  style: AppType.bodyMedium.copyWith(color: AppColors.bad),
+                  style: AppType.rowText.copyWith(color: context.colors.bad),
                 ),
               ),
             SwitchListTile(
@@ -292,8 +289,9 @@ class _InvitationsList extends ConsumerWidget {
             height: AppSize.errorBlock,
             child: SkeletonList(itemCount: 2),
           ),
-          error: (e, _) => SizedBox(
-            height: AppSize.errorBlock,
+          // At least the block's height; taller when its text needs it.
+          error: (e, _) => ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSize.errorBlock),
             child: LoadError(
               error: e,
               onRetry: () => ref.invalidate(invitationsProvider(iid)),
@@ -302,36 +300,33 @@ class _InvitationsList extends ConsumerWidget {
           data: (items) => items.isEmpty
               ? Text(
                   l.invitationsEmpty,
-                  style: AppType.bodyMedium.copyWith(
-                    color: AppColors.textSecondary,
+                  style: AppType.rowText.copyWith(
+                    color: context.colors.inkSoft,
                   ),
                 )
-              : Column(
+              : GroupedCard(
                   children: [
                     for (final inv in items)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpace.md),
-                        child: AppListRow(
-                          key: Key('invitation-${inv.id}'),
-                          avatarText: inv.email,
-                          title: inv.email,
-                          subtitleWidget: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: Padding(
-                              padding: const EdgeInsets.only(top: AppSpace.xs),
-                              child: RolePill(
-                                inv.role == InvitationResponseRoleEnum.ADMIN
-                                    ? Role.ADMIN
-                                    : Role.TEACHER,
-                              ),
+                      AppListRow(
+                        key: Key('invitation-${inv.id}'),
+                        avatarText: inv.email,
+                        title: inv.email,
+                        subtitleWidget: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: AppSpace.xs),
+                            child: RolePill(
+                              inv.role == InvitationResponseRoleEnum.ADMIN
+                                  ? Role.ADMIN
+                                  : Role.TEACHER,
                             ),
                           ),
-                          trailing: IconButton(
-                            key: Key('revoke-${inv.id}'),
-                            tooltip: l.revokeInvitation,
-                            icon: const Icon(Icons.close),
-                            onPressed: () => _revoke(context, ref, inv),
-                          ),
+                        ),
+                        trailing: IconButton(
+                          key: Key('revoke-${inv.id}'),
+                          tooltip: l.revokeInvitation,
+                          icon: const Icon(Icons.close),
+                          onPressed: () => _revoke(context, ref, inv),
                         ),
                       ),
                   ],
@@ -396,56 +391,47 @@ class _InviteFormState extends ConsumerState<_InviteForm> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(AppSpace.lg),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: AppRadius.cardAll,
-        border: Border.fromBorderSide(BorderSide(color: AppColors.border)),
-      ),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextFormField(
-              key: const Key('inviteEmail'),
-              controller: _email,
-              keyboardType: TextInputType.emailAddress,
-              textDirection: TextDirection.ltr,
-              decoration: InputDecoration(
-                labelText: l.emailLabel,
-                errorText: _errors.fields['email'],
+    return Form(
+      key: _formKey,
+      child: FormCard(
+        children: [
+          TextFormField(
+            key: const Key('inviteEmail'),
+            controller: _email,
+            keyboardType: TextInputType.emailAddress,
+            textDirection: TextDirection.ltr,
+            decoration: InputDecoration(
+              labelText: l.emailLabel,
+              errorText: _errors.fields['email'],
+            ),
+            validator: (v) => validateEmail(l, v),
+          ),
+          const SizedBox(height: AppSpace.lg),
+          DropdownButtonFormField<InviteRequestRoleEnum>(
+            key: const Key('inviteRole'),
+            initialValue: _role,
+            decoration: InputDecoration(labelText: l.inviteRoleLabel),
+            items: [
+              DropdownMenuItem(
+                value: InviteRequestRoleEnum.TEACHER,
+                child: Text(l.roleTeacher),
               ),
-              validator: (v) => validateEmail(l, v),
-            ),
-            const SizedBox(height: AppSpace.lg),
-            DropdownButtonFormField<InviteRequestRoleEnum>(
-              key: const Key('inviteRole'),
-              initialValue: _role,
-              decoration: InputDecoration(labelText: l.inviteRoleLabel),
-              items: [
-                DropdownMenuItem(
-                  value: InviteRequestRoleEnum.TEACHER,
-                  child: Text(l.roleTeacher),
-                ),
-                DropdownMenuItem(
-                  value: InviteRequestRoleEnum.ADMIN,
-                  child: Text(l.roleAdmin),
-                ),
-              ],
-              onChanged: (v) => setState(() => _role = v ?? _role),
-            ),
-            const SizedBox(height: AppSpace.lg),
-            FormErrorText(_errors.general),
-            SubmitButton(
-              key: const Key('inviteSend'),
-              label: l.inviteSend,
-              loading: _busy,
-              onPressed: _send,
-            ),
-          ],
-        ),
+              DropdownMenuItem(
+                value: InviteRequestRoleEnum.ADMIN,
+                child: Text(l.roleAdmin),
+              ),
+            ],
+            onChanged: (v) => setState(() => _role = v ?? _role),
+          ),
+          const SizedBox(height: AppSpace.lg),
+          FormErrorText(_errors.general),
+          SubmitButton(
+            key: const Key('inviteSend'),
+            label: l.inviteSend,
+            loading: _busy,
+            onPressed: _send,
+          ),
+        ],
       ),
     );
   }

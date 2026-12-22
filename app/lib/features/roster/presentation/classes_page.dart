@@ -6,8 +6,10 @@ import 'package:go_router/go_router.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/auth/confirm_logout.dart';
 import '../../../core/outbox/outbox_badge.dart';
-import '../../../core/ui/page_width.dart';
+import '../../../core/ui/app_list_row.dart';
+import '../../../core/ui/grouped_card.dart';
 import '../../../core/ui/initial_avatar.dart';
+import '../../../core/ui/large_title_page.dart';
 import '../../../core/ui/states.dart';
 import '../../../core/ui/submit_button.dart';
 import '../../../core/ui/tokens.dart';
@@ -19,15 +21,17 @@ import '../../institutions/presentation/admin_gate.dart' show LoadError;
 import '../data/roster_errors.dart';
 import '../data/roster_repository.dart';
 
+/// «حلقة جديدة»: the dialog that names a new class of [iid]. It closes
+/// once the class is created.
+Future<void> showNewClassDialog(BuildContext context, String iid) =>
+    showDialog<void>(context: context, builder: (_) => _ClassNameDialog(iid: iid));
+
 class ClassesPage extends ConsumerWidget {
   const ClassesPage({super.key, required this.iid});
 
   final String iid;
 
-  void _newClass(BuildContext context) => showDialog<void>(
-    context: context,
-    builder: (_) => _ClassNameDialog(iid: iid),
-  );
+  void _newClass(BuildContext context) => showNewClassDialog(context, iid);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -35,55 +39,53 @@ class ClassesPage extends ConsumerWidget {
     final isAdmin =
         ref.watch(rolesForProvider(iid)).value?.contains(Role.ADMIN) ?? false;
     final list = ref.watch(classesProvider(iid));
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l.classesTitle),
-        actions: [
-          const OutboxBadge(),
-          PopupMenuButton<String>(
-            key: const Key('menu'),
-            tooltip: l.menuTooltip,
-            onSelected: (v) async {
-              switch (v) {
-                case 'switch':
-                  await ref.read(currentInstitutionProvider.notifier).clear();
-                  if (context.mounted) context.go('/institutions');
-                case 'members':
-                  // A tab of the shell: `go`, never `push`.
-                  context.go('/i/$iid/members');
-                case 'settings':
-                  context.push('/i/$iid/settings');
-                case 'logout':
-                  await confirmLogout(context, ref);
-              }
-            },
-            itemBuilder: (_) => [
+    return LargeTitlePage(
+      title: l.classesTitle,
+      actions: [
+        const OutboxBadge(),
+        PopupMenuButton<String>(
+          key: const Key('menu'),
+          tooltip: l.menuTooltip,
+          onSelected: (v) async {
+            switch (v) {
+              case 'switch':
+                await ref.read(currentInstitutionProvider.notifier).clear();
+                if (context.mounted) context.go('/institutions');
+              case 'members':
+                // A tab of the shell: `go`, never `push`.
+                context.go('/i/$iid/members');
+              case 'settings':
+                context.push('/i/$iid/settings');
+              case 'logout':
+                await confirmLogout(context, ref);
+            }
+          },
+          itemBuilder: (_) => [
+            PopupMenuItem(
+              value: 'switch',
+              key: const Key('switchInstitution'),
+              child: Text(l.switchInstitution),
+            ),
+            if (isAdmin)
               PopupMenuItem(
-                value: 'switch',
-                key: const Key('switchInstitution'),
-                child: Text(l.switchInstitution),
+                value: 'members',
+                key: const Key('menuMembers'),
+                child: Text(l.institutionMembers),
               ),
-              if (isAdmin)
-                PopupMenuItem(
-                  value: 'members',
-                  key: const Key('menuMembers'),
-                  child: Text(l.institutionMembers),
-                ),
-              if (isAdmin)
-                PopupMenuItem(
-                  value: 'settings',
-                  key: const Key('menuSettings'),
-                  child: Text(l.institutionSettings),
-                ),
+            if (isAdmin)
               PopupMenuItem(
-                value: 'logout',
-                key: const Key('logout'),
-                child: Text(l.logout),
+                value: 'settings',
+                key: const Key('menuSettings'),
+                child: Text(l.institutionSettings),
               ),
-            ],
-          ),
-        ],
-      ),
+            PopupMenuItem(
+              value: 'logout',
+              key: const Key('logout'),
+              child: Text(l.logout),
+            ),
+          ],
+        ),
+      ],
       floatingActionButton: isAdmin
           ? FloatingActionButton.extended(
               key: const Key('newClass'),
@@ -92,41 +94,57 @@ class ClassesPage extends ConsumerWidget {
               label: Text(l.newClass),
             )
           : null,
-      body: PageWidth(child: list.when(
-        loading: () => const SkeletonList(itemHeight: 120),
-        error: (e, _) => LoadError(
-          error: e,
-          onRetry: () => ref.invalidate(classesProvider(iid)),
-        ),
+      slivers: list.when(
+        loading: () => const [SliverToBoxAdapter(child: SkeletonList(itemHeight: 120, shrinkWrap: true))],
+        error: (e, _) => [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: LoadError(
+              error: e,
+              onRetry: () => ref.invalidate(classesProvider(iid)),
+            ),
+          ),
+        ],
         data: (items) => items.isEmpty
-            ? KeyedSubtree(
-                key: const Key('classesEmpty'),
-                child: EmptyState(
-                  icon: Icons.groups_outlined,
-                  title: l.classesEmpty,
-                  actionLabel: isAdmin ? l.classesEmptyCreate : null,
-                  actionKey: const Key('emptyNewClass'),
-                  onAction: isAdmin ? () => _newClass(context) : null,
+            ? [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: KeyedSubtree(
+                    key: const Key('classesEmpty'),
+                    child: EmptyState(
+                      icon: Icons.groups_outlined,
+                      title: l.classesEmpty,
+                      actionLabel: isAdmin ? l.classesEmptyCreate : null,
+                      actionKey: const Key('emptyNewClass'),
+                      onAction: isAdmin ? () => _newClass(context) : null,
+                    ),
+                  ),
                 ),
-              )
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpace.lg,
-                  AppSpace.lg,
-                  AppSpace.lg,
-                  AppSize.fabClearance,
+              ]
+            : [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpace.lg,
+                    0,
+                    AppSpace.lg,
+                    AppSize.fabClearance,
+                  ),
+                  sliver: SliverList.separated(
+                    itemCount: items.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: AppSpace.md),
+                    itemBuilder: (_, i) => _ClassCard(iid: iid, cls: items[i], isAdmin: isAdmin),
+                  ),
                 ),
-                children: [
-                  for (final c in items) ...[
-                    _ClassCard(iid: iid, cls: c, isAdmin: isAdmin),
-                    const SizedBox(height: AppSpace.md),
-                  ],
-                ],
-              ),
-      )),
+              ],
+      ),
     );
   }
 }
+
+/// The two buttons of a class card share a 360 dp screen: Material's 16 + 24
+/// around an icon and its label leave «Record session» no room for one line
+/// (its label is about 98 dp of a 148 dp button); 8 on each side leave room.
+const _cardButtonPadding = EdgeInsets.symmetric(horizontal: AppSpace.sm);
 
 class _ClassCard extends ConsumerWidget {
   const _ClassCard({
@@ -173,108 +191,97 @@ class _ClassCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    return Card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ListTile(
-            key: Key('class-${cls.id}'),
-            minVerticalPadding: AppSpace.md,
-            leading: InitialAvatar(cls.name),
-            title: Text(
-              cls.name,
-              style: AppType.titleMedium.copyWith(color: AppColors.textPrimary),
-            ),
-            subtitle: Text(
-              l.classStudentCount(cls.studentCount),
-              style: AppType.bodySmall.copyWith(color: AppColors.textSecondary),
-            ),
-            onTap: () => context.push('/i/$iid/classes/${cls.id}'),
-            trailing: isAdmin
-                ? PopupMenuButton<String>(
-                    key: Key('classMenu-${cls.id}'),
-                    onSelected: (v) {
-                      switch (v) {
-                        case 'rename':
-                          showDialog<void>(
-                            context: context,
-                            builder: (_) =>
-                                _ClassNameDialog(iid: iid, existing: cls),
-                          );
-                        case 'teachers':
-                          showDialog<void>(
-                            context: context,
-                            builder: (_) => _TeachersDialog(iid: iid, cls: cls),
-                          );
-                        case 'archive':
-                          _archive(context, ref);
-                      }
-                    },
-                    itemBuilder: (_) => [
-                      PopupMenuItem(
-                        value: 'rename',
-                        key: Key('rename-${cls.id}'),
-                        child: Text(l.renameClass),
-                      ),
-                      PopupMenuItem(
-                        value: 'teachers',
-                        key: Key('teachers-${cls.id}'),
-                        child: Text(l.assignTeachers),
-                      ),
-                      PopupMenuItem(
-                        value: 'archive',
-                        key: Key('archive-${cls.id}'),
-                        child: Text(l.archiveClass),
-                      ),
-                    ],
-                  )
-                : null,
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpace.md,
-              0,
-              AppSpace.md,
-              AppSpace.md,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: FilledButton.tonalIcon(
-                    key: Key('record-${cls.id}'),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(
-                        AppSize.minTouch,
-                        AppSize.minTouch,
-                      ),
+    // The class, then its two actions, in one card.
+    return GroupedCard(
+      children: [
+        AppListRow(
+          key: Key('class-${cls.id}'),
+          // The letter of the class's own name, not «ح» of «حلقة» for all.
+          avatarText: classInitial(cls.name),
+          title: cls.name,
+          subtitle: l.classStudentCount(cls.studentCount),
+          onTap: () => context.push('/i/$iid/classes/${cls.id}'),
+          trailing: isAdmin
+              ? PopupMenuButton<String>(
+                  key: Key('classMenu-${cls.id}'),
+                  onSelected: (v) {
+                    switch (v) {
+                      case 'rename':
+                        showDialog<void>(
+                          context: context,
+                          builder: (_) =>
+                              _ClassNameDialog(iid: iid, existing: cls),
+                        );
+                      case 'teachers':
+                        showDialog<void>(
+                          context: context,
+                          builder: (_) => _TeachersDialog(iid: iid, cls: cls),
+                        );
+                      case 'archive':
+                        _archive(context, ref);
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: 'rename',
+                      key: Key('rename-${cls.id}'),
+                      child: Text(l.renameClass),
                     ),
-                    onPressed: () =>
-                        context.push('/i/$iid/classes/${cls.id}/record'),
-                    icon: const Icon(Icons.edit_note),
-                    label: Text(l.recordAction),
-                  ),
-                ),
-                const SizedBox(width: AppSpace.sm),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    key: Key('overview-${cls.id}'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(
-                        AppSize.minTouch,
-                        AppSize.minTouch,
-                      ),
+                    PopupMenuItem(
+                      value: 'teachers',
+                      key: Key('teachers-${cls.id}'),
+                      child: Text(l.assignTeachers),
                     ),
-                    onPressed: () =>
-                        context.push('/i/$iid/classes/${cls.id}/overview'),
-                    icon: const Icon(Icons.grid_view),
-                    label: Text(l.overviewAction),
+                    PopupMenuItem(
+                      value: 'archive',
+                      key: Key('archive-${cls.id}'),
+                      child: Text(l.archiveClass),
+                    ),
+                  ],
+                )
+              : null,
+        ),
+        Padding(
+          padding: const EdgeInsets.all(AppSpace.md),
+          child: Row(
+            children: [
+              Expanded(
+                child: FilledButton.tonalIcon(
+                  key: Key('record-${cls.id}'),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(
+                      AppSize.minTouch,
+                      AppSize.minTouch,
+                    ),
+                    padding: _cardButtonPadding,
                   ),
+                  onPressed: () =>
+                      context.push('/i/$iid/classes/${cls.id}/record'),
+                  icon: const Icon(Icons.edit_note),
+                  label: Text(l.recordAction),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: AppSpace.sm),
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: Key('overview-${cls.id}'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(
+                      AppSize.minTouch,
+                      AppSize.minTouch,
+                    ),
+                    padding: _cardButtonPadding,
+                  ),
+                  onPressed: () =>
+                      context.push('/i/$iid/classes/${cls.id}/overview'),
+                  icon: const Icon(Icons.grid_view),
+                  label: Text(l.overviewAction),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

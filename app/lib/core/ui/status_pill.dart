@@ -4,14 +4,15 @@ import 'tokens.dart';
 
 enum PillTone { ok, warn, bad, muted }
 
-/// Foreground / background of a [PillTone].
-(Color, Color) pillColors(PillTone tone) => switch (tone) {
-  PillTone.ok => (AppColors.ok, AppColors.okSoft),
-  PillTone.warn => (AppColors.warn, AppColors.warnSoft),
-  PillTone.bad => (AppColors.bad, AppColors.badSoft),
-  PillTone.muted => (AppColors.textSecondary, AppColors.surfaceMuted),
+/// Foreground / background of a [PillTone] in the palette [p].
+(Color, Color) pillColors(AppPalette p, PillTone tone) => switch (tone) {
+  PillTone.ok => (p.ok, p.okSoft),
+  PillTone.warn => (p.warn, p.warnSoft),
+  PillTone.bad => (p.bad, p.badSoft),
+  PillTone.muted => (p.inkSoft, p.cardSoft),
 };
 
+/// A small tag: a state's name in its own color pair.
 class StatusPill extends StatelessWidget {
   const StatusPill({super.key, required this.label, required this.tone});
 
@@ -20,17 +21,17 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (fg, bg) = pillColors(tone);
+    final (fg, bg) = pillColors(context.colors, tone);
     return DecoratedBox(
-      decoration: ShapeDecoration(color: bg, shape: const StadiumBorder()),
+      decoration: ShapeDecoration(color: bg, shape: const RoundedRectangleBorder(borderRadius: AppRadius.tagAll)),
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpace.md,
-          vertical: AppSpace.xs,
+          horizontal: AppSpace.sm,
+          vertical: AppSpace.xs / 2,
         ),
         child: Text(
           label,
-          style: AppType.labelMedium.copyWith(color: fg),
+          style: AppType.small.copyWith(color: fg),
         ),
       ),
     );

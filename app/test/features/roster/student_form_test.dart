@@ -23,6 +23,7 @@ void main() {
     );
 
     await tester.ensureVisible(find.byKey(const Key('studentSave')));
+    await tester.pumpAndSettle();
     await tapAndWait(tester, find.byKey(const Key('studentSave')));
 
     expect(find.text('هذا الحقل مطلوب'), findsNWidgets(2));
@@ -46,7 +47,10 @@ void main() {
 
       await tester.enterText(find.byKey(const Key('firstName')), 'عمر');
       await tester.enterText(find.byKey(const Key('lastName')), 'سعيدي');
+      // Let the field's own reveal of its caret finish first.
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const Key('studentSave')));
+      await tester.pumpAndSettle();
       await tapAndWait(tester, find.byKey(const Key('studentSave')));
 
       final post = h.backend.calls.singleWhere(
@@ -75,6 +79,7 @@ void main() {
 
     expect(find.widgetWithText(TextFormField, 'يوسف'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const Key('studentSave')));
+    await tester.pumpAndSettle();
     await tapAndWait(tester, find.byKey(const Key('studentSave')));
 
     expect(
@@ -284,6 +289,7 @@ void main() {
       db: Future.value(db),
     );
     await tester.ensureVisible(find.byKey(const Key('targetPick')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('targetPick')));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 300)),
@@ -294,6 +300,7 @@ void main() {
     expect(find.byKey(const Key('targetClear')), findsOneWidget);
 
     await tester.ensureVisible(find.byKey(const Key('riwaya')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('riwaya')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('حفص').last);

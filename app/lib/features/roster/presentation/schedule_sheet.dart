@@ -129,7 +129,7 @@ class _ScheduleSheetState extends ConsumerState<ScheduleSheet> {
                         header: true,
                         child: Text(
                           l.scheduleTitle,
-                          style: AppType.titleLarge.copyWith(color: AppColors.textPrimary),
+                          style: AppType.barTitle.copyWith(color: context.colors.ink),
                         ),
                       ),
                     ),
@@ -155,7 +155,7 @@ class _ScheduleSheetState extends ConsumerState<ScheduleSheet> {
                             padding: const EdgeInsets.symmetric(vertical: AppSpace.md),
                             child: Text(
                               l.scheduleNone,
-                              style: AppType.bodyMedium.copyWith(color: AppColors.textMuted),
+                              style: AppType.rowText.copyWith(color: context.colors.inkMuted),
                             ),
                           ),
                         for (final (i, d) in _drafts.indexed)
@@ -185,7 +185,7 @@ class _ScheduleSheetState extends ConsumerState<ScheduleSheet> {
                             child: Text(
                               l.scheduleMax,
                               textAlign: TextAlign.center,
-                              style: AppType.bodySmall.copyWith(color: AppColors.textSecondary),
+                              style: AppType.small.copyWith(color: context.colors.inkSoft),
                             ),
                           ),
                       ],
@@ -216,14 +216,14 @@ class _Handle extends StatelessWidget {
   const _Handle();
 
   @override
-  Widget build(BuildContext context) => const Padding(
+  Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.symmetric(vertical: AppSpace.md),
     child: Center(
       child: SizedBox(
         width: AppSpace.xxl,
         height: AppSpace.xs,
         child: DecoratedBox(
-          decoration: BoxDecoration(color: AppColors.textSecondary, borderRadius: AppRadius.pillAll),
+          decoration: BoxDecoration(color: context.colors.inkSoft, borderRadius: AppRadius.roundAll),
         ),
       ),
     ),
@@ -254,10 +254,10 @@ class _SlotEditor extends StatelessWidget {
       key: Key('slot-$index'),
       padding: const EdgeInsets.all(AppSpace.md),
       decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: AppRadius.rowAll,
+        color: context.colors.page,
+        borderRadius: AppRadius.cardAll,
         border: Border.fromBorderSide(
-          BorderSide(color: problem == null ? AppColors.border : AppColors.bad),
+          BorderSide(color: problem == null ? context.colors.line : context.colors.bad),
         ),
       ),
       child: Column(
@@ -270,7 +270,7 @@ class _SlotEditor extends StatelessWidget {
                   key: Key('slotDay-$index'),
                   initialValue: weekday,
                   isExpanded: true,
-                  style: AppType.bodyLarge.copyWith(fontFamily: uiFontFamily, color: AppColors.textPrimary),
+                  style: AppType.rowTitle.copyWith(fontFamily: uiFontFamily, color: context.colors.ink),
                   decoration: InputDecoration(labelText: l.slotDay),
                   items: [
                     for (final day in weekdaysFromSunday)
@@ -327,7 +327,7 @@ class _SlotEditor extends StatelessWidget {
                     SlotProblem.duplicate => l.slotErrDuplicate,
                   },
                   key: Key('slotError-$index'),
-                  style: AppType.bodySmall.copyWith(color: AppColors.bad),
+                  style: AppType.small.copyWith(color: context.colors.bad),
                 ),
               ),
             ),
@@ -363,7 +363,7 @@ class _PointField extends StatelessWidget {
       button: true,
       child: InkWell(
         key: fieldKey,
-        borderRadius: AppRadius.inputAll,
+        borderRadius: AppRadius.cardAll,
         onTap: onTap,
         child: InputDecorator(
           decoration: InputDecoration(
@@ -377,7 +377,7 @@ class _PointField extends StatelessWidget {
                     onPressed: onClear,
                   ),
           ),
-          child: Text(value, style: AppType.bodyLarge.copyWith(color: AppColors.textPrimary)),
+          child: Text(value, style: AppType.rowTitle.copyWith(color: context.colors.ink)),
         ),
       ),
     );

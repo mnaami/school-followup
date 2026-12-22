@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../core/ui/app_logo.dart';
+import '../../../core/theme.dart' show systemOverlayStyleOf;
 import '../../../core/ui/tokens.dart';
 
-/// Frame shared by the auth screens: the brand lockup on a soft teal band
-/// anchored at the top (full-bleed, under the status bar), then the page's
-/// content in a bordered, width-limited card right under it. Scrolls.
+/// Frame shared by the auth screens: the brand lockup on the header's
+/// gradient, a band anchored at the top (full-bleed, under the status bar),
+/// then the page's content in a bordered, width-limited card right under it.
+/// Scrolls.
 class AuthScaffold extends StatelessWidget {
   const AuthScaffold({super.key, required this.title, required this.children});
 
@@ -15,8 +18,9 @@ class AuthScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
+    final p = context.colors;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: p.page,
       // The band runs under the status bar: only the sides and bottom are
       // kept safe here, the band pads its own top.
       body: SafeArea(
@@ -25,14 +29,25 @@ class AuthScaffold extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                key: const Key('authBrandBand'),
-                padding: EdgeInsets.fromLTRB(AppSpace.lg, top + AppSpace.xl, AppSpace.lg, AppSpace.xl),
-                decoration: const BoxDecoration(
-                  color: AppColors.primarySoft,
-                  borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppRadius.card)),
+              // Light status bar icons over the band, as over the home header.
+              AnnotatedRegion<SystemUiOverlayStyle>(
+                value: systemOverlayStyleOf(p).copyWith(
+                  statusBarIconBrightness: Brightness.light,
+                  statusBarBrightness: Brightness.dark,
                 ),
-                child: const Center(child: BrandLockup()),
+                child: Container(
+                  key: const Key('authBrandBand'),
+                  padding: EdgeInsets.fromLTRB(AppSpace.lg, top + AppSpace.xl, AppSpace.lg, AppSpace.xl),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: const Alignment(-0.37, -1.29),
+                      end: const Alignment(0.37, 1.29),
+                      colors: [p.headerFrom, p.headerTo],
+                    ),
+                    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(AppRadius.header)),
+                  ),
+                  child: const Center(child: BrandLockup(variant: AppLogoVariant.onTeal)),
+                ),
               ),
               Center(
                 child: ConstrainedBox(
@@ -42,17 +57,17 @@ class AuthScaffold extends StatelessWidget {
                     child: Container(
                       key: const Key('authCard'),
                       padding: const EdgeInsets.all(AppSpace.lg),
-                      decoration: const BoxDecoration(
-                        color: AppColors.surface,
+                      decoration: BoxDecoration(
+                        color: p.card,
                         borderRadius: AppRadius.cardAll,
-                        border: Border.fromBorderSide(BorderSide(color: AppColors.border)),
+                        border: Border.fromBorderSide(p.cardSide),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Semantics(
                             header: true,
-                            child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+                            child: Text(title, style: AppType.barTitle.copyWith(color: p.ink)),
                           ),
                           const SizedBox(height: AppSpace.lg),
                           ...children,
@@ -84,7 +99,7 @@ class FormErrorText extends StatelessWidget {
       child: Text(
         message!,
         key: const Key('formError'),
-        style: AppType.bodyMedium.copyWith(color: AppColors.bad),
+        style: AppType.rowText.copyWith(color: context.colors.bad),
       ),
     );
   }

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/ui/app_list_row.dart';
+import '../../../core/ui/grouped_card.dart';
+import '../../../core/ui/large_title_page.dart';
 import '../../../core/ui/problem_mapper.dart';
 import '../../../core/ui/states.dart';
 import '../../../core/ui/status_pill.dart';
@@ -12,7 +14,6 @@ import '../../institutions/presentation/admin_gate.dart' show LoadError;
 import '../../roster/data/roster_repository.dart' show isoDate;
 import '../data/parent_links_repository.dart';
 import 'add_parent_sheet.dart';
-import '../../../core/ui/app_back_button.dart';
 
 class StudentParentsPage extends ConsumerWidget {
   const StudentParentsPage({super.key, required this.iid, required this.sid});
@@ -134,128 +135,140 @@ class StudentParentsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
-    final secondary = AppType.bodySmall.copyWith(
-      color: AppColors.textSecondary,
+    final secondary = AppType.small.copyWith(
+      color: context.colors.inkSoft,
     );
-    return Scaffold(
-      appBar: AppBar(
-        leading: const AppBackButton(),
-        title: Text(l.parentsTitle),
-      ),
+    return LargeTitlePage(
+      title: l.parentsTitle,
+      back: true,
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('addParent'),
         onPressed: () => _add(context),
         icon: const Icon(Icons.person_add),
         label: Text(l.parentAddTitle),
       ),
-      body: ref
+      slivers: ref
           .watch(studentParentsProvider(iid, sid))
           .when(
-            loading: () => const SkeletonList(),
-            error: (e, _) => LoadError(
-              error: e,
-              onRetry: () => ref.invalidate(studentParentsProvider(iid, sid)),
-            ),
+            loading: () => const [SliverToBoxAdapter(child: SkeletonList(shrinkWrap: true))],
+            error: (e, _) => [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: LoadError(
+                  error: e,
+                  onRetry: () => ref.invalidate(studentParentsProvider(iid, sid)),
+                ),
+              ),
+            ],
             data: (data) {
               if (data.linked.isEmpty && data.pending.isEmpty) {
-                return EmptyState(
-                  icon: Icons.family_restroom,
-                  title: l.parentsEmpty,
-                  actionLabel: l.parentAddTitle,
-                  actionKey: const Key('emptyAddParent'),
-                  onAction: () => _add(context),
-                );
+                return [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: EmptyState(
+                      icon: Icons.family_restroom,
+                      title: l.parentsEmpty,
+                      actionLabel: l.parentAddTitle,
+                      actionKey: const Key('emptyAddParent'),
+                      onAction: () => _add(context),
+                    ),
+                  ),
+                ];
               }
-              return ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpace.lg,
-                  AppSpace.lg,
-                  AppSpace.lg,
-                  AppSize.fabClearance,
+              return [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpace.lg,
+                    0,
+                    AppSpace.lg,
+                    AppSize.fabClearance,
+                  ),
+                  sliver: SliverToBoxAdapter(
+                    child: GroupedCard(
+                      children: [
+                        for (final p in data.linked) ...[
+                          AppListRow(
+                            key: Key('parent-${p.userId}'),
+                            avatarText: p.displayName,
+                            title: p.displayName,
+                            subtitleWidget: Padding(
+                              padding: const EdgeInsets.only(top: AppSpace.xs),
+                              child: Wrap(
+                                spacing: AppSpace.sm,
+                                runSpacing: AppSpace.xs,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  StatusPill(
+                                    label: relationLabel(l, p.relation.name),
+                                    tone: PillTone.muted,
+                                  ),
+                                  Text(
+                                    p.email,
+                                    textDirection: TextDirection.ltr,
+                                    style: secondary,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            trailing: IconButton(
+                              key: Key('removeParent-${p.userId}'),
+                              tooltip: l.parentRemoveYes,
+                              icon: Icon(
+                                Icons.person_remove,
+                                color: context.colors.inkSoft,
+                              ),
+                              onPressed: () => _removeLinked(context, ref, p),
+                            ),
+                          ),
+                        ],
+                        for (final p in data.pending) ...[
+                          AppListRow(
+                            key: Key('pending-${p.invitationId}'),
+                            leading: const _PendingAvatar(),
+                            title: p.email,
+                            subtitleWidget: Padding(
+                              padding: const EdgeInsets.only(top: AppSpace.xs),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Wrap(
+                                    spacing: AppSpace.sm,
+                                    runSpacing: AppSpace.xs,
+                                    children: [
+                                      StatusPill(
+                                        label: relationLabel(l, p.relation.name),
+                                        tone: PillTone.muted,
+                                      ),
+                                      StatusPill(
+                                        label: l.parentPending,
+                                        tone: PillTone.warn,
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: AppSpace.xs),
+                                  Text(
+                                    l.parentExpires(isoDate(p.expiresAt.toLocal())),
+                                    style: secondary,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            trailing: IconButton(
+                              key: Key('cancelInvite-${p.invitationId}'),
+                              tooltip: l.revokeInvitation,
+                              icon: Icon(
+                                Icons.close,
+                                color: context.colors.inkSoft,
+                              ),
+                              onPressed: () => _cancelInvite(context, ref, p),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
-                children: [
-                  for (final p in data.linked) ...[
-                    AppListRow(
-                      key: Key('parent-${p.userId}'),
-                      avatarText: p.displayName,
-                      title: p.displayName,
-                      subtitleWidget: Padding(
-                        padding: const EdgeInsets.only(top: AppSpace.xs),
-                        child: Wrap(
-                          spacing: AppSpace.sm,
-                          runSpacing: AppSpace.xs,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            StatusPill(
-                              label: relationLabel(l, p.relation.name),
-                              tone: PillTone.muted,
-                            ),
-                            Text(
-                              p.email,
-                              textDirection: TextDirection.ltr,
-                              style: secondary,
-                            ),
-                          ],
-                        ),
-                      ),
-                      trailing: IconButton(
-                        key: Key('removeParent-${p.userId}'),
-                        tooltip: l.parentRemoveYes,
-                        icon: const Icon(
-                          Icons.person_remove,
-                          color: AppColors.textSecondary,
-                        ),
-                        onPressed: () => _removeLinked(context, ref, p),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpace.md),
-                  ],
-                  for (final p in data.pending) ...[
-                    AppListRow(
-                      key: Key('pending-${p.invitationId}'),
-                      leading: const _PendingAvatar(),
-                      title: p.email,
-                      subtitleWidget: Padding(
-                        padding: const EdgeInsets.only(top: AppSpace.xs),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Wrap(
-                              spacing: AppSpace.sm,
-                              runSpacing: AppSpace.xs,
-                              children: [
-                                StatusPill(
-                                  label: relationLabel(l, p.relation.name),
-                                  tone: PillTone.muted,
-                                ),
-                                StatusPill(
-                                  label: l.parentPending,
-                                  tone: PillTone.warn,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: AppSpace.xs),
-                            Text(
-                              l.parentExpires(isoDate(p.expiresAt.toLocal())),
-                              style: secondary,
-                            ),
-                          ],
-                        ),
-                      ),
-                      trailing: IconButton(
-                        key: Key('cancelInvite-${p.invitationId}'),
-                        tooltip: l.revokeInvitation,
-                        icon: const Icon(
-                          Icons.close,
-                          color: AppColors.textSecondary,
-                        ),
-                        onPressed: () => _cancelInvite(context, ref, p),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpace.md),
-                  ],
-                ],
-              );
+              ];
             },
           ),
     );
@@ -270,14 +283,14 @@ class _PendingAvatar extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     width: AppSize.avatar,
     height: AppSize.avatar,
-    decoration: const BoxDecoration(
-      color: AppColors.warnSoft,
+    decoration: BoxDecoration(
+      color: context.colors.warnSoft,
       shape: BoxShape.circle,
     ),
-    child: const Icon(
+    child: Icon(
       Icons.mail_outline,
       size: AppSize.iconSm,
-      color: AppColors.warn,
+      color: context.colors.warn,
     ),
   );
 }

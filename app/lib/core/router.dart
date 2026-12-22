@@ -231,7 +231,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             StudentParentsPage(iid: state.pathParameters['iid']!, sid: state.pathParameters['sid']!),
       ),
       GoRoute(path: '/i/:iid/follow-up', builder: (context, state) => FollowUpPage(iid: state.pathParameters['iid']!)),
-      GoRoute(path: '/i/:iid/settings', builder: (context, state) => SettingsPage(iid: state.pathParameters['iid']!)),
+      GoRoute(
+        path: '/i/:iid/settings',
+        builder: (context, state) => SettingsPage(
+          iid: state.pathParameters['iid']!,
+          prayer: state.uri.queryParameters['section'] == 'prayer',
+        ),
+      ),
     ],
   );
   ref.onDispose(() {

@@ -98,29 +98,50 @@ class _GoogleSignInSectionState extends ConsumerState<GoogleSignInSection> {
     if (googleClientId.isEmpty) return const SizedBox.shrink();
     if (kIsWeb && !_webReady) return const SizedBox.shrink();
     final l = AppLocalizations.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: AppSpace.lg),
         Row(children: [
           const Expanded(child: Divider()),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpace.md), child: Text(l.orDivider, style: AppType.bodySmall.copyWith(color: AppColors.textMuted))),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: AppSpace.md), child: Text(l.orDivider, style: AppType.small.copyWith(color: context.colors.inkMuted))),
           const Expanded(child: Divider()),
         ]),
         const SizedBox(height: AppSpace.lg),
         if (kIsWeb)
-          Center(child: _busy ? const CircularProgressIndicator() : GoogleWebButtonFrame(child: googleWebButton(l.localeName)))
+          Center(
+            child: _busy
+                ? const CircularProgressIndicator()
+                // A new button when the theme changes: Google draws it once.
+                : GoogleWebButtonFrame(
+                    key: ValueKey(dark),
+                    child: googleWebButton(l.localeName, dark: dark),
+                  ),
+          )
         else
-          OutlinedButton.icon(
-            key: const Key('google'),
-            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(AppSize.minTouch)),
-            onPressed: _busy ? null : _signIn,
-            icon: const Icon(Icons.account_circle_outlined),
-            label: Text(l.signInWithGoogle),
-          ),
+          GoogleNativeButton(onPressed: _busy ? null : _signIn),
       ],
     );
   }
+}
+
+/// «Continue with Google» on Android: the app's own outlined button from the
+/// theme (no Google colours or logo: Google's branding rules allow those only
+/// together, as its web button draws them).
+class GoogleNativeButton extends StatelessWidget {
+  const GoogleNativeButton({super.key, required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton.icon(
+    key: const Key('google'),
+    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(AppSize.minTouch)),
+    onPressed: onPressed,
+    icon: const Icon(Icons.account_circle_outlined),
+    label: Text(AppLocalizations.of(context).signInWithGoogle),
+  );
 }
 
 /// Holds Google's web button. google_sign_in_web shows an English «Getting

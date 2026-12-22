@@ -1182,18 +1182,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get monthDecember => 'ديسمبر';
 
   @override
-  String homeDateLine(
-    String weekday,
-    int day,
-    String month,
-    String institution,
-  ) {
-    return '$weekday $day $month · $institution';
+  String homeDayLine(String weekday, int day, String month) {
+    return '$weekday $day $month';
   }
 
   @override
-  String homeGreeting(String name) {
-    return 'مرحبًا، $name';
+  String get homeActionFollowUp => 'المتابعة';
+
+  @override
+  String kpiDeltaUp(String value) {
+    return 'ارتفاع $value';
+  }
+
+  @override
+  String kpiDeltaDown(String value) {
+    return 'انخفاض $value';
   }
 
   @override
@@ -1280,7 +1283,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String adminRoleLine(String institution) {
-    return 'مدير · $institution';
+    return '$institution · مدير';
   }
 
   @override
@@ -1418,6 +1421,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreTitle => 'المزيد';
 
   @override
+  String get morePrayerTimesHint => 'الولاية وتصحيح الأوقات';
+
+  @override
   String saveWithCount(int done, int total) {
     return 'حفظ الحصة · $done من $total';
   }
@@ -1522,6 +1528,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get languageName => 'العربية';
+
+  @override
+  String get themeLabel => 'المظهر';
+
+  @override
+  String get themeSystem => 'حسب الهاتف';
+
+  @override
+  String get themeDay => 'نهاري';
+
+  @override
+  String get themeNight => 'ليلي';
 
   @override
   String rangeSurah(String name) {

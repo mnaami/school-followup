@@ -12,7 +12,8 @@ import '../../progress/presentation/history_timeline.dart';
 import '../../progress/presentation/progress_view.dart';
 import '../data/children_repository.dart';
 import '../../home/data/home_repository.dart' show parentHomeProvider;
-import '../../../core/ui/app_back_button.dart';
+import '../../../core/ui/large_title_page.dart';
+import '../../../core/ui/tokens.dart';
 
 /// One child's progress for a parent: read-only, no private notes, no edit
 /// actions. A 404 means the link was removed (or never existed).
@@ -50,30 +51,43 @@ class ChildPage extends ConsumerWidget {
     final name = child == null
         ? l.studentTitle
         : '${child.firstName} ${child.lastName}';
-    return Scaffold(
-      appBar: AppBar(leading: const AppBackButton(), title: Text(name)),
-      body: progress.when(
-        loading: () => const SkeletonList(),
-        error: (e, _) => _isNotFound(e)
-            ? const _Unlinked()
-            : LoadError(
-                error: e,
-                onRetry: () => ref.invalidate(childProgressProvider(sid)),
-              ),
-        data: (p) => ProgressView(
-          name: name,
-          progress: p,
-          history: _timeline(
-            ref.watch(childHistoryProvider(sid)),
-            ref.watch(childAttendanceProvider(sid)),
+    return LargeTitlePage(
+      title: name,
+      back: true,
+      onRefresh: () => _refresh(ref),
+      slivers: progress.when(
+        loading: () => const [SliverToBoxAdapter(child: SkeletonList(shrinkWrap: true))],
+        error: (e, _) => [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: _isNotFound(e)
+                ? const _Unlinked()
+                : LoadError(
+                    error: e,
+                    onRetry: () => ref.invalidate(childProgressProvider(sid)),
+                  ),
           ),
-          // A parent follows several institutions: the device's day.
-          today: _today(ref),
-          onRefresh: () => _refresh(ref),
-          onRetryHistory: () => ref
-            ..invalidate(childHistoryProvider(sid))
-            ..invalidate(childAttendanceProvider(sid)),
-        ),
+        ],
+        data: (p) => [
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(AppSpace.lg, 0, AppSpace.lg, AppSpace.xl),
+            sliver: SliverToBoxAdapter(
+              child: ProgressView(
+                name: name,
+                progress: p,
+                history: _timeline(
+                  ref.watch(childHistoryProvider(sid)),
+                  ref.watch(childAttendanceProvider(sid)),
+                ),
+                // A parent follows several institutions: the device's day.
+                today: _today(ref),
+                onRetryHistory: () => ref
+                  ..invalidate(childHistoryProvider(sid))
+                  ..invalidate(childAttendanceProvider(sid)),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

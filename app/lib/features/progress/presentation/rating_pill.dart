@@ -31,13 +31,11 @@ class RatingPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final known = level == null
         ? null
-        : levelColor(level!.color, AppColors.surfaceMuted);
-    final fill = known ?? AppColors.surfaceMuted;
+        : levelColor(level!.color, context.colors.cardSoft);
+    final fill = known ?? context.colors.cardSoft;
     final fg = known == null
-        ? AppColors.textSecondary
-        : ThemeData.estimateBrightnessForColor(fill) == Brightness.dark
-        ? AppColors.surface
-        : AppColors.textPrimary;
+        ? context.colors.inkSoft
+        : context.colors.onFill(fill);
     return DecoratedBox(
       decoration: ShapeDecoration(color: fill, shape: const StadiumBorder()),
       child: Padding(
@@ -45,7 +43,7 @@ class RatingPill extends StatelessWidget {
           horizontal: AppSpace.md,
           vertical: AppSpace.xs,
         ),
-        child: Text(label, style: AppType.labelMedium.copyWith(color: fg)),
+        child: Text(label, style: AppType.tabStrong.copyWith(color: fg)),
       ),
     );
   }

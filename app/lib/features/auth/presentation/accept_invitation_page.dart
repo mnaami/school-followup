@@ -100,9 +100,9 @@ class _AcceptInvitationPageState extends ConsumerState<AcceptInvitationPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (p.kind == InvitationPreviewKindEnum.PARENT)
-                Text(l.invitationParentFor(p.institutionName), style: Theme.of(context).textTheme.titleLarge)
+                Text(l.invitationParentFor(p.institutionName), style: AppType.barTitle.copyWith(color: context.colors.ink))
               else ...[
-                Text(l.invitationFor(p.institutionName), style: Theme.of(context).textTheme.titleLarge),
+                Text(l.invitationFor(p.institutionName), style: AppType.barTitle.copyWith(color: context.colors.ink)),
                 const SizedBox(height: AppSpace.sm),
                 Text(l.invitationRoleLine(p.role == InvitationPreviewRoleEnum.ADMIN ? l.roleAdmin : l.roleTeacher)),
               ],

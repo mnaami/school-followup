@@ -8,22 +8,26 @@ import '../../../core/ui/app_list_row.dart';
 import '../../../core/ui/format_date.dart';
 import '../../../core/ui/format_number.dart';
 import '../../../core/ui/format_slot.dart';
+import '../../../core/ui/initial_avatar.dart';
 import '../../../core/ui/kpi_card.dart';
+import '../../../core/ui/quick_action.dart';
 import '../../../core/ui/section_header.dart';
 import '../../../core/ui/states.dart';
 import '../../../core/ui/status_pill.dart';
-import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../institutions/data/institutions_repository.dart';
 import '../data/home_repository.dart';
 import 'admin_home.dart';
 import 'follow_up_labels.dart';
+import 'home_actions.dart';
 import 'home_layout.dart';
 import 'my_children_card.dart';
 
 /// How many flagged students the home lists before «عرض الكل».
 const homeFollowUpLimit = 5;
 
-/// The teacher home: today's KPIs, my classes, who needs follow-up, plus the
+/// The teacher home: the header with today's recordings and the quick
+/// actions, the other figures, today's classes, who needs follow-up, plus the
 /// admin card and the children card for users with those roles too.
 class TeacherHomeView extends ConsumerWidget {
   const TeacherHomeView({super.key, required this.iid, required this.home});
@@ -47,63 +51,103 @@ class TeacherHomeView extends ConsumerWidget {
     final auth = ref.watch(authControllerProvider).value;
     final me = auth is SignedIn ? auth.me : null;
     final hasChildren = (me?.childrenCount ?? 0) > 0;
+    // Decided from what is loaded before this home shows: the home itself and
+    // the roles the home kind was chosen from. Nothing pops in later.
+    final roles = ref.watch(currentRolesProvider).value ?? const <Role>{};
     final teacher = home.teacher;
     final today = dayOf(home.today);
     final admin = home.admin;
+    final classes = teacher?.classes.toList() ?? const <HomeClassDto>[];
+    // The server lets teachers and admins add students; a teacher section
+    // comes to teachers only.
+    final mayAddStudents = teacher != null || roles.contains(Role.TEACHER) || roles.contains(Role.ADMIN);
+    final isAdmin = admin != null || roles.contains(Role.ADMIN);
+    // A server from before the class schedule sends no expected count: every class counts then.
+    final expected = teacher == null ? null : teacher.expectedTodayCount ?? teacher.classCount;
 
-    return RefreshIndicator(
+    return HomeScroll(
       onRefresh: () => _refresh(ref, hasChildren),
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(AppSpace.lg, AppSpace.lg, AppSpace.lg, homeBottomPadding),
-        children: [
-          HomeHeader(
-            overline: l.homeDateLine(weekdayName(today, l), today.day, monthName(today, l), home.institutionName),
-            title: l.homeGreeting(me?.displayName ?? ''),
-            showOutbox: true,
+      header: StaffHomeHeader(
+        iid: iid,
+        name: me?.displayName ?? '',
+        subtitle: home.institutionName,
+        isAdmin: isAdmin,
+        unread: home.unreadNotifications,
+        figure: expected == null
+            ? null
+            : expected == 0
+            ? l.homeKpiNoClassesToday
+            : l.countOf(teacher!.recordedTodayCount, expected),
+        figureLabel: expected == null || expected == 0 ? null : l.homeKpiRecordedToday,
+        actions: [
+          if (classes.isNotEmpty)
+            QuickAction(
+              key: HomeActionKeys.record,
+              icon: Icons.add,
+              label: l.recordSessionFab,
+              onTap: () => recordFromHome(context, iid, classes),
+            ),
+          if (classes.isNotEmpty && mayAddStudents)
+            QuickAction(
+              key: HomeActionKeys.newStudent,
+              icon: Icons.person_add_alt_outlined,
+              label: l.newStudent,
+              onTap: () => newStudentFromHome(context, iid, classes),
+            ),
+          QuickAction(
+            key: HomeActionKeys.followUp,
+            icon: Icons.outlined_flag,
+            label: l.homeActionFollowUp,
+            onTap: () => context.push('/i/$iid/follow-up'),
           ),
-          const SizedBox(height: AppSpace.lg),
-          if (teacher == null || teacher.classCount == 0)
-            EmptyState(
-              key: const Key('teacherNoClasses'),
-              icon: Icons.menu_book_outlined,
-              title: l.teacherNoClasses,
-              message: l.teacherNoClassesHint,
-            )
-          else
-            ..._teacherSections(context, l, teacher, today),
-          if (admin != null) ...[
-            homeSectionGap,
-            AdminHomeView(iid: iid, admin: admin, compact: true, today: home.today),
-          ],
-          if (hasChildren) const ChildrenCardSlot(),
+          QuickAction(
+            key: HomeActionKeys.more,
+            icon: Icons.more_horiz,
+            label: l.tabMore,
+            // A tab of the shell: `go`, never `push`.
+            onTap: () => context.go('/more'),
+          ),
         ],
       ),
+      children: [
+        homeHeaderGap,
+        if (teacher == null || teacher.classCount == 0) ...[
+          SectionHeader(title: dayLine(today, l)),
+          EmptyState(
+            key: const Key('teacherNoClasses'),
+            icon: Icons.menu_book_outlined,
+            title: l.teacherNoClasses,
+            message: l.teacherNoClassesHint,
+          ),
+        ] else
+          ..._teacherSections(context, l, teacher, today),
+        if (admin != null) ...[
+          homeSectionGap,
+          AdminHomeView(iid: iid, admin: admin, compact: true, today: home.today),
+        ],
+        if (hasChildren) const ChildrenCardSlot(),
+      ],
     );
   }
 
   List<Widget> _teacherSections(BuildContext context, AppLocalizations l, TeacherHome t, DateTime today) {
-    final rate = t.attendanceRate7d;
     final followUp = t.followUp.take(homeFollowUpLimit).toList();
-    // A server from before the class schedule sends no expected count: every class counts then.
-    final expected = t.expectedTodayCount ?? t.classCount;
     return [
-      KpiGrid(
-        cards: [
-          KpiCard(
-            label: l.homeKpiRecordedToday,
-            value: expected == 0 ? l.homeKpiNoClassesToday : l.countOf(t.recordedTodayCount, expected),
-            compactValue: expected == 0,
-            highlighted: true,
-          ),
-          attendanceKpi(l, rate, previous: t.attendanceRatePrevious7d, withDelta: true),
-          KpiCard(label: l.homeKpiNewHizbMonth, value: formatHizb(t.newHizbThisMonth)),
-          KpiCard(label: l.homeFollowUp, value: '${t.followUpCount}'),
+      KpiRow(
+        key: const Key('homeFigures'),
+        figures: [
+          attendanceFigure(l, t.attendanceRate7d, previous: t.attendanceRatePrevious7d, withDelta: true),
+          KpiFigure(label: l.homeKpiNewHizbMonth, value: formatHizb(t.newHizbThisMonth)),
+          KpiFigure(label: l.homeFollowUp, value: '${t.followUpCount}'),
         ],
       ),
       homeSectionGap,
-      SectionHeader(title: l.homeMyClasses),
-      for (final c in t.classes) ...[homeRowGap, _ClassRow(iid: iid, item: c, today: today)],
+      // Also classes not held today: the date is the second line.
+      SectionHeader(key: const Key('homeClassesHeader'), title: l.homeMyClasses, subtitle: dayLine(today, l)),
+      for (final (i, c) in t.classes.indexed) ...[
+        if (i > 0) homeRowGap,
+        _ClassRow(iid: iid, item: c, today: today),
+      ],
       if (followUp.isNotEmpty) ...[
         homeSectionGap,
         SectionHeader(
@@ -112,7 +156,10 @@ class TeacherHomeView extends ConsumerWidget {
           actionKey: const Key('followUpSeeAll'),
           onAction: () => context.push('/i/$iid/follow-up'),
         ),
-        for (final f in followUp) ...[homeRowGap, FollowUpRow(iid: iid, item: f)],
+        for (final (i, f) in followUp.indexed) ...[
+          if (i > 0) homeRowGap,
+          FollowUpRow(iid: iid, item: f),
+        ],
       ],
     ];
   }
@@ -157,6 +204,7 @@ class _ClassRow extends StatelessWidget {
         : (l.homeNotRecordedToday, PillTone.warn);
     return AppListRow(
       key: Key('homeClass-${item.classId}'),
+      leading: InitialAvatar(classInitial(item.name)),
       title: item.name,
       subtitle: subtitle,
       subtitleMaxLines: hasSchedule ? 2 : 1,

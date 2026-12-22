@@ -4,23 +4,29 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/theme.dart';
+import 'package:school_followup/core/ui/tokens.dart' show AppPalette;
 
 /// Without the bundled font a label waits for a font downloaded by the browser,
 /// and its Arabic shows as boxes until then. Component styles replace the
 /// inherited style instead of merging with it, so each one must name the font.
 void main() {
-  test('every text style of the theme names the UI font', () {
-    final styles = _stylesOf(buildTheme());
+  for (final (name, palette, brightness) in [
+    ('day', AppPalette.day, Brightness.light),
+    ('night', AppPalette.night, Brightness.dark),
+  ]) {
+    test('every text style of the $name theme names the UI font', () {
+      final styles = _stylesOf(buildTheme(palette, brightness));
 
-    // The walk reaches the component themes, not only the text theme.
-    for (final part in ['textTheme', 'appBarTheme', 'filledButtonTheme', 'chipTheme', 'navigationBarTheme']) {
-      expect(styles.keys.where((k) => k.startsWith(part)), isNotEmpty, reason: part);
-    }
-    expect({
-      for (final MapEntry(:key, :value) in styles.entries)
-        if (value.fontFamily != uiFontFamily) key: value.fontFamily,
-    }, isEmpty);
-  });
+      // The walk reaches the component themes, not only the text theme.
+      for (final part in ['textTheme', 'appBarTheme', 'filledButtonTheme', 'chipTheme', 'navigationBarTheme']) {
+        expect(styles.keys.where((k) => k.startsWith(part)), isNotEmpty, reason: part);
+      }
+      expect({
+        for (final MapEntry(:key, :value) in styles.entries)
+          if (value.fontFamily != uiFontFamily) key: value.fontFamily,
+      }, isEmpty);
+    });
+  }
 
   testWidgets('Material widgets draw their text in the UI font', (tester) async {
     await _pump(
@@ -145,7 +151,7 @@ Future<void> _pump(WidgetTester tester, Widget home) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
-      theme: buildTheme(),
+      theme: buildTheme(AppPalette.day, Brightness.light),
       locale: const Locale('ar'),
       supportedLocales: const [Locale('ar')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,

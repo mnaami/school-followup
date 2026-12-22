@@ -131,11 +131,7 @@ class _InstitutionFormState extends State<InstitutionForm> {
                   errorText: _errors.fields['city'],
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: AppSpace.lg),
-          FormCard(
-            children: [
+              const SizedBox(height: AppSpace.lg),
               DropdownButtonFormField<InstitutionRequestDefaultRiwayaEnum>(
                 key: const Key('riwaya'),
                 initialValue: _riwaya,
@@ -168,15 +164,15 @@ class _InstitutionFormState extends State<InstitutionForm> {
                       : null;
                 },
               ),
+              const SizedBox(height: AppSpace.xl),
+              FormErrorText(_errors.general),
+              SubmitButton(
+                key: const Key('submit'),
+                label: widget.submitLabel,
+                loading: _busy,
+                onPressed: _submit,
+              ),
             ],
-          ),
-          const SizedBox(height: AppSpace.xl),
-          FormErrorText(_errors.general),
-          SubmitButton(
-            key: const Key('submit'),
-            label: widget.submitLabel,
-            loading: _busy,
-            onPressed: _submit,
           ),
         ],
       ),

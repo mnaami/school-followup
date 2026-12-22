@@ -29,9 +29,9 @@ class RatingChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final onColor = ThemeData.estimateBrightnessForColor(color) == Brightness.dark ? AppColors.surface : AppColors.textPrimary;
-    final shape = StadiumBorder(side: BorderSide(color: color, width: AppSize.chipBorder));
+    final p = context.colors;
+    final onColor = p.onFill(color);
+    final shape = StadiumBorder(side: BorderSide(color: p.outlineOf(color), width: AppSize.chipBorder));
     return Semantics(
       button: true,
       selected: selected,
@@ -39,7 +39,7 @@ class RatingChip extends StatelessWidget {
       excludeSemantics: true,
       onTap: onTap, // excludeSemantics drops the InkWell's action
       child: Material(
-        color: selected ? color : scheme.surface,
+        color: selected ? color : p.card,
         shape: shape,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -56,7 +56,7 @@ class RatingChip extends StatelessWidget {
                   Text(
                     label,
                     style: TextStyle(
-                      color: selected ? onColor : scheme.onSurface,
+                      color: selected ? onColor : p.ink,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                     ),
                   ),
@@ -90,7 +90,7 @@ class RatingChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fallback = Theme.of(context).colorScheme.primary;
+    final fallback = context.colors.accent;
     return Wrap(
       spacing: AppSpace.sm,
       runSpacing: AppSpace.sm,

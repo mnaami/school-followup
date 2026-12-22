@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../quran/quran_structure.dart';
+import 'tokens.dart';
 
 /// Small pill naming a riwaya (ورش / حفص).
 class RiwayaBadge extends StatelessWidget {
@@ -25,15 +26,13 @@ class RiwayaBadge extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: scheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppRadius.tagAll,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         child: Text(
           riwaya == Riwaya.warsh ? l.riwayaWarsh : l.riwayaHafs,
-          style: Theme.of(
-            context,
-          ).textTheme.labelMedium?.copyWith(color: scheme.onSecondaryContainer),
+          style: AppType.tabStrong.copyWith(color: scheme.onSecondaryContainer),
         ),
       ),
     );

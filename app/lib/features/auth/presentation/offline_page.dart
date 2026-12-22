@@ -6,8 +6,10 @@ import '../../../core/auth/confirm_logout.dart';
 import '../../../core/ui/states.dart';
 import '../../../core/ui/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import 'auth_scaffold.dart';
 
-/// Shown when the session could not be restored for want of a connection.
+/// Shown when the session could not be restored for want of a connection, in
+/// the frame of the sign-in pages.
 class OfflinePage extends ConsumerWidget {
   const OfflinePage({super.key});
 
@@ -15,34 +17,26 @@ class OfflinePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final busy = ref.watch(authControllerProvider).isLoading;
-    return Scaffold(
-      appBar: AppBar(title: Text(l.offlineTitle)),
-      body: Center(
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              EmptyState(
-                icon: Icons.wifi_off,
-                title: l.offlineBody,
-                actionLabel: l.offlineRetry,
-                actionKey: const Key('offlineRetry'),
-                loading: busy,
-                onAction: () =>
-                    ref.read(authControllerProvider.notifier).restore(),
-              ),
-              TextButton(
-                key: const Key('offlineLogout'),
-                style: TextButton.styleFrom(
-                  minimumSize: const Size(AppSize.minTouch, AppSize.minTouch),
-                ),
-                onPressed: busy ? null : () => confirmLogout(context, ref),
-                child: Text(l.logout),
-              ),
-            ],
-          ),
+    return AuthScaffold(
+      title: l.offlineTitle,
+      children: [
+        EmptyState(
+          icon: Icons.wifi_off,
+          title: l.offlineBody,
+          actionLabel: l.offlineRetry,
+          actionKey: const Key('offlineRetry'),
+          loading: busy,
+          onAction: () => ref.read(authControllerProvider.notifier).restore(),
         ),
-      ),
+        TextButton(
+          key: const Key('offlineLogout'),
+          style: TextButton.styleFrom(
+            minimumSize: const Size(AppSize.minTouch, AppSize.minTouch),
+          ),
+          onPressed: busy ? null : () => confirmLogout(context, ref),
+          child: Text(l.logout),
+        ),
+      ],
     );
   }
 }

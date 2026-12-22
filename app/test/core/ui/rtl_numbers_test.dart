@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/theme.dart';
+import 'package:school_followup/core/ui/tokens.dart';
 import 'package:school_followup/core/ui/kpi_card.dart';
 import 'package:school_followup/l10n/app_localizations.dart';
 
@@ -12,7 +13,7 @@ final l = lookupAppLocalizations(const Locale('ar'));
 
 Widget _host(Widget child) => MaterialApp(
   locale: const Locale('ar'),
-  theme: buildTheme(),
+  theme: buildTheme(AppPalette.day, Brightness.light),
   localizationsDelegates: const [
     AppLocalizations.delegate,
     GlobalMaterialLocalizations.delegate,
@@ -26,7 +27,7 @@ Widget _host(Widget child) => MaterialApp(
 void main() {
   testWidgets('countOfReadsDoneThenTotalInRtl', (t) async {
     final text = l.countOf(1, 3);
-    await t.pumpWidget(_host(KpiCard(label: 'x', value: text)));
+    await t.pumpWidget(_host(KpiFigure(label: 'x', value: text)));
     expect(text, '1 من 3');
     final p = t.renderObject<RenderParagraph>(find.text(text));
     final one = p

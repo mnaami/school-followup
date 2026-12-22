@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/auth/auth_controller.dart';
 import 'package:school_followup/core/outbox/outbox_item.dart';
+import 'package:school_followup/core/ui/home_header.dart';
 import 'package:school_followup/features/home/presentation/admin_home.dart';
 import 'package:school_followup/features/home/presentation/my_children_card.dart';
 import 'package:school_followup/features/home/presentation/teacher_home.dart';
@@ -29,12 +30,23 @@ void main() {
     );
 
     expect(find.byType(TeacherHomeView), findsOneWidget);
-    expect(find.text('الثلاثاء 22 ديسمبر · مسجد الإمام مالك'), findsOneWidget);
-    expect(find.text('مرحبًا، معلم'), findsOneWidget);
+    // The date line «weekday day month · institution» is now in two places:
+    // the date under the classes' heading, the institution on the pill. The
+    // greeting word went (approved picture); the name is on the pill.
+    final classesHeader = find.byKey(const Key('homeClassesHeader'));
+    expect(find.descendant(of: classesHeader, matching: find.text('حلقاتي')), findsOneWidget);
+    expect(find.descendant(of: classesHeader, matching: find.text('الثلاثاء 22 ديسمبر')), findsOneWidget);
+    final pill = find.byKey(HomeHeader.pillKey);
+    expect(find.descendant(of: pill, matching: find.text('مسجد الإمام مالك')), findsOneWidget);
+    expect(find.descendant(of: pill, matching: find.text('معلم')), findsOneWidget);
     expect(find.text('حصص مسجّلة اليوم'), findsOneWidget);
     expect(find.text('1 من 3'), findsOneWidget);
     expect(find.text('91٪'), findsOneWidget);
-    expect(find.text('▲ 4٪'), findsOneWidget);
+    // «▲ 4٪»: the arrow is an icon now (no glyph in the font).
+    final figures = find.byKey(const Key('homeFigures'));
+    expect(find.descendant(of: figures, matching: find.text('4٪')), findsOneWidget);
+    expect(find.descendant(of: figures, matching: find.byIcon(Icons.arrow_drop_up)), findsOneWidget);
+    expect(find.descendant(of: figures, matching: find.byIcon(Icons.arrow_drop_down)), findsNothing);
     expect(find.text('24'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
   });
@@ -42,15 +54,15 @@ void main() {
   testWidgets('nullRatesShowDash', (tester) async {
     await startHome(tester, staffBackend(home: homeJson(teacher: teacherSectionJson(rate: null, previous: 0.87))));
     expect(find.text('—'), findsOneWidget);
-    expect(find.textContaining('▲'), findsNothing);
-    expect(find.textContaining('▼'), findsNothing);
+    expect(find.byIcon(Icons.arrow_drop_up), findsNothing);
+    expect(find.byIcon(Icons.arrow_drop_down), findsNothing);
 
     // A missing previous week hides the delta too.
     await tester.pumpWidget(const SizedBox());
     await startHome(tester, staffBackend(home: homeJson(teacher: teacherSectionJson(rate: 0.5, previous: null))));
     expect(find.text('50٪'), findsOneWidget);
-    expect(find.textContaining('▲'), findsNothing);
-    expect(find.textContaining('▼'), findsNothing);
+    expect(find.byIcon(Icons.arrow_drop_up), findsNothing);
+    expect(find.byIcon(Icons.arrow_drop_down), findsNothing);
   });
 
   testWidgets('classRowStates', (tester) async {
@@ -59,10 +71,12 @@ void main() {
     Finder inRow(String id, String text) =>
         find.descendant(of: find.byKey(Key('homeClass-$id')), matching: find.text(text));
 
+    await tester.scrollUntilVisible(find.byKey(const Key('homeClass-c3')), 200);
     expect(inRow('c1', 'لم تُسجَّل اليوم'), findsOneWidget);
     expect(inRow('c1', '14 طالبًا · آخر حصة أمس'), findsOneWidget);
     expect(inRow('c2', 'تمّ اليوم'), findsOneWidget);
     expect(inRow('c3', 'لا حصص بعد'), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const Key('homeClass-c1')), -200);
 
     await tester.tap(find.byKey(const Key('homeClass-c1')));
     await tester.pumpAndSettle();
@@ -94,6 +108,8 @@ void main() {
       expect(find.byKey(Key('followUp-s$i')), findsOneWidget);
     }
 
+    await tester.ensureVisible(find.byKey(const Key('followUp-s6')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('followUp-s6')));
     await tester.pumpAndSettle();
     expect(h.topLocation, '/i/i1/students/s6');
@@ -237,6 +253,8 @@ void main() {
     await tester.scrollUntilVisible(find.byType(MyChildrenCard), 200);
     expect(find.descendant(of: find.byType(MyChildrenCard), matching: find.text('سلمى بوزيد')), findsOneWidget);
     expect(find.text('30 من 60 حزبًا'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('myChild-s7')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('myChild-s7')));
     await tester.pumpAndSettle();
     expect(h.topLocation, '/children/s7');

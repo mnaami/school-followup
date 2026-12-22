@@ -163,8 +163,8 @@ class _RangePickerSheetState extends State<_RangePickerSheet>
             children: [
               Text(
                 l.rangePickerTitle,
-                style: AppType.titleMedium.copyWith(
-                  color: AppColors.textPrimary,
+                style: AppType.rowTitleStrong.copyWith(
+                  color: context.colors.ink,
                 ),
               ),
               const SizedBox(height: AppSpace.sm),
@@ -173,9 +173,9 @@ class _RangePickerSheetState extends State<_RangePickerSheet>
                   horizontal: AppSpace.md,
                   vertical: AppSpace.sm,
                 ),
-                decoration: const BoxDecoration(
-                  color: AppColors.primarySoft,
-                  borderRadius: AppRadius.inputAll,
+                decoration: BoxDecoration(
+                  color: context.colors.accentSoft,
+                  borderRadius: AppRadius.cardAll,
                 ),
                 child: Semantics(
                   liveRegion: true,
@@ -185,7 +185,7 @@ class _RangePickerSheetState extends State<_RangePickerSheet>
                     textAlign: TextAlign.center,
                     style: quranTextStyle(
                       context,
-                      color: AppColors.onPrimarySoft,
+                      color: context.colors.onAccentSoft,
                     ),
                   ),
                 ),
@@ -274,7 +274,7 @@ class _RangePickerSheetState extends State<_RangePickerSheet>
           width: AppSize.stepperLabel,
           child: Text(
             title,
-            style: AppType.labelLarge.copyWith(color: AppColors.textSecondary),
+            style: AppType.label.copyWith(color: context.colors.inkSoft),
           ),
         ),
         IconButton.filledTonal(
@@ -289,7 +289,7 @@ class _RangePickerSheetState extends State<_RangePickerSheet>
             '${surahName(q.surah(ref.surah), AppLocalizations.of(context))} ${ref.ayah}',
             key: Key('$keyPrefix-value'),
             textAlign: TextAlign.center,
-            style: AppType.bodyLarge.copyWith(color: AppColors.textPrimary),
+            style: AppType.rowTitle.copyWith(color: context.colors.ink),
           ),
         ),
         IconButton.filledTonal(

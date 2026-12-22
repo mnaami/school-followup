@@ -46,7 +46,7 @@ class AppLogo extends StatelessWidget {
   }
 }
 
-/// Logo on a primary tile, with the app name and (optionally) the tagline.
+/// Logo on a deep teal tile, with the app name and (optionally) the tagline.
 class BrandLockup extends StatelessWidget {
   const BrandLockup({
     super.key,
@@ -60,7 +60,6 @@ class BrandLockup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final onTeal = variant == AppLogoVariant.onTeal;
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -70,8 +69,8 @@ class BrandLockup extends StatelessWidget {
           height: 56,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: AppColors.primary,
-            borderRadius: BorderRadius.circular(14),
+            color: context.colors.headerFrom,
+            borderRadius: AppRadius.cardAll,
           ),
           child: const AppLogo(size: 40, variant: AppLogoVariant.onTeal),
         ),
@@ -82,15 +81,15 @@ class BrandLockup extends StatelessWidget {
           children: [
             Text(
               l.appTitle,
-              style: text.titleLarge?.copyWith(
-                color: onTeal ? AppColors.surface : AppColors.textPrimary,
+              style: AppType.barTitle.copyWith(
+                color: onTeal ? context.colors.onHeader : context.colors.ink,
               ),
             ),
             if (showTagline)
               Text(
                 l.appTagline,
-                style: text.bodySmall?.copyWith(
-                  color: onTeal ? AppColors.primarySoft : AppColors.textSecondary,
+                style: AppType.small.copyWith(
+                  color: onTeal ? context.colors.onHeaderSoft : context.colors.inkSoft,
                 ),
               ),
           ],
@@ -108,7 +107,7 @@ class BrandSplash extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return ColoredBox(
-      color: AppColors.accent,
+      color: context.colors.brand,
       child: SizedBox.expand(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -117,8 +116,8 @@ class BrandSplash extends StatelessWidget {
             const SizedBox(height: AppSpace.lg),
             Text(
               l.appTitle,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: AppColors.surface,
+              style: AppType.barTitle.copyWith(
+                color: context.colors.onHeader,
                 decoration: TextDecoration.none,
               ),
             ),

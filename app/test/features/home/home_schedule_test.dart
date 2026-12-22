@@ -192,6 +192,71 @@ void main() {
     });
   });
 
+  group('a row with a tag at 360 and 1.3', () {
+    for (final en in [false, true]) {
+      testWidgets('${en ? 'English' : 'Arabic'}: the longest line and «not recorded» keep title and slot whole', (
+        tester,
+      ) async {
+        await _small(tester, scale: 1.3);
+        final name = en ? 'Omar ibn al-Khattab' : 'حلقة عمر بن الخطاب';
+        await startHome(
+          tester,
+          _teacher([
+            homeClassJson(
+              'c1',
+              name,
+              today: [
+                occurrenceJson('2026-12-22', 'MAGHRIB', end: 'ISHA', startsAt: '17:39', endsAt: '19:03'),
+                occurrenceJson('2026-12-22', 'ISHA', end: '21:00', startsAt: '19:03'),
+              ],
+            ),
+          ]),
+          locale: Locale(en ? 'en' : 'ar'),
+        );
+        await tester.scrollUntilVisible(_row('c1'), 200);
+        expect(tester.takeException(), isNull);
+        final pill = find.descendant(of: _row('c1'), matching: find.text(en ? 'Not recorded today' : 'لم تُسجَّل اليوم'));
+        expect(pill, findsOneWidget);
+        final title = find.descendant(of: _row('c1'), matching: find.text(name));
+        expect(tester.renderObject<RenderParagraph>(title).didExceedMaxLines, isFalse, reason: 'title cut');
+        final subtitle = find.descendant(of: _row('c1'), matching: find.textContaining('·'));
+        expect(tester.widget<Text>(subtitle).data, contains(en ? 'to Isha' : 'إلى العشاء'));
+        expect(tester.renderObject<RenderParagraph>(subtitle).didExceedMaxLines, isFalse, reason: 'slot cut');
+        // The tag went under the lines, at the start.
+        expect(tester.getRect(pill).top, greaterThan(tester.getRect(subtitle).bottom - 1));
+      });
+    }
+
+    testWidgets('a typical scheduled row at 360 and 1.0 in Arabic keeps its tag at the end', (tester) async {
+      await _small(tester, scale: 1);
+      await startHome(
+        tester,
+        _teacher([
+          homeClassJson('c1', 'حلقة عمر بن الخطاب', today: [_maghrib()], next: _maghrib()),
+        ]),
+      );
+      await tester.scrollUntilVisible(_row('c1'), 200);
+      final pill = find.descendant(of: _row('c1'), matching: find.text('لم تُسجَّل اليوم'));
+      final title = find.descendant(of: _row('c1'), matching: find.text('حلقة عمر بن الخطاب'));
+      final subtitle = find.descendant(of: _row('c1'), matching: find.textContaining('إلى العشاء'));
+      expect(pill, findsOneWidget);
+      expect(tester.renderObject<RenderParagraph>(subtitle).didExceedMaxLines, isFalse, reason: 'slot cut');
+      // Beside the lines, at the end (left in RTL), not under them.
+      expect(tester.getRect(pill).right, lessThan(tester.getRect(title).left));
+      expect(tester.getRect(pill).right, lessThan(tester.getRect(subtitle).left));
+      expect(tester.getRect(pill).top, lessThan(tester.getRect(subtitle).bottom));
+    });
+
+    testWidgets('a short row keeps its tag at the end', (tester) async {
+      await _small(tester, scale: 1);
+      await startHome(tester, _teacher([homeClassJson('c1', 'حلقة أ', lastSessionDate: null)]));
+      final pill = find.descendant(of: _row('c1'), matching: find.text('لا حصص بعد'));
+      final title = find.descendant(of: _row('c1'), matching: find.text('حلقة أ'));
+      expect(tester.getRect(pill).right, lessThan(tester.getRect(title).left));
+      expect(tester.getRect(pill).center.dy, moreOrLessEquals(tester.getRect(_row('c1')).center.dy, epsilon: 2));
+    });
+  });
+
   group('KPI', () {
     testWidgets('recorded out of expected today', (tester) async {
       await startHome(tester, _teacher([homeClassJson('c1', 'أ'), homeClassJson('c2', 'ب')], expected: 2, recorded: 1));

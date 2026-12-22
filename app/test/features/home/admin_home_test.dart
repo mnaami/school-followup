@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:school_followup/core/outbox/outbox_item.dart';
+import 'package:school_followup/core/ui/home_header.dart';
 import 'package:school_followup/features/home/data/home_repository.dart';
 import 'package:school_followup/features/home/presentation/admin_home.dart';
 import 'package:school_followup/features/home/presentation/my_children_card.dart';
@@ -18,7 +19,8 @@ void main() {
   testWidgets('adminKpis', (tester) async {
     await startHome(tester, _admin());
     expect(find.byType(AdminHomeView), findsOneWidget);
-    expect(find.text('مدير · مسجد الإمام مالك'), findsOneWidget);
+    // The role line, institution first so that it is the part kept.
+    expect(find.descendant(of: find.byKey(HomeHeader.pillKey), matching: find.text('مسجد الإمام مالك · مدير')), findsOneWidget);
     expect(find.text('نظرة عامة'), findsOneWidget);
     expect(find.text('الطلاب'), findsOneWidget);
     expect(find.text('128'), findsOneWidget);

@@ -1,46 +1,6 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
-/// Colors of the design system. Body text on its background is >= 4.5:1.
-abstract final class AppColors {
-  /// Brand teal: logo, splash, icon background, progress fills. White on it is
-  /// only 3.7:1, so never put small text on it.
-  static const accent = Color(0xFF0D9488);
-
-  /// Buttons, links, the selected tab, the highlighted KPI (white on it 5.5:1).
-  static const primary = Color(0xFF0F766E);
-  static const primarySoft = Color(0xFFCCFBF1);
-  static const onPrimarySoft = Color(0xFF115E59);
-
-  static const gold = Color(0xFFF59E0B);
-  static const goldOnTeal = Color(0xFFFCD34D);
-
-  static const background = Color(0xFFF8FAFC);
-  static const surface = Color(0xFFFFFFFF);
-  static const surfaceMuted = Color(0xFFF1F5F9);
-
-  static const border = Color(0xFFE2E8F0);
-  static const borderStrong = Color(0xFFCBD5E1);
-
-  static const textPrimary = Color(0xFF0F172A);
-  static const textSecondary = Color(0xFF475569);
-
-  /// On `surface` only.
-  static const textMuted = Color(0xFF64748B);
-
-  static const ok = Color(0xFF166534);
-  static const okSoft = Color(0xFFDCFCE7);
-
-  static const warn = Color(0xFF92400E);
-  static const warnSoft = Color(0xFFFEF3C7);
-
-  /// Icons and bars, not small text.
-  static const warnStrong = Color(0xFFB45309);
-
-  static const bad = Color(0xFFB91C1C);
-  static const badSoft = Color(0xFFFEE2E2);
-}
+export 'palette.dart';
 
 abstract final class AppSpace {
   static const xs = 4.0;
@@ -52,10 +12,17 @@ abstract final class AppSpace {
 }
 
 abstract final class AppRadius {
-  static const card = 16.0;
-  static const row = 14.0;
-  static const input = 12.0;
-  static const pill = 999.0;
+  /// Cards, rows, grouped lists, inputs.
+  static const card = 12.0;
+
+  /// Lower corners of the home header.
+  static const header = 20.0;
+
+  /// Status tags.
+  static const tag = 6.0;
+
+  /// Buttons, discs, chips.
+  static const round = 999.0;
 
   /// Small tiles: hizb map cells.
   static const tile = 8.0;
@@ -64,9 +31,8 @@ abstract final class AppRadius {
   static const swatch = 4.0;
 
   static const cardAll = BorderRadius.all(Radius.circular(card));
-  static const rowAll = BorderRadius.all(Radius.circular(row));
-  static const inputAll = BorderRadius.all(Radius.circular(input));
-  static const pillAll = BorderRadius.all(Radius.circular(pill));
+  static const tagAll = BorderRadius.all(Radius.circular(tag));
+  static const roundAll = BorderRadius.all(Radius.circular(round));
   static const tileAll = BorderRadius.all(Radius.circular(tile));
   static const swatchAll = BorderRadius.all(Radius.circular(swatch));
 }
@@ -85,14 +51,32 @@ abstract final class AppElevation {
 abstract final class AppSize {
   static const minTouch = 48.0;
   static const avatar = 40.0;
-  static const progressBar = 8.0;
+  static const progressBar = 6.0;
   static const bottomBar = 72.0;
+
+  /// A count badge on the corner of an icon (Material's large badge).
+  static const badge = 16.0;
+
+  /// The light ring around a refused-save badge on the home header.
+  static const badgeRing = 1.5;
 
   /// Small icons inside avatars and chips.
   static const iconSm = 20.0;
 
-  /// The logo beside a screen header.
-  static const headerLogo = 40.0;
+  /// The icon on a topic disc.
+  static const iconDisc = 22.0;
+
+  /// The person's pill on the home header, before text scaling.
+  static const headerPill = 56.0;
+
+  /// The back chevron of every bar: larger than other icons, as drawn.
+  static const backIcon = 28.0;
+
+  /// The bar a large title shrinks into.
+  static const titleBar = 56.0;
+
+  /// A list row of a title and a second line, as skeletons show it.
+  static const listRow = 77.0;
 
   /// Space under a scrolling list so its last row clears an extended FAB.
   static const fabClearance = 96.0;
@@ -137,65 +121,104 @@ const String uiFontFamily = 'IBMPlexSansArabic';
 /// Each names the font: buttons, chips and the app bar replace the inherited
 /// style, and on the web text without a bundled font shows as boxes until the
 /// browser has downloaded one.
+///
+/// The styles of `docs/design/night-day/tokens.json` (a test compares them),
+/// then the app's own (`app.styles` there) and the Quran label.
 abstract final class AppType {
-  static const kpiValue = TextStyle(
+  /// The one number of a home header.
+  static const figure = TextStyle(
     fontFamily: uiFontFamily,
-    fontSize: 28,
-    fontWeight: FontWeight.w600,
-    height: 1.1,
+    fontSize: 44,
+    height: 52 / 44,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w400,
   );
-  static const titleLarge = TextStyle(
+
+  /// The large title that shrinks into the bar on scroll.
+  static const screenTitle = TextStyle(
     fontFamily: uiFontFamily,
-    fontSize: 20,
+    fontSize: 30,
+    height: 40 / 30,
+    leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight.w600,
   );
-  static const titleMedium = TextStyle(
+  static const barTitle = TextStyle(
+    fontFamily: uiFontFamily,
+    fontSize: 18,
+    height: 26 / 18,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w600,
+  );
+  static const rowTitle = TextStyle(
     fontFamily: uiFontFamily,
     fontSize: 16,
-    fontWeight: FontWeight.w600,
-  );
-  static const bodyLarge = TextStyle(
-    fontFamily: uiFontFamily,
-    fontSize: 16,
+    height: 24 / 16,
+    leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight.w400,
   );
-  static const bodyMedium = TextStyle(
+  static const rowText = TextStyle(
     fontFamily: uiFontFamily,
     fontSize: 14,
+    height: 21 / 14,
+    leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight.w400,
   );
-  static const bodySmall = TextStyle(
-    fontFamily: uiFontFamily,
-    fontSize: 13,
-    fontWeight: FontWeight.w400,
-  );
-  static const labelLarge = TextStyle(
+
+  /// Buttons and chips.
+  static const label = TextStyle(
     fontFamily: uiFontFamily,
     fontSize: 14,
+    height: 20 / 14,
+    leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight.w600,
   );
-  static const labelMedium = TextStyle(
+
+  /// Bottom bar.
+  static const tab = TextStyle(
     fontFamily: uiFontFamily,
     fontSize: 12,
+    height: 16 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w400,
+  );
+
+  /// Tags, and the small lines of the home header.
+  static const small = TextStyle(
+    fontFamily: uiFontFamily,
+    fontSize: 13,
+    height: 20 / 13,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w400,
+  );
+
+  /// The chosen tab, small badges (riwaya, rating) and chips.
+  static const tabStrong = TextStyle(
+    fontFamily: uiFontFamily,
+    fontSize: 12,
+    height: 16 / 12,
+    leadingDistribution: TextLeadingDistribution.even,
     fontWeight: FontWeight.w600,
+  );
+
+  /// Initials in an avatar and headings inside sheets and cards.
+  static const rowTitleStrong = TextStyle(
+    fontFamily: uiFontFamily,
+    fontSize: 16,
+    height: 24 / 16,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w600,
+  );
+
+  /// A surah name or range in a row (merged over `quranTextStyle`). No font: it
+  /// keeps that one's.
+  static const range = TextStyle(
+    fontSize: 16,
+    height: 30 / 16,
+    leadingDistribution: TextLeadingDistribution.even,
+    fontWeight: FontWeight.w400,
   );
 
   /// A short Quran range in a compact stat (merged over `quranTextStyle`):
   /// smaller and tighter than running Quran text. No font: it keeps that one's.
   static const quranLabel = TextStyle(fontSize: 15, height: 1.3);
-}
-
-/// WCAG contrast ratio between two colors. Used by the contrast test only.
-double contrastRatio(Color a, Color b) {
-  final la = _luminance(a);
-  final lb = _luminance(b);
-  final hi = math.max(la, lb);
-  final lo = math.min(la, lb);
-  return (hi + 0.05) / (lo + 0.05);
-}
-
-double _luminance(Color c) {
-  double ch(double v) =>
-      v <= 0.03928 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
-  return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
 }

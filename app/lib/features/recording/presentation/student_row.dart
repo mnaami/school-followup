@@ -89,6 +89,7 @@ class StudentRow extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.xs),
       child: AppListRow(
         key: Key('student-$sid'),
+        dense: true,
         title: st.name,
         subtitleWidget: suggestion == null
             ? null
@@ -96,7 +97,7 @@ class StudentRow extends ConsumerWidget {
                 l.recordSuggested(suggestion),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: quranTextStyle(context, color: AppColors.primary).merge(AppType.quranLabel),
+                style: quranTextStyle(context, color: context.colors.accent).merge(AppType.quranLabel),
               ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -360,7 +361,7 @@ class _EntryLine extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('$title:', style: AppType.labelLarge.copyWith(color: AppColors.textSecondary)),
+              Text('$title:', style: AppType.label.copyWith(color: context.colors.inkSoft)),
               const SizedBox(width: AppSpace.xs),
               Expanded(
                 child: Align(
@@ -372,7 +373,7 @@ class _EntryLine extends StatelessWidget {
                       onPressed: onPick,
                       child: Text(
                         rangeLabel,
-                        style: quranTextStyle(context, color: AppColors.primary).merge(AppType.quranLabel),
+                        style: quranTextStyle(context, color: context.colors.accent).merge(AppType.quranLabel),
                       ),
                     ),
                   ),
@@ -403,10 +404,10 @@ class _AttendanceChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final (icon, bg, fg) = switch (attendance) {
-      Attendance.present => (Icons.check, AppColors.primary, AppColors.surface),
-      Attendance.absent => (Icons.close, AppColors.badSoft, AppColors.bad),
-      Attendance.late => (Icons.schedule, AppColors.warnSoft, AppColors.warn),
-      Attendance.excused => (Icons.event_busy, AppColors.surfaceMuted, AppColors.textSecondary),
+      Attendance.present => (Icons.check, context.colors.accent, context.colors.onAccent),
+      Attendance.absent => (Icons.close, context.colors.badSoft, context.colors.bad),
+      Attendance.late => (Icons.schedule, context.colors.warnSoft, context.colors.warn),
+      Attendance.excused => (Icons.event_busy, context.colors.cardSoft, context.colors.inkSoft),
     };
     final text = attendanceLabel(attendance, l);
     return Semantics(
@@ -431,7 +432,7 @@ class _AttendanceChip extends StatelessWidget {
                 children: [
                   Icon(icon, size: AppSize.iconSm, color: fg),
                   const SizedBox(width: AppSpace.xs),
-                  Text(text, style: AppType.labelLarge.copyWith(color: fg)),
+                  Text(text, style: AppType.label.copyWith(color: fg)),
                 ],
               ),
             ),
@@ -475,7 +476,7 @@ class _NotesSheetState extends State<_NotesSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l.recordNotesTitle(widget.name), style: Theme.of(context).textTheme.titleMedium),
+          Text(l.recordNotesTitle(widget.name), style: AppType.barTitle.copyWith(color: context.colors.ink)),
           const SizedBox(height: AppSpace.md),
           TextField(
             key: const Key('teacherNote'),

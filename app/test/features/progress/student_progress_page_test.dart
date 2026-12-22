@@ -4,11 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:school_followup/core/time/institution_today.dart';
 import 'package:school_followup/core/ui/tokens.dart';
+import 'package:school_followup/features/progress/presentation/hizb_map.dart';
 
 import '../../core/fake_backend.dart';
 import '../auth/auth_harness.dart';
 
-const _orange = AppColors.warnStrong;
+final _orange = AppPalette.day.warnStrong;
 
 Map<String, Object?> _progress({List<Map<String, Object?>>? needsRevision}) => {
   'riwaya': 'WARSH',
@@ -52,6 +53,7 @@ Future<FakeBackend> _open(
   Map<String, Object?>? progress,
   Map<String, Object?>? history,
   List<Override> overrides = const [],
+  bool night = false,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(400, 3200);
@@ -65,6 +67,7 @@ Future<FakeBackend> _open(
     backend: backend,
     refreshToken: 'r1',
     overrides: overrides,
+    prefs: {if (night) 'app_theme': 'night'},
   );
   return backend;
 }
@@ -238,6 +241,9 @@ void main() {
       500,
       scrollable: find.byType(Scrollable).first,
     );
+    // Clear of the pinned title bar.
+    await Scrollable.ensureVisible(tester.element(find.byKey(const Key('historyMore'))), alignment: 0.5);
+    await tester.pumpAndSettle();
     expect(find.byKey(const Key('historyItem-e99')), findsOneWidget);
     expect(find.byKey(const Key('historyItem-e100')), findsNothing);
     await tester.tap(find.byKey(const Key('historyMore')));
@@ -250,7 +256,8 @@ void main() {
     final backend = await _open(tester);
     expect(find.text('1.9٪'), findsOneWidget);
     backend.progress = {..._progress(), 'percent': 0.25};
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 400));
+    // The page is 3200 high: the pull has to be a sixth of it.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 800));
     await tester.pumpAndSettle();
     expect(find.text('25.0٪'), findsOneWidget);
     expect(find.text('1.9٪'), findsNothing);
@@ -292,12 +299,52 @@ void main() {
     expect(find.text('لم يُحفظ'), findsOneWidget);
     expect(swatch('legend-memorized').color, _deco(tester, 1).color);
     expect(swatch('legend-partial').color, _deco(tester, 2).color);
-    expect(swatch('legend-none').color, AppColors.surfaceMuted);
+    expect(swatch('legend-none').color, AppPalette.day.cardSoft);
     expect(swatch('legend-none').color, _deco(tester, 5).color);
     final revision = swatch('legend-revision');
-    expect(revision.color, AppColors.surfaceMuted);
-    expect((revision.border! as Border).top.color, AppColors.warnStrong);
+    expect(revision.color, AppPalette.day.cardSoft);
+    expect((revision.border! as Border).top.color, AppPalette.day.warnStrong);
     expect((revision.border! as Border).top.width, 2);
+  });
+
+  testWidgets('the legend matches the cells at night', (tester) async {
+    await _open(tester, night: true);
+    const p = AppPalette.night;
+    BoxDecoration swatch(String key) =>
+        tester.widget<Container>(find.byKey(Key(key))).decoration! as BoxDecoration;
+    expect(_deco(tester, 1).color, p.accent);
+    expect(swatch('legend-memorized').color, _deco(tester, 1).color);
+    expect(swatch('legend-partial').color, _deco(tester, 2).color);
+    expect(swatch('legend-none').color, p.cardSoft);
+    expect(swatch('legend-none').color, _deco(tester, 5).color);
+    final revision = swatch('legend-revision');
+    expect(revision.color, p.cardSoft);
+    expect((revision.border! as Border).top.color, p.warnStrong);
+    expect((revision.border! as Border).top.color, (_deco(tester, 4).border! as Border).top.color);
+    expect((revision.border! as Border).top.width, 2);
+    Finder mark(String of) => find.descendant(of: find.byKey(Key(of)), matching: find.byIcon(hizbRevisionIcon));
+    expect(mark('legend-revision'), findsOneWidget);
+    expect(mark('hizbCell-4'), findsOneWidget);
+  });
+
+  testWidgets('a hizb needing revision carries a mark besides its color, as its legend does', (tester) async {
+    await _open(tester);
+    Finder mark(String of) => find.descendant(of: find.byKey(Key(of)), matching: find.byIcon(hizbRevisionIcon));
+    // hizb 4 is fully memorized and needs revision: the fill alone is the
+    // same as a memorized one.
+    expect(_deco(tester, 4).color, _deco(tester, 1).color);
+    expect(mark('hizbCell-4'), findsOneWidget);
+    expect(mark('hizbCell-3'), findsOneWidget);
+    expect(mark('hizbCell-1'), findsNothing);
+    expect(mark('hizbCell-2'), findsNothing);
+    expect(mark('legend-revision'), findsOneWidget);
+    for (final key in ['legend-memorized', 'legend-partial', 'legend-none']) {
+      expect(mark(key), findsNothing, reason: key);
+    }
+    // The mark reads on the fill it sits on.
+    final p = AppPalette.day;
+    final icon = tester.widget<Icon>(mark('hizbCell-4'));
+    expect(contrastRatio(icon.color!, p.accent), greaterThanOrEqualTo(3));
   });
 
   testWidgets('surahLabelsUseQuranFont', (tester) async {

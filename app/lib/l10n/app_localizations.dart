@@ -2222,22 +2222,29 @@ abstract class AppLocalizations {
   /// **'ديسمبر'**
   String get monthDecember;
 
-  /// No description provided for @homeDateLine.
+  /// No description provided for @homeDayLine.
   ///
   /// In ar, this message translates to:
-  /// **'{weekday} {day} {month} · {institution}'**
-  String homeDateLine(
-    String weekday,
-    int day,
-    String month,
-    String institution,
-  );
+  /// **'{weekday} {day} {month}'**
+  String homeDayLine(String weekday, int day, String month);
 
-  /// No description provided for @homeGreeting.
+  /// No description provided for @homeActionFollowUp.
   ///
   /// In ar, this message translates to:
-  /// **'مرحبًا، {name}'**
-  String homeGreeting(String name);
+  /// **'المتابعة'**
+  String get homeActionFollowUp;
+
+  /// No description provided for @kpiDeltaUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'ارتفاع {value}'**
+  String kpiDeltaUp(String value);
+
+  /// No description provided for @kpiDeltaDown.
+  ///
+  /// In ar, this message translates to:
+  /// **'انخفاض {value}'**
+  String kpiDeltaDown(String value);
 
   /// No description provided for @homeKpiRecordedToday.
   ///
@@ -2356,7 +2363,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminRoleLine.
   ///
   /// In ar, this message translates to:
-  /// **'مدير · {institution}'**
+  /// **'{institution} · مدير'**
   String adminRoleLine(String institution);
 
   /// No description provided for @adminOverviewTitle.
@@ -2563,6 +2570,12 @@ abstract class AppLocalizations {
   /// **'المزيد'**
   String get moreTitle;
 
+  /// No description provided for @morePrayerTimesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الولاية وتصحيح الأوقات'**
+  String get morePrayerTimesHint;
+
   /// No description provided for @saveWithCount.
   ///
   /// In ar, this message translates to:
@@ -2694,6 +2707,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'العربية'**
   String get languageName;
+
+  /// No description provided for @themeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المظهر'**
+  String get themeLabel;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب الهاتف'**
+  String get themeSystem;
+
+  /// No description provided for @themeDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'نهاري'**
+  String get themeDay;
+
+  /// No description provided for @themeNight.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليلي'**
+  String get themeNight;
 
   /// No description provided for @rangeSurah.
   ///

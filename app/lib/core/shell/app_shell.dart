@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +9,7 @@ import '../../features/notifications/data/notifications_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_controller.dart';
 import '../ui/tokens.dart';
+import '../ui/unread_badge.dart';
 import 'shell_tabs.dart';
 
 /// The bottom navigation around the top-level destinations: the tabs of the
@@ -51,35 +54,56 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     return Scaffold(
       body: widget.navigationShell,
-      bottomNavigationBar: NavigationBar(
-        height: AppSize.bottomBar,
-        selectedIndex: selected < 0 ? 0 : selected,
-        onDestinationSelected: (i) => context.go(tabLocation(tabs[i], iid)),
-        destinations: [
-          for (final (i, t) in tabs.indexed)
-            t == ShellTab.notifications
-                ? Semantics(
-                    label: l.notificationsBellLabel(unread),
-                    button: true,
-                    selected: i == selected,
-                    excludeSemantics: true,
-                    onTap: () => context.go(tabLocation(t, iid)),
-                    child: _destination(l, t, unread: unread),
-                  )
-                : _destination(l, t),
-        ],
+      bottomNavigationBar: DecoratedBox(
+        key: const Key('bottomBarEdge'),
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(border: Border(top: context.colors.cardSide)),
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: _labelScale(context, [for (final t in tabs) tabLabel(t, l)]),
+          child: NavigationBar(
+            height: AppSize.bottomBar,
+            selectedIndex: selected < 0 ? 0 : selected,
+            onDestinationSelected: (i) => context.go(tabLocation(tabs[i], iid)),
+            destinations: [
+              for (final (i, t) in tabs.indexed)
+                t == ShellTab.notifications
+                    ? Semantics(
+                        label: l.notificationsBellLabel(unread),
+                        button: true,
+                        selected: i == selected,
+                        excludeSemantics: true,
+                        onTap: () => context.go(tabLocation(t, iid)),
+                        child: _destination(l, t, unread: unread),
+                      )
+                    : _destination(l, t),
+            ],
+          ),
+        ),
       ),
     );
+  }
+
+  /// How far the labels may grow (1.3 at most, as in Material) before the
+  /// longest one breaks inside a word; a hair under 1 for «Notifications» in
+  /// bold on a 360 dp phone.
+  double _labelScale(BuildContext context, List<String> labels) {
+    var widest = 1.0;
+    for (final label in labels) {
+      final painter = TextPainter(
+        text: TextSpan(text: label, style: AppType.tabStrong),
+        textDirection: Directionality.of(context),
+      )..layout();
+      widest = math.max(widest, painter.width);
+      painter.dispose();
+    }
+    final room = MediaQuery.sizeOf(context).width / labels.length;
+    return ((room - 1) / widest).clamp(0.9, 1.3);
   }
 
   Widget _destination(AppLocalizations l, ShellTab t, {int unread = 0}) {
     Widget icon = Icon(tabIcon(t));
     if (unread > 0) {
-      icon = Badge(
-        key: const Key('unreadBadge'),
-        label: Text(unread > 99 ? l.notificationsBadgeCapped : '$unread'),
-        child: icon,
-      );
+      icon = UnreadBadge(key: const Key('unreadBadge'), count: unread, child: icon);
     }
     return NavigationDestination(key: Key('tab-${t.name}'), icon: icon, label: tabLabel(t, l));
   }

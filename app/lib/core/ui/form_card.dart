@@ -12,10 +12,10 @@ class FormCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(AppSpace.lg),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
+      decoration: BoxDecoration(
+        color: context.colors.card,
         borderRadius: AppRadius.cardAll,
-        border: Border.fromBorderSide(BorderSide(color: AppColors.border)),
+        border: Border.fromBorderSide(context.colors.cardSide),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

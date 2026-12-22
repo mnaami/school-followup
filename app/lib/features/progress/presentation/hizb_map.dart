@@ -16,57 +16,72 @@ class HizbMap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final colors = context.colors;
     final sorted = [...hizbs]..sort((a, b) => a.number.compareTo(b.number));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(title: l.hizbMapTitle),
         const SizedBox(height: AppSpace.sm),
-        LayoutBuilder(
-          builder: (context, c) {
-            final columns = c.maxWidth >= 600 ? 10 : 6;
-            return GridView.count(
-              crossAxisCount: columns,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: AppSpace.sm,
-              crossAxisSpacing: AppSpace.sm,
+        Material(
+          color: colors.card,
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.cardAll, side: colors.cardSide),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpace.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final h in sorted) _HizbCell(hizb: h, scheme: scheme),
+                LayoutBuilder(
+                  builder: (context, c) {
+                    final columns = c.maxWidth >= 600 ? 10 : 6;
+                    return GridView.count(
+                      // Not the status bar's inset: the grid does not scroll.
+                      padding: EdgeInsets.zero,
+                      crossAxisCount: columns,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      mainAxisSpacing: AppSpace.sm,
+                      crossAxisSpacing: AppSpace.sm,
+                      children: [
+                        for (final h in sorted) _HizbCell(hizb: h),
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: AppSpace.sm),
+                Wrap(
+                  spacing: AppSpace.md,
+                  runSpacing: AppSpace.xs,
+                  children: [
+                    _Legend(
+                      swatchKey: const Key('legend-memorized'),
+                      color: hizbFill(colors, 1),
+                      label: l.legendMemorized,
+                    ),
+                    _Legend(
+                      swatchKey: const Key('legend-partial'),
+                      color: hizbFill(colors, 0.5),
+                      label: l.legendPartial,
+                    ),
+                    _Legend(
+                      swatchKey: const Key('legend-revision'),
+                      color: hizbFill(colors, 0),
+                      label: l.legendRevision,
+                      border: colors.warnStrong,
+                      borderWidth: _revisionBorder,
+                      mark: true,
+                    ),
+                    _Legend(
+                      swatchKey: const Key('legend-none'),
+                      color: hizbFill(colors, 0),
+                      label: l.legendNone,
+                      border: colors.line,
+                    ),
+                  ],
+                ),
               ],
-            );
-          },
-        ),
-        const SizedBox(height: AppSpace.sm),
-        Wrap(
-          spacing: AppSpace.md,
-          runSpacing: AppSpace.xs,
-          children: [
-            _Legend(
-              swatchKey: const Key('legend-memorized'),
-              color: hizbFill(scheme, 1),
-              label: l.legendMemorized,
             ),
-            _Legend(
-              swatchKey: const Key('legend-partial'),
-              color: hizbFill(scheme, 0.5),
-              label: l.legendPartial,
-            ),
-            _Legend(
-              swatchKey: const Key('legend-revision'),
-              color: hizbFill(scheme, 0),
-              label: l.legendRevision,
-              border: AppColors.warnStrong,
-              borderWidth: _revisionBorder,
-            ),
-            _Legend(
-              swatchKey: const Key('legend-none'),
-              color: hizbFill(scheme, 0),
-              label: l.legendNone,
-              border: AppColors.border,
-            ),
-          ],
+          ),
         ),
       ],
     );
@@ -76,30 +91,48 @@ class HizbMap extends StatelessWidget {
 /// The outline of a hizb that needs revision (cells and legend alike).
 const _revisionBorder = 2.0;
 
-/// Neutral when nothing is memorized, solid primary when all, in between a
-/// primary whose opacity follows the fraction.
-Color hizbFill(ColorScheme scheme, double fraction) {
-  if (fraction >= 1) return scheme.primary;
-  if (fraction <= 0) return AppColors.surfaceMuted;
-  return scheme.primary.withValues(alpha: 0.2 + 0.6 * fraction);
+/// The revision mark in a cell; the legend's fills its swatch.
+const _markSize = 12.0;
+
+/// Neutral when nothing is memorized, solid accent when all, in between an
+/// accent whose opacity follows the fraction: from the first eighth on it
+/// stands apart from an empty cell (1.5:1), short of full it stands apart from
+/// a full one (2:1), and its number reads (4.5:1).
+Color hizbFill(AppPalette p, double fraction) {
+  if (fraction >= 1) return p.accent;
+  if (fraction <= 0) return p.cardSoft;
+  return p.isNight
+      ? p.accent.withValues(alpha: 0.25 + 0.3 * fraction)
+      : p.accent.withValues(alpha: 0.33 + 0.27 * fraction);
+}
+
+/// The sign of a hizb that needs revision besides its outline, so that a
+/// memorized one that needs revision is not told by color alone.
+const hizbRevisionIcon = Icons.refresh;
+
+class _RevisionMark extends StatelessWidget {
+  const _RevisionMark({required this.color, required this.size});
+
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Icon(hizbRevisionIcon, size: size, color: color);
 }
 
 class _HizbCell extends StatelessWidget {
-  const _HizbCell({required this.hizb, required this.scheme});
+  const _HizbCell({required this.hizb});
 
   final HizbDto hizb;
-  final ColorScheme scheme;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final fill = hizbFill(scheme, hizb.memorizedFraction);
+    final colors = context.colors;
+    final fill = hizbFill(colors, hizb.memorizedFraction);
     // Pick the text colour from the fill as actually seen over the surface.
-    final seen = Color.alphaBlend(fill, AppColors.surface);
-    final textColor =
-        ThemeData.estimateBrightnessForColor(seen) == Brightness.dark
-        ? AppColors.surface
-        : AppColors.textPrimary;
+    final seen = Color.alphaBlend(fill, colors.card);
+    final textColor = colors.onFill(seen);
     final percent = formatPercent(hizb.memorizedFraction, l);
     final label = hizb.needsRevision
         ? l.hizbCellSemanticsRevision(
@@ -114,6 +147,7 @@ class _HizbCell extends StatelessWidget {
       excludeSemantics: true,
       onTap: () => _show(context),
       child: Stack(
+        key: Key('hizbCell-${hizb.number}'),
         children: [
           Positioned.fill(
             child: Container(
@@ -124,17 +158,24 @@ class _HizbCell extends StatelessWidget {
                 borderRadius: AppRadius.tileAll,
                 border: hizb.needsRevision
                     ? Border.all(
-                        color: AppColors.warnStrong,
+                        color: colors.warnStrong,
                         width: _revisionBorder,
                       )
                     : null,
               ),
               child: Text(
                 '${hizb.number}',
-                style: AppType.labelLarge.copyWith(color: textColor),
+                style: AppType.label.copyWith(color: textColor),
               ),
             ),
           ),
+          if (hizb.needsRevision)
+            // Just inside the revision outline, which every such cell has.
+            PositionedDirectional(
+              top: _revisionBorder,
+              end: _revisionBorder,
+              child: _RevisionMark(color: textColor, size: _markSize),
+            ),
           // Above the painted fill so the splash is visible.
           Positioned.fill(
             child: Material(
@@ -154,7 +195,7 @@ class _HizbCell extends StatelessWidget {
     final l = AppLocalizations.of(context);
     showModalBottomSheet<void>(
       context: context,
-      builder: (_) => SafeArea(
+      builder: (context) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(AppSpace.xl),
           child: Column(
@@ -166,8 +207,8 @@ class _HizbCell extends StatelessWidget {
                   formatPercent(hizb.memorizedFraction, l),
                 ),
                 key: const Key('hizbInfo'),
-                style: AppType.titleMedium.copyWith(
-                  color: AppColors.textPrimary,
+                style: AppType.rowTitleStrong.copyWith(
+                  color: context.colors.ink,
                 ),
               ),
               if (hizb.needsRevision) Text(l.hizbNeedsRevisionNote),
@@ -186,6 +227,7 @@ class _Legend extends StatelessWidget {
     required this.label,
     this.border,
     this.borderWidth = 1,
+    this.mark = false,
   });
 
   final Key swatchKey;
@@ -193,6 +235,9 @@ class _Legend extends StatelessWidget {
   final String label;
   final Color? border;
   final double borderWidth;
+
+  /// Drawn with the revision mark, as such cells are.
+  final bool mark;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -202,6 +247,7 @@ class _Legend extends StatelessWidget {
         key: swatchKey,
         width: AppSize.swatch,
         height: AppSize.swatch,
+        alignment: Alignment.center,
         decoration: BoxDecoration(
           color: color,
           borderRadius: AppRadius.swatchAll,
@@ -209,12 +255,15 @@ class _Legend extends StatelessWidget {
               ? null
               : Border.all(color: border!, width: borderWidth),
         ),
+        child: mark
+            ? _RevisionMark(
+                color: context.colors.onFill(Color.alphaBlend(color, context.colors.card)),
+                size: AppSize.swatch - 2 * borderWidth,
+              )
+            : null,
       ),
       const SizedBox(width: AppSpace.xs),
-      Text(
-        label,
-        style: AppType.bodySmall.copyWith(color: AppColors.textSecondary),
-      ),
+      Text(label, style: AppType.small.copyWith(color: context.colors.inkSoft)),
     ],
   );
 }

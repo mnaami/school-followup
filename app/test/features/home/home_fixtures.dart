@@ -12,6 +12,7 @@ import 'package:school_followup/core/outbox/outbox_store.dart';
 import 'package:school_followup/core/retry_policy.dart';
 import 'package:school_followup/core/storage/local_db.dart';
 import 'package:school_followup/core/theme.dart';
+import 'package:school_followup/core/ui/tokens.dart';
 import 'package:school_followup/core/time/institution_today.dart';
 import 'package:school_followup/core/ui/states.dart';
 import 'package:school_followup/features/home/data/home_repository.dart';
@@ -19,7 +20,6 @@ import 'package:school_followup/features/home/domain/home_kind.dart';
 import 'package:school_followup/features/home/presentation/admin_home.dart';
 import 'package:school_followup/features/home/presentation/follow_up_page.dart';
 import 'package:school_followup/features/home/presentation/parent_home.dart';
-import 'package:school_followup/features/home/presentation/record_session_fab.dart';
 import 'package:school_followup/features/home/presentation/teacher_home.dart';
 import 'package:school_followup/features/institutions/presentation/admin_gate.dart' show LoadError;
 import 'package:school_followup/l10n/app_localizations.dart';
@@ -40,6 +40,10 @@ const _stubPaths = [
   '/i/:iid/classes/:cid/record',
   '/i/:iid/students/:sid',
   '/i/:iid/members',
+  '/i/:iid/settings',
+  '/i/:iid/classes/:cid/students/new',
+  '/institutions',
+  '/more',
 ];
 
 /// A class row of the teacher home.
@@ -179,7 +183,7 @@ class HomeHarness {
   }
 }
 
-/// What Task 9's home page will do: pick the home kind and load its data.
+/// What the home page does: pick the home kind and load its data.
 class TestHomeHost extends ConsumerWidget {
   const TestHomeHost({super.key});
 
@@ -210,9 +214,14 @@ class TestHomeHost extends ConsumerWidget {
             error: (e, _) => LoadError(error: e, onRetry: () => ref.invalidate(staffHomeProvider(iid))),
             data: (h) => k == HomeKind.teacher
                 ? TeacherHomeView(iid: iid, home: h)
-                : AdminHomeView(iid: iid, admin: h.admin!, institutionName: h.institutionName, today: h.today),
+                : AdminHomeView(
+                    iid: iid,
+                    admin: h.admin!,
+                    institutionName: h.institutionName,
+                    today: h.today,
+                    unread: h.unreadNotifications,
+                  ),
           ),
-          floatingActionButton: RecordSessionFab(iid: iid, classes: home.value?.teacher?.classes.toList() ?? const []),
         );
       },
     );
@@ -228,6 +237,7 @@ Future<HomeHarness> startHome(
   List<Override> overrides = const [],
   bool settle = true,
   Locale locale = const Locale('ar'),
+  bool night = false,
 }) async {
   final userId = backend.me['id']! as String;
   SharedPreferences.setMockInitialValues({
@@ -267,7 +277,7 @@ Future<HomeHarness> startHome(
       container: container,
       child: MaterialApp.router(
         routerConfig: router,
-        theme: buildTheme(),
+        theme: night ? buildTheme(AppPalette.night, Brightness.dark) : buildTheme(AppPalette.day, Brightness.light),
         locale: locale,
         supportedLocales: [locale],
         localizationsDelegates: const [

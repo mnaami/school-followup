@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'ui/tokens.dart';
 
@@ -6,166 +8,228 @@ export 'ui/tokens.dart' show uiFontFamily;
 
 const String quranFontFamily = 'AmiriQuran';
 
-/// Material 3 themed from the design tokens, IBM Plex Sans Arabic for the UI.
-ThemeData buildTheme() {
-  const scheme = ColorScheme.light(
-    primary: AppColors.primary,
-    onPrimary: Colors.white,
-    primaryContainer: AppColors.primarySoft,
-    onPrimaryContainer: AppColors.onPrimarySoft,
-    secondary: AppColors.accent,
-    onSecondary: Colors.white,
-    secondaryContainer: AppColors.primarySoft,
-    onSecondaryContainer: AppColors.onPrimarySoft,
-    tertiary: AppColors.gold,
-    tertiaryContainer: AppColors.primarySoft,
-    onTertiaryContainer: AppColors.onPrimarySoft,
-    error: AppColors.bad,
-    surface: AppColors.surface,
+/// The Android status and navigation bars (the iOS status bar too) for a page
+/// on [p]'s ground: transparent, so the page shows behind them, with icons that
+/// read on it. The one place that decides it: `AppBarTheme` and the
+/// `ThemeChrome` around the app both use it.
+SystemUiOverlayStyle systemOverlayStyleOf(AppPalette p) {
+  final icons = p.isNight ? Brightness.light : Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: icons,
+    // iOS names the brightness of the page, not of the icons.
+    statusBarBrightness: p.isNight ? Brightness.dark : Brightness.light,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarDividerColor: Colors.transparent,
+    systemNavigationBarIconBrightness: icons,
+    systemStatusBarContrastEnforced: false,
+    systemNavigationBarContrastEnforced: false,
+  );
+}
+
+/// Material 3 themed from the palette [p], IBM Plex Sans Arabic for the UI.
+ThemeData buildTheme(AppPalette p, Brightness b) {
+  final scheme = ColorScheme(
+    brightness: b,
+    primary: p.accent,
+    onPrimary: p.onAccent,
+    primaryContainer: p.accentSoft,
+    onPrimaryContainer: p.onAccentSoft,
+    secondary: p.accent,
+    onSecondary: p.onAccent,
+    secondaryContainer: p.accentSoft,
+    onSecondaryContainer: p.onAccentSoft,
+    tertiary: p.gold,
+    tertiaryContainer: p.accentSoft,
+    onTertiaryContainer: p.onAccentSoft,
+    error: p.bad,
+    onError: p.onAccent,
+    surface: p.card,
     surfaceTint: Colors.transparent,
-    surfaceContainerLowest: AppColors.surface,
-    surfaceContainerLow: AppColors.background,
-    surfaceContainer: AppColors.background,
-    surfaceContainerHigh: AppColors.surfaceMuted,
-    surfaceContainerHighest: AppColors.surfaceMuted,
-    onSurface: AppColors.textPrimary,
-    onSurfaceVariant: AppColors.textSecondary,
-    outline: AppColors.borderStrong,
-    outlineVariant: AppColors.border,
+    surfaceContainerLowest: p.card,
+    surfaceContainerLow: p.page,
+    surfaceContainer: p.menu,
+    surfaceContainerHigh: p.cardSoft,
+    surfaceContainerHighest: p.cardSoft,
+    onSurface: p.ink,
+    onSurfaceVariant: p.inkSoft,
+    outline: p.borderStrong,
+    outlineVariant: p.line,
+    inverseSurface: p.ink,
+    onInverseSurface: p.card,
+    inversePrimary: p.onAccent,
   );
 
-  TextStyle t(TextStyle s, [Color c = AppColors.textPrimary]) =>
-      s.copyWith(color: c);
+  TextStyle t(TextStyle s, [Color? c]) => s.copyWith(color: c ?? p.ink);
   final textTheme = TextTheme(
-    titleLarge: t(AppType.titleLarge),
-    titleMedium: t(AppType.titleMedium),
-    bodyLarge: t(AppType.bodyLarge),
-    bodyMedium: t(AppType.bodyMedium),
-    bodySmall: t(AppType.bodySmall, AppColors.textSecondary),
-    labelLarge: t(AppType.labelLarge),
-    labelMedium: t(AppType.labelMedium),
+    // Material's roles in the styles of tokens.json.
+    titleLarge: t(AppType.barTitle),
+    // Dropdowns show their value in this one: as a typed value, not bold.
+    titleMedium: t(AppType.rowTitle),
+    bodyLarge: t(AppType.rowTitle),
+    bodyMedium: t(AppType.rowText),
+    bodySmall: t(AppType.small, p.inkSoft),
+    labelLarge: t(AppType.label),
+    labelMedium: t(AppType.tabStrong),
   );
 
   OutlineInputBorder outline(Color color, [double width = 1]) =>
       OutlineInputBorder(
-        borderRadius: AppRadius.inputAll,
+        borderRadius: AppRadius.cardAll,
         borderSide: BorderSide(color: color, width: width),
       );
 
-  final filledStyle = ButtonStyle(
-    minimumSize: const WidgetStatePropertyAll(Size(64, AppSize.minTouch)),
-    shape: const WidgetStatePropertyAll(
-      RoundedRectangleBorder(borderRadius: AppRadius.inputAll),
-    ),
-    textStyle: const WidgetStatePropertyAll(AppType.labelLarge),
+  const filledStyle = ButtonStyle(
+    minimumSize: WidgetStatePropertyAll(Size(64, AppSize.minTouch)),
+    shape: WidgetStatePropertyAll(StadiumBorder()),
+    textStyle: WidgetStatePropertyAll(AppType.label),
   );
   const minButton = ButtonStyle(
     minimumSize: WidgetStatePropertyAll(Size(48, AppSize.minTouch)),
+    shape: WidgetStatePropertyAll(StadiumBorder()),
+    textStyle: WidgetStatePropertyAll(AppType.label),
   );
 
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
+    extensions: [p],
     fontFamily: uiFontFamily,
     visualDensity: VisualDensity.standard,
-    scaffoldBackgroundColor: AppColors.background,
+    scaffoldBackgroundColor: p.page,
+    canvasColor: p.dropdown,
     textTheme: textTheme,
+    // As the bar of `LargeTitlePage`: page ground, accent icons.
     appBarTheme: AppBarTheme(
-      backgroundColor: AppColors.surface,
+      backgroundColor: p.page,
+      iconTheme: IconThemeData(color: p.accent),
+      actionsIconTheme: IconThemeData(color: p.accent),
       surfaceTintColor: Colors.transparent,
       elevation: AppElevation.flat,
       scrolledUnderElevation: 0,
-      titleTextStyle: t(AppType.titleLarge),
+      titleTextStyle: t(AppType.barTitle),
       centerTitle: false,
+      systemOverlayStyle: systemOverlayStyleOf(p),
     ),
-    cardTheme: const CardThemeData(
-      color: AppColors.surface,
+    cardTheme: CardThemeData(
+      color: p.card,
       surfaceTintColor: Colors.transparent,
       elevation: AppElevation.flat,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadius.cardAll,
-        side: BorderSide(color: AppColors.border),
+        side: p.cardSide,
       ),
     ),
     listTileTheme: const ListTileThemeData(
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.rowAll),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.cardAll),
       minVerticalPadding: AppSpace.sm,
       contentPadding: EdgeInsets.symmetric(horizontal: AppSpace.lg),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: AppColors.surface,
+      fillColor: p.card,
       contentPadding: const EdgeInsets.all(AppSpace.lg),
-      border: outline(AppColors.border),
-      enabledBorder: outline(AppColors.border),
-      focusedBorder: outline(AppColors.primary, 2),
-      errorBorder: outline(AppColors.bad),
-      focusedErrorBorder: outline(AppColors.bad, 2),
+      border: outline(p.controlLine),
+      enabledBorder: outline(p.controlLine),
+      focusedBorder: outline(p.accent, 2),
+      errorBorder: outline(p.bad),
+      focusedErrorBorder: outline(p.bad, 2),
     ),
-    filledButtonTheme: FilledButtonThemeData(style: filledStyle),
-    elevatedButtonTheme: ElevatedButtonThemeData(style: filledStyle),
-    outlinedButtonTheme: const OutlinedButtonThemeData(style: minButton),
+    filledButtonTheme: const FilledButtonThemeData(style: filledStyle),
+    elevatedButtonTheme: const ElevatedButtonThemeData(style: filledStyle),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: minButton.copyWith(
+        side: WidgetStateProperty.resolveWith(
+          (states) => BorderSide(
+            color: states.contains(WidgetState.disabled)
+                ? p.ink.withValues(alpha: 0.12)
+                : states.contains(WidgetState.focused)
+                ? p.accent
+                : p.controlLine,
+          ),
+        ),
+      ),
+    ),
     textButtonTheme: const TextButtonThemeData(style: minButton),
     chipTheme: ChipThemeData(
       shape: const StadiumBorder(),
-      labelStyle: AppType.labelMedium.copyWith(color: AppColors.textPrimary),
+      labelStyle: AppType.tabStrong.copyWith(color: p.ink),
+    ),
+    // «‹», mirrored by direction.
+    actionIconTheme: ActionIconThemeData(
+      backButtonIconBuilder: (context) => Icon(
+        Icons.chevron_left,
+        size: AppSize.backIcon,
+        // As the SDK's own icon does: Android wants it beside the tooltip.
+        semanticLabel: defaultTargetPlatform == TargetPlatform.android
+            ? MaterialLocalizations.of(context).backButtonTooltip
+            : null,
+      ),
     ),
     navigationBarTheme: NavigationBarThemeData(
       height: AppSize.bottomBar,
-      backgroundColor: AppColors.surface,
+      backgroundColor: p.card,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: AppColors.primarySoft,
+      // The color alone marks the active tab.
+      indicatorColor: Colors.transparent,
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
           color: states.contains(WidgetState.selected)
-              ? AppColors.primary
-              : AppColors.textSecondary,
+              ? p.accent
+              : p.inkMuted,
         ),
       ),
       labelTextStyle: WidgetStateProperty.resolveWith(
-        (states) => AppType.labelMedium.copyWith(
+        (states) => AppType.tab.copyWith(
+          fontWeight: states.contains(WidgetState.selected) ? FontWeight.w600 : null,
           color: states.contains(WidgetState.selected)
-              ? AppColors.primary
-              : AppColors.textSecondary,
+              ? p.accent
+              : p.inkMuted,
         ),
       ),
     ),
-    floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: AppColors.primary,
-      foregroundColor: Colors.white,
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: p.accent,
+      foregroundColor: p.onAccent,
       elevation: AppElevation.raised,
-      shape: StadiumBorder(),
+      shape: const StadiumBorder(),
     ),
-    dialogTheme: const DialogThemeData(
-      backgroundColor: AppColors.surface,
+    dialogTheme: DialogThemeData(
+      backgroundColor: p.card,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.cardAll),
+      shape: const RoundedRectangleBorder(borderRadius: AppRadius.cardAll),
     ),
-    bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: AppColors.surface,
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: p.card,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(AppRadius.card),
         ),
       ),
     ),
-    snackBarTheme: const SnackBarThemeData(
+    snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: AppColors.textPrimary,
-      shape: RoundedRectangleBorder(borderRadius: AppRadius.inputAll),
+      backgroundColor: p.ink,
+      shape: const RoundedRectangleBorder(borderRadius: AppRadius.cardAll),
+    ),
+    popupMenuTheme: PopupMenuThemeData(color: p.menu),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: p.accent,
+      selectionColor: p.accent.withValues(alpha: 0.4),
+      selectionHandleColor: p.accent,
     ),
     segmentedButtonTheme: const SegmentedButtonThemeData(
       style: ButtonStyle(
         minimumSize: WidgetStatePropertyAll(Size(48, AppSize.minTouch)),
       ),
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(
-      color: AppColors.accent,
-      linearTrackColor: AppColors.surfaceMuted,
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: p.accent,
+      linearTrackColor: p.cardSoft,
     ),
-    dividerTheme: const DividerThemeData(color: AppColors.border),
+    dividerTheme: DividerThemeData(color: p.line),
   );
 }
 

@@ -23,13 +23,17 @@ class AppProgressBar extends StatelessWidget {
       borderRadius: BorderRadius.circular(height / 2),
       child: Container(
         height: height,
-        color: AppColors.surfaceMuted,
+        color: context.colors.line,
         alignment: AlignmentDirectional.centerStart,
         child: FractionallySizedBox(
           widthFactor: v,
-          child: Container(
+          child: DecoratedBox(
             key: const Key('progressFill'),
-            color: color ?? AppColors.accent,
+            decoration: BoxDecoration(
+              color: color ?? context.colors.accent,
+              borderRadius: BorderRadius.circular(height / 2),
+            ),
+            child: const SizedBox.expand(),
           ),
         ),
       ),
@@ -70,7 +74,7 @@ class SegmentedProgressBar extends StatelessWidget {
           flex: (take * 10000).round(),
           child: Container(
             key: Key('segment-$i'),
-            color: pillColors(segments[i].tone).$1,
+            color: pillColors(context.colors, segments[i].tone).$1,
           ),
         ),
       );
@@ -81,7 +85,7 @@ class SegmentedProgressBar extends StatelessWidget {
       borderRadius: BorderRadius.circular(height / 2),
       child: Container(
         height: height,
-        color: AppColors.surfaceMuted,
+        color: context.colors.line,
         child: Row(children: children),
       ),
     );

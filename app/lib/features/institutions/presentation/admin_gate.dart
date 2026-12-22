@@ -2,7 +2,7 @@ import 'package:api_client/api_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/ui/app_back_button.dart';
+import '../../../core/ui/large_title_page.dart';
 import '../../../core/ui/problem_mapper.dart';
 import '../../../core/ui/states.dart';
 import '../../../l10n/app_localizations.dart';
@@ -15,7 +15,7 @@ class AdminGate extends ConsumerWidget {
 
   final String iid;
 
-  /// A detail page outside the tab bar: its app bar gets [AppBackButton].
+  /// A detail page outside the tab bar: its bar gets the back button.
   final bool detail;
   final String title;
   final WidgetBuilder builder;
@@ -25,21 +25,19 @@ class AdminGate extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final roles = ref.watch(rolesForProvider(iid));
     // A reload (e.g. after a member edit) keeps the page, and what was typed in it.
+    Widget page(Widget body, {bool fill = true}) => LargeTitlePage(
+      title: title,
+      back: detail,
+      slivers: [fill ? SliverFillRemaining(hasScrollBody: false, child: body) : SliverToBoxAdapter(child: body)],
+    );
     return roles.when(
       skipLoadingOnReload: true,
-      loading: () => Scaffold(
-        appBar: AppBar(leading: detail ? const AppBackButton() : null, title: Text(title)),
-        body: const SkeletonList(),
-      ),
-      error: (e, _) => Scaffold(
-        appBar: AppBar(leading: detail ? const AppBackButton() : null, title: Text(title)),
-        body: LoadError(error: e, onRetry: () => ref.invalidate(institutionsProvider)),
-      ),
+      loading: () => page(const SkeletonList(shrinkWrap: true), fill: false),
+      error: (e, _) => page(LoadError(error: e, onRetry: () => ref.invalidate(institutionsProvider))),
       data: (r) => r.contains(Role.ADMIN)
           ? builder(context)
-          : Scaffold(
-              appBar: AppBar(leading: detail ? const AppBackButton() : null, title: Text(title)),
-              body: KeyedSubtree(
+          : page(
+              KeyedSubtree(
                 key: const Key('notAllowed'),
                 child: EmptyState(icon: Icons.lock_outline, title: l.notAllowed),
               ),
